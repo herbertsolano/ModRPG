@@ -123,6 +123,14 @@ public final class Quests {
         add(c, Type.EXPLORE, "mimod:crystal_geode", 1, "mimod:glow_crystal", 4, 120);
         add(c, Type.KILL, "mimod:crystal_golem", 1, "mimod:refining_crystal", 3, 400);
         add(c, Type.OBTAIN, "mimod:treasure_map", 1, "minecraft:gold_ingot", 6, 60);
+        add(c, Type.EXPLORE, "mimod:biome_tower_forest", 1, "minecraft:iron_ingot", 8, 80);
+        add(c, Type.EXPLORE, "mimod:biome_tower_desert", 1, "minecraft:gold_ingot", 8, 100);
+        add(c, Type.EXPLORE, "mimod:biome_tower_snow", 1, "minecraft:blue_ice", 4, 100);
+        add(c, Type.EXPLORE, "mimod:biome_tower_jungle", 1, "minecraft:cocoa_beans", 8, 120);
+        add(c, Type.EXPLORE, "mimod:biome_tower_swamp", 1, "minecraft:slime_ball", 8, 120);
+        add(c, Type.EXPLORE, "mimod:biome_tower_savanna", 1, "minecraft:saddle", 1, 120);
+        add(c, Type.EXPLORE, "mimod:biome_tower_mountain", 1, "minecraft:emerald", 8, 150);
+        add(c, Type.EXPLORE, "mimod:biome_tower_ocean", 1, "minecraft:heart_of_the_sea", 1, 200);
         
         c = Chapter.INVENTIONS;
         add(c, Type.OBTAIN, "mimod:experience_flask", 1, "minecraft:experience_bottle", 8, 40);

@@ -84,7 +84,7 @@ public final class Dungeons {
             List.of(), List.of(com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/crystal_geode"))));
     public static final Item CRYSTAL_HEART_ITEM = Registry.register(Registries.ITEM, id("crystal_heart"), new BlockItem(CRYSTAL_HEART, new Item.Settings()));
     public static final BlockEntityType<CoreEntity> CORE_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("dungeon_core"),
-            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART).build());
+            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART, BiomeTowers.ALTAR).build());
 
     private static AbstractBlock.Settings coreSettings() {
         return AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(-1F, 3600000F).sounds(BlockSoundGroup.STONE).luminance(s -> 7).dropsNothing();
@@ -116,6 +116,24 @@ public final class Dungeons {
         /** Oleadas en total (las normales y la del jefe). */
         public int totalWaves() {
             return waves.size() + (bosses.isEmpty() ? 0 : 1);
+        }
+
+        /** Monstruos de la oleada {@code number} (1..waves). */
+        protected List<EntityType<? extends MobEntity>> wave(ServerWorld world, BlockPos pos, int number) {
+            return waves.get(number - 1);
+        }
+
+        protected EntityType<? extends MobEntity> boss(ServerWorld world, BlockPos pos) {
+            return bosses.get(world.random.nextInt(bosses.size()));
+        }
+
+        /** Ajusta al jefe recién aparecido (debilitarlo, subirlo de nivel…). */
+        protected void prepareBoss(ServerWorld world, BlockPos pos, MobEntity boss) {
+            if (weakenBoss) com.mimod.entity.BossBarSupport.weaken(boss);
+        }
+
+        protected RegistryKey<LootTable> loot(ServerWorld world, BlockPos pos) {
+            return loot;
         }
 
         @Override
@@ -182,11 +200,11 @@ public final class Dungeons {
             markDirty();
             CoreBlock block = block();
             boolean boss = number > block.waves.size();
-            var types = boss ? List.<EntityType<? extends MobEntity>>of(block.bosses.get(world.random.nextInt(block.bosses.size()))) : block.waves.get(number - 1);
+            var types = boss ? List.<EntityType<? extends MobEntity>>of(block.boss(world, pos)) : block.wave(world, pos, number);
             var spawned = Waves.spawn(world, types, i -> pos.add(SPOTS[i % SPOTS.length][0], 0, SPOTS[i % SPOTS.length][1]), tag());
-            if (boss && block.weakenBoss) spawned.forEach(com.mimod.entity.BossBarSupport::weaken);
+            if (boss) spawned.forEach(mob -> block.prepareBoss(world, pos, mob));
             world.playSound(null, pos, SoundEvents.EVENT_RAID_HORN.value(), SoundCategory.HOSTILE, 1.5F, 1F);
-            tell(world, boss ? Text.translatable("dungeon.mimod.boss", types.get(0).getName()).formatted(Formatting.DARK_RED, Formatting.BOLD)
+            tell(world, boss ? Text.translatable("dungeon.mimod.boss", spawned.isEmpty() ? types.get(0).getName() : spawned.get(0).getDisplayName()).formatted(Formatting.DARK_RED, Formatting.BOLD)
                     : Text.translatable("dungeon.mimod.wave", number, block.totalWaves()).formatted(Formatting.RED));
         }
 
@@ -196,7 +214,7 @@ public final class Dungeons {
 
         private void finish(ServerWorld world) {
             BlockPos at = pos;
-            RegistryKey<LootTable> loot = block().loot;
+            RegistryKey<LootTable> loot = block().loot(world, at);
             tell(world, Text.translatable("dungeon.mimod.cleared").formatted(Formatting.GOLD));
             world.setBlockState(at, Blocks.CHEST.getDefaultState());
             LootableInventory.setLootTable(world, world.random, at, loot);

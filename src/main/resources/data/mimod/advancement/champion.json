@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "mimod:boss_altar"
+    },
+    "title": {
+      "translate": "advancements.mimod.champion.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.champion.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "k": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"mimod_champion\"]}"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "mimod:root",
+  "rewards": {
+    "experience": 150,
+    "loot": [
+      "mimod:advancement/champion"
+    ]
+  }
+}

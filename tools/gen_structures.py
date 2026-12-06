@@ -816,6 +816,83 @@ def piglin_fortress():
     t.save("piglin_fortress")
 
 
+# ------------------------------------------------------------------------------------------- torres de jefe por bioma
+TOWER_PALETTES = {
+    # bioma: (suelo, muro, muro2, columna, tejado, luz)
+    "desert": ("minecraft:smooth_sandstone", "minecraft:cut_sandstone", "minecraft:chiseled_sandstone", "minecraft:smooth_red_sandstone",
+               "minecraft:red_sandstone", "minecraft:lantern"),
+    "snow": ("minecraft:packed_ice", "minecraft:stone_bricks", "minecraft:snow_block", "minecraft:blue_ice", "minecraft:spruce_planks", "minecraft:lantern"),
+    "jungle": ("minecraft:mossy_cobblestone", "minecraft:mossy_stone_bricks", "minecraft:cobblestone", "minecraft:jungle_log",
+               "minecraft:jungle_planks", "minecraft:lantern"),
+    "swamp": ("minecraft:mud_bricks", "minecraft:mud_bricks", "minecraft:packed_mud", "minecraft:mangrove_log", "minecraft:dark_oak_planks",
+              "minecraft:soul_lantern"),
+    "mountain": ("minecraft:polished_andesite", "minecraft:stone_bricks", "minecraft:cracked_stone_bricks", "minecraft:polished_diorite",
+                 "minecraft:deepslate_tiles", "minecraft:lantern"),
+    "ocean": ("minecraft:prismarine_bricks", "minecraft:prismarine", "minecraft:dark_prismarine", "minecraft:prismarine_bricks",
+              "minecraft:dark_prismarine", "minecraft:sea_lantern"),
+    "savanna": ("minecraft:terracotta", "minecraft:orange_terracotta", "minecraft:acacia_planks", "minecraft:acacia_log",
+                "minecraft:acacia_planks", "minecraft:lantern"),
+    "forest": ("minecraft:cobblestone", "minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:oak_log",
+               "minecraft:spruce_planks", "minecraft:lantern"),
+}
+
+
+def biome_tower(key):
+    """Arena amurallada de 17x17 con el altar del jefe en el centro y una torre de 4 pisos en la esquina con cofres."""
+    floor, wall, wall2, column, roof, light = TOWER_PALETTES[key]
+    water = key == "ocean"
+    rng = random.Random(sum(map(ord, key)))
+    S, H = 17, 22
+    t = Template((S, H, S))
+    fill_air = "minecraft:water" if water else AIR
+    air_props = {"level": "0"} if water else None
+    axis = {"axis": "y"} if column.endswith("_log") else None
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), floor)
+            edge = x in (0, S - 1) or z in (0, S - 1)
+            for y in range(1, 5):
+                if edge:
+                    if y < 4 or (x + z) % 2 == 0:
+                        t.set((x, y, z), wall if rng.random() < 0.8 else wall2)
+                elif not (x >= S - 7 and z >= S - 7):
+                    t.set((x, y, z), fill_air, air_props)
+    for y in (1, 2, 3):
+        t.set((S // 2, y, 0), fill_air, air_props)
+    # torre en la esquina (6x6, 4 pisos)
+    a, b = S - 7, S - 1
+    for y in range(1, H - 2):
+        for x in range(a, b + 1):
+            for z in range(a, b + 1):
+                corner = x in (a, b) and z in (a, b)
+                if x in (a, b) or z in (a, b):
+                    t.set((x, y, z), column if corner else (wall if rng.random() < 0.85 else wall2), axis if corner else None)
+                else:
+                    t.set((x, y, z), fill_air, air_props)
+        if y % 5 == 0:
+            t.fill((a + 1, y, a + 1), (b - 1, y, b - 1), roof)
+            t.set((a + 1, y, b - 1), fill_air, air_props)
+            put(t, (b - 2, y + 1, b - 2), chest(f"mimod:chests/biome_tower_{key}", "north", water))
+    for y in range(1, H - 2):
+        t.set((a + 1, y, b - 1), "minecraft:ladder", {"facing": "west", "waterlogged": str(water).lower()})
+    for y in (1, 2):
+        t.set((a, y, a + 3), fill_air, air_props)
+    for x in range(a, b + 1):
+        for z in range(a, b + 1):
+            if (x in (a, b) or z in (a, b)) and (x + z) % 2 == 0:
+                t.set((x, H - 2, z), wall)
+    t.fill((a + 1, H - 3, a + 1), (b - 1, H - 3, b - 1), roof)
+    t.set((a + 1, H - 3, b - 1), fill_air, air_props)
+    # altar del jefe en el centro
+    c = (S - 7) // 2 + 1
+    t.fill((c - 1, 0, c - 1), (c + 1, 0, c + 1), wall2)
+    t.set((c, 1, c), "mimod:boss_altar")
+    for x, z in ((1, 1), (1, S - 2), (S - 2, 1)):
+        t.set((x, 1, z), column, axis)
+        t.set((x, 2, z), light, None if light == "minecraft:sea_lantern" else {"hanging": "false", "waterlogged": str(water).lower()})
+    t.save(f"biome_tower_{key}")
+
+
 # ------------------------------------------------------------------------------------------- worldgen
 def write_json(rel, obj):
     path = os.path.join(DATA, rel)
@@ -940,6 +1017,22 @@ def write_loot():
                                     ("minecraft:enchanted_golden_apple", 2, 1, 1), ("minecraft:golden_axe", 6, 1, 1, "levels"),
                                     ("mimod:refining_crystal", 8, 1, 3), ("mimod:flame_totem", 3, 1, 1), ("minecraft:totem_of_undying", 3, 1, 1),
                                     ("minecraft:netherite_upgrade_smithing_template", 2, 1, 1), ("minecraft:diamond", 10, 2, 6)])
+    # torres de jefe por bioma (cofres de la torre y del altar; el jefe tira la tabla 1 + nivel/8 veces)
+    tower_base = [("minecraft:emerald", 14, 2, 6), ("minecraft:diamond", 6, 1, 3), ("mimod:refining_crystal", 6, 1, 2),
+                  ("minecraft:golden_apple", 5, 1, 2), ("minecraft:experience_bottle", 10, 2, 6), ("mimod:treasure_map", 3, 1, 1),
+                  ("minecraft:enchanted_book", 4, 1, 1, True), ("mimod:totem_core", 2, 1, 1)]
+    extras = {
+        "desert": [("minecraft:gold_ingot", 14, 3, 8), ("minecraft:golden_sword", 4, 1, 1, True), ("minecraft:sand", 6, 4, 12)],
+        "snow": [("minecraft:blue_ice", 8, 2, 6), ("minecraft:bow", 4, 1, 1, True), ("minecraft:arrow", 10, 6, 16)],
+        "jungle": [("minecraft:cocoa_beans", 10, 3, 8), ("minecraft:string", 12, 4, 10), ("minecraft:spider_eye", 8, 2, 5)],
+        "swamp": [("minecraft:slime_ball", 12, 2, 6), ("minecraft:potion", 6, 1, 1), ("minecraft:glowstone_dust", 8, 2, 6)],
+        "mountain": [("mimod:cyclops_eye", 6, 1, 2), ("minecraft:emerald", 10, 2, 5), ("minecraft:iron_block", 4, 1, 2)],
+        "ocean": [("minecraft:prismarine_crystals", 12, 2, 6), ("minecraft:heart_of_the_sea", 1, 1, 1), ("minecraft:trident", 2, 1, 1, True)],
+        "savanna": [("minecraft:saddle", 6, 1, 1), ("minecraft:crossbow", 4, 1, 1, True), ("minecraft:leather", 10, 3, 8)],
+        "forest": [("minecraft:iron_ingot", 14, 3, 8), ("minecraft:iron_axe", 4, 1, 1, True), ("minecraft:apple", 10, 2, 6)],
+    }
+    for key, extra in extras.items():
+        loot(f"biome_tower_{key}", (3, 6), tower_base + extra)
     # cofres enterrados de los mapas del tesoro, según la dimensión
     gems = [("minecraft:diamond", 10, 1, 4), ("minecraft:emerald", 14, 2, 8), ("minecraft:gold_ingot", 14, 3, 9),
             ("mimod:refining_crystal", 6, 1, 2), ("minecraft:golden_apple", 6, 1, 2), ("mimod:treasure_map", 4, 1, 1)]
@@ -1004,5 +1097,15 @@ if __name__ == "__main__":
     register("crystal_geode", "none", 32, 12, 73045164, [], ["#minecraft:is_overworld"], height=-40, step="underground_structures")
     register("piglin_fortress", "beard_box", 30, 12, 73045165, [("minecraft:piglin", 60, 2, 4), ("magma_hound", 40, 1, 2)],
              ["#minecraft:is_nether"], height=40)
+    # torres de jefe por bioma
+    towers = {"desert": ["minecraft:desert", "#minecraft:is_badlands"],
+              "snow": ["minecraft:snowy_plains", "minecraft:ice_spikes", "minecraft:snowy_taiga", "minecraft:frozen_river"],
+              "jungle": ["#minecraft:is_jungle"], "swamp": ["minecraft:swamp", "minecraft:mangrove_swamp"],
+              "mountain": ["#minecraft:is_mountain"], "ocean": ["#minecraft:is_ocean"], "savanna": ["#minecraft:is_savanna"],
+              "forest": ["#minecraft:is_forest", "#minecraft:is_taiga", "minecraft:plains", "minecraft:meadow"]}
+    for i, (key, biomes) in enumerate(towers.items()):
+        biome_tower(key)
+        register(f"biome_tower_{key}", "none" if key == "ocean" else "beard_box", 34, 12, 84056170 + i, [], biomes,
+                 heightmap="OCEAN_FLOOR_WG" if key == "ocean" else "WORLD_SURFACE_WG")
     write_loot()
     print("Estructuras generadas en", os.path.normpath(DATA))

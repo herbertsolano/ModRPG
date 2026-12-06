@@ -1332,7 +1332,7 @@ public class ModGameTests implements FabricGameTest {
     public void modAdvancementsAreLoaded(TestContext ctx) {
         var loader = ctx.getWorld().getServer().getAdvancementLoader();
         for (String name : List.of("root", "void_lands", "boss_hunter", "archmage", "sunken_temple", "tamer", "ore_golem", "corrupted_golem", "ore_bag",
-                "enchanted_apple", "sky_realm", "piglin_king", "crystal_golem")) {
+                "enchanted_apple", "sky_realm", "piglin_king", "crystal_golem", "champion")) {
             ctx.assertTrue(loader.get(Identifier.of("mimod", name)) != null, "Falta el logro " + name);
         }
         var boss = loader.get(Identifier.of("mimod", "boss_hunter")).value();
@@ -1392,7 +1392,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 17, "La etiqueta mimod:explorable no tiene las 17 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 25, "La etiqueta mimod:explorable no tiene las 25 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -2121,12 +2121,82 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    // ------------------------------------------------------------------ fase 1: torres de jefe por bioma y campeones
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void championsScaleWithLevelAndDropScaledLoot(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        var low = ctx.spawnMob(EntityType.HUSK, new BlockPos(1, 2, 1));
+        var high = ctx.spawnMob(EntityType.HUSK, new BlockPos(3, 2, 3));
+        var boss = com.mimod.world.BiomeTowers.BiomeBoss.DESERT;
+        com.mimod.rpg.Champions.promote(low, 1, 200, 10, 1.6, boss.title(), boss.loot());
+        com.mimod.rpg.Champions.promote(high, 20, 200, 10, 1.6, boss.title(), boss.loot());
+        ctx.assertTrue(com.mimod.rpg.Champions.isChampion(high) && com.mimod.rpg.Champions.level(high) == 20, "Nivel del campeón");
+        ctx.assertTrue(low.getMaxHealth() >= 200 && high.getMaxHealth() > low.getMaxHealth() * 1.5, "La vida no escala con el nivel: " + high.getMaxHealth());
+        ctx.assertTrue(high.getScale() > 1.5F && high.getCustomName() != null, "Tamaño o nombre del campeón");
+        ctx.assertTrue(com.mimod.rpg.Champions.lootRolls(20, net.minecraft.world.Difficulty.HARD) > com.mimod.rpg.Champions.lootRolls(1, net.minecraft.world.Difficulty.EASY)
+                && com.mimod.rpg.Champions.experience(20) > com.mimod.rpg.Champions.experience(1), "El botín no escala");
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        high.damage(ctx.getWorld().getDamageSources().playerAttack(player), 100000F);
+        var drops = ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, high.getBoundingBox().expand(4), e -> true);
+        ctx.assertTrue(!drops.isEmpty(), "El campeón no soltó su botín");
+        ctx.assertTrue(!ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ExperienceOrbEntity.class, high.getBoundingBox().expand(4), e -> true).isEmpty(),
+                "El campeón no soltó experiencia");
+        drops.forEach(net.minecraft.entity.Entity::discard);
+        low.discard();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void eachBiomeHasItsBoss(TestContext ctx) {
+        var biomes = ctx.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.BIOME);
+        java.util.function.Function<net.minecraft.registry.RegistryKey<net.minecraft.world.biome.Biome>, com.mimod.world.BiomeTowers.BiomeBoss> of =
+                key -> com.mimod.world.BiomeTowers.BiomeBoss.of(biomes.entryOf(key));
+        ctx.assertTrue(of.apply(net.minecraft.world.biome.BiomeKeys.DESERT) == com.mimod.world.BiomeTowers.BiomeBoss.DESERT, "desierto");
+        ctx.assertTrue(of.apply(net.minecraft.world.biome.BiomeKeys.SNOWY_PLAINS) == com.mimod.world.BiomeTowers.BiomeBoss.SNOW, "nieve");
+        ctx.assertTrue(of.apply(net.minecraft.world.biome.BiomeKeys.JUNGLE) == com.mimod.world.BiomeTowers.BiomeBoss.JUNGLE, "jungla");
+        ctx.assertTrue(of.apply(net.minecraft.world.biome.BiomeKeys.SWAMP) == com.mimod.world.BiomeTowers.BiomeBoss.SWAMP, "pantano");
+        ctx.assertTrue(of.apply(net.minecraft.world.biome.BiomeKeys.JAGGED_PEAKS) == com.mimod.world.BiomeTowers.BiomeBoss.MOUNTAIN, "montaña");
+        ctx.assertTrue(of.apply(net.minecraft.world.biome.BiomeKeys.DEEP_OCEAN) == com.mimod.world.BiomeTowers.BiomeBoss.OCEAN, "océano");
+        ctx.assertTrue(of.apply(net.minecraft.world.biome.BiomeKeys.SAVANNA) == com.mimod.world.BiomeTowers.BiomeBoss.SAVANNA, "sabana");
+        ctx.assertTrue(of.apply(net.minecraft.world.biome.BiomeKeys.FOREST) == com.mimod.world.BiomeTowers.BiomeBoss.FOREST, "bosque");
+        for (var boss : com.mimod.world.BiomeTowers.BiomeBoss.values()) {
+            ctx.assertTrue(ctx.getWorld().getServer().getReloadableRegistries().getLootTable(boss.loot()) != net.minecraft.loot.LootTable.EMPTY,
+                    "Falta el botín de " + boss);
+            ctx.assertTrue(ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", "biome_tower_" + boss.key())).isPresent(),
+                    "Falta la torre " + boss);
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
+    public void bossAltarSummonsALevelledChampion(TestContext ctx) {
+        BlockPos rel = new BlockPos(2, 1, 2);
+        ctx.setBlockState(rel, com.mimod.world.BiomeTowers.ALTAR);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        boolean[] sawChampion = {false};
+        ctx.runAtEveryTick(() -> {
+            if (ctx.getBlockEntity(rel) instanceof com.mimod.world.Dungeons.CoreEntity core) {
+                var alive = core.alive(ctx.getWorld());
+                if (alive.stream().anyMatch(com.mimod.rpg.Champions::isChampion)) sawChampion[0] = true;
+                alive.forEach(LivingEntity::kill);
+                return;
+            }
+            ctx.assertTrue(sawChampion[0], "El altar no invocó a un campeón");
+            ctx.assertTrue(ctx.getBlockEntity(rel) instanceof net.minecraft.block.entity.ChestBlockEntity chest && chest.getLootTable() != null
+                    && chest.getLootTable().getValue().getPath().startsWith("chests/biome_tower_"), "El altar no dejó el cofre del bioma");
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void newChaptersHaveQuests(TestContext ctx) {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 15, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 23, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

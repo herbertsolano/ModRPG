@@ -17,6 +17,14 @@
     "mimod:dwarf_city",
     "mimod:wishing_well",
     "mimod:crystal_geode",
-    "mimod:piglin_fortress"
+    "mimod:piglin_fortress",
+    "mimod:biome_tower_desert",
+    "mimod:biome_tower_snow",
+    "mimod:biome_tower_jungle",
+    "mimod:biome_tower_swamp",
+    "mimod:biome_tower_mountain",
+    "mimod:biome_tower_ocean",
+    "mimod:biome_tower_savanna",
+    "mimod:biome_tower_forest"
   ]
 }

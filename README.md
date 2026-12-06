@@ -420,6 +420,26 @@ Pico, hacha y pala de **umbrita, draconita y resonita**, cada una con habilidad 
 **Imán** (redstone, lapislázuli y 5 lingotes de hierro) y **Imán de resonita** (imán + 4 resonitas). Clic derecho para
 encenderlo (brilla); mientras esté en el inventario atrae objetos y experiencia a **8** o **16 bloques**.
 
+### Torres de jefe por bioma y campeones
+Aparecen solas por el mundo normal: **arena amurallada** con una **torre de 4 pisos** (cofres en cada piso) y el
+**altar del jefe** en el centro. Al acercarte sale una oleada de esbirros del bioma y luego el **campeón**:
+
+| Bioma | Jefe (campeón) | Esbirros |
+|---|---|---|
+| Desierto y badlands | Faraón de las Arenas (husk gigante, espada y casco de oro) | husks y esqueleto |
+| Nieve | Señor de la Escarcha (stray con arco) | strays y esqueleto |
+| Jungla | Reina Araña de la Jungla (araña ×2,2) | arañas de cueva |
+| Pantano y manglar | Matriarca del Pantano (bruja) | slime y bogged |
+| Montaña | Rey de la Montaña (el **Rey Cíclope** del mod) | cíclope y esqueletos |
+| Océano (sumergida) | Guardián de las Profundidades (guardián anciano) | guardianes y ahogados |
+| Sabana | Gran Devastador de la Sabana (devastador) | saqueadores y vindicador |
+| Bosque, taiga, llanura | Caudillo Bandido (vindicador con hacha) | saqueadores y zombi |
+
+**Campeones**: tienen **nivel** = nivel del jugador más cercano + dificultad (normal +3, difícil +6). Cada nivel da
++6 % de vida y +4 % de daño; se ven más grandes, con su nombre y nivel encima y **barra de jefe**. Al morir sueltan
+**30 + 6 × nivel de experiencia** y tiran el botín de su bioma **1 + nivel/8 veces** (+1 en difícil). Vencido, el altar
+se vuelve un cofre con ese botín. Funciona con cualquier criatura (del mod o vanilla).
+
 ### Nether: 3 monstruos nuevos
 | Monstruo | Dónde | Vida | Golpe |
 |---|---|---|---|
@@ -451,8 +471,8 @@ daño por caída. **Pluma de roc** (la sueltan los rocs): clic derecho para **pl
 bruto, gemas y piedras que recoges (hasta 2048). La descripción muestra lo que lleva; **clic derecho** la vacía.
 
 ### Logros
-En el menú de **Progresos** (Esc → Progresos) hay una pestaña **Reino del Dragón** con 20 logros: entrar en cada dimensión, matar
-al Señor del Vacío, al archimago, al Rey Piglin, al gólem de cristal y a los seis jefes, encontrar mazmorras, torres y templos, domar monturas y mascotas,
+En el menú de **Progresos** (Esc → Progresos) hay una pestaña **Reino del Dragón** con 21 logros: entrar en cada dimensión, matar
+al Señor del Vacío, al archimago, al Rey Piglin, al gólem de cristal, a un campeón de bioma y a los seis jefes, encontrar mazmorras, torres y templos, domar monturas y mascotas,
 construir un gólem de mena, vencer a uno corrupto, la bolsa de minerales y las manzanas de mena. Casi todos dan
 **experiencia y un premio** (fragmentos, manzanas, diamantes, netherita…).
 
@@ -569,7 +589,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-114 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+122 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -600,10 +620,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 97 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 100 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, clases, reputación con aldeas, mejora de armas, títulos, diario del explorador, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, Islas del Cielo y su portal, monstruos del Nether, Rey Piglin, gólem de cristal, herrero enano, pozo de los deseos, mapas del tesoro, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, clases, reputación con aldeas, mejora de armas, títulos, diario del explorador, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, torres de jefe por bioma y campeones, Islas del Cielo y su portal, monstruos del Nether, Rey Piglin, gólem de cristal, herrero enano, pozo de los deseos, mapas del tesoro, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

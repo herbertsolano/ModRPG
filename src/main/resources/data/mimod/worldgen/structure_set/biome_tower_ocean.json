@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "mimod:biome_tower_ocean",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 34,
+    "separation": 12,
+    "salt": 84056175
+  }
+}
