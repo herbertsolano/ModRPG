@@ -501,6 +501,19 @@ Los tres jefes usan el **altar de campeón** de las torres: una oleada de esbirr
 y el altar se vuelve un cofre con botín escalado. Además, **dentro de las cuevas normales** aparecen detalles: columnas rotas,
 restos de aventureros con calavera, muros caídos, campamentos abandonados (farol, barril y cofre) y altares de velas.
 
+### Fauna realista
+| Animal | Dónde | Come / caza | Comportamiento |
+|---|---|---|---|
+| **Ciervo** | bosques y taigas, en manadas de 2-4 | pasta hierba; se cría con trigo o manzana | huye del jugador (agáchate para acercarte) y de osos, lobos y cocodrilos |
+| **Oso pardo** | taigas, bosque oscuro y abedules viejos | bayas dulces de los arbustos; con hambre caza ciervos, conejos y peces | se defiende si le pegas |
+| **Foca** | playas nevadas, ríos y océanos helados, picos de hielo | caza bacalao y salmón | en grupo; huye del jugador y de los osos polares |
+| **Mono** | jungla, en tropas de 3-5 | se cría con sandía, manzana o cacao | huye del jugador salvo que lleves su comida |
+| **Cocodrilo** | pantanos y manglares | con hambre caza ciervos, monos, gallinas, cerdos, conejos y ovejas | lento, muerde fuerte |
+| **Camello** (vanilla) | ahora también aparece solo en el desierto | | |
+
+Todos tienen **hambre**: comer la baja y los cura; los depredadores solo cazan cuando tienen hambre. Si uno se aleja de
+su manada, vuelve con ella. Sueltan cuero y carne (cruda o asada si mueren quemados).
+
 ### Nether: 3 monstruos nuevos
 | Monstruo | Dónde | Vida | Golpe |
 |---|---|---|---|

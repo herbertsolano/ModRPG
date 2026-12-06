@@ -119,6 +119,7 @@ public class DragonRealmClient implements ClientModInitializer {
             registerRig(type);
         }
         com.mimod.ore.OreGolems.TYPES.values().forEach(DragonRealmClient::registerRig);
+        com.mimod.entity.Wildlife.ALL.forEach(DragonRealmClient::registerRig);
         List.of(com.mimod.entity.Mounts.GIANT_WOLF, com.mimod.entity.Mounts.VOID_BEETLE, com.mimod.entity.Mounts.GRIFFIN,
                 com.mimod.entity.Mounts.FIRE_FOX, com.mimod.entity.Mounts.OWL).forEach(DragonRealmClient::registerRig);
         registerRig(com.mimod.ore.OreGolems.CORRUPTED, com.mimod.ore.CorruptedGolemEntity::texture);

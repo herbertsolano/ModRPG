@@ -34,6 +34,9 @@ public final class Quests {
         add(c, Type.KILL, "mimod:cyclops_king", 1, "mimod:refining_crystal", 4, 500);
         add(c, Type.KILL, "minecraft:husk", 10, "minecraft:experience_bottle", 12, 80);
         add(c, Type.KILL, "minecraft:drowned", 10, "minecraft:experience_bottle", 12, 80);
+        add(c, Type.KILL, "mimod:crocodile", 2, "minecraft:turtle_scute", 2, 80);
+        add(c, Type.KILL, "mimod:brown_bear", 1, "minecraft:honey_bottle", 3, 60);
+        add(c, Type.OBTAIN, "minecraft:leather", 16, "minecraft:saddle", 1, 40);
 
         c = Chapter.NETHER_END;
         add(c, Type.OBTAIN, "minecraft:netherite_sword", 1, "mimod:refining_crystal", 2, 200);

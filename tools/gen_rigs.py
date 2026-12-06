@@ -795,6 +795,85 @@ def griffin():
           legend={"E": (30, 20, 10, 255)}, scale=1.5, shadow=1.0, follow_pitch=True, seed=72)
 
 
+# ------------------------------------------------------------------------------------------- fauna realista (fase 5)
+def quad_leg(n, x, y, z, ph, w, length, mat):
+    return part(n, (x, y, z), [box(-w / 2, 0, -w / 2, w, length, w, mat)], anim="leg", phase=ph)
+
+
+def deer():
+    """Ciervo: patas largas, cuello alto, cornamenta ramificada y cola blanca."""
+    face = ["......", "E....E", "......", "......"]
+    antler = part("antler_r", (-1.5, -4, -1), [box(-0.5, -5, -0.5, 1, 5, 1, "antler"), box(-3, -5, -0.5, 3, 1, 1, "antler"),
+                                               box(-3, -8, -0.5, 1, 3, 1, "antler"), box(-1, -8, -0.5, 1, 3, 1, "antler")])
+    ear = box(-4, -3, 0, 2, 1, 1, "fur")
+    head = part("head", (0, 2, -8), [box(-2, -4, -4, 4, 4, 5, "fur", face=face), box(-1.5, -2, -7, 3, 2, 3, "muzzle"), ear, mirror_box(ear)],
+                [antler, mirror(antler)], anim="head")
+    neck = part("neck", (0, 6, -6), [box(-1.5, -5, -2, 3, 7, 3, "fur")], [head], rot=(20, 0, 0))
+    body = part("body", (0, 9, 0), [box(-3.5, -3, -7, 7, 7, 14, "fur"), box(-2.5, 3.5, -6, 5, 1, 12, "belly")])
+    tail = part("tail", (0, 7, 7), [box(-1, 0, 0, 2, 3, 1, "belly")], anim="tail")
+    return build("deer", [neck, body, tail, quad_leg("leg_fr", -2, 13, -5, 0, 2, 11, "leg"), quad_leg("leg_fl", 2, 13, -5, 1, 2, 11, "leg"),
+                          quad_leg("leg_br", -2, 13, 5, 1, 2, 11, "leg"), quad_leg("leg_bl", 2, 13, 5, 0, 2, 11, "leg")],
+                 {"fur": fur((140, 92, 52)), "belly": solid((232, 216, 186)), "muzzle": solid((60, 40, 30)),
+                  "antler": solid((214, 196, 160), 6), "leg": fur((110, 72, 40))},
+                 legend={"E": (20, 14, 10, 255)}, shadow=0.6, seed=91)
+
+
+def brown_bear():
+    """Oso pardo: cuerpo enorme con joroba, hocico claro y garras."""
+    face = ["........", ".E....E.", "........", "........"]
+    ear = box(-4, -6, -1, 2, 2, 1, "fur")
+    head = part("head", (0, 10, -10), [box(-3.5, -4, -5, 7, 6, 5, "fur", face=face), box(-2, -1, -8, 4, 3, 3, "muzzle"), ear, mirror_box(ear)],
+                anim="head")
+    body = part("body", (0, 12, 0), [box(-6, -5, -9, 12, 10, 18, "fur"), box(-5, -8, -8, 10, 3, 8, "dark")])
+    leg = lambda n, x, z, ph: part(n, (x, 16, z), [box(-2.5, 0, -2.5, 5, 8, 5, "fur"), box(-2.5, 7, -3.5, 5, 1, 1, "claw")], anim="leg", phase=ph)
+    return build("brown_bear", [head, body, leg("leg_fr", -3.5, -6, 0), leg("leg_fl", 3.5, -6, 1), leg("leg_br", -3.5, 6, 1), leg("leg_bl", 3.5, 6, 0)],
+                 {"fur": fur((98, 62, 34)), "dark": fur((70, 44, 24)), "muzzle": solid((170, 130, 90)), "claw": solid((230, 225, 210))},
+                 legend={"E": (10, 8, 6, 255)}, scale=1.1, shadow=1.0, seed=92)
+
+
+def seal():
+    """Foca: cuerpo de gota, aletas y bigotes."""
+    face = ["......", ".E..E.", "......", ".W..W."]
+    head = part("head", (0, 18, -6), [box(-2.5, -3, -4, 5, 5, 4, "skin", face=face), box(-1.5, -1, -5, 3, 2, 1, "muzzle")], anim="head")
+    body = part("body", (0, 20, 0), [box(-3.5, -3, -6, 7, 6, 9, "skin"), box(-2.5, -1, 3, 5, 4, 4, "skin"), box(-1.5, 1, 7, 3, 2, 2, "skin")])
+    flipper = part("leg_r", (-3.5, 22, -3), [box(-3, 0, -1, 3, 1, 3, "dark")], anim="leg")
+    tail = part("tail", (0, 22, 9), [box(-3, -0.5, 0, 6, 1, 3, "dark")], anim="tail")
+    return build("seal", [head, body, flipper, mirror(flipper), tail],
+                 {"skin": spotted((128, 132, 140, 255), (88, 92, 100, 255), 0.18), "dark": solid((60, 64, 70)), "muzzle": solid((160, 160, 165))},
+                 legend={"E": (10, 10, 12, 255), "W": (220, 220, 220, 255)}, shadow=0.5, seed=93)
+
+
+def monkey():
+    """Mono: cuerpo pequeño, cara clara, brazos largos y cola en espiral."""
+    face = [".....", "E...E", ".....", "....."]
+    ear = box(-4, -3, -1, 1, 2, 1, "face")
+    head = part("head", (0, 8, 0), [box(-2.5, -5, -3, 5, 5, 5, "fur"), box(-2, -4, -3.5, 4, 4, 1, "face", face=face), ear, mirror_box(ear)],
+                anim="head")
+    body = part("body", (0, 8, 0), [box(-2.5, 0, -1.5, 5, 7, 3, "fur")])
+    arm = part("arm_r", (-3, 9, 0), [box(-2, -1, -1, 2, 10, 2, "fur")], anim="arm_r")
+    leg = part("leg_r", (-1.3, 15, 0), [box(-1, 0, -1, 2, 9, 2, "fur")], anim="leg")
+    tail = part("tail", (0, 14, 1.5), [box(-0.5, 0, 0, 1, 1, 7, "fur"), box(-0.5, -4, 6, 1, 4, 1, "fur")], anim="tail", rot=(-20, 0, 0))
+    return build("monkey", [head, body, arm, mirror(arm), leg, mirror(leg), tail],
+                 {"fur": fur((106, 70, 40)), "face": solid((216, 184, 144))},
+                 legend={"E": (20, 14, 10, 255)}, scale=0.8, shadow=0.3, seed=94)
+
+
+def crocodile():
+    """Cocodrilo: largo y bajo, hocico alargado con dientes, escamas en el lomo y cola gruesa."""
+    face = [".......", "E.....E", "......."]
+    tooth = box(-2.5, 1, -11, 1, 1, 7, "tooth")
+    jaw = part("jaw", (0, 1, -3), [box(-2.5, 0, -9, 5, 1, 9, "belly")], anim="jaw")
+    head = part("head", (0, 19, -9), [box(-3, -2, -4, 6, 3, 5, "scale", face=face), box(-2.5, -1, -11, 5, 2, 7, "scale"), tooth, mirror_box(tooth)],
+                [jaw], anim="head")
+    body = part("body", (0, 20, 0), [box(-4, -2, -9, 8, 4, 18, "scale"), box(-2.5, -3, -8, 5, 1, 16, "ridge")])
+    tail = part("tail", (0, 19, 9), [box(-2.5, -1, 0, 5, 3, 8, "scale"), box(-1.5, -0.5, 8, 3, 2, 8, "scale"), box(-0.5, -1.5, 0, 1, 1, 14, "ridge")],
+                anim="tail")
+    leg = lambda n, x, z, ph: part(n, (x, 21, z), [box(-1.5, 0, -1.5, 3, 3, 3, "scale")], anim="leg", phase=ph, rot=(0, 0, 25 if x < 0 else -25))
+    return build("crocodile", [head, body, tail, leg("leg_fr", -4, -6, 0), leg("leg_fl", 4, -6, 1), leg("leg_br", -4, 6, 1), leg("leg_bl", 4, 6, 0)],
+                 {"scale": plates((58, 86, 40), 3, 2), "ridge": solid((40, 60, 28)), "belly": solid((168, 176, 96)), "tooth": solid((240, 236, 220))},
+                 legend={"E": (230, 200, 40, 255)}, scale=1.2, shadow=0.9, seed=95)
+
+
 def main():
     dragon_knight()
     void_sorcerer()
@@ -838,6 +917,8 @@ def main():
     roc()
     dwarf_smith()
     villagers()
+    for animal in (deer, brown_bear, seal, monkey, crocodile):
+        animal()
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
 

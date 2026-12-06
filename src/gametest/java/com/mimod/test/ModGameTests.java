@@ -2191,6 +2191,60 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    // ------------------------------------------------------------------ fase 5: fauna realista
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void wildAnimalsLiveInTheirHabitats(TestContext ctx) {
+        var biomes = ctx.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.BIOME);
+        java.util.function.BiPredicate<net.minecraft.registry.RegistryKey<net.minecraft.world.biome.Biome>, EntityType<?>> lives = (biome, type) ->
+                biomes.get(biome).getSpawnSettings().getSpawnEntries(net.minecraft.entity.SpawnGroup.CREATURE).getEntries().stream().anyMatch(e -> e.type == type);
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.FOREST, com.mimod.entity.Wildlife.DEER), "ciervo en el bosque");
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.TAIGA, com.mimod.entity.Wildlife.BROWN_BEAR), "oso en la taiga");
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.SNOWY_BEACH, com.mimod.entity.Wildlife.SEAL), "foca en la playa nevada");
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.JUNGLE, com.mimod.entity.Wildlife.MONKEY), "mono en la jungla");
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.SWAMP, com.mimod.entity.Wildlife.CROCODILE), "cocodrilo en el pantano");
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.DESERT, EntityType.CAMEL), "camello en el desierto");
+        ctx.assertTrue(com.mimod.entity.Wildlife.isPrey(com.mimod.entity.Wildlife.BROWN_BEAR, com.mimod.entity.Wildlife.DEER)
+                && !com.mimod.entity.Wildlife.isPrey(com.mimod.entity.Wildlife.DEER, com.mimod.entity.Wildlife.BROWN_BEAR), "Cadena depredador-presa");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 200)
+    public void hungryPredatorsHuntAndHerbivoresEat(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK);
+        var bear = (com.mimod.entity.Wildlife.WildAnimal) ctx.spawnEntity(com.mimod.entity.Wildlife.BROWN_BEAR, new BlockPos(1, 2, 1));
+        var deer = (com.mimod.entity.Wildlife.WildAnimal) ctx.spawnEntity(com.mimod.entity.Wildlife.DEER, new BlockPos(3, 2, 3));
+        var other = (com.mimod.entity.Wildlife.WildAnimal) ctx.spawnEntity(com.mimod.entity.Wildlife.DEER, new BlockPos(4, 2, 4));
+        deer.hunger = com.mimod.entity.Wildlife.HUNGRY;
+        deer.onEatingGrass();
+        ctx.assertTrue(deer.hunger == 0 && !deer.isHungry(), "El ciervo no comió");
+        ctx.assertTrue(com.mimod.entity.Wildlife.HerdGoal.herdCenter(deer) != null, "El ciervo no ve a su manada");
+        bear.hunger = com.mimod.entity.Wildlife.HUNGRY * 2;
+        ctx.runAtEveryTick(() -> {
+            if (bear.getTarget() == deer || bear.getTarget() == other) {
+                bear.discard();
+                deer.discard();
+                other.discard();
+                ctx.complete();
+            }
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 200)
+    public void deerFleeFromPlayers(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var deer = (com.mimod.entity.Wildlife.WildAnimal) ctx.spawnEntity(com.mimod.entity.Wildlife.DEER, new BlockPos(3, 2, 3));
+        double start = deer.squaredDistanceTo(player);
+        ctx.runAtEveryTick(() -> {
+            if (deer.squaredDistanceTo(player) > start + 9) {
+                deer.discard();
+                removePlayer(ctx, player);
+                ctx.complete();
+            }
+        });
+    }
+
     // ------------------------------------------------------------------ fase 4: subterráneo y cuevas
 
     @GameTest(templateName = EMPTY_STRUCTURE)

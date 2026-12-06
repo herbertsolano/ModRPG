@@ -847,5 +847,15 @@
   "structure.mimod.underground_ruins": "Ruinas subterráneas",
   "structure.mimod.buried_temple": "Templo enterrado",
   "structure.mimod.crypt": "Cripta",
-  "structure.mimod.lost_city": "Ciudad perdida"
+  "structure.mimod.lost_city": "Ciudad perdida",
+  "entity.mimod.deer": "Ciervo",
+  "item.mimod.deer_spawn_egg": "Huevo de Ciervo",
+  "entity.mimod.brown_bear": "Oso pardo",
+  "item.mimod.brown_bear_spawn_egg": "Huevo de Oso pardo",
+  "entity.mimod.seal": "Foca",
+  "item.mimod.seal_spawn_egg": "Huevo de Foca",
+  "entity.mimod.monkey": "Mono",
+  "item.mimod.monkey_spawn_egg": "Huevo de Mono",
+  "entity.mimod.crocodile": "Cocodrilo",
+  "item.mimod.crocodile_spawn_egg": "Huevo de Cocodrilo"
 }

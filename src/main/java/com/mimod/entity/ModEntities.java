@@ -242,6 +242,7 @@ public final class ModEntities {
         com.mimod.nether.NetherMobs.init();
         com.mimod.adventure.AdventureMobs.init();
         com.mimod.village.Townsfolk.init();
+        Wildlife.init();
         FabricDefaultAttributeRegistry.register(DRAGON_KNIGHT, DragonKnightEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_SORCERER, VoidSorcererEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_WYVERN, VoidWyvernEntity.createAttributes());
