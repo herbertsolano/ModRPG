@@ -86,7 +86,7 @@
         {
           "type": "minecraft:item",
           "name": "mimod:treasure_map",
-          "weight": 3
+          "weight": 6
         },
         {
           "type": "minecraft:item",
@@ -106,7 +106,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:cocoa_beans",
-          "weight": 10,
+          "weight": 20,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -121,7 +121,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:string",
-          "weight": 12,
+          "weight": 24,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -136,7 +136,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:spider_eye",
-          "weight": 8,
+          "weight": 16,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -147,6 +147,10 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 47
         }
       ]
     }

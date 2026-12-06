@@ -107,6 +107,10 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 57
         }
       ]
     }

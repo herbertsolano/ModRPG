@@ -1262,11 +1262,23 @@ def register(name, adaptation, spacing, separation, salt, spawns, biomes=VOID_BI
 
 
 # ------------------------------------------------------------------------------------------- botín de los cofres nuevos
+VALUABLE = ("diamond", "emerald", "netherite", "totem", "golden_apple", "elytra", "umbrite", "draconite", "resonite", "jade", "opal",
+            "garnet", "refining_crystal", "heart_of_the_sea", "_block", "cyclops", "_sword", "_chestplate", "_axe", "trident", "template",
+            "experience_bottle", "echo_shard", "nether_star", "backpack", "wind_totem", "dragon")
+
+
+def valuable(entry):
+    """Diamantes, gemas, tótems, manzanas de oro, bloques, equipo y todo lo encantado."""
+    return len(entry) > 4 and bool(entry[4]) or any(word in entry[0] for word in VALUABLE)
+
+
 def loot(name, rolls, entries):
-    """entries: (objeto, peso, mín, máx[, encantar])."""
+    """entries: (objeto, peso, mín, máx[, encantar]). Lo valioso sale la mitad de veces; lo común, igual que antes."""
     pool_entries = []
     for e in entries:
         item, weight, lo, hi = e[:4]
+        if not valuable(e):
+            weight *= 2
         functions = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}] if hi > 1 else []
         if len(e) > 4 and e[4] == "levels":
             functions.append({"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 30, "max": 39}})
@@ -1278,6 +1290,8 @@ def loot(name, rolls, entries):
         if functions:
             entry["functions"] = functions
         pool_entries.append(entry)
+    # tirada vacía con el peso de lo valioso: cada tirada da algo valioso la mitad de veces que antes
+    pool_entries.append({"type": "minecraft:empty", "weight": sum(e[1] for e in entries if valuable(e))})
     write_json(f"loot_table/chests/{name}.json", {"type": "minecraft:chest", "pools": [
         {"rolls": {"type": "minecraft:uniform", "min": rolls[0], "max": rolls[1]}, "entries": pool_entries}]})
 

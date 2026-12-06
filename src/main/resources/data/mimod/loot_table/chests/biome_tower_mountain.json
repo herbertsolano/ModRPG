@@ -86,7 +86,7 @@
         {
           "type": "minecraft:item",
           "name": "mimod:treasure_map",
-          "weight": 3
+          "weight": 6
         },
         {
           "type": "minecraft:item",
@@ -147,6 +147,10 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 67
         }
       ]
     }

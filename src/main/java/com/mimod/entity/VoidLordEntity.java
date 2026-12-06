@@ -23,7 +23,7 @@ public class VoidLordEntity extends VoidSorcererEntity {
 
     public static DefaultAttributeContainer.Builder createAttributes() {
         return VoidSorcererEntity.createAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 500.0)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 750.0)
                 .add(EntityAttributes.GENERIC_ARMOR, 10.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.8);
     }

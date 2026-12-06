@@ -874,6 +874,29 @@ public class ModGameTests implements FabricGameTest {
     // ------------------------------------------------------------------ niveles y talentos
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void balanceBossesAreTougherAndChestsStingier(TestContext ctx) {
+        for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        var titan = ctx.spawnMob(ModEntities.VOID_TITAN, new BlockPos(4, 2, 4));
+        ctx.assertTrue(titan.getMaxHealth() >= 900, "El Titán del Vacío debía tener 900 de vida y tiene " + titan.getMaxHealth());
+        titan.discard();
+        var loot = ctx.getWorld().getServer().getReloadableRegistries().getLootTable(
+                RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(DragonRealmMod.MOD_ID, "chests/dungeon")));
+        int diamonds = 0;
+        var random = net.minecraft.util.math.random.Random.create(7);
+        for (int i = 0; i < 200; i++) {
+            var params = new net.minecraft.loot.context.LootContextParameterSet.Builder(ctx.getWorld())
+                    .add(net.minecraft.loot.context.LootContextParameters.ORIGIN, net.minecraft.util.math.Vec3d.ZERO)
+                    .build(net.minecraft.loot.context.LootContextTypes.CHEST);
+            for (ItemStack stack : loot.generateLoot(params, random.nextLong())) {
+                if (stack.isOf(net.minecraft.item.Items.DIAMOND)) diamonds++;
+            }
+        }
+        // antes salían ~0,9 montones de diamantes por cofre; ahora ~0,45
+        ctx.assertTrue(diamonds > 0 && diamonds < 140, "Diamantes en 200 cofres de mazmorra: " + diamonds);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sharpnessAddsDamageToModSwords(TestContext ctx) {
         ItemStack sword = new ItemStack(ModItems.WARDEN_SWORD);
         var sharpness = ctx.getWorld().getRegistryManager().get(RegistryKeys.ENCHANTMENT).getEntry(net.minecraft.enchantment.Enchantments.SHARPNESS).orElseThrow();

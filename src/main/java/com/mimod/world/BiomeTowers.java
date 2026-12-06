@@ -164,7 +164,7 @@ public final class BiomeTowers {
             if (boss.helmet() != Items.AIR) mob.equipStack(EquipmentSlot.HEAD, new ItemStack(boss.helmet()));
             for (EquipmentSlot slot : EquipmentSlot.values()) mob.setEquipmentDropChance(slot, 0F);
             if (ModEntities.BOSSES.contains(mob.getType())) mob.addCommandTag("mimod_own_bar");
-            Champions.promote(mob, Champions.levelAt(world, pos), boss.health(), boss.damage(), boss.scale(), boss.title(), boss.loot());
+            Champions.promote(mob, Champions.levelAt(world, pos), boss.health() * 1.5, boss.damage(), boss.scale(), boss.title(), boss.loot());
         }
 
         @Override

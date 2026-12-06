@@ -41,7 +41,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:gold_ingot",
-          "weight": 14,
+          "weight": 28,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -86,12 +86,12 @@
         {
           "type": "minecraft:item",
           "name": "mimod:treasure_map",
-          "weight": 4
+          "weight": 8
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:ender_pearl",
-          "weight": 12,
+          "weight": 24,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -106,7 +106,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:shulker_shell",
-          "weight": 6,
+          "weight": 12,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -137,6 +137,10 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 43
         }
       ]
     }

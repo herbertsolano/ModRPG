@@ -11,7 +11,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:bread",
-          "weight": 20,
+          "weight": 40,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -26,7 +26,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:apple",
-          "weight": 15,
+          "weight": 30,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -41,7 +41,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:torch",
-          "weight": 15,
+          "weight": 30,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -56,7 +56,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:coal",
-          "weight": 15,
+          "weight": 30,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -71,7 +71,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:iron_ingot",
-          "weight": 10,
+          "weight": 20,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -86,7 +86,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:gold_ingot",
-          "weight": 6,
+          "weight": 12,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -101,7 +101,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:string",
-          "weight": 10,
+          "weight": 20,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -116,17 +116,17 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:map",
-          "weight": 4
+          "weight": 8
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:compass",
-          "weight": 3
+          "weight": 6
         },
         {
           "type": "minecraft:item",
           "name": "mimod:waystone",
-          "weight": 3
+          "weight": 6
         },
         {
           "type": "minecraft:item",
@@ -136,7 +136,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:leather",
-          "weight": 10,
+          "weight": 20,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -151,7 +151,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:cooked_beef",
-          "weight": 12,
+          "weight": 24,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -166,7 +166,11 @@
         {
           "type": "minecraft:item",
           "name": "mimod:treasure_map",
-          "weight": 3
+          "weight": 6
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 2
         }
       ]
     }

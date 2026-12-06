@@ -86,7 +86,7 @@
         {
           "type": "minecraft:item",
           "name": "mimod:treasure_map",
-          "weight": 3
+          "weight": 6
         },
         {
           "type": "minecraft:item",
@@ -106,7 +106,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:iron_ingot",
-          "weight": 14,
+          "weight": 28,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -131,7 +131,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:apple",
-          "weight": 10,
+          "weight": 20,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -142,6 +142,10 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 51
         }
       ]
     }

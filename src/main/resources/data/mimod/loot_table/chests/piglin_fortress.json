@@ -11,7 +11,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:gold_ingot",
-          "weight": 18,
+          "weight": 36,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -56,7 +56,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:golden_carrot",
-          "weight": 10,
+          "weight": 20,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -71,7 +71,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:crying_obsidian",
-          "weight": 8,
+          "weight": 16,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -96,7 +96,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:fire_charge",
-          "weight": 8,
+          "weight": 16,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -111,12 +111,16 @@
         {
           "type": "minecraft:item",
           "name": "mimod:treasure_map",
-          "weight": 4
+          "weight": 8
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:ancient_debris",
-          "weight": 2
+          "weight": 4
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 15
         }
       ]
     }

@@ -179,7 +179,7 @@ public final class NetherMobs {
         }
 
         public static DefaultAttributeContainer.Builder createAttributes() {
-            return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 450).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 16)
+            return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 675).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 16)
                     .add(EntityAttributes.GENERIC_ARMOR, 10).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3)
                     .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0).add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40);
         }

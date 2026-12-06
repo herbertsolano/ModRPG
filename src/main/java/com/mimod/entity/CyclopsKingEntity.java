@@ -23,7 +23,7 @@ public class CyclopsKingEntity extends CyclopsEntity {
 
     public static DefaultAttributeContainer.Builder createAttributes() {
         return CyclopsEntity.createAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 400.0)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 600.0)
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 16.0)
                 .add(EntityAttributes.GENERIC_ARMOR, 12.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0)

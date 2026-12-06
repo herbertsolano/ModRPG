@@ -132,6 +132,10 @@
               "function": "minecraft:enchant_randomly"
             }
           ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 59
         }
       ]
     }

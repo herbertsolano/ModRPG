@@ -23,7 +23,7 @@ public class ArchmageEntity extends VoidSorcererEntity {
 
     public static DefaultAttributeContainer.Builder createAttributes() {
         return VoidSorcererEntity.createAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 300.0)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 450.0)
                 .add(EntityAttributes.GENERIC_ARMOR, 6.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.8);
     }

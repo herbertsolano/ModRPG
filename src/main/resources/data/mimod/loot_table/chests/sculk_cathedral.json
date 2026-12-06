@@ -56,7 +56,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:sculk_catalyst",
-          "weight": 6
+          "weight": 12
         },
         {
           "type": "minecraft:item",
@@ -116,7 +116,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:disc_fragment_5",
-          "weight": 4,
+          "weight": 8,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -127,6 +127,10 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 60
         }
       ]
     }

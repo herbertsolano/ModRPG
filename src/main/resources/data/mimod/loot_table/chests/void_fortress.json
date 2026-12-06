@@ -11,7 +11,7 @@
         {
           "type": "minecraft:item",
           "name": "mimod:void_shard",
-          "weight": 20,
+          "weight": 40,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -41,7 +41,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:ender_pearl",
-          "weight": 12,
+          "weight": 24,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -137,6 +137,10 @@
           "type": "minecraft:item",
           "name": "mimod:wind_totem",
           "weight": 2
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 46
         }
       ]
     }

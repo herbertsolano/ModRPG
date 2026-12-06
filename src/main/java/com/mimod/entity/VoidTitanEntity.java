@@ -45,7 +45,7 @@ public class VoidTitanEntity extends RavagerEntity {
 
     public static DefaultAttributeContainer.Builder createAttributes() {
         return RavagerEntity.createRavagerAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 600.0)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 900.0)
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 20.0)
                 .add(EntityAttributes.GENERIC_ARMOR, 15.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0)

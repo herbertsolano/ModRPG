@@ -41,7 +41,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:gold_ingot",
-          "weight": 14,
+          "weight": 28,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -86,12 +86,12 @@
         {
           "type": "minecraft:item",
           "name": "mimod:treasure_map",
-          "weight": 4
+          "weight": 8
         },
         {
           "type": "minecraft:item",
           "name": "mimod:roc_feather",
-          "weight": 14,
+          "weight": 28,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -106,7 +106,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:phantom_membrane",
-          "weight": 10,
+          "weight": 20,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -127,6 +127,10 @@
           "type": "minecraft:item",
           "name": "mimod:wind_totem",
           "weight": 3
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 40
         }
       ]
     }

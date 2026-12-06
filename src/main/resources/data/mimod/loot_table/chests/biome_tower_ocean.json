@@ -86,7 +86,7 @@
         {
           "type": "minecraft:item",
           "name": "mimod:treasure_map",
-          "weight": 3
+          "weight": 6
         },
         {
           "type": "minecraft:item",
@@ -106,7 +106,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:prismarine_crystals",
-          "weight": 12,
+          "weight": 24,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -132,6 +132,10 @@
               "function": "minecraft:enchant_randomly"
             }
           ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 50
         }
       ]
     }

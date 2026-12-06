@@ -16,7 +16,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:prismarine_shard",
-          "weight": 14,
+          "weight": 28,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -31,7 +31,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:sponge",
-          "weight": 6,
+          "weight": 12,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -123,6 +123,10 @@
           "type": "minecraft:item",
           "name": "minecraft:totem_of_undying",
           "weight": 2
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 36
         }
       ]
     }

@@ -80,7 +80,7 @@ public final class AdventureMobs {
         }
 
         public static DefaultAttributeContainer.Builder createAttributes() {
-            return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 220).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 12)
+            return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 330).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 12)
                     .add(EntityAttributes.GENERIC_ARMOR, 14).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.24)
                     .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0).add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32);
         }

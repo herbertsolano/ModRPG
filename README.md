@@ -44,7 +44,7 @@ del vacío, flor del vacío, bloque y racimo de cristal dracónico (vetas brilla
 | Dragón del Vacío | 40 | Picados y bolas de aliento de dragón. Aparece alrededor de los jugadores en ambas dimensiones. |
 | Caballero Dracónico | 250 | Embestida, onda sísmica; al 50 %: furia y llama 2 dragones. |
 | Hechicero del Vacío | 200 | Colmillos y vex, bolas de fuego de dragón, teletransporte, levitación. Suelta **fragmentos del vacío** y, con un 15 %, uno de los tótems nuevos al azar. |
-| **Titán del Vacío** | 600 | Jefe gigante (único con barra de vida): pisotón sísmico, lluvia de meteoros; al 50 %: resistencia y llama 3 dragones. Vetas y ojos que brillan. |
+| **Titán del Vacío** | 900 | Jefe gigante (único con barra de vida): pisotón sísmico, lluvia de meteoros; al 50 %: resistencia y llama 3 dragones. Vetas y ojos que brillan. |
 | Vigía del Vacío | 30 | Armadura vacía con un ojo. Si te ve (16 bloques): fatiga minera 30 s y lentitud I 10 s. Aparece en los 3 biomas. |
 | Ballestero del Vacío | 32 | Ballesta (40 % encantada: carga rápida, multidisparo o perforación). Nunca suelta la ballesta. |
 | Acechador Cristalino | 26 | Ballesta (25 % encantada) con flechas de veneno. Nunca suelta la ballesta. |
@@ -67,6 +67,8 @@ geodas de amatista y menas. Biomas: **Cavernas de Sculk**, **Huecos del Eco** (s
 | Arquero del Eco | 24 | esqueleto con arco; flechas de Oscuridad + Lentitud | huesos, flechas, fragmento de eco |
 
 ### Estructuras
+En los cofres del mod lo común (comida, antorchas, lingotes…) sale el doble de veces, así que lo valioso (diamantes, tótems, gemas, equipo encantado) aparece la mitad de veces.
+
 | Estructura | Dónde | Contenido |
 |---|---|---|
 | Ruinas del Vacío | Tierras del Vacío | templo en ruinas, 1 cofre y generador de Vigías; dentro aparecen más Vigías y ballesteros |
@@ -220,12 +222,12 @@ Sueltan cristales de refinamiento, una gema encajable y un tótem nuevo, además
 
 | Jefe | Ofrenda (receta) | Dónde | Vida | Segunda fase | Botín extra |
 |---|---|---|---|---|---|
-| Rey Cíclope | Corona del cíclope (4 ojos de cíclope, 4 bloques de oro, bloque de diamante) | cualquier dimensión | 400 | llama a 2 cíclopes, Velocidad, pisotón el doble de seguido | ojos de cíclope, bloques de oro |
-| Reina Sculk | Corazón de sculk (4 fragmentos de eco, 4 catalizadores, resonita) | Abismo de Sculk | 450 | onda sónica cada 5 s (siempre: Oscuridad al golpear y ácaros cada 8 s) | fragmentos de eco, resonita, catalizador |
-| Archimago | altar del mago (en lo alto de la torre del mago) | torre del mago | 300 | llama a 2 vigías del vacío y gana Velocidad II | libros encantados raros |
-| **Rey Piglin** | trono (azotea del bastión del Rey Piglin) | Nether | 450 | llama a **2 brutos piglin**, gana Fuerza y lanza **3 bolas de fuego** cada 3 s | netherita, bloques de oro, plantilla de netherita |
-| **Gólem de cristal** | corazón de cristal (fondo de la geoda) | mundo normal, bajo tierra | 220 | Resistencia II y **estallido de cristal** cada 5 s (6 de daño y Lentitud a 6 bloques); siempre ralentiza al golpear | cristales luminosos, amatista, diamantes |
-| Señor del Vacío | Sello del vacío (4 fragmentos del vacío, 4 umbritas, ojo de Ender) | Tierras del Vacío | 500 | llama a 3 ballesteros y gana Resistencia II (hechizos del hechicero) | fragmentos del vacío, umbrita, estrella del Nether |
+| Rey Cíclope | Corona del cíclope (4 ojos de cíclope, 4 bloques de oro, bloque de diamante) | cualquier dimensión | 600 | llama a 2 cíclopes, Velocidad, pisotón el doble de seguido | ojos de cíclope, bloques de oro |
+| Reina Sculk | Corazón de sculk (4 fragmentos de eco, 4 catalizadores, resonita) | Abismo de Sculk | 675 | onda sónica cada 5 s (siempre: Oscuridad al golpear y ácaros cada 8 s) | fragmentos de eco, resonita, catalizador |
+| Archimago | altar del mago (en lo alto de la torre del mago) | torre del mago | 450 | llama a 2 vigías del vacío y gana Velocidad II | libros encantados raros |
+| **Rey Piglin** | trono (azotea del bastión del Rey Piglin) | Nether | 675 | llama a **2 brutos piglin**, gana Fuerza y lanza **3 bolas de fuego** cada 3 s | netherita, bloques de oro, plantilla de netherita |
+| **Gólem de cristal** | corazón de cristal (fondo de la geoda) | mundo normal, bajo tierra | 330 | Resistencia II y **estallido de cristal** cada 5 s (6 de daño y Lentitud a 6 bloques); siempre ralentiza al golpear | cristales luminosos, amatista, diamantes |
+| Señor del Vacío | Sello del vacío (4 fragmentos del vacío, 4 umbritas, ojo de Ender) | Tierras del Vacío | 750 | llama a 3 ballesteros y gana Resistencia II (hechizos del hechicero) | fragmentos del vacío, umbrita, estrella del Nether |
 
 ### Bosque de cristal (bioma del mundo normal)
 Aparece en lugar de la mitad de los bosques de abedules: hierba turquesa, hojas lilas, agua celeste, destellos en el aire
@@ -350,7 +352,7 @@ Toque de seda da la mena, que se puede fundir).
 Las tres tienen la defensa de la netherita (3/8/6/3). Cada pieza se fabrica (sin forma) con la pieza de diamante y gemas:
 casco 2, peto 4, grebas 3, botas 2.
 
-**Menas del mundo normal** (vetas pequeñas como el diamante, en piedra y pizarra profunda, de -64 a 64; pico de hierro):
+**Menas del mundo normal** (vetas pequeñas y algo más raras que el diamante, en piedra y pizarra profunda, de -64 a 64; pico de hierro):
 
 | Mena | Biomas | Herramientas (durab. / vel. / daño) | Bonus del set |
 |---|---|---|---|
@@ -380,7 +382,7 @@ Salen en la mesa de encantamientos, en libros de cofres y con aldeanos.
 
 | Encantamiento | Objeto | Efecto | Nivel máx. |
 |---|---|---|---|
-| Robo de vida | Armas | 10 %/nivel de curarte al golpear | 3 |
+| Robo de vida | Armas | 5 %/nivel de curarte al golpear | 3 |
 | Veneno | Espadas | Envenena 3 s (+2 s/nivel) | 3 |
 | Escarcha | Armas | Lentitud al golpear (incompatible con Veneno) | 3 |
 | Vitalidad | Pechera | +1 ❤ por nivel | 3 |

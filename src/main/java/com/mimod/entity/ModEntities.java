@@ -292,7 +292,7 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(CYCLOPS, CyclopsEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(CYCLOPS_KING, CyclopsKingEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(DRAGON_PET, DragonPetEntity.createAttributes());
-        FabricDefaultAttributeRegistry.register(SCULK_QUEEN, SculkMonsterEntity.createAttributes(450.0, 15.0, 0.27, 10.0, 1.0));
+        FabricDefaultAttributeRegistry.register(SCULK_QUEEN, SculkMonsterEntity.createAttributes(675.0, 15.0, 0.27, 10.0, 1.0));
         FabricDefaultAttributeRegistry.register(VOID_LORD, VoidLordEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ARCHMAGE, ArchmageEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_GUARDIAN, VoidGuardianEntity.createAttributes());
