@@ -43,6 +43,9 @@ public final class Quests {
         add(c, Type.KILL, "mimod:scorpion", 3, "minecraft:milk_bucket", 1, 70);
         add(c, Type.KILL, "mimod:bog_lurker", 3, "minecraft:lily_pad", 4, 70);
         add(c, Type.KILL, "mimod:frost_wraith", 3, "minecraft:blue_ice", 4, 80);
+        add(c, Type.VISIT, "minecraft:snowy_plains", 1, "minecraft:leather_boots", 1, 30);
+        add(c, Type.VISIT, "minecraft:desert", 1, "minecraft:water_bucket", 1, 30);
+        add(c, Type.KILL, "minecraft:stray", 5, "minecraft:leather_chestplate", 1, 60);
         add(c, Type.OBTAIN, "minecraft:leather", 16, "minecraft:saddle", 1, 40);
         add(c, Type.OBTAIN, "mimod:corn", 16, "mimod:tomato_seeds", 4, 40);
         add(c, Type.OBTAIN, "mimod:vegetable_soup", 1, "minecraft:golden_carrot", 4, 60);

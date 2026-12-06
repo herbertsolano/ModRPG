@@ -110,6 +110,7 @@ public final class WorldEvents {
     public static void init() {
         VillageSiege.init();
         Caravans.init();
+        Weather.init();
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             if (world.getRegistryKey() != World.OVERWORLD) return;
             long time = world.getTimeOfDay() % 24000, day = world.getTimeOfDay() / 24000;

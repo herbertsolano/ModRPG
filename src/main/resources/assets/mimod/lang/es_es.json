@@ -952,5 +952,7 @@
   "item.mimod.boar_stew": "Estofado de jabalí",
   "item.mimod.hunter_skewer": "Brocheta del cazador",
   "item.mimod.moose_roast": "Asado de alce",
-  "item.mimod.spicy_chili": "Chile picante con alce"
+  "item.mimod.spicy_chili": "Chile picante con alce",
+  "weather.mimod.snowstorm": "¡Ventisca! El frío te frena y te congela (el cuero te protege)",
+  "weather.mimod.drought": "Sequía: el calor da hambre y despierta a escorpiones y momias"
 }

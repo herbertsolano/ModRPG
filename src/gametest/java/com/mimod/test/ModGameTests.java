@@ -2450,6 +2450,31 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void snowstormsFreezeAndDroughtsBringScorpions(TestContext ctx) {
+        var world = ctx.getWorld();
+        var biomes = world.getRegistryManager().get(RegistryKeys.BIOME);
+        ctx.assertTrue(com.mimod.world.Weather.isCold(biomes.get(net.minecraft.world.biome.BiomeKeys.SNOWY_PLAINS)), "la nieve no es fría");
+        ctx.assertTrue(com.mimod.world.Weather.isArid(biomes.get(net.minecraft.world.biome.BiomeKeys.DESERT)), "el desierto no es árido");
+        ctx.assertFalse(com.mimod.world.Weather.isArid(biomes.get(net.minecraft.world.biome.BiomeKeys.PLAINS)), "la llanura es árida");
+        var player = survivalPlayer(ctx, 2);
+        com.mimod.world.Weather.affect(player, com.mimod.world.Weather.Kind.SNOWSTORM);
+        ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS) && player.getFrozenTicks() > 0, "la ventisca no congela");
+        com.mimod.world.Weather.affect(player, com.mimod.world.Weather.Kind.DROUGHT);
+        ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.HUNGER), "la sequía no da hambre");
+        BlockPos center = ctx.getAbsolutePos(new BlockPos(1, 2, 1));
+        var storm = com.mimod.world.Weather.spawnFor(world, center, com.mimod.world.Weather.Kind.SNOWSTORM);
+        ctx.assertTrue(storm.size() == 1 && (storm.get(0).getType() == com.mimod.entity.OverworldMonsters.FROST_WRAITH
+                || storm.get(0).getType() == EntityType.STRAY), "la ventisca no trae espectros");
+        var dry = com.mimod.world.Weather.spawnFor(world, center, com.mimod.world.Weather.Kind.DROUGHT);
+        ctx.assertTrue(dry.size() == 1 && (dry.get(0).getType() == com.mimod.entity.OverworldMonsters.SCORPION
+                || dry.get(0).getType() == EntityType.HUSK), "la sequía no trae escorpiones");
+        storm.forEach(m -> m.discard());
+        dry.forEach(m -> m.discard());
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void ostrichAndMooseAreRiddenAndCapybaraBecomesAPet(TestContext ctx) {
         for (int x = 0; x < 6; x++) for (int z = 0; z < 6; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK);
         var player = survivalPlayer(ctx, 2);

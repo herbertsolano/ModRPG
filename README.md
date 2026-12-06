@@ -511,6 +511,15 @@ Los tres jefes usan el **altar de campeón** de las torres: una oleada de esbirr
 y el altar se vuelve un cofre con botín escalado. Además, **dentro de las cuevas normales** aparecen detalles: columnas rotas,
 restos de aventureros con calavera, muros caídos, campamentos abandonados (farol, barril y cofre) y altares de velas.
 
+### Clima: ventiscas y sequías
+
+| Clima | Cuándo y dónde | Efecto | Criaturas que trae |
+|---|---|---|---|
+| **Ventisca** | cuando llueve en un bioma frío (nieva) | Lentitud I y congelación (cualquier pieza de **cuero** te protege) | espectros helados y vagabundos |
+| **Sequía** | uno de cada 3 días sin lluvia, en desiertos y badlands | Hambre I (salvo dentro del agua) | escorpiones y momias |
+
+Solo bajo el cielo abierto del mundo normal; un aviso aparece al entrar. Como mucho 3 criaturas del clima cerca de ti.
+
 ### Fauna realista
 | Animal | Dónde | Come / caza | Comportamiento |
 |---|---|---|---|
