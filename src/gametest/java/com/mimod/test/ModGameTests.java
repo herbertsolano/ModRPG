@@ -1392,7 +1392,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 26, "La etiqueta mimod:explorable no tiene las 26 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 30, "La etiqueta mimod:explorable no tiene las 30 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -2191,6 +2191,64 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    // ------------------------------------------------------------------ fase 4: subterráneo y cuevas
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void undergroundLairsExistWithLoot(TestContext ctx) {
+        for (var lair : com.mimod.world.Underground.Lair.values()) {
+            if (lair == com.mimod.world.Underground.Lair.NONE) continue;
+            ctx.assertTrue(lair.boss() != null && !lair.minions().isEmpty(), "Guarida sin jefe: " + lair);
+            ctx.assertTrue(ctx.getWorld().getServer().getReloadableRegistries().getLootTable(lair.loot()) != net.minecraft.loot.LootTable.EMPTY,
+                    "Falta el botín de " + lair);
+        }
+        for (String name : List.of("underground_ruins", "buried_temple", "crypt", "lost_city")) {
+            ctx.assertTrue(ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", name)).isPresent(), "Falta la plantilla " + name);
+            ctx.assertTrue(ctx.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE)
+                    .containsId(Identifier.of("mimod", name)), "Falta la estructura " + name);
+        }
+        ctx.assertTrue(ctx.getWorld().getServer().getReloadableRegistries().getLootTable(com.mimod.world.Underground.CAVE_LOOT)
+                != net.minecraft.loot.LootTable.EMPTY, "Falta el botín de las ruinas de cueva");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
+    public void cryptAltarSummonsItsLord(TestContext ctx) {
+        BlockPos rel = new BlockPos(2, 1, 2);
+        ctx.setBlockState(rel, com.mimod.world.BiomeTowers.ALTAR.getDefaultState()
+                .with(com.mimod.world.BiomeTowers.AltarBlock.LAIR, com.mimod.world.Underground.Lair.CRYPT));
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        boolean[] sawLord = {false};
+        ctx.runAtEveryTick(() -> {
+            if (ctx.getBlockEntity(rel) instanceof com.mimod.world.Dungeons.CoreEntity core) {
+                var alive = core.alive(ctx.getWorld());
+                if (alive.stream().anyMatch(m -> com.mimod.rpg.Champions.isChampion(m) && m.getType() == EntityType.WITHER_SKELETON)) sawLord[0] = true;
+                alive.forEach(LivingEntity::kill);
+                return;
+            }
+            ctx.assertTrue(sawLord[0], "La cripta no invocó a su señor");
+            ctx.assertTrue(ctx.getBlockEntity(rel) instanceof net.minecraft.block.entity.ChestBlockEntity chest && chest.getLootTable() != null
+                    && chest.getLootTable().getValue().getPath().equals("chests/crypt"), "El altar no dejó el cofre de la cripta");
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void caveRuinsDecorateTheFloor(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        ctx.assertTrue(ctx.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.PLACED_FEATURE)
+                .containsId(Identifier.of("mimod", "cave_ruin")), "Falta la decoración de cuevas");
+        BlockPos floor = ctx.getAbsolutePos(new BlockPos(2, 2, 2));
+        int placed = 0;
+        for (long seed = 0; seed < 5; seed++) {
+            com.mimod.world.Underground.CaveRuinFeature.decorate(ctx.getWorld(), floor, net.minecraft.util.math.random.Random.create(seed));
+            for (BlockPos p : BlockPos.iterate(floor.add(-1, 0, -1), floor.add(1, 3, 1))) if (!ctx.getWorld().getBlockState(p).isAir()) placed++;
+            for (BlockPos p : BlockPos.iterate(floor.add(-4, 0, -4), floor.add(4, 4, 4))) ctx.getWorld().setBlockState(p, Blocks.AIR.getDefaultState());
+        }
+        ctx.assertTrue(placed >= 5, "Las ruinas de cueva no colocaron nada: " + placed);
+        ctx.complete();
+    }
+
     // ------------------------------------------------------------------ fase 2: aldea medieval, herrero y jornaleros
 
     @GameTest(templateName = EMPTY_STRUCTURE)
@@ -2377,7 +2435,7 @@ public class ModGameTests implements FabricGameTest {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 24, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 28, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

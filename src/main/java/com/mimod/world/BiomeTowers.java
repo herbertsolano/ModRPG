@@ -6,6 +6,9 @@ import com.mimod.rpg.Champions;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.BlockState;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
 import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.MapColor;
 import net.minecraft.entity.EntityType;
@@ -37,7 +40,20 @@ import net.minecraft.world.biome.BiomeKeys;
 public final class BiomeTowers {
     private BiomeTowers() {}
 
-    public enum BiomeBoss {
+    /** Lo que define a un jefe de altar: quién es, sus esbirros, sus estadísticas, nombre y botín. */
+    public interface BossSpec {
+        EntityType<? extends MobEntity> boss();
+        List<EntityType<? extends MobEntity>> minions();
+        double health();
+        double damage();
+        double scale();
+        Item weapon();
+        Item helmet();
+        Text title();
+        RegistryKey<LootTable> loot();
+    }
+
+    public enum BiomeBoss implements BossSpec {
         OCEAN(b -> b.isIn(BiomeTags.IS_OCEAN), EntityType.ELDER_GUARDIAN, List.of(EntityType.GUARDIAN, EntityType.DROWNED, EntityType.DROWNED),
                 160, 8, 1.3, Items.AIR, Items.AIR),
         JUNGLE(b -> b.isIn(BiomeTags.IS_JUNGLE), EntityType.SPIDER, List.of(EntityType.CAVE_SPIDER, EntityType.CAVE_SPIDER, EntityType.SPIDER),
@@ -77,11 +93,21 @@ public final class BiomeTowers {
             return name().toLowerCase();
         }
 
+        @Override public EntityType<? extends MobEntity> boss() { return boss; }
+        @Override public List<EntityType<? extends MobEntity>> minions() { return minions; }
+        @Override public double health() { return health; }
+        @Override public double damage() { return damage; }
+        @Override public double scale() { return scale; }
+        @Override public Item weapon() { return weapon; }
+        @Override public Item helmet() { return helmet; }
+
+        @Override
         public Text title() {
             return Text.translatable("champion.mimod." + key());
         }
 
         /** Botín del cofre en que se convierte el altar (y del jefe al morir). */
+        @Override
         public RegistryKey<LootTable> loot() {
             return RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(DragonRealmMod.MOD_ID, "chests/biome_tower_" + key()));
         }
@@ -96,10 +122,24 @@ public final class BiomeTowers {
         return BiomeBoss.of(world.getBiome(pos));
     }
 
-    /** Altar del jefe: una oleada de esbirros del bioma y luego el campeón. */
+    /** Altar del jefe: una oleada de esbirros y luego el campeón; del bioma, o fijo si tiene guarida ({@link #LAIR}). */
     public static class AltarBlock extends Dungeons.CoreBlock {
+        public static final EnumProperty<Underground.Lair> LAIR = EnumProperty.of("lair", Underground.Lair.class);
+
         public AltarBlock(Settings settings) {
             super(settings, List.of(List.of()), List.of(EntityType.VINDICATOR), false, null);
+            setDefaultState(getDefaultState().with(LAIR, Underground.Lair.NONE));
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<net.minecraft.block.Block, BlockState> builder) {
+            builder.add(LAIR);
+        }
+
+        public static BossSpec spec(ServerWorld world, BlockPos pos) {
+            BlockState state = world.getBlockState(pos);
+            if (state.contains(LAIR) && state.get(LAIR) != Underground.Lair.NONE) return state.get(LAIR);
+            return at(world, pos);
         }
 
         @Override
@@ -109,27 +149,27 @@ public final class BiomeTowers {
 
         @Override
         protected List<EntityType<? extends MobEntity>> wave(ServerWorld world, BlockPos pos, int number) {
-            return at(world, pos).minions;
+            return spec(world, pos).minions();
         }
 
         @Override
         protected EntityType<? extends MobEntity> boss(ServerWorld world, BlockPos pos) {
-            return at(world, pos).boss;
+            return spec(world, pos).boss();
         }
 
         @Override
         protected void prepareBoss(ServerWorld world, BlockPos pos, MobEntity mob) {
-            BiomeBoss boss = at(world, pos);
-            if (boss.weapon != Items.AIR) mob.equipStack(EquipmentSlot.MAINHAND, new ItemStack(boss.weapon));
-            if (boss.helmet != Items.AIR) mob.equipStack(EquipmentSlot.HEAD, new ItemStack(boss.helmet));
+            BossSpec boss = spec(world, pos);
+            if (boss.weapon() != Items.AIR) mob.equipStack(EquipmentSlot.MAINHAND, new ItemStack(boss.weapon()));
+            if (boss.helmet() != Items.AIR) mob.equipStack(EquipmentSlot.HEAD, new ItemStack(boss.helmet()));
             for (EquipmentSlot slot : EquipmentSlot.values()) mob.setEquipmentDropChance(slot, 0F);
             if (ModEntities.BOSSES.contains(mob.getType())) mob.addCommandTag("mimod_own_bar");
-            Champions.promote(mob, Champions.levelAt(world, pos), boss.health, boss.damage, boss.scale, boss.title(), boss.loot());
+            Champions.promote(mob, Champions.levelAt(world, pos), boss.health(), boss.damage(), boss.scale(), boss.title(), boss.loot());
         }
 
         @Override
         protected RegistryKey<LootTable> loot(ServerWorld world, BlockPos pos) {
-            return at(world, pos).loot();
+            return spec(world, pos).loot();
         }
     }
 
@@ -141,5 +181,6 @@ public final class BiomeTowers {
 
     public static void init() {
         Champions.init();
+        Underground.init();
     }
 }

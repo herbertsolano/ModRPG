@@ -132,6 +132,10 @@ public final class Quests {
         add(c, Type.EXPLORE, "mimod:biome_tower_mountain", 1, "minecraft:emerald", 8, 150);
         add(c, Type.EXPLORE, "mimod:biome_tower_ocean", 1, "minecraft:heart_of_the_sea", 1, 200);
         add(c, Type.EXPLORE, "mimod:medieval_village", 1, "minecraft:emerald", 10, 100);
+        add(c, Type.EXPLORE, "mimod:underground_ruins", 1, "minecraft:lantern", 4, 80);
+        add(c, Type.EXPLORE, "mimod:crypt", 1, "minecraft:bone_block", 4, 100);
+        add(c, Type.EXPLORE, "mimod:buried_temple", 1, "minecraft:gold_ingot", 10, 120);
+        add(c, Type.EXPLORE, "mimod:lost_city", 1, "minecraft:diamond", 2, 200);
         
         c = Chapter.INVENTIONS;
         add(c, Type.OBTAIN, "mimod:experience_flask", 1, "minecraft:experience_bottle", 8, 40);

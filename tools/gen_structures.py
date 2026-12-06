@@ -1079,6 +1079,146 @@ def medieval_village():
 
 
 # ------------------------------------------------------------------------------------------- worldgen
+# ------------------------------------------------------------------------------------------- subterráneo (fase 4)
+def collapse(t, rng, chance, keep=lambda p: False):
+    """Derrumba bloques al azar (los vuelve aire) para que la ruina se vea vieja."""
+    for pos in list(t.blocks):
+        if t.blocks[pos][0] != AIR and not keep(pos) and rng.random() < chance:
+            t.set(pos, AIR)
+
+
+def underground_ruins():
+    """Ruinas enterradas: sala de ladrillo agrietado con columnas, telarañas, dos cofres y un generador."""
+    S, H = 19, 8
+    rng = random.Random(401)
+    t = Template((S, H, S))
+    bricks = ("minecraft:stone_bricks", "minecraft:cracked_stone_bricks", "minecraft:mossy_stone_bricks")
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), rng.choice(bricks))
+            for y in range(1, H):
+                edge = x in (0, S - 1) or z in (0, S - 1) or y == H - 1
+                t.set((x, y, z), rng.choice(bricks) if edge else AIR)
+    for x in (4, S - 5):
+        for z in (4, S - 5):
+            t.fill((x, 1, z), (x, H - 2, z), "minecraft:chiseled_stone_bricks")
+    collapse(t, rng, 0.18, keep=lambda p: p[1] == 0)
+    for _ in range(14):
+        p = (rng.randrange(1, S - 1), rng.randrange(1, H - 1), rng.randrange(1, S - 1))
+        if t.blocks.get(p, (AIR,))[0] == AIR:
+            t.set(p, "minecraft:cobweb")
+    c = S // 2
+    put(t, (c, 1, c), spawner("minecraft:zombie"))
+    put(t, (2, 1, 2), chest("mimod:chests/underground_ruins", "south"))
+    put(t, (S - 3, 1, S - 3), chest("mimod:chests/underground_ruins", "north"))
+    put(t, (c, H - 2, 3), lantern(hanging=True))
+    t.save("underground_ruins")
+
+
+def buried_temple():
+    """Templo enterrado de arenisca: pasillo de entrada, sala con columnas, cámara del sumo sacerdote y su altar."""
+    S, H = 21, 11
+    t = Template((S, H, S))
+    for x in range(S):
+        for z in range(S):
+            for y in range(H):
+                edge = x in (0, S - 1) or z in (0, S - 1) or y in (0, H - 1)
+                t.set((x, y, z), ("minecraft:chiseled_sandstone" if (x + z) % 6 == 0 else "minecraft:cut_sandstone") if edge else AIR)
+    for x in range(1, S - 1):
+        for z in range(1, S - 1):
+            t.set((x, 0, z), "minecraft:smooth_sandstone" if (x + z) % 2 else "minecraft:orange_terracotta")
+    for x in range(3, S - 3, 4):
+        for z in (3, S - 4):
+            t.fill((x, 1, z), (x, H - 2, z), "minecraft:chiseled_sandstone")
+            put(t, (x, 3, z + (1 if z < 10 else -1)), ("minecraft:wall_torch", {"facing": "south" if z < 10 else "north"}, None))
+    c = S // 2
+    # cámara interior con el altar
+    box_walls(t, (c - 4, 1, c - 4), (c + 4, 6, c + 4), "minecraft:sandstone")
+    for y in (1, 2, 3):
+        t.set((c, y, c - 4), AIR)
+    t.fill((c - 1, 0, c - 1), (c + 1, 0, c + 1), "minecraft:gold_block")
+    t.set((c, 1, c), "mimod:boss_altar", {"lair": "temple"})
+    for x, z in ((c - 3, c + 3), (c + 3, c + 3)):
+        put(t, (x, 1, z), chest("mimod:chests/buried_temple", "north"))
+    for x, z in ((2, 2), (S - 3, 2), (2, S - 3), (S - 3, S - 3)):
+        put(t, (x, 1, z), chest("mimod:chests/buried_temple", "north"))
+    put(t, (c, 5, c), lantern(hanging=True))
+    t.save("buried_temple")
+
+
+def crypt():
+    """Cripta: pasillo largo con nichos y sarcófagos, velas, generadores de esqueletos y el altar del Señor de la Cripta."""
+    W, H, L = 13, 7, 29
+    rng = random.Random(402)
+    t = Template((W, H, L))
+    stone = ("minecraft:polished_blackstone_bricks", "minecraft:cracked_polished_blackstone_bricks", "minecraft:deepslate_bricks")
+    for x in range(W):
+        for z in range(L):
+            for y in range(H):
+                edge = x in (0, W - 1) or z in (0, L - 1) or y in (0, H - 1)
+                t.set((x, y, z), rng.choice(stone) if edge else AIR)
+    c = W // 2
+    for z in range(3, L - 8, 4):
+        for x in (1, W - 2):  # sarcófagos en los lados
+            t.set((x, 1, z), "minecraft:polished_deepslate")
+            t.set((x, 2, z), "minecraft:deepslate_tile_slab", {"type": "bottom", "waterlogged": "false"})
+            put(t, (x + (1 if x == 1 else -1), 1, z), ("minecraft:candle", {"candles": "3", "lit": "true", "waterlogged": "false"}, None))
+        put(t, (c, H - 2, z), ("minecraft:soul_lantern", {"hanging": "true", "waterlogged": "false"}, None))
+    put(t, (c - 2, 1, 9), spawner("minecraft:skeleton"))
+    put(t, (c + 2, 1, 17), spawner("minecraft:zombie"))
+    # sala del jefe al fondo
+    t.fill((c - 1, 0, L - 5), (c + 1, 0, L - 3), "minecraft:soul_soil")
+    t.set((c, 1, L - 4), "mimod:boss_altar", {"lair": "crypt"})
+    for x in (2, W - 3):
+        put(t, (x, 1, L - 2), chest("mimod:chests/crypt", "north"))
+        t.set((x, 1, L - 5), "minecraft:soul_campfire", {"facing": "north", "lit": "true", "signal_fire": "false", "waterlogged": "false"})
+    for y in (1, 2, 3):
+        t.set((c, y, 0), AIR)
+    collapse(t, rng, 0.04, keep=lambda p: p[1] == 0 or t.blocks[p][0] not in stone)
+    t.save("crypt")
+
+
+def lost_city():
+    """Ciudad perdida: caverna enorme con calles, edificios en ruinas, sculk, faroles de alma y el altar en la plaza."""
+    S, H = 37, 16
+    rng = random.Random(403)
+    t = Template((S, H, S))
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), "minecraft:deepslate_tiles" if (x % 6 == 0 or z % 6 == 0) else "minecraft:polished_deepslate")
+            for y in range(1, H):
+                t.set((x, y, z), "minecraft:deepslate" if x in (0, S - 1) or z in (0, S - 1) or y == H - 1 else AIR)
+    c = S // 2
+    buildings = [(3, 3), (3, 24), (24, 3), (24, 24), (3, 14), (24, 14), (14, 3), (14, 26)]
+    for i, (bx, bz) in enumerate(buildings):
+        h = rng.randint(5, 9)
+        box_walls(t, (bx, 1, bz), (bx + 8, h, bz + 7), "minecraft:deepslate_bricks")
+        t.fill((bx, h + 1, bz), (bx + 8, h + 1, bz + 7), "minecraft:deepslate_tile_slab", {"type": "bottom", "waterlogged": "false"})
+        for y in (1, 2):
+            t.set((bx + 4, y, bz + (7 if bz < c else 0)), AIR)
+        put(t, (bx + 2, 1, bz + 2), chest("mimod:chests/lost_city", "east"))
+        if i % 3 == 0:
+            put(t, (bx + 6, 1, bz + 5), spawner("mimod:lost_miner"))
+        put(t, (bx + 4, 3, bz + 3), ("minecraft:soul_lantern", {"hanging": "false", "waterlogged": "false"}, None))
+    collapse(t, rng, 0.12, keep=lambda p: p[1] == 0 or p[0] in (0, S - 1) or p[2] in (0, S - 1) or p[1] == H - 1
+             or t.blocks[p][0] != "minecraft:deepslate_bricks")
+    for _ in range(60):
+        x, z = rng.randrange(1, S - 1), rng.randrange(1, S - 1)
+        t.set((x, 0, z), "minecraft:sculk")
+    for _ in range(10):
+        x, z = rng.randrange(1, S - 1), rng.randrange(1, S - 1)
+        if t.blocks.get((x, 1, z), (AIR,))[0] == AIR:
+            t.set((x, 1, z), "minecraft:sculk_vein", {"down": "true", "up": "false", "north": "false", "south": "false", "east": "false",
+                                                      "west": "false", "waterlogged": "false"})
+    # plaza central con el altar
+    t.fill((c - 2, 0, c - 2), (c + 2, 0, c + 2), "minecraft:reinforced_deepslate")
+    t.set((c, 1, c), "mimod:boss_altar", {"lair": "city"})
+    for x, z in ((c - 3, c - 3), (c + 3, c - 3), (c - 3, c + 3), (c + 3, c + 3)):
+        t.fill((x, 1, z), (x, 4, z), "minecraft:chiseled_deepslate")
+        put(t, (x, 5, z), ("minecraft:soul_lantern", {"hanging": "false", "waterlogged": "false"}, None))
+    t.save("lost_city")
+
+
 def write_json(rel, obj):
     path = os.path.join(DATA, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -1228,6 +1368,20 @@ def write_loot():
     }
     for key, extra in extras.items():
         loot(f"biome_tower_{key}", (3, 6), tower_base + extra)
+    # subterráneo
+    deep = [("minecraft:iron_ingot", 14, 2, 6), ("minecraft:gold_ingot", 10, 2, 5), ("minecraft:emerald", 10, 1, 4),
+            ("minecraft:diamond", 4, 1, 2), ("minecraft:experience_bottle", 8, 2, 5), ("minecraft:book", 6, 1, 1, True)]
+    loot("cave_ruin", (2, 4), [("minecraft:torch", 15, 3, 8), ("minecraft:bread", 12, 1, 3), ("minecraft:coal", 14, 2, 6),
+                               ("minecraft:iron_nugget", 12, 3, 9), ("minecraft:raw_iron", 8, 1, 3), ("minecraft:bone", 10, 1, 4),
+                               ("minecraft:name_tag", 2, 1, 1), ("mimod:treasure_map", 2, 1, 1)])
+    loot("underground_ruins", (3, 6), deep + [("minecraft:iron_pickaxe", 4, 1, 1, True), ("minecraft:rail", 8, 4, 12)])
+    loot("buried_temple", (4, 7), deep + [("minecraft:gold_block", 4, 1, 2), ("minecraft:golden_apple", 5, 1, 2),
+                                           ("minecraft:totem_of_undying", 2, 1, 1), ("minecraft:enchanted_golden_apple", 1, 1, 1)])
+    loot("crypt", (4, 7), deep + [("minecraft:bone", 14, 3, 8), ("minecraft:wither_skeleton_skull", 1, 1, 1),
+                                   ("minecraft:iron_sword", 4, 1, 1, True), ("mimod:totem_core", 3, 1, 1)])
+    loot("lost_city", (5, 8), deep + [("minecraft:echo_shard", 8, 1, 3), ("minecraft:diamond", 8, 1, 3),
+                                       ("minecraft:music_disc_5", 1, 1, 1),
+                                       ("mimod:refining_crystal", 5, 1, 2), ("minecraft:diamond_pickaxe", 3, 1, 1, True)])
     # cofres enterrados de los mapas del tesoro, según la dimensión
     gems = [("minecraft:diamond", 10, 1, 4), ("minecraft:emerald", 14, 2, 8), ("minecraft:gold_ingot", 14, 3, 9),
             ("mimod:refining_crystal", 6, 1, 2), ("minecraft:golden_apple", 6, 1, 2), ("mimod:treasure_map", 4, 1, 1)]
@@ -1304,5 +1458,15 @@ if __name__ == "__main__":
                  heightmap="OCEAN_FLOOR_WG" if key == "ocean" else "WORLD_SURFACE_WG")
     medieval_village()
     register("medieval_village", "beard_box", 44, 16, 95067181, [], OVERWORLD_BIOMES + ["#minecraft:is_savanna"])
+    # subterráneo
+    underground_ruins()
+    buried_temple()
+    crypt()
+    lost_city()
+    register("underground_ruins", "beard_box", 24, 8, 95067190, [], ["#minecraft:is_overworld"], height=-12, step="underground_structures")
+    register("buried_temple", "beard_box", 36, 14, 95067191, [], ["minecraft:desert", "#minecraft:is_badlands", "#minecraft:is_jungle"],
+             height=30, step="underground_structures")
+    register("crypt", "beard_box", 32, 12, 95067192, [], ["#minecraft:is_overworld"], height=-4, step="underground_structures")
+    register("lost_city", "beard_box", 48, 20, 95067193, [], ["#minecraft:is_overworld"], height=-50, step="underground_structures")
     write_loot()
     print("Estructuras generadas en", os.path.normpath(DATA))

@@ -489,6 +489,18 @@ mano va como siempre):
 
 Con **reputación de amigo** o más, hablar y saludar dan +1 extra; cada subida grande (+4 o más) da +1 de reputación y casarse +20.
 
+### Subterráneo: criptas, templos enterrados y ciudades perdidas
+| Estructura | Dónde | Qué hay |
+|---|---|---|
+| **Ruinas subterráneas** | mundo normal, a y = −12 | sala de ladrillo derrumbada, telarañas, generador de zombis y 2 cofres |
+| **Cripta** | mundo normal, a y = −4 | pasillo de sarcófagos y velas, generadores; al fondo el **Señor de la Cripta** (esqueleto wither campeón) |
+| **Templo enterrado** | bajo el desierto, las mesetas y la jungla (y = 30) | salas de arenisca con 6 cofres; en la cámara de oro el **Sumo Sacerdote** (evocador campeón) |
+| **Ciudad perdida** | muy hondo (y = −50) | calles de pizarra, 8 edificios en ruinas con cofres, sculk; en la plaza el **Coloso** (bruto de sculk campeón) |
+
+Los tres jefes usan el **altar de campeón** de las torres: una oleada de esbirros, luego el jefe con nivel (jugador + dificultad)
+y el altar se vuelve un cofre con botín escalado. Además, **dentro de las cuevas normales** aparecen detalles: columnas rotas,
+restos de aventureros con calavera, muros caídos, campamentos abandonados (farol, barril y cofre) y altares de velas.
+
 ### Nether: 3 monstruos nuevos
 | Monstruo | Dónde | Vida | Golpe |
 |---|---|---|---|

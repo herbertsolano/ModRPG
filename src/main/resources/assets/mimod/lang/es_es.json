@@ -840,5 +840,12 @@
   "villager.mimod.child.wait": "Hace poco que tuvimos un bebé. Esperemos %s días.",
   "villager.mimod.child.yes": "¡Mira! Se llamará %s.",
   "advancements.mimod.married.title": "Felices para siempre",
-  "advancements.mimod.married.description": "Cásate con un aldeano"
+  "advancements.mimod.married.description": "Cásate con un aldeano",
+  "champion.mimod.crypt": "Señor de la Cripta",
+  "champion.mimod.temple": "Sumo Sacerdote Enterrado",
+  "champion.mimod.city": "Coloso de la Ciudad Perdida",
+  "structure.mimod.underground_ruins": "Ruinas subterráneas",
+  "structure.mimod.buried_temple": "Templo enterrado",
+  "structure.mimod.crypt": "Cripta",
+  "structure.mimod.lost_city": "Ciudad perdida"
 }

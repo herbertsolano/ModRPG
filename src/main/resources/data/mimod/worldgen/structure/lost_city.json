@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#mimod:has_structure/lost_city",
+  "step": "underground_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "start_pool": "mimod:lost_city/start",
+  "size": 1,
+  "start_height": {
+    "absolute": -50
+  },
+  "max_distance_from_center": 80,
+  "use_expansion_hack": false
+}
