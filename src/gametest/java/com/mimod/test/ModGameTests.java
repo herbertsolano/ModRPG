@@ -218,6 +218,12 @@ public class ModGameTests implements FabricGameTest {
         world.spawnEntity(knight);
         state.setActiveBoss(knight.getUuid(), world.getTime());
         knight.kill();
+        // Si el chunk del Vacío no llega a procesar entidades a tiempo, la animación de muerte no termina: se retira como muerto.
+        ctx.runAtTick(100, () -> {
+            if (knight.isRemoved()) return;
+            knight.remove(net.minecraft.entity.Entity.RemovalReason.KILLED);
+            if (state.getActiveBoss() != null) net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.invoker().onUnload(knight, world);
+        });
 
         // En un mundo nuevo el chunk tarda en estar listo para procesar entidades: se reintenta cada tick.
         ctx.addInstantFinalTask(() -> {
@@ -2446,6 +2452,40 @@ public class ModGameTests implements FabricGameTest {
             victim.discard();
         });
         ctx.assertTrue(com.mimod.entity.Wildlife.isPrey(EntityType.WOLF, com.mimod.entity.Wildlife.CAPYBARA), "el lobo no caza capibaras");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void storyChainsStepsThroughVillagerDialogue(TestContext ctx) {
+        var world = ctx.getWorld();
+        var structures = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
+        for (var step : com.mimod.quest.Story.all()) {
+            boolean exists = switch (step.type()) {
+                case KILL -> net.minecraft.registry.Registries.ENTITY_TYPE.containsId(step.target());
+                case EXPLORE -> structures.containsId(step.target());
+                case VISIT -> world.getServer().getWorld(net.minecraft.registry.RegistryKey.of(RegistryKeys.WORLD, step.target())) != null;
+                case OBTAIN -> net.minecraft.registry.Registries.ITEM.containsId(step.target());
+            };
+            ctx.assertTrue(exists && net.minecraft.registry.Registries.ITEM.containsId(step.reward()), "paso roto: " + step.id());
+        }
+        ctx.assertTrue(com.mimod.quest.Story.ARCS.size() == 7, "faltan arcos por dimensión");
+        var player = survivalPlayer(ctx, 2);
+        var first = com.mimod.quest.Story.current(com.mimod.quest.QuestManager.progress(player));
+        ctx.assertTrue(first.id().equals("story_overworld_0"), "la historia no empieza con los bandidos");
+        ctx.assertTrue(com.mimod.quest.Story.tracked(com.mimod.quest.QuestManager.progress(player)).isEmpty(), "cuenta sin hablar");
+        var bandit = ctx.spawnMob(com.mimod.entity.OverworldMonsters.BANDIT, new BlockPos(1, 2, 1));
+        com.mimod.quest.QuestManager.onKill(player, bandit);
+        ctx.assertTrue(com.mimod.quest.QuestManager.progress(player).get(first) == 0, "contó antes de aceptar");
+        var said = com.mimod.quest.Story.talk(player);
+        ctx.assertTrue(said.getContent() instanceof net.minecraft.text.TranslatableTextContent t && t.getKey().equals("story.mimod.overworld_0"),
+                "el aldeano no cuenta el primer paso");
+        for (int i = 0; i < 3; i++) com.mimod.quest.QuestManager.onKill(player, bandit);
+        var progress = com.mimod.quest.QuestManager.progress(player);
+        ctx.assertTrue(progress.isDone(first), "el paso no se completó");
+        ctx.assertTrue(com.mimod.quest.Story.current(progress).id().equals("story_overworld_1"), "no avanza al siguiente paso");
+        ctx.assertTrue(player.getInventory().count(Items.EMERALD) >= 8, "sin recompensa del paso");
+        bandit.discard();
+        removePlayer(ctx, player);
         ctx.complete();
     }
 

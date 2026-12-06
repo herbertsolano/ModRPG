@@ -70,7 +70,7 @@ public final class QuestManager {
     /** Muerte de cualquier entidad a manos del jugador (la Ender Dragon se acredita desde DragonRealmMod). */
     public static void onKill(ServerPlayerEntity player, Entity killed) {
         Identifier id = Registries.ENTITY_TYPE.getId(killed.getType());
-        for (Quest quest : Quests.active(Quests.day(player.getWorld()))) {
+        for (Quest quest : tracked(player)) {
             if (quest.type() == Quest.Type.KILL && quest.target().equals(id)) advance(player, quest, progress(player).get(quest) + 1);
         }
     }
@@ -78,7 +78,7 @@ public final class QuestManager {
     public static void checkPlayer(ServerPlayerEntity player) {
         Identifier dimension = player.getWorld().getRegistryKey().getValue();
         pruneOldDailies(player);
-        for (Quest quest : Quests.active(Quests.day(player.getWorld()))) {
+        for (Quest quest : tracked(player)) {
             if (progress(player).isDone(quest)) continue;
             switch (quest.type()) {
                 case OBTAIN -> {
@@ -92,6 +92,13 @@ public final class QuestManager {
                 case KILL -> {}
             }
         }
+    }
+
+    /** Fijas, diarias de hoy y el paso aceptado de la historia. */
+    private static java.util.List<Quest> tracked(ServerPlayerEntity player) {
+        var list = new java.util.ArrayList<>(Quests.active(Quests.day(player.getWorld())));
+        list.addAll(Story.tracked(progress(player)));
+        return list;
     }
 
     /** Borra el progreso de las diarias de otros días. */
@@ -127,6 +134,7 @@ public final class QuestManager {
                 .formatted(Formatting.GOLD), false);
         player.sendMessage(Text.translatable("quest.mimod.reward", quest.rewardStack().toHoverableText(), quest.xp())
                 .formatted(Formatting.GRAY), false);
+        if (quest.id().startsWith("story_")) player.sendMessage(Text.translatable("story.mimod.return").formatted(Formatting.AQUA), false);
         player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8F, 1.0F);
     }
 

@@ -63,7 +63,7 @@ public final class VillagerLife {
         }
     }
 
-    public enum Action { TALK, GREET, JOKE, GIFT, TRADE, HIRE, FLIRT, PROPOSE, CHILD }
+    public enum Action { TALK, GREET, JOKE, GIFT, TRADE, HIRE, FLIRT, PROPOSE, CHILD, STORY }
 
     public enum Tier {
         ENEMY(-100), STRANGER(-19), ACQUAINTANCE(10), FRIEND(40), CLOSE(70), SOULMATE(90);
@@ -213,7 +213,7 @@ public final class VillagerLife {
         Personality p = life.personality();
         boolean liked = Reputation.standing(player).ordinal() >= Reputation.Standing.FRIEND.ordinal();
         var random = villager.getRandom();
-        if (relation < Tier.STRANGER.min && action != Action.GIFT && action != Action.TALK) return line("refuse");
+        if (relation < Tier.STRANGER.min && action != Action.GIFT && action != Action.TALK && action != Action.STORY) return line("refuse");
         switch (action) {
             case TALK -> {
                 if (used(villager, player, "talk", day, 1)) return line("talk.again");
@@ -287,6 +287,9 @@ public final class VillagerLife {
                 change(villager, player, 10);
                 villager.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1F, 1F);
                 return line("propose.yes", player.getName());
+            }
+            case STORY -> {
+                return com.mimod.quest.Story.talk(player);
             }
             case CHILD -> {
                 if (!life.marriedTo(player) || relation < CHILD_MIN) return line("child.no", CHILD_MIN);

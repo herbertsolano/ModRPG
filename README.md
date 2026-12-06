@@ -757,6 +757,21 @@ progreso total, capítulos con su avance a la izquierda y, a la derecha, cada mi
 (pasa el ratón sobre ella para ver el objeto y la experiencia). Al completar una misión aparece un aviso emergente como el
 de los logros. En el chat siguen disponibles `/misiones` y `/misiones <capítulo>`.
 
+### Historia principal (diálogos con aldeanos)
+En el menú de cualquier aldeano adulto, el botón **Historia** cuenta el siguiente paso de una aventura encadenada que
+recorre los reinos: al hablar aceptas el paso (solo cuenta desde entonces); al cumplirlo, vuelve con un aldeano para
+seguir. Cada arco se abre al terminar el anterior y cada paso da su recompensa.
+
+| Arco | Pasos |
+|---|---|
+| Mundo normal | derrotar 3 bandidos → explorar un campamento bandido → derrotar al jefe bandido |
+| Nether | viajar al Nether → explorar la fortaleza piglin → derrotar al Rey Piglin |
+| Fin | viajar al Fin → derrotar a la dragona del Fin |
+| Tierras del Vacío | viajar → explorar la fortaleza del vacío → derrotar al Señor del Vacío |
+| Reino del Dragón | viajar → explorar la ciudadela dragón → derrotar al caballero dragón |
+| Abismo de Sculk | viajar → explorar la catedral de sculk → derrotar a la Reina Sculk |
+| Islas del Cielo | viajar → explorar el templo del viento → derrotar a la Reina de Escarcha (estrella del Nether) |
+
 ### Modelos de las criaturas
 Todas las criaturas del mod tienen modelo propio (no de vanilla): cuernos, capas, hombreras, alas articuladas, colas,
 tentáculos, orbes que giran, etc., con animaciones por pieza. Se definen en `tools/gen_rigs.py`, que genera

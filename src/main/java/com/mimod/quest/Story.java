@@ -1,0 +1,103 @@
+package com.mimod.quest;
+
+import com.mimod.quest.Quest.Chapter;
+import com.mimod.quest.Quest.Type;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+
+/**
+ * Historia principal: un arco por dimensión, con pasos encadenados. Cada paso lo cuenta un aldeano (botón «Historia»):
+ * al hablar se acepta y empieza a contar; al cumplirlo se vuelve con cualquier aldeano para el siguiente. Un arco se
+ * abre cuando termina el anterior.
+ */
+public final class Story {
+    private Story() {}
+
+    public record Arc(String key, List<Quest> steps) {}
+
+    public static final List<Arc> ARCS = new ArrayList<>();
+
+    static {
+        arc("overworld",
+                step(Type.KILL, "mimod:bandit", 3, "minecraft:emerald", 8, 80),
+                step(Type.EXPLORE, "mimod:bandit_camp", 1, "minecraft:iron_ingot", 12, 100),
+                step(Type.KILL, "mimod:bandit_chief", 1, "minecraft:diamond", 3, 200));
+        arc("nether",
+                step(Type.VISIT, "minecraft:the_nether", 1, "minecraft:fire_charge", 8, 80),
+                step(Type.EXPLORE, "mimod:piglin_fortress", 1, "minecraft:gold_block", 2, 150),
+                step(Type.KILL, "mimod:piglin_king", 1, "minecraft:netherite_scrap", 4, 400));
+        arc("end",
+                step(Type.VISIT, "minecraft:the_end", 1, "minecraft:ender_pearl", 8, 100),
+                step(Type.KILL, "minecraft:ender_dragon", 1, "mimod:refining_crystal", 3, 500));
+        arc("void_lands",
+                step(Type.VISIT, "mimod:void_lands", 1, "mimod:void_shard", 6, 120),
+                step(Type.EXPLORE, "mimod:void_fortress", 1, "mimod:refining_crystal", 2, 250),
+                step(Type.KILL, "mimod:void_lord", 1, "minecraft:enchanted_golden_apple", 1, 500));
+        arc("dragon_realm",
+                step(Type.VISIT, "mimod:dragon_realm", 1, "minecraft:golden_apple", 3, 120),
+                step(Type.EXPLORE, "mimod:dragon_citadel", 1, "mimod:refining_crystal", 2, 250),
+                step(Type.KILL, "mimod:dragon_knight", 1, "minecraft:enchanted_golden_apple", 1, 500));
+        arc("sculk_abyss",
+                step(Type.VISIT, "mimod:sculk_abyss", 1, "minecraft:echo_shard", 4, 150),
+                step(Type.EXPLORE, "mimod:sculk_cathedral", 1, "mimod:refining_crystal", 3, 300),
+                step(Type.KILL, "mimod:sculk_queen", 1, "minecraft:enchanted_golden_apple", 2, 600));
+        arc("sky_realm",
+                step(Type.VISIT, "mimod:sky_realm", 1, "mimod:roc_feather", 2, 150),
+                step(Type.EXPLORE, "mimod:wind_temple", 1, "mimod:refining_crystal", 2, 250),
+                step(Type.KILL, "mimod:frost_queen", 1, "minecraft:nether_star", 1, 800));
+    }
+
+    private static Quest step(Type type, String target, int count, String reward, int rewardCount, int xp) {
+        return new Quest("", Chapter.EXPLORATION, type, Identifier.of(target), count, Identifier.of(reward), rewardCount, xp);
+    }
+
+    private static void arc(String key, Quest... steps) {
+        List<Quest> list = new ArrayList<>();
+        for (int i = 0; i < steps.length; i++) {
+            Quest s = steps[i];
+            list.add(new Quest("story_" + key + "_" + i, s.chapter(), s.type(), s.target(), s.count(), s.reward(), s.rewardCount(), s.xp()));
+        }
+        ARCS.add(new Arc(key, List.copyOf(list)));
+    }
+
+    public static List<Quest> all() {
+        return ARCS.stream().flatMap(a -> a.steps().stream()).toList();
+    }
+
+    private static Quest accepted(Quest step) {
+        return new Quest("accepted_" + step.id(), step.chapter(), step.type(), step.target(), 1, step.reward(), 0, 0);
+    }
+
+    /** Siguiente paso sin terminar (o null si la historia acabó). */
+    public static Quest current(QuestProgress progress) {
+        return all().stream().filter(q -> !progress.isDone(q)).findFirst().orElse(null);
+    }
+
+    public static boolean isAccepted(QuestProgress progress, Quest step) {
+        return progress.isDone(accepted(step));
+    }
+
+    /** Pasos que cuentan progreso: el actual, si ya se aceptó hablando con un aldeano. */
+    public static List<Quest> tracked(QuestProgress progress) {
+        Quest q = current(progress);
+        return q != null && isAccepted(progress, q) ? List.of(q) : List.of();
+    }
+
+    /** Lo que dice el aldeano: el relato del paso (y lo acepta) o cuánto falta. */
+    public static Text talk(ServerPlayerEntity player) {
+        QuestProgress p = QuestManager.progress(player);
+        Quest q = current(p);
+        if (q == null) return Text.translatable("story.mimod.end");
+        String key = "story.mimod." + q.id().substring("story_".length());
+        if (!isAccepted(p, q)) {
+            player.setAttached(QuestManager.PROGRESS, p.with(accepted(q), 1));
+            player.sendMessage(Text.translatable("story.mimod.objective", q.description()).formatted(Formatting.GOLD), false);
+            return Text.translatable(key);
+        }
+        return Text.translatable("story.mimod.waiting", q.description(), p.get(q), q.count());
+    }
+}

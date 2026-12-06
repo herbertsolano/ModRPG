@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 
 /** Menú del aldeano: quién es, cómo te quiere, lo último que dijo y los botones de interacción. */
 public class VillagerMenuScreen extends Screen {
-    private static final int W = 260, H = 196;
+    private static final int W = 260, H = 220;
     private final MenuPayload data;
     private int left, top;
 
@@ -47,6 +47,7 @@ public class VillagerMenuScreen extends Screen {
         button(6, Action.FLIRT, (f & MenuPayload.CAN_FLIRT) != 0);
         button(7, Action.PROPOSE, (f & MenuPayload.CAN_PROPOSE) != 0);
         button(8, Action.CHILD, (f & MenuPayload.CAN_CHILD) != 0);
+        button(9, Action.STORY, adult);
     }
 
     @Override
