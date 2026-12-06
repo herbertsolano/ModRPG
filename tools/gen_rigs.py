@@ -86,7 +86,64 @@ def plates(base, tw=4, th=3, vein=None, chance=0.0):
 
 
 def glow(color):
-    return lambda rng: (lambda f, x, y, fw, fh: color)
+    make = lambda rng: (lambda f, x, y, fw, fh: color)
+    make.glow = True
+    return make
+
+
+LIGHT = {"top": 1.12, "bottom": 0.7, "front": 1.0, "back": 0.9, "left": 0.92, "right": 0.92}
+
+
+def lit(fn):
+    """Luz de arriba: tapa clara, base oscura, costados más oscuros y degradado vertical (con sombra al pie de cada cara)."""
+    def g(f, x, y, fw, fh):
+        c = fn(f, x, y, fw, fh)
+        if c is None or (len(c) == 4 and c[3] == 0):
+            return c
+        k = LIGHT[f]
+        if f not in ("top", "bottom"):
+            k *= 1.06 - 0.2 * y / max(1, fh - 1)
+            if y == fh - 1 and fh > 2:
+                k *= 0.85
+        return shade(c, k)
+    return g
+
+
+def belly(base, under, dark=0.8):
+    """Pelaje con vientre claro: la base y la mitad baja de los costados más claras."""
+    def make(rng):
+        top = fur(base, dark)(rng)
+        def fn(f, x, y, fw, fh):
+            if f == "bottom" or (f in ("left", "right") and y > fh * 0.6):
+                return jitter(rng, under, 10)
+            return top(f, x, y, fw, fh)
+        return fn
+    return make
+
+
+def scales(base, line):
+    """Escamas en filas desplazadas (patas de ave, reptiles)."""
+    def make(rng):
+        def fn(f, x, y, fw, fh):
+            if y % 2 == 1 and (x + y // 2) % 2 == 0:
+                return jitter(rng, line, 6)
+            return jitter(rng, base, 8)
+        return fn
+    return make
+
+
+def cloth(base, fold=0.82, every=3):
+    """Tela con pliegues verticales y costuras en los bordes."""
+    def make(rng):
+        def fn(f, x, y, fw, fh):
+            c = jitter(rng, base, 6)
+            if f in ("front", "back", "left", "right") and x % every == every - 1:
+                c = shade(c, fold)
+            if y == 0:
+                c = shade(c, 0.75)
+            return c
+        return fn
+    return make
 
 
 def fur(base, dark=0.8):
@@ -154,7 +211,7 @@ def paint_face(img, b, legend):
 # ------------------------------------------------------------------------------------------- salida
 
 def build(name, parts, mats, glow_colors=(), legend=None, scale=1.0, shadow=0.5,
-          held_items=False, follow_pitch=False, slime_size=False, seed=1, variants=None):
+          held_items=False, follow_pitch=False, slime_size=False, seed=1, variants=None, lighting=False):
     """variants: {sufijo: (materiales, leyenda)} -> texturas extra entity/<nombre>_<sufijo>.png con las mismas UV."""
     boxes = [b for p in walk(parts) for b in p["boxes"]]
     W, H = pack(boxes)
@@ -164,7 +221,10 @@ def build(name, parts, mats, glow_colors=(), legend=None, scale=1.0, shadow=0.5,
         image = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         for b in boxes:
             w, h, d = b["s"]
-            paint_box(image, b["uv"][0], b["uv"][1], w, h, d, materials[b["mat"]](rng))
+            fn = materials[b["mat"]](rng)
+            if lighting and not getattr(materials[b["mat"]], "glow", False):
+                fn = lit(fn)
+            paint_box(image, b["uv"][0], b["uv"][1], w, h, d, fn)
             if b["face"]:
                 paint_face(image, b, faces or {})
         return image
@@ -937,17 +997,18 @@ def crocodile():
 
 def boar():
     """Jabalí: lomo con cerdas, hocico de cerdo y colmillos."""
-    face = ["......", "E....E", "......"]
+    face = ["......", "WE..EW", "......"]
     tusk = box(-3, 1, -9, 1, 2, 1, "tusk")
     ear = box(-3.5, -4, -1, 2, 2, 1, "fur")
-    head = part("head", (0, 14, -7), [box(-3, -3, -5, 6, 6, 5, "fur", face=face), box(-2, 0, -8, 4, 3, 3, "snout"), tusk, mirror_box(tusk),
+    head = part("head", (0, 14, -7), [box(-3, -3, -5, 6, 6, 5, "fur", face=face), box(-2, 0, -8, 4, 3, 3, "snout", face=["....", ".NN.", "...."]), tusk, mirror_box(tusk),
                                       ear, mirror_box(ear)], anim="head")
     body = part("body", (0, 15, 0), [box(-4, -4, -7, 8, 7, 14, "fur"), box(-1, -5, -7, 2, 1, 11, "bristle")])
     tail = part("tail", (0, 13, 7), [box(-0.5, 0, 0, 1, 3, 1, "bristle")], anim="tail")
     return build("boar", [head, body, tail, quad_leg("leg_fr", -2.5, 18, -5, 0, 3, 6, "leg"), quad_leg("leg_fl", 2.5, 18, -5, 1, 3, 6, "leg"),
                           quad_leg("leg_br", -2.5, 18, 5, 1, 3, 6, "leg"), quad_leg("leg_bl", 2.5, 18, 5, 0, 3, 6, "leg")],
-                 {"fur": fur((90, 62, 42)), "bristle": fur((50, 34, 24)), "snout": solid((170, 120, 100)), "tusk": solid((236, 230, 214)),
-                  "leg": fur((60, 42, 28))}, legend={"E": (14, 10, 8, 255)}, shadow=0.6, seed=96)
+                 {"fur": belly((90, 62, 42), (122, 92, 66)), "bristle": fur((50, 34, 24), 0.6), "snout": solid((170, 120, 100)),
+                  "tusk": solid((236, 230, 214), 4), "leg": fur((60, 42, 28))},
+                 legend={"E": (14, 10, 8, 255), "W": (220, 200, 180, 255), "N": (70, 40, 34, 255)}, shadow=0.6, seed=96, lighting=True)
 
 
 def ostrich():
@@ -960,8 +1021,9 @@ def ostrich():
     tail = part("tail", (0, 8, 5), [box(-3, -2, 0, 6, 4, 3, "white")], anim="tail", rot=(-30, 0, 0))
     return build("ostrich", [neck, body, wing, mirror(wing), tail, quad_leg("leg_r", -2, 13, 0, 0, 2, 11, "leg"),
                              quad_leg("leg_l", 2, 13, 0, 1, 2, 11, "leg")],
-                 {"feather": fur((34, 30, 28)), "white": solid((240, 234, 226), 6), "skin": solid((206, 156, 140)), "beak": solid((222, 190, 120)),
-                  "leg": solid((200, 150, 130))}, legend={"E": (14, 10, 8, 255)}, scale=1.1, shadow=0.6, seed=97)
+                 {"feather": fur((34, 30, 28), 0.6), "white": cloth((240, 234, 226), 0.88, 2), "skin": solid((206, 156, 140)),
+                  "beak": solid((222, 190, 120)), "leg": scales((200, 150, 130), (160, 112, 96))},
+                 legend={"E": (14, 10, 8, 255)}, scale=1.1, shadow=0.6, seed=97, lighting=True)
 
 
 def moose():
@@ -969,28 +1031,29 @@ def moose():
     face = ["......", "E....E", "......"]
     antler = part("antler_r", (-2, -4, -1), [box(-1, -1, -0.5, 2, 1, 1, "antler"), box(-6, -3, -1, 5, 2, 3, "antler"),
                                              box(-7, -6, -1, 1, 3, 1, "antler"), box(-5, -5, 0, 1, 2, 1, "antler"), box(-3, -5, 0, 1, 2, 1, "antler")])
-    head = part("head", (0, -4, -1), [box(-2.5, -4, -4, 5, 5, 5, "fur", face=face), box(-2, -3, -9, 4, 4, 5, "muzzle"),
+    head = part("head", (0, -4, -1), [box(-2.5, -4, -4, 5, 5, 5, "fur", face=face), box(-2, -3, -9, 4, 4, 5, "muzzle", face=["....", "N..N", "....", "...."]),
                                       box(-1, 1, -4, 2, 3, 1, "dark")], [antler, mirror(antler)], anim="head")
     neck = part("neck", (0, 6, -8), [box(-2, -4, -2, 4, 6, 4, "fur")], [head], rot=(30, 0, 0))
     body = part("body", (0, 8, 0), [box(-5, -4, -9, 10, 9, 18, "fur"), box(-4, -6, -8, 8, 2, 7, "dark")])
     tail = part("tail", (0, 5, 9), [box(-1, 0, 0, 2, 2, 1, "dark")], anim="tail")
     return build("moose", [neck, body, tail, quad_leg("leg_fr", -3, 13, -6, 0, 3, 11, "leg"), quad_leg("leg_fl", 3, 13, -6, 1, 3, 11, "leg"),
                            quad_leg("leg_br", -3, 13, 6, 1, 3, 11, "leg"), quad_leg("leg_bl", 3, 13, 6, 0, 3, 11, "leg")],
-                 {"fur": fur((74, 50, 32)), "dark": fur((46, 30, 20)), "muzzle": solid((90, 64, 44)), "antler": solid((206, 186, 146), 6),
-                  "leg": fur((150, 130, 100))}, legend={"E": (10, 8, 6, 255)}, scale=1.3, shadow=1.0, seed=98)
+                 {"fur": belly((74, 50, 32), (98, 70, 46)), "dark": fur((46, 30, 20), 0.7), "muzzle": solid((90, 64, 44)),
+                  "antler": plates((206, 186, 146), 3, 2), "leg": fur((150, 130, 100))},
+                 legend={"E": (10, 8, 6, 255), "N": (30, 20, 14, 255)}, scale=1.3, shadow=1.0, seed=98, lighting=True)
 
 
 def capybara():
     """Capibara: barril peludo, cabeza cuadrada y patas cortas."""
     face = ["......", "E....E", "......"]
     ear = box(-3, -5, 0, 1, 1, 1, "fur")
-    head = part("head", (0, 15, -6), [box(-3, -4, -6, 6, 6, 6, "fur", face=face), box(-2.5, -2, -8, 5, 4, 2, "nose"), ear, mirror_box(ear)],
+    head = part("head", (0, 15, -6), [box(-3, -4, -6, 6, 6, 6, "fur", face=face), box(-2.5, -2, -8, 5, 4, 2, "nose", face=[".....", "N...N", ".....", "....."]), ear, mirror_box(ear)],
                 anim="head")
     body = part("body", (0, 17, 1), [box(-4.5, -4, -7, 9, 8, 14, "fur")])
     return build("capybara", [head, body, quad_leg("leg_fr", -2.5, 20, -4, 0, 3, 4, "dark"), quad_leg("leg_fl", 2.5, 20, -4, 1, 3, 4, "dark"),
                               quad_leg("leg_br", -2.5, 20, 5, 1, 3, 4, "dark"), quad_leg("leg_bl", 2.5, 20, 5, 0, 3, 4, "dark")],
-                 {"fur": fur((154, 106, 64)), "nose": solid((70, 46, 30)), "dark": fur((110, 74, 44))},
-                 legend={"E": (14, 10, 8, 255)}, shadow=0.6, seed=99)
+                 {"fur": belly((154, 106, 64), (176, 132, 90)), "nose": solid((96, 64, 40)), "dark": fur((110, 74, 44))},
+                 legend={"E": (14, 10, 8, 255), "N": (40, 26, 18, 255)}, shadow=0.6, seed=99, lighting=True)
 
 
 # ------------------------------------------------------------------------------------------- enemigos del mundo normal
@@ -1006,10 +1069,11 @@ def bandit(name="bandit", chief=False):
     body = part("body", (0, 0, 0), [box(-4, 0, -2, 8, 12, 4, "shirt"), box(-4, 9, -2, 8, 2, 4, "belt", grow=0.1),
                                      box(-2, 1, -2.5, 1, 8, 1, "belt"), box(1, 1, -2.5, 1, 8, 1, "belt")] + extra, [cape])
     return build(name, [head, body] + arms(5, 2, 12, "shirt") + legs(12, 12, mat="pants"),
-                 {"skin": solid((170, 120, 90)), "hood": solid((60, 40, 30), 8), "shirt": solid((80, 30, 30) if chief else (110, 80, 50)),
-                  "pants": solid((60, 50, 40)), "belt": solid((40, 28, 18)), "cloak": fur((60, 50, 44) if chief else (80, 30, 30)),
-                  "hat": solid((40, 28, 20), 8), "gold": solid((212, 160, 32), 10)},
-                 legend={"E": (20, 20, 20, 255), "M": (150, 30, 30, 255)}, held_items=True, scale=1.15 if chief else 1.0, seed=101 + chief)
+                 {"skin": solid((170, 120, 90)), "hood": cloth((60, 40, 30)), "shirt": cloth((80, 30, 30) if chief else (110, 80, 50)),
+                  "pants": cloth((60, 50, 40), 0.85, 4), "belt": solid((40, 28, 18)), "cloak": fur((60, 50, 44)) if chief else cloth((80, 30, 30)),
+                  "hat": solid((40, 28, 20), 8), "gold": plates((212, 160, 32), 3, 2)},
+                 legend={"E": (20, 20, 20, 255), "M": (150, 30, 30, 255)}, held_items=True, scale=1.15 if chief else 1.0, seed=101 + chief,
+                 lighting=True)
 
 
 def scorpion():
@@ -1030,7 +1094,7 @@ def scorpion():
         legs_.append(mirror(legs_[-1]))
     return build("scorpion", [head, body, claw, mirror(claw), tail] + legs_,
                  {"shell": plates((150, 100, 40), 3, 2), "plate": solid((120, 80, 30)), "leg": solid((110, 74, 30)), "sting": solid((40, 20, 10))},
-                 legend={"E": (20, 10, 10, 255)}, scale=1.1, shadow=0.8, seed=102)
+                 legend={"E": (20, 10, 10, 255)}, scale=1.1, shadow=0.8, seed=102, lighting=True)
 
 
 def bog_lurker():
@@ -1042,7 +1106,7 @@ def bog_lurker():
     return build("bog_lurker", [head, body] + arms(6, 2, 15, "skin") + legs(12, 12, mat="moss"),
                  {"skin": spotted((70, 90, 50, 255), (40, 60, 30, 255), 0.2), "moss": fur((60, 80, 40)), "pad": solid((60, 130, 40)),
                   "weed": solid((40, 70, 30))},
-                 [(200, 255, 80, 255)], {"E": (200, 255, 80, 255), "M": (20, 30, 10, 255)}, shadow=0.6, seed=103)
+                 [(200, 255, 80, 255)], {"E": (200, 255, 80, 255), "M": (20, 30, 10, 255)}, shadow=0.6, seed=103, lighting=True)
 
 
 def frost_wraith():
@@ -1058,7 +1122,7 @@ def frost_wraith():
     return build("frost_wraith", [head, body, shards] + arms(5, 2, 12, "robe"),
                  {"ice": solid((200, 225, 240)), "hood": solid((60, 90, 140), 8), "robe": gradient((130, 170, 215), (40, 60, 110)),
                   "crystal": glow((150, 230, 255, 255))},
-                 [(150, 230, 255, 255), (120, 240, 255, 255)], {"E": (120, 240, 255, 255)}, shadow=0.5, seed=104)
+                 [(150, 230, 255, 255), (120, 240, 255, 255)], {"E": (120, 240, 255, 255)}, shadow=0.5, seed=104, lighting=True)
 
 
 # ------------------------------------------------------------------------------------------- jefes del cielo
@@ -1073,7 +1137,7 @@ def cherry_guardian():
                                      box(-3, 3, -3.5, 2, 2, 1, "blossom"), box(1, 6, -3.5, 2, 2, 1, "blossom")])
     return build("cherry_guardian", [head, body] + arms(6.5, 2, 13, "bark", w=5) + legs(12, 12, w=5, mat="bark", x=2.5),
                  {"wood": plates((190, 120, 110), 4, 3), "bark": fur((92, 52, 48)), "blossom": spotted((246, 182, 204, 255), (255, 230, 240, 255), 0.25)},
-                 [(255, 120, 200, 255)], {"E": (255, 120, 200, 255)}, scale=1.4, shadow=1.0, seed=111)
+                 [(255, 120, 200, 255)], {"E": (255, 120, 200, 255)}, scale=1.4, shadow=1.0, seed=111, lighting=True)
 
 
 def frost_queen():
@@ -1088,9 +1152,10 @@ def frost_queen():
     shards = part("shards", (0, 4, 0), [box(-10, 0, -1, 2, 4, 2, "crystal"), box(8, 3, -1, 2, 4, 2, "crystal"), box(-1, 6, 8, 2, 4, 2, "crystal")],
                   anim="spin")
     return build("frost_queen", [head, body, shards] + arms(5, 2, 12, "dress", w=3),
-                 {"skin": solid((200, 225, 245)), "hair": gradient((240, 250, 255), (150, 190, 230)), "dress": solid((70, 120, 200), 8),
+                 {"skin": solid((200, 225, 245)), "hair": gradient((240, 250, 255), (150, 190, 230)), "dress": cloth((70, 120, 200)),
                   "skirt": gradient((110, 160, 225), (30, 60, 130)), "cape": gradient((40, 70, 150), (20, 30, 80)), "crystal": glow((170, 235, 255, 255))},
-                 [(170, 235, 255, 255), (120, 240, 255, 255)], {"E": (120, 240, 255, 255), "M": (60, 90, 150, 255)}, scale=1.3, shadow=0.7, seed=112)
+                 [(170, 235, 255, 255), (120, 240, 255, 255)], {"E": (120, 240, 255, 255), "M": (60, 90, 150, 255)}, scale=1.3, shadow=0.7, seed=112,
+                 lighting=True)
 
 
 def main():

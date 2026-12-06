@@ -776,6 +776,8 @@ seguir. Cada arco se abre al terminar el anterior y cada paso da su recompensa.
 Todas las criaturas del mod tienen modelo propio (no de vanilla): cuernos, capas, hombreras, alas articuladas, colas,
 tentáculos, orbes que giran, etc., con animaciones por pieza. Se definen en `tools/gen_rigs.py`, que genera
 `assets/mimod/rigs/*.json` (los lee `RigModel` en el cliente) y las texturas con las mismas UV.
+Las criaturas más nuevas (jabalí, avestruz, alce, capibara, bandidos, escorpión, acechador, espectro helado y jefes del
+cielo) usan `lighting=True`: luz desde arriba, costados en sombra, vientre claro, tela con pliegues y escamas.
 
 Texturas y modelos: `python3 tools/gen_textures.py` los regenera (requiere Pillow).
 
