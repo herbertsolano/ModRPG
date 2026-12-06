@@ -88,6 +88,12 @@ public class DragonRealmClient implements ClientModInitializer {
         });
     }
 
+    /** Gente de la aldea: 4 tonos de piel (la textura base y 3 variantes), fijos para cada aldeano. */
+    private static <T extends MobEntity> java.util.function.Function<T, Identifier> townsfolkSkin(String name) {
+        Identifier[] skins = {texture(name), texture(name + "_skin1"), texture(name + "_skin2"), texture(name + "_skin3")};
+        return entity -> skins[Math.floorMod(entity.getUuid().hashCode(), skins.length)];
+    }
+
     private static Identifier texture(String name) {
         return Identifier.of(DragonRealmMod.MOD_ID, "textures/entity/" + name + ".png");
     }
@@ -128,8 +134,8 @@ public class DragonRealmClient implements ClientModInitializer {
         List.<EntityType<? extends MobEntity>>of(com.mimod.nether.NetherMobs.MAGMA_HOUND, com.mimod.nether.NetherMobs.SOUL_WISP,
                 com.mimod.nether.NetherMobs.CRIMSON_SPIDER, com.mimod.nether.NetherMobs.PIGLIN_KING, com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM,
                 com.mimod.adventure.AdventureMobs.ROC, com.mimod.adventure.AdventureMobs.DWARF_SMITH).forEach(DragonRealmClient::registerRig);
-        registerRig(com.mimod.village.Townsfolk.BLACKSMITH);
-        for (var job : com.mimod.village.Townsfolk.Job.values()) registerRig(job.type());
+        registerRig(com.mimod.village.Townsfolk.BLACKSMITH, townsfolkSkin("village_blacksmith"));
+        for (var job : com.mimod.village.Townsfolk.Job.values()) registerRig(job.type(), townsfolkSkin("hired_" + job.key()));
         registerRig(ModEntities.MINE_WORM, com.mimod.entity.DimensionalMonster::texture);
         registerRig(ModEntities.CYCLOPS, com.mimod.entity.DimensionalMonster::texture);
         EntityRendererRegistry.register(ModEntities.VOID_GUARDIAN, ctx -> new net.minecraft.client.render.entity.GuardianEntityRenderer(ctx) {

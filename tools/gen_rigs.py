@@ -722,33 +722,94 @@ def dwarf_smith():
           legend={"E": (40, 40, 60, 255)}, scale=1.0, shadow=0.5, seed=86)
 
 
-def townsfolk(name, shirt, pants, hat, tool, seed, beard=None, extra=()):
-    """Gente de la aldea medieval: cabeza de aldeano (nariz grande), camisa, pantalón, gorro y herramienta en la mano."""
-    face = ["........", "........", ".EE..EE.", "........", "........", "........", "........", "........", "........", "........"]
-    head_boxes = [box(-4, -10, -4, 8, 10, 8, "skin", face=face), box(-1, -3, -6, 2, 4, 2, "skin"), box(-4.5, -11, -4.5, 9, 3, 9, "hat")]
-    if beard:
-        head_boxes.append(box(-4, -3, -4.5, 8, 4, 1, "beard"))
-    head = part("head", (0, 0, 0), head_boxes, anim="head")
-    body = part("body", (0, 0, 0), [box(-4, 0, -3, 8, 12, 6, "shirt"), box(-4, 10, -3, 8, 2, 6, "belt", grow=0.1)] + list(extra))
-    arm_r = part("arm_r", (-6, 2, 0), [box(-2, -2, -2, 4, 12, 4, "shirt")] + tool, anim="arm_r")
-    leg = lambda n, x, ph: part(n, (x, 12, 0), [box(-2, 0, -2, 4, 12, 4, "pants")], anim="leg", phase=ph)
-    mats = {"skin": solid((200, 150, 120)), "hat": solid(hat), "shirt": solid(shirt), "belt": solid((60, 40, 24)), "pants": solid(pants),
-            "beard": fur((110, 70, 40)), "wood": solid((110, 75, 40)), "iron": solid((190, 190, 200)), "gem": solid((60, 200, 90)),
-            "apron": solid((100, 64, 36))}
-    build(name, [head, body, arm_r, mirror(part("arm_r", (-6, 2, 0), [box(-2, -2, -2, 4, 12, 4, "shirt")], anim="arm_r")),
-                 leg("leg_r", -2, 0), leg("leg_l", 2, 1)], mats, legend={"E": (40, 60, 40, 255)}, scale=1.0, shadow=0.5, seed=seed)
+def plaid(a, b, size=2):
+    """Tela a cuadros (camisa de leñador)."""
+    def make(rng):
+        return lambda f, x, y, fw, fh: jitter(rng, a if (x // size + y // size) % 2 == 0 else (b if (x // size) % 2 else mix(a, b, 0.5)), 6)
+    return make
+
+
+def mix(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+def held(handle_mat, head_boxes):
+    """Herramienta empuñada: el mango sale hacia arriba desde el puño, por delante del brazo."""
+    return [box(-1, 1, -5, 2, 10, 2, handle_mat)] + head_boxes
+
+
+def townsfolk(name, mats, head_extra=(), body_extra=(), tool=(), left_extra=(), arm_mat="shirt", leg_mat="pants",
+              face=None, glow_colors=(), legend=None, seed=1, scale=1.0):
+    """Gente de la aldea medieval: cabeza alta de aldeano con nariz grande y una silueta propia de cada oficio."""
+    face = face or ["........", "........", "........", ".EE..EE.", "........", "........", "........", "........", "........", "........"]
+    head = part("head", (0, 0, 0), [box(-4, -10, -4, 8, 10, 8, "skin", face=face), box(-1, -4, -6, 2, 4, 2, "skin")] + list(head_extra),
+                anim="head")
+    body = part("body", (0, 0, 0), [box(-4, 0, -3, 8, 12, 6, "shirt"), box(-4, 9, -3, 8, 2, 6, "belt", grow=0.1)] + list(body_extra))
+    arm_r = part("arm_r", (-6, 2, 0), [box(-2, -2, -2, 4, 12, 4, arm_mat)] + list(tool), anim="arm_r")
+    arm_l = mirror(part("arm_r", (-6, 2, 0), [box(-2, -2, -2, 4, 12, 4, arm_mat)] + list(left_extra), anim="arm_r"))
+    leg = lambda n, x, ph: part(n, (x, 12, 0), [box(-2, 0, -2, 4, 12, 4, leg_mat), box(-2, 10, -2.5, 4, 2, 5, "boot", grow=0.05)],
+                                anim="leg", phase=ph)
+    base = {"skin": solid((200, 150, 120)), "belt": solid((60, 40, 24)), "boot": solid((52, 36, 24)), "wood": solid((110, 75, 40)),
+            "iron": solid((190, 190, 200), 6), "beard": fur((110, 70, 40))}
+    base.update(mats)
+    legend = legend or {"E": (40, 60, 40, 255)}
+    # tonos de piel: cada aldeano usa uno según su UUID (TOWNSFOLK_SKINS en el cliente)
+    variants = {f"skin{i}": (dict(base, skin=solid(tone)), legend) for i, tone in enumerate(((150, 100, 70), (96, 62, 44), (232, 196, 160)), 1)}
+    build(name, [head, body, arm_r, arm_l, leg("leg_r", -2, 0), leg("leg_l", 2, 1)], base, glow_colors=glow_colors,
+          legend=legend, scale=scale, shadow=0.5, seed=seed, variants=variants)
 
 
 def villagers():
-    handle = lambda: [box(-1, 9, -1, 2, 7, 2, "wood")]
-    head_tool = lambda w, h, mat="iron": handle() + [box(-w / 2, 15, -2, w, h, 3, mat)]
-    townsfolk("village_blacksmith", (70, 70, 80), (50, 40, 30), (40, 40, 44), head_tool(4, 3), 91, beard=True,
-              extra=[box(-4, 1, -3.5, 8, 10, 1, "apron")])
-    townsfolk("hired_farmer", (150, 170, 90), (90, 70, 40), (210, 190, 110), handle() + [box(-3, 15, -1, 4, 1, 2, "iron")], 92)
-    townsfolk("hired_miner", (90, 90, 90), (60, 50, 40), (220, 180, 50), head_tool(6, 2), 93, beard=True)
-    townsfolk("hired_guard", (140, 140, 155), (40, 50, 100), (150, 150, 165), [box(-1, 9, -1, 2, 2, 2, "wood"), box(-0.5, 11, -2, 1, 9, 3, "iron")], 94)
-    townsfolk("hired_lumberjack", (150, 40, 40), (60, 70, 50), (90, 60, 30), handle() + [box(-3, 13, -2, 3, 4, 1, "iron")], 95, beard=True)
-    townsfolk("hired_merchant", (140, 40, 60), (70, 50, 90), (230, 190, 90), [box(-1.5, 9, -1.5, 3, 3, 3, "gem")], 96)
+    # Herrero: calvo con barba y bigote enormes, delantal largo de cuero, guantes y martillo.
+    townsfolk("village_blacksmith", {"shirt": solid((70, 66, 62)), "pants": solid((50, 40, 30)), "apron": solid((120, 74, 40)),
+                                     "glove": solid((80, 50, 30)), "beard": fur((60, 40, 30))},
+              head_extra=[box(-4, -3, -4.5, 8, 5, 1, "beard"), box(-3, 2, -4.5, 6, 3, 1, "beard"), box(-3, -4, -6.5, 6, 1, 1, "beard")],
+              body_extra=[box(-4, 1, -3.5, 8, 16, 1, "apron"), box(-1, 0, -3.6, 2, 1, 1, "belt")],
+              tool=held("wood", [box(-2.5, -2, -6, 5, 3, 4, "iron")]) + [box(-2, 7, -2, 4, 3, 4, "glove", grow=0.2)],
+              left_extra=[box(-2, 7, -2, 4, 3, 4, "glove", grow=0.2)], seed=91, scale=1.05)
+    # Granjero: sombrero de paja de ala ancha, peto con tirantes, paja en la boca y bieldo.
+    townsfolk("hired_farmer", {"shirt": solid((220, 200, 170)), "pants": solid((70, 100, 150)), "straw": plates((220, 190, 100), 2, 1),
+                               "band": solid((150, 40, 30))},
+              head_extra=[box(-7, -9, -7, 14, 1, 14, "straw"), box(-4.5, -12, -4.5, 9, 3, 9, "straw"), box(-4.5, -10, -4.5, 9, 1, 9, "band", grow=0.15),
+                          box(1, -2, -5.5, 4, 1, 1, "straw")],
+              body_extra=[box(-4, 4, -3.4, 8, 8, 1, "pants"), box(-3, 0, -3.4, 1, 4, 1, "pants"), box(2, 0, -3.4, 1, 4, 1, "pants")],
+              tool=held("wood", [box(-1.5, -1, -5, 3, 1, 2, "iron"), box(-1.5, -3, -5, 1, 2, 2, "iron"), box(0.5, -3, -5, 1, 2, 2, "iron")]),
+              seed=92)
+    # Minero: casco con farol que brilla, cara tiznada, mochila con cuerda y pico.
+    townsfolk("hired_miner", {"shirt": solid((110, 100, 90)), "pants": solid((70, 60, 50)), "helmet": solid((230, 180, 50), 6),
+                              "lamp": glow((255, 240, 160, 255)), "bag": solid((100, 70, 40)), "rope": stripes((200, 180, 120), (150, 130, 90), 1),
+                              "soot": solid((90, 80, 76))},
+              head_extra=[box(-4.5, -11, -4.5, 9, 4, 9, "helmet"), box(-5, -8, -5, 10, 1, 10, "helmet"), box(-1.5, -10, -5.5, 3, 2, 1, "lamp"),
+                          box(-4, -3, -4.1, 8, 3, 1, "soot", grow=-0.4)],
+              body_extra=[box(-3.5, 1, 3, 7, 8, 3, "bag"), box(-3, 8, 2.5, 6, 2, 4, "rope"), box(-4.5, 0, -3, 1, 9, 6, "rope", grow=0.2)],
+              tool=held("wood", [box(-5, -2, -5, 10, 2, 2, "iron"), box(-5, 0, -5, 1, 1, 2, "iron"), box(4, 0, -5, 1, 1, 2, "iron")]),
+              face=["........", "........", "........", ".EE..EE.", "........", "........", "........", "........", "........", "........"],
+              glow_colors=[(255, 240, 160, 255)], seed=93)
+    # Guardia: yelmo con nasal y penacho, cota de malla, tabardo con el emblema, escudo y lanza.
+    townsfolk("hired_guard", {"shirt": plates((150, 150, 160), 2, 1), "pants": solid((50, 50, 60)), "helmet": solid((180, 180, 190), 5),
+                              "plume": solid((200, 30, 30)), "tabard": solid((40, 70, 160)), "emblem": solid((240, 200, 60)),
+                              "shield": plates((120, 80, 40), 3, 6), "rim": solid((150, 150, 160))},
+              head_extra=[box(-4.5, -11, -4.5, 9, 5, 9, "helmet"), box(-0.5, -7, -5, 1, 4, 1, "helmet"), box(-0.5, -14, -2, 1, 3, 6, "plume")],
+              body_extra=[box(-3, 0, -3.5, 6, 13, 1, "tabard"), box(-1, 3, -3.7, 2, 3, 1, "emblem")], arm_mat="shirt",
+              tool=[box(-1, -10, -5, 2, 22, 2, "wood"), box(-1.5, -14, -5.5, 3, 4, 3, "iron")],
+              left_extra=[box(-7, 0, -5, 1, 10, 8, "shield"), box(-7.5, -0.5, -5.5, 1, 11, 9, "rim", grow=-0.3), box(-8, 4, -2, 1, 2, 2, "emblem")],
+              seed=94)
+    # Leñador: camisa a cuadros, gorro de lana con pompón, barba roja tupida y hacha grande.
+    townsfolk("hired_lumberjack", {"shirt": plaid((170, 30, 30), (30, 20, 20)), "pants": solid((60, 70, 90)), "beanie": stripes((60, 90, 60), (40, 60, 40), 2),
+                                   "pom": solid((230, 230, 220)), "beard": fur((170, 80, 30)), "suspender": solid((60, 40, 24))},
+              head_extra=[box(-4.5, -12, -4.5, 9, 4, 9, "beanie"), box(-1.5, -14, -1.5, 3, 2, 3, "pom"), box(-4, -4, -4.5, 8, 6, 1, "beard"),
+                          box(-3, 2, -4.5, 6, 2, 1, "beard")],
+              body_extra=[box(-3, 0, -3, 1, 9, 6, "suspender", grow=0.2), box(2, 0, -3, 1, 9, 6, "suspender", grow=0.2)],
+              tool=held("wood", [box(-1, -3, -8, 2, 5, 4, "iron")]), seed=95, scale=1.08)
+    # Comerciante: sombrero alto con pluma, abrigo largo con ribetes de oro, cadena, bolsa de monedas y una lupa.
+    townsfolk("hired_merchant", {"shirt": gradient((130, 30, 60), (80, 20, 40), (230, 190, 90)), "pants": solid((50, 40, 70)),
+                                 "hat": solid((40, 30, 50)), "feather": gradient((250, 250, 250), (60, 160, 80)), "gold": solid((240, 200, 80), 6),
+                                 "pouch": solid((120, 80, 40)), "glass": glow((180, 230, 255, 255)), "coat": gradient((130, 30, 60), (80, 20, 40))},
+              head_extra=[box(-5, -11, -5, 10, 1, 10, "hat"), box(-3.5, -16, -3.5, 7, 5, 7, "hat"), box(-3.5, -12, -3.5, 7, 1, 7, "gold", grow=0.15),
+                          box(3, -19, 0, 1, 6, 2, "feather")],
+              body_extra=[box(-4.5, 8, -3.5, 9, 9, 7, "coat"), box(-2, 2, -3.4, 4, 1, 1, "gold"), box(-1, 3, -3.4, 2, 2, 1, "gold"),
+                          box(3.5, 9, -2, 2, 3, 3, "pouch")],
+              tool=[box(-0.5, 2, -5, 1, 6, 1, "gold"), box(-1.5, -1, -5.5, 3, 3, 1, "glass")], glow_colors=[(180, 230, 255, 255)], seed=96)
 
 
 def giant_wolf():
@@ -803,12 +864,12 @@ def quad_leg(n, x, y, z, ph, w, length, mat):
 def deer():
     """Ciervo: patas largas, cuello alto, cornamenta ramificada y cola blanca."""
     face = ["......", "E....E", "......", "......"]
-    antler = part("antler_r", (-1.5, -4, -1), [box(-0.5, -5, -0.5, 1, 5, 1, "antler"), box(-3, -5, -0.5, 3, 1, 1, "antler"),
-                                               box(-3, -8, -0.5, 1, 3, 1, "antler"), box(-1, -8, -0.5, 1, 3, 1, "antler")])
+    antler = part("antler_r", (-1.5, -4, -1), [box(-0.5, -3, -0.5, 1, 3, 1, "antler"), box(-2, -3, -0.5, 2, 1, 1, "antler"),
+                                               box(-2, -5, -0.5, 1, 2, 1, "antler"), box(-0.5, -5, -0.5, 1, 2, 1, "antler")], rot=(0, 0, -15))
     ear = box(-4, -3, 0, 2, 1, 1, "fur")
-    head = part("head", (0, 2, -8), [box(-2, -4, -4, 4, 4, 5, "fur", face=face), box(-1.5, -2, -7, 3, 2, 3, "muzzle"), ear, mirror_box(ear)],
+    head = part("head", (0, -5, -0.5), [box(-2, -4, -4, 4, 4, 5, "fur", face=face), box(-1.5, -2, -7, 3, 2, 3, "muzzle"), ear, mirror_box(ear)],
                 [antler, mirror(antler)], anim="head")
-    neck = part("neck", (0, 6, -6), [box(-1.5, -5, -2, 3, 7, 3, "fur")], [head], rot=(20, 0, 0))
+    neck = part("neck", (0, 6, -6), [box(-1.5, -5, -2, 3, 7, 3, "fur")], [head], rot=(15, 0, 0))
     body = part("body", (0, 9, 0), [box(-3.5, -3, -7, 7, 7, 14, "fur"), box(-2.5, 3.5, -6, 5, 1, 12, "belly")])
     tail = part("tail", (0, 7, 7), [box(-1, 0, 0, 2, 3, 1, "belly")], anim="tail")
     return build("deer", [neck, body, tail, quad_leg("leg_fr", -2, 13, -5, 0, 2, 11, "leg"), quad_leg("leg_fl", 2, 13, -5, 1, 2, 11, "leg"),
