@@ -896,6 +896,87 @@ def biome_tower(key):
     t.save(f"biome_tower_{key}")
 
 
+# ------------------------------------------------------------------------------------------- jefes del cielo
+def cherry_pagoda():
+    """Pagoda de cerezo de 3 pisos: el altar del Guardián en la planta baja y cofres arriba (se sube por escaleras de mano)."""
+    S, H = 15, 20
+    t = Template((S, H, S))
+    c = S // 2
+    t.fill((0, 0, 0), (S - 1, 0, S - 1), "minecraft:polished_andesite")
+    t.fill((1, 0, 1), (S - 2, 0, S - 2), "minecraft:cherry_planks")
+    tiers = [(2, 1, 5), (4, 7, 4), (5, 12, 3)]          # (margen, piso, alto)
+    for n, (m, y0, h) in enumerate(tiers):
+        a, b = m, S - 1 - m
+        for y in range(y0, y0 + h):
+            for x in range(a, b + 1):
+                for z in range(a, b + 1):
+                    if x in (a, b) or z in (a, b):
+                        corner = x in (a, b) and z in (a, b)
+                        window = not corner and y == y0 + 2 and (x + z) % 3 == 0
+                        t.set((x, y, z), "minecraft:cherry_log" if corner else (AIR if window else "minecraft:cherry_planks"),
+                              {"axis": "y"} if corner else None)
+                    else:
+                        t.set((x, y, z), AIR)
+        # tejado con alero rosa
+        t.fill((a - 1, y0 + h, a - 1), (b + 1, y0 + h, b + 1), "minecraft:pink_terracotta")
+        for x, z in ((a - 1, a - 1), (a - 1, b + 1), (b + 1, a - 1), (b + 1, b + 1)):
+            t.set((x, y0 + h + 1, z), "minecraft:cherry_leaves", {"persistent": "true", "distance": "1", "waterlogged": "false"})
+            put(t, (x, y0 + h - 1, z), lantern(hanging=True))
+        if n > 0:
+            put(t, (a + 1, y0, b - 1), chest("mimod:chests/biome_tower_sky_gardens", "east"))
+    # puerta, escaleras de mano entre pisos y aguja
+    for y in (1, 2, 3):
+        t.set((c, y, 2), AIR)
+    for (m, y0, h), (m2, _, _) in zip(tiers, tiers[1:]):
+        x = m2 + 1
+        for y in range(y0, y0 + h + 1):
+            t.set((x, y, c), "minecraft:ladder", {"facing": "east", "waterlogged": "false"})
+    t.fill((c, 16, c), (c, 18, c), "minecraft:cherry_log", {"axis": "y"})
+    put(t, (c, 19, c), lantern())
+    t.fill((c - 1, 0, c - 1), (c + 1, 0, c + 1), "minecraft:chiseled_stone_bricks")
+    t.set((c, 1, c), "mimod:boss_altar")
+    t.save("biome_tower_sky_gardens")
+
+
+def ice_fortress():
+    """Fortaleza de hielo: muralla con almenas, 4 torres en las esquinas con cofres y el altar de la Reina en el patio."""
+    S, H = 19, 14
+    t = Template((S, H, S))
+    c = S // 2
+    rng = random.Random(77)
+    t.fill((0, 0, 0), (S - 1, 0, S - 1), "minecraft:packed_ice")
+    for x in range(S):
+        for z in range(S):
+            if x in (0, S - 1) or z in (0, S - 1):
+                for y in range(1, 6):
+                    t.set((x, y, z), "minecraft:blue_ice" if rng.random() < 0.3 else "minecraft:packed_ice")
+                if (x + z) % 2 == 0:
+                    t.set((x, 6, z), "minecraft:snow_block")
+    for y in (1, 2, 3):
+        t.set((c, y, 0), AIR)
+    for tx, tz, face in ((0, 0, "south"), (S - 5, 0, "south"), (0, S - 5, "north"), (S - 5, S - 5, "north")):
+        for y in range(1, 11):
+            for x in range(tx, tx + 5):
+                for z in range(tz, tz + 5):
+                    edge = x in (tx, tx + 4) or z in (tz, tz + 4)
+                    t.set((x, y, z), ("minecraft:blue_ice" if y % 4 == 0 else "minecraft:packed_ice") if edge else AIR)
+        t.fill((tx, 11, tz), (tx + 4, 11, tz + 4), "minecraft:snow_block")
+        for x, z in ((tx, tz), (tx + 4, tz), (tx, tz + 4), (tx + 4, tz + 4)):
+            t.set((x, 12, z), "minecraft:ice")
+        door_x, door_z = (tx + 2, tz + 4) if tz == 0 else (tx + 2, tz)
+        for y in (1, 2):
+            t.set((door_x, y, door_z), AIR)
+        put(t, (tx + 2, 1, tz + 2), chest("mimod:chests/biome_tower_frost_spires", face))
+        put(t, (tx + 1, 1, tz + 1), lantern(soul=True))
+    # patio: estatuas de hielo y el altar
+    for x, z in ((c - 4, c - 4), (c + 4, c - 4), (c - 4, c + 4), (c + 4, c + 4)):
+        t.fill((x, 1, z), (x, 3, z), "minecraft:blue_ice")
+        put(t, (x, 4, z), lantern(soul=True))
+    t.fill((c - 1, 0, c - 1), (c + 1, 0, c + 1), "minecraft:blue_ice")
+    t.set((c, 1, c), "mimod:boss_altar")
+    t.save("biome_tower_frost_spires")
+
+
 # ------------------------------------------------------------------------------------------- aldea medieval
 def villager(t, pos, profession=None):
     data = {"VillagerData": {"profession": profession or "minecraft:none", "level": 2, "type": "minecraft:plains"}, "Xp": 1} if profession else {}
@@ -1383,6 +1464,12 @@ def write_loot():
     }
     for key, extra in extras.items():
         loot(f"biome_tower_{key}", (3, 6), tower_base + extra)
+    loot("biome_tower_sky_gardens", (4, 7), tower_base + [("minecraft:cherry_sapling", 10, 1, 3), ("minecraft:honey_bottle", 10, 1, 3),
+                                                          ("mimod:roc_feather", 8, 1, 2), ("mimod:jade", 5, 1, 3),
+                                                          ("minecraft:golden_apple", 4, 1, 2), ("mimod:wind_totem", 2, 1, 1)])
+    loot("biome_tower_frost_spires", (4, 7), tower_base + [("minecraft:blue_ice", 10, 2, 6), ("minecraft:powder_snow_bucket", 6, 1, 1),
+                                                           ("mimod:roc_feather", 8, 1, 2), ("mimod:opal", 5, 1, 3),
+                                                           ("minecraft:diamond_sword", 3, 1, 1, True), ("mimod:wind_totem", 2, 1, 1)])
     # subterráneo
     deep = [("minecraft:iron_ingot", 14, 2, 6), ("minecraft:gold_ingot", 10, 2, 5), ("minecraft:emerald", 10, 1, 4),
             ("minecraft:diamond", 4, 1, 2), ("minecraft:experience_bottle", 8, 2, 5), ("minecraft:book", 6, 1, 1, True)]
@@ -1471,6 +1558,10 @@ if __name__ == "__main__":
         biome_tower(key)
         register(f"biome_tower_{key}", "none" if key == "ocean" else "beard_box", 34, 12, 84056170 + i, [], biomes,
                  heightmap="OCEAN_FLOOR_WG" if key == "ocean" else "WORLD_SURFACE_WG")
+    cherry_pagoda()
+    ice_fortress()
+    register("biome_tower_sky_gardens", "none", 26, 10, 84056190, [], ["mimod:sky_gardens"])
+    register("biome_tower_frost_spires", "none", 26, 10, 84056191, [], ["mimod:frost_spires"])
     medieval_village()
     register("medieval_village", "beard_box", 44, 16, 95067181, [], OVERWORLD_BIOMES + ["#minecraft:is_savanna"])
     # subterráneo

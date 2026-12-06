@@ -54,6 +54,11 @@ public final class BiomeTowers {
     }
 
     public enum BiomeBoss implements BossSpec {
+        // biomas del cielo (antes que la nieve: las Agujas Heladas también son frías)
+        SKY_GARDENS(b -> b.matchesId(Identifier.of(DragonRealmMod.MOD_ID, "sky_gardens")), com.mimod.adventure.SkyBosses.CHERRY_GUARDIAN,
+                List.of(EntityType.VEX, EntityType.SKELETON, EntityType.SKELETON), 300, 11, 1.2, Items.AIR, Items.AIR),
+        FROST_SPIRES(b -> b.matchesId(Identifier.of(DragonRealmMod.MOD_ID, "frost_spires")), com.mimod.adventure.SkyBosses.FROST_QUEEN,
+                List.of(EntityType.STRAY, EntityType.STRAY, com.mimod.entity.OverworldMonsters.FROST_WRAITH), 340, 12, 1.2, Items.AIR, Items.AIR),
         OCEAN(b -> b.isIn(BiomeTags.IS_OCEAN), EntityType.ELDER_GUARDIAN, List.of(EntityType.GUARDIAN, EntityType.DROWNED, EntityType.DROWNED),
                 160, 8, 1.3, Items.AIR, Items.AIR),
         JUNGLE(b -> b.isIn(BiomeTags.IS_JUNGLE), EntityType.SPIDER, List.of(EntityType.CAVE_SPIDER, EntityType.CAVE_SPIDER, EntityType.SPIDER),

@@ -926,5 +926,13 @@
   "item.mimod.bog_lurker_spawn_egg": "Huevo de Acechador del pantano",
   "entity.mimod.frost_wraith": "Espectro helado",
   "item.mimod.frost_wraith_spawn_egg": "Huevo de Espectro helado",
-  "tooltip.mimod.sharpness_damage": "  + Filo: +%s (total %s)"
+  "tooltip.mimod.sharpness_damage": "  + Filo: +%s (total %s)",
+  "entity.mimod.cherry_guardian": "Guardián de los Cerezos",
+  "entity.mimod.frost_queen": "Reina de Escarcha",
+  "item.mimod.cherry_guardian_spawn_egg": "Huevo de Guardián de los Cerezos",
+  "item.mimod.frost_queen_spawn_egg": "Huevo de Reina de Escarcha",
+  "champion.mimod.sky_gardens": "Guardián de los Cerezos",
+  "champion.mimod.frost_spires": "Reina de Escarcha",
+  "structure.mimod.biome_tower_sky_gardens": "Pagoda de cerezo",
+  "structure.mimod.biome_tower_frost_spires": "Fortaleza de hielo"
 }

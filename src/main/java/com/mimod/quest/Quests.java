@@ -137,6 +137,10 @@ public final class Quests {
         add(c, Type.EXPLORE, "mimod:wind_temple", 1, "mimod:wind_totem", 1, 200);
         add(c, Type.VISIT, "mimod:sky_gardens", 1, "minecraft:cherry_sapling", 4, 100);
         add(c, Type.VISIT, "mimod:frost_spires", 1, "minecraft:blue_ice", 4, 120);
+        add(c, Type.EXPLORE, "mimod:biome_tower_sky_gardens", 1, "minecraft:golden_apple", 2, 150);
+        add(c, Type.KILL, "mimod:cherry_guardian", 1, "mimod:jade", 6, 300);
+        add(c, Type.EXPLORE, "mimod:biome_tower_frost_spires", 1, "minecraft:diamond", 3, 150);
+        add(c, Type.KILL, "mimod:frost_queen", 1, "mimod:opal", 6, 300);
         add(c, Type.EXPLORE, "mimod:dwarf_city", 1, "minecraft:iron_block", 2, 150);
         add(c, Type.EXPLORE, "mimod:wishing_well", 1, "minecraft:emerald", 6, 60);
         add(c, Type.EXPLORE, "mimod:crystal_geode", 1, "mimod:glow_crystal", 4, 120);

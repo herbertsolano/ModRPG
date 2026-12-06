@@ -241,6 +241,7 @@ public final class ModEntities {
         Mounts.init();
         com.mimod.nether.NetherMobs.init();
         com.mimod.adventure.AdventureMobs.init();
+        com.mimod.adventure.SkyBosses.init();
         com.mimod.village.Townsfolk.init();
         Wildlife.init();
         OverworldMonsters.init();

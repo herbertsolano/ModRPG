@@ -2246,6 +2246,26 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void skyBiomesHaveTheirBossesAndTheyBlast(TestContext ctx) {
+        var biomes = ctx.getWorld().getRegistryManager().get(RegistryKeys.BIOME);
+        java.util.function.Function<String, com.mimod.world.BiomeTowers.BiomeBoss> of = id -> com.mimod.world.BiomeTowers.BiomeBoss.of(
+                biomes.entryOf(RegistryKey.of(RegistryKeys.BIOME, Identifier.of("mimod", id))));
+        ctx.assertTrue(of.apply("sky_gardens").boss() == com.mimod.adventure.SkyBosses.CHERRY_GUARDIAN, "jardines del cielo");
+        ctx.assertTrue(of.apply("frost_spires").boss() == com.mimod.adventure.SkyBosses.FROST_QUEEN, "agujas heladas");
+        for (int x = 0; x < 7; x++) for (int z = 0; z < 7; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        for (var type : com.mimod.adventure.SkyBosses.ALL) {
+            ServerPlayerEntity player = survivalPlayer(ctx, 2);
+            var boss = ctx.spawnMob(type, new BlockPos(3, 2, 3));
+            ctx.assertTrue(boss.blast(ctx.getWorld()) == 1, type.getUntranslatedName() + " no alcanzó al jugador");
+            ctx.assertTrue(type == com.mimod.adventure.SkyBosses.CHERRY_GUARDIAN ? player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.LEVITATION)
+                    : player.getFrozenTicks() > 0, type.getUntranslatedName() + " no aplicó su efecto");
+            boss.discard();
+            removePlayer(ctx, player);
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void bigBossesFitAndDoNotSuffocate(TestContext ctx) {
         for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) {
             ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
@@ -2677,7 +2697,7 @@ public class ModGameTests implements FabricGameTest {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 28, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 30, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

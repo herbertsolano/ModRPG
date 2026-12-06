@@ -440,6 +440,10 @@ Aparecen solas por el mundo normal: **arena amurallada** con una **torre de 4 pi
 | Océano (sumergida) | Guardián de las Profundidades (guardián anciano) | guardianes y ahogados |
 | Sabana | Gran Devastador de la Sabana (devastador) | saqueadores y vindicador |
 | Bosque, taiga, llanura | Caudillo Bandido (vindicador con hacha) | saqueadores y zombi |
+| Jardines del Cielo (en una **pagoda de cerezo** de 3 pisos) | **Guardián de los Cerezos**: gigante de cerezo; cada 6 s una **tormenta de pétalos** (5 de daño, te levanta y lo cura) | vex y esqueletos |
+| Agujas Heladas (en una **fortaleza de hielo** con 4 torres) | **Reina de Escarcha**: cada 6 s una **nova helada** (6 de daño, te congela y Lentitud III) | strays y espectro helado |
+
+Los dos jefes del cielo atacan el doble de seguido bajo la mitad de vida y sueltan jade u ópalo.
 
 **Campeones**: tienen **nivel** = nivel de **combate** del jugador más cercano + dificultad (normal +3, difícil +6). Cada nivel da
 +6 % de vida y +4 % de daño; se ven más grandes, con su nombre y nivel encima y **barra de jefe**. Al morir sueltan

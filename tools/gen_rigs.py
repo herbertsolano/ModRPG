@@ -1058,6 +1058,38 @@ def frost_wraith():
                  [(150, 230, 255, 255), (120, 240, 255, 255)], {"E": (120, 240, 255, 255)}, shadow=0.5, seed=104)
 
 
+# ------------------------------------------------------------------------------------------- jefes del cielo
+
+def cherry_guardian():
+    """Guardián de los Cerezos: gigante de madera de cerezo con copa en flor, hombreras de corteza y ojos rosa."""
+    face = ["........", "........", ".EE..EE.", "........", "........", "........", "........", "........"]
+    crown = part("crown", (0, -8, 0), [box(-6, -5, -6, 12, 5, 12, "blossom"), box(-4, -7, -4, 8, 2, 8, "blossom"),
+                                        box(-1, -2, -1, 2, 2, 2, "bark")])
+    head = part("head", (0, 0, 0), [box(-4, -8, -4, 8, 8, 8, "wood", face=face)], [crown], anim="head")
+    body = part("body", (0, 0, 0), [box(-5, 0, -3, 10, 12, 6, "bark"), box(-7, -1, -3.5, 3, 3, 7, "wood"), box(4, -1, -3.5, 3, 3, 7, "wood"),
+                                     box(-3, 3, -3.5, 2, 2, 1, "blossom"), box(1, 6, -3.5, 2, 2, 1, "blossom")])
+    return build("cherry_guardian", [head, body] + arms(6.5, 2, 13, "bark", w=5) + legs(12, 12, w=5, mat="bark", x=2.5),
+                 {"wood": plates((190, 120, 110), 4, 3), "bark": fur((92, 52, 48)), "blossom": spotted((246, 182, 204, 255), (255, 230, 240, 255), 0.25)},
+                 [(255, 120, 200, 255)], {"E": (255, 120, 200, 255)}, scale=1.4, shadow=1.0, seed=111)
+
+
+def frost_queen():
+    """Reina de Escarcha: piel azul pálida, corona de cristales, capa y falda larga de hielo."""
+    face = ["........", "........", ".EE..EE.", "........", "...MM...", "........", "........", "........"]
+    head = part("head", (0, 0, 0), [box(-4, -8, -4, 8, 8, 8, "skin", face=face), box(-4.5, -8.5, 0, 9, 9, 5, "hair"),
+                                     box(-4, -10, -4, 1, 2, 1, "crystal"), box(-2, -12, -4, 1, 4, 1, "crystal"), box(0, -13, -4, 1, 5, 1, "crystal"),
+                                     box(2, -12, -4, 1, 4, 1, "crystal"), box(3, -10, -4, 1, 2, 1, "crystal")], anim="head")
+    cape = part("cape", (0, 0, 2.5), [box(-5, 0, 0, 10, 20, 1, "cape")], anim="cape")
+    body = part("body", (0, 0, 0), [box(-4, 0, -2, 8, 12, 4, "dress"), box(-5, 9, -3, 10, 13, 6, "skirt"), box(-4.5, 0, -2.5, 9, 2, 5, "crystal")],
+                [cape])
+    shards = part("shards", (0, 4, 0), [box(-10, 0, -1, 2, 4, 2, "crystal"), box(8, 3, -1, 2, 4, 2, "crystal"), box(-1, 6, 8, 2, 4, 2, "crystal")],
+                  anim="spin")
+    return build("frost_queen", [head, body, shards] + arms(5, 2, 12, "dress", w=3),
+                 {"skin": solid((200, 225, 245)), "hair": gradient((240, 250, 255), (150, 190, 230)), "dress": solid((70, 120, 200), 8),
+                  "skirt": gradient((110, 160, 225), (30, 60, 130)), "cape": gradient((40, 70, 150), (20, 30, 80)), "crystal": glow((170, 235, 255, 255))},
+                 [(170, 235, 255, 255), (120, 240, 255, 255)], {"E": (120, 240, 255, 255), "M": (60, 90, 150, 255)}, scale=1.3, shadow=0.7, seed=112)
+
+
 def main():
     dragon_knight()
     void_sorcerer()
@@ -1101,7 +1133,8 @@ def main():
     roc()
     dwarf_smith()
     villagers()
-    for animal in (deer, brown_bear, seal, monkey, crocodile, boar, ostrich, moose, capybara, bandit, scorpion, bog_lurker, frost_wraith):
+    for animal in (deer, brown_bear, seal, monkey, crocodile, boar, ostrich, moose, capybara, bandit, scorpion, bog_lurker, frost_wraith,
+                   cherry_guardian, frost_queen):
         animal()
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
