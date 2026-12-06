@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:jade_helmet",
+    "mimod:jade_chestplate",
+    "mimod:jade_leggings",
+    "mimod:jade_boots",
+    "mimod:opal_helmet",
+    "mimod:opal_chestplate",
+    "mimod:opal_leggings",
+    "mimod:opal_boots",
+    "mimod:garnet_helmet",
+    "mimod:garnet_chestplate",
+    "mimod:garnet_leggings",
+    "mimod:garnet_boots"
+  ]
+}

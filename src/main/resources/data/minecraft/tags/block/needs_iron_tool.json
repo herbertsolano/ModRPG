@@ -2,6 +2,15 @@
   "replace": false,
   "values": [
     "mimod:umbrite_ore",
-    "mimod:umbrite_block"
+    "mimod:umbrite_block",
+    "mimod:jade_ore",
+    "mimod:deepslate_jade_ore",
+    "mimod:jade_block",
+    "mimod:opal_ore",
+    "mimod:deepslate_opal_ore",
+    "mimod:opal_block",
+    "mimod:garnet_ore",
+    "mimod:deepslate_garnet_ore",
+    "mimod:garnet_block"
   ]
 }

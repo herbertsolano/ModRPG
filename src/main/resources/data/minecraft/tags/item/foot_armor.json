@@ -3,6 +3,9 @@
   "values": [
     "mimod:void_boots",
     "mimod:warden_boots",
-    "mimod:wither_boots"
+    "mimod:wither_boots",
+    "mimod:jade_boots",
+    "mimod:opal_boots",
+    "mimod:garnet_boots"
   ]
 }

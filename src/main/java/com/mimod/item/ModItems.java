@@ -130,7 +130,7 @@ public final class ModItems {
     public static final List<Item> DRACONITE_ARMOR = gemArmor("draconite", DRACONITE_ARMOR_MATERIAL, 40, Rarity.RARE, true);
     public static final List<Item> RESONITE_ARMOR = gemArmor("resonite", RESONITE_ARMOR_MATERIAL, 44, Rarity.EPIC, true);
 
-    private static RegistryEntry<ArmorMaterial> gemMaterial(String name, Item gem, int enchantability, float toughness, float knockback) {
+    static RegistryEntry<ArmorMaterial> gemMaterial(String name, Item gem, int enchantability, float toughness, float knockback) {
         return Registry.registerReference(Registries.ARMOR_MATERIAL, Identifier.of(DragonRealmMod.MOD_ID, name),
                 new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), enchantability, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
                         () -> Ingredient.ofItems(gem), List.of(new ArmorMaterial.Layer(Identifier.of(DragonRealmMod.MOD_ID, name))),
@@ -138,7 +138,7 @@ public final class ModItems {
     }
 
     /** Casco, peto, grebas y botas. */
-    private static List<Item> gemArmor(String name, RegistryEntry<ArmorMaterial> material, int durability, Rarity rarity, boolean fireproof) {
+    static List<Item> gemArmor(String name, RegistryEntry<ArmorMaterial> material, int durability, Rarity rarity, boolean fireproof) {
         return List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS).stream().map(type -> {
             Item.Settings settings = new Item.Settings().rarity(rarity).maxDamage(type.getMaxDamage(durability));
             if (fireproof) settings.fireproof();
@@ -224,6 +224,7 @@ public final class ModItems {
                         UMBRITE_ARMOR.forEach(entries::add);
                         DRACONITE_ARMOR.forEach(entries::add);
                         RESONITE_ARMOR.forEach(entries::add);
+                        OverworldGems.items().forEach(entries::add);
                         entries.add(CYCLOPS_EYE);
                         entries.add(com.mimod.item.totem.Totems.CORE);
                         com.mimod.gem.Gems.ITEMS.values().forEach(entries::add);
@@ -280,6 +281,7 @@ public final class ModItems {
 
     public static void init() {
         HammerItem.registerAreaMining();
+        OverworldGems.init();
         OreWeapons.init();
         GemTools.init();
         WitherArmorItem.registerRetaliation();

@@ -1510,7 +1510,9 @@ MAGNET = [
 WEAPON_COLORS = {"iron": ((60, 60, 64), (200, 200, 205), (250, 250, 255)), "golden": ((90, 60, 10), (240, 200, 60), (255, 245, 160)),
                  "diamond": ((14, 70, 70), (80, 220, 210), (210, 255, 250)), "netherite": ((24, 18, 20), (80, 70, 74), (140, 125, 128)),
                  "umbrite": ((34, 12, 54), (140, 80, 210), (220, 180, 255)), "draconite": ((60, 10, 6), (200, 50, 30), (255, 200, 70)),
-                 "resonite": ((4, 30, 36), (30, 140, 150), (90, 250, 235))}
+                 "resonite": ((4, 30, 36), (30, 140, 150), (90, 250, 235)),
+                 "jade": ((8, 50, 30), (50, 170, 100), (170, 245, 200)), "opal": ((60, 70, 90), (200, 215, 235), (255, 220, 250)),
+                 "garnet": ((50, 8, 10), (150, 25, 30), (240, 120, 90))}
 
 
 def gen_weapons_tools():
@@ -1528,6 +1530,55 @@ def gen_weapons_tools():
         pal = {"O": rgba(tuple(c // 3 for c in body)), "L": rgba(body), "A": rgba(tuple(min(255, c + 70) for c in body)),
                "D": rgba(tuple(c // 2 for c in body)), "S": rgba(tips)}
         out(f"item/{name}.png", item_from_art(MAGNET, pal))
+
+
+HOE = [
+    "................",
+    "....OOOO........",
+    "...OLLAAO.......",
+    "...OO..OH.......",
+    "........H.......",
+    ".......H........",
+    "......H.........",
+    ".....H..........",
+    "....H...........",
+    "...H............",
+    "..H.............",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+
+# Menas del mundo normal: (paleta de la gema, metal, brillo, semilla).
+OVERWORLD_GEMS = {
+    "jade": ({"O": (10, 50, 30, 255), "L": (60, 180, 110, 255), "A": (190, 250, 210, 255), "D": (25, 110, 65, 255)}, (40, 120, 70), (170, 240, 200), 31),
+    "opal": ({"O": (60, 70, 90, 255), "L": (210, 225, 240, 255), "A": (255, 200, 240, 255), "D": (120, 170, 210, 255)}, (150, 170, 195), (255, 220, 250), 32),
+    "garnet": ({"O": (50, 8, 10, 255), "L": (150, 25, 30, 255), "A": (240, 110, 80, 255), "D": (90, 12, 18, 255)}, (110, 20, 25), (240, 120, 90), 33),
+}
+
+
+def gen_overworld_gems():
+    """Jade, ópalo y granate: mena (piedra y pizarra), bloque, gema, armadura, espada y herramientas."""
+    rgba = lambda c: tuple(c) + (255,)
+    wood = {"H": rgba((110, 75, 40)), "G": rgba((70, 60, 70)), "P": rgba((90, 80, 90))}
+    for name, (pal, metal, shine, seed) in OVERWORLD_GEMS.items():
+        out(f"block/{name}_ore.png", ore_tex(seed, (125, 125, 125), (100, 100, 100), pal))
+        out(f"block/deepslate_{name}_ore.png", ore_tex(seed + 50, (78, 78, 84), (58, 58, 64), pal))
+        block = noise_tex(1700 + seed, metal, 10, shine, 0.08)
+        for i in range(16):
+            for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
+                block.putpixel((x, y), rgba(shade(metal, 0.6)))
+        out(f"block/{name}_block.png", block)
+        out(f"item/{name}.png", item_from_art(GEM, pal))
+        armor = dict(pal, H=shade(pal["O"], 1.4), G=pal["A"], P=pal["A"])
+        for part, art, dy in (("helmet", HELMET, 2), ("chestplate", CHESTPLATE, 3), ("leggings", LEGGINGS, 3), ("boots", BOOTS, 2)):
+            out(f"item/{name}_{part}.png", item_from_art(shift(art, dy), armor))
+        tools = dict(wood, O=pal["O"], L=pal["L"], A=pal["A"])
+        for kind, art in (("sword", SWORD), ("pickaxe", PICKAXE), ("axe", AXE), ("shovel", SHOVEL), ("hoe", HOE)):
+            out(f"item/{name}_{kind}.png", item_from_art(art, tools))
+        gen_armor(name, 1100 + seed, metal=metal, trim=shine, gem=pal["A"], slit=pal["O"])
 
 
 def gen_adventures():
@@ -1784,6 +1835,7 @@ if __name__ == "__main__":
     gen_armor("umbrite", 960, metal=(110, 30, 100), trim=(240, 150, 230), gem=(255, 190, 250, 255), slit=(30, 6, 28, 255))
     gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))
+    gen_overworld_gems()
     gen_abyssal_dragon()
     gen_adventures()
     gen_farming()

@@ -210,6 +210,9 @@ Con las **4 piezas** del mismo material del mod (se ve en la descripción de cad
 | Umbrita | Prisa minera II |
 | Draconita | Resistencia al fuego; con **Mayúsculas al caer, planeas** |
 | Resonita | Resistencia I |
+| Jade | Regeneración I |
+| Ópalo | Respiración acuática y gracia del delfín |
+| Granate | Fuerza I |
 
 ### Jefes finales
 Se invocan usando su **ofrenda** en el suelo; tienen **barra de jefe** y, bajo la mitad de vida, una **segunda fase**.
@@ -346,6 +349,17 @@ Toque de seda da la mena, que se puede fundir).
 
 Las tres tienen la defensa de la netherita (3/8/6/3). Cada pieza se fabrica (sin forma) con la pieza de diamante y gemas:
 casco 2, peto 4, grebas 3, botas 2.
+
+**Menas del mundo normal** (vetas pequeñas como el diamante, en piedra y pizarra profunda, de -64 a 64; pico de hierro):
+
+| Mena | Biomas | Herramientas (durab. / vel. / daño) | Bonus del set |
+|---|---|---|---|
+| Jade | selvas, bosques y cuevas frondosas | 1700 / 8.5 / 3.0 | Regeneración |
+| Ópalo | océanos, montañas y biomas nevados | 1800 / 8.0 / 3.5 | Respiración acuática y gracia del delfín |
+| Granate | desiertos, badlands y sabanas | 1650 / 8.0 / 4.0 | Fuerza |
+
+Cada una tiene bloque (sirve de base del faro), armadura con defensa de diamante (se fabrica como la de diamante),
+espada, pico, hacha, pala, azada, daga, lanza y guadaña.
 
 ### Artefactos
 Objetos que suben la **vida máxima** mientras están puestos en sus ranuras. Las ranuras se abren con la tecla **K**

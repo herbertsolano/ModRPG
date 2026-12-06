@@ -875,7 +875,7 @@ public class ModGameTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void oreWeaponsHaveTheirPerks(TestContext ctx) {
-        for (var list : com.mimod.item.OreWeapons.ITEMS.values()) ctx.assertTrue(list.size() == 7, "Faltan armas de algún material");
+        for (var list : com.mimod.item.OreWeapons.ITEMS.values()) ctx.assertTrue(list.size() == com.mimod.item.OreWeapons.MATERIALS.size() && list.size() == 10, "Faltan armas de algún material");
         var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 2, 2, 2);
         zombie.setAiDisabled(true);
         zombie.setBodyYaw(0); // mira hacia +Z
@@ -1664,6 +1664,33 @@ public class ModGameTests implements FabricGameTest {
                 ctx.assertTrue(ingredients.size() == 1 + gems[i], id + " usa " + (ingredients.size() - 1) + " gemas");
             }
             ctx.assertTrue(((net.minecraft.item.ArmorItem) set.get(1)).getProtection() == 8, "El peto debía tener 8 de defensa");
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void overworldGemsHaveOresGearAndSetBonus(TestContext ctx) {
+        var recipes = ctx.getWorld().getRecipeManager();
+        var placed = ctx.getWorld().getRegistryManager().get(RegistryKeys.PLACED_FEATURE);
+        var effects = List.of(net.minecraft.entity.effect.StatusEffects.REGENERATION, net.minecraft.entity.effect.StatusEffects.WATER_BREATHING,
+                net.minecraft.entity.effect.StatusEffects.STRENGTH);
+        var slots = List.of(net.minecraft.entity.EquipmentSlot.HEAD, net.minecraft.entity.EquipmentSlot.CHEST,
+                net.minecraft.entity.EquipmentSlot.LEGS, net.minecraft.entity.EquipmentSlot.FEET);
+        for (var gem : com.mimod.item.OverworldGems.Gem.values()) {
+            ctx.assertTrue(gem.ore.getDefaultState().isToolRequired() && gem.deepslateOre.getDefaultState().isToolRequired(), gem.id + ": la mena no pide pico");
+            ctx.assertTrue(placed.containsId(Identifier.of(DragonRealmMod.MOD_ID, gem.id + "_ore")), "Falta la generación de " + gem.id);
+            ctx.assertTrue(((net.minecraft.item.ArmorItem) gem.armor.get(1)).getProtection() == 8, gem.id + ": el peto debía tener 8 de defensa");
+            for (Item item : com.google.common.collect.Iterables.concat(gem.armor, gem.tools)) {
+                ctx.assertTrue(recipes.get(Registries.ITEM.getId(item)).isPresent(), "Falta la receta de " + item);
+            }
+            for (var kind : com.mimod.item.OreWeapons.Kind.values()) {
+                ctx.assertTrue(Registries.ITEM.containsId(Identifier.of(DragonRealmMod.MOD_ID, gem.id + "_" + kind.name().toLowerCase())), "Falta el arma " + kind + " de " + gem.id);
+            }
+            ServerPlayerEntity player = survivalPlayer(ctx, 2);
+            for (int i = 0; i < 4; i++) player.equipStack(slots.get(i), new ItemStack(gem.armor.get(i)));
+            com.mimod.item.ArmorSets.tick(player, true);
+            ctx.assertTrue(player.hasStatusEffect(effects.get(gem.ordinal())), gem.id + ": el set completo no da su bonus");
+            removePlayer(ctx, player);
         }
         ctx.complete();
     }

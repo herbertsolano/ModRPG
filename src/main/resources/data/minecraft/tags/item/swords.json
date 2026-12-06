@@ -25,6 +25,18 @@
     "mimod:draconite_scythe",
     "mimod:resonite_dagger",
     "mimod:resonite_spear",
-    "mimod:resonite_scythe"
+    "mimod:resonite_scythe",
+    "mimod:jade_sword",
+    "mimod:jade_dagger",
+    "mimod:jade_spear",
+    "mimod:jade_scythe",
+    "mimod:opal_sword",
+    "mimod:opal_dagger",
+    "mimod:opal_spear",
+    "mimod:opal_scythe",
+    "mimod:garnet_sword",
+    "mimod:garnet_dagger",
+    "mimod:garnet_spear",
+    "mimod:garnet_scythe"
   ]
 }

@@ -3,6 +3,9 @@
   "values": [
     "mimod:umbrite_shovel",
     "mimod:draconite_shovel",
-    "mimod:resonite_shovel"
+    "mimod:resonite_shovel",
+    "mimod:jade_shovel",
+    "mimod:opal_shovel",
+    "mimod:garnet_shovel"
   ]
 }

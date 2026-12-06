@@ -65,6 +65,10 @@ public final class Quests {
         add(c, Type.KILL, "mimod:shaft_wraith", 3, "minecraft:lantern", 4, 50);
         add(c, Type.KILL, "mimod:ore_slime", 5, "minecraft:raw_gold", 8, 40);
         add(c, Type.KILL, "mimod:mine_worm", 10, "minecraft:torch", 32, 40);
+        add(c, Type.OBTAIN, "mimod:jade", 8, "minecraft:emerald", 4, 80);
+        add(c, Type.OBTAIN, "mimod:opal", 8, "minecraft:heart_of_the_sea", 1, 80);
+        add(c, Type.OBTAIN, "mimod:garnet", 8, "minecraft:blaze_rod", 4, 80);
+        add(c, Type.OBTAIN, "mimod:garnet_sword", 1, "minecraft:experience_bottle", 8, 100);
 
         c = Chapter.VOID_LANDS;
         add(c, Type.VISIT, "mimod:void_lands", 1, "mimod:void_shard", 4, 80);

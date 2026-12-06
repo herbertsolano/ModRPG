@@ -28,7 +28,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * Armas nuevas de cada material (hierro, oro, diamante, netherita, umbrita, draconita y resonita):
+ * Armas nuevas de cada material (hierro, oro, diamante, netherita, umbrita, draconita, resonita, jade, ópalo y granate):
  * daga (rápida, doble daño por la espalda), lanza (+1,5 de alcance) y guadaña (golpea también a los de alrededor).
  */
 public final class OreWeapons {
@@ -48,6 +48,9 @@ public final class OreWeapons {
         MATERIALS.put("umbrite", ModToolMaterials.UMBRITE);
         MATERIALS.put("draconite", ModToolMaterials.DRACONITE);
         MATERIALS.put("resonite", ModToolMaterials.RESONITE);
+        MATERIALS.put("jade", ModToolMaterials.JADE);
+        MATERIALS.put("opal", ModToolMaterials.OPAL);
+        MATERIALS.put("garnet", ModToolMaterials.GARNET);
         for (Kind kind : Kind.values()) {
             List<Item> list = new ArrayList<>();
             MATERIALS.forEach((name, material) -> {

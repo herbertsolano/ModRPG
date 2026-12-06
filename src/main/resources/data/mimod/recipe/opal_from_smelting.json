@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "mimod:opal_ore"
+    },
+    {
+      "item": "mimod:deepslate_opal_ore"
+    }
+  ],
+  "result": {
+    "id": "mimod:opal"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

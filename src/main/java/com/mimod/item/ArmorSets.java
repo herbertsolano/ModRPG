@@ -30,7 +30,10 @@ public final class ArmorSets {
             ModItems.WITHER_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.STRENGTH, 0)),
             ModItems.UMBRITE_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.HASTE, 1)),
             ModItems.DRACONITE_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.FIRE_RESISTANCE, 0)),
-            ModItems.RESONITE_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.RESISTANCE, 0)));
+            ModItems.RESONITE_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.RESISTANCE, 0)),
+            OverworldGems.Gem.JADE.armorMaterial, List.of(new Bonus(StatusEffects.REGENERATION, 0)),
+            OverworldGems.Gem.OPAL.armorMaterial, List.of(new Bonus(StatusEffects.WATER_BREATHING, 0), new Bonus(StatusEffects.DOLPHINS_GRACE, 0)),
+            OverworldGems.Gem.GARNET.armorMaterial, List.of(new Bonus(StatusEffects.STRENGTH, 0)));
 
     public static int count(LivingEntity entity, Class<?> armorClass) {
         int pieces = 0;

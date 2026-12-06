@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:garnet_block"
+    }
+  ],
+  "result": {
+    "id": "mimod:garnet",
+    "count": 9
+  }
+}

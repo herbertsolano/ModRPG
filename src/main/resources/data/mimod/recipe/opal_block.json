@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MMM",
+    "MMM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "mimod:opal"
+    }
+  },
+  "result": {
+    "id": "mimod:opal_block",
+    "count": 1
+  }
+}

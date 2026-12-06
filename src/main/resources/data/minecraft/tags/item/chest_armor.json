@@ -3,6 +3,9 @@
   "values": [
     "mimod:void_chestplate",
     "mimod:warden_chestplate",
-    "mimod:wither_chestplate"
+    "mimod:wither_chestplate",
+    "mimod:jade_chestplate",
+    "mimod:opal_chestplate",
+    "mimod:garnet_chestplate"
   ]
 }

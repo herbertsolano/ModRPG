@@ -20,6 +20,9 @@ import java.util.function.Supplier;
  *   UMBRITA   2000 / 9.0 / 4.0   ← gemas de las dimensiones (armas nuevas y herramientas con habilidad)
  *   DRACONITA 2300 / 9.5 / 4.5
  *   RESONITA  2600 / 10. / 5.0
+ *   JADE      1700 / 8.5 / 3.0   ← menas del mundo normal (entre diamante y umbrita)
+ *   ÓPALO    1800 / 8.0 / 3.5
+ *   GRANATE  1650 / 8.0 / 4.0
  */
 public enum ModToolMaterials implements ToolMaterial {
     VOID(1800, 8.5F, 3.5F, 15, () -> ModItems.VOID_SHARD),
@@ -28,7 +31,10 @@ public enum ModToolMaterials implements ToolMaterial {
     WARDEN(2800, 9.5F, 6.0F, 15, () -> ModItems.WARDEN_INGOT),
     UMBRITE(2000, 9.0F, 4.0F, 18, () -> ModItems.UMBRITE),
     DRACONITE(2300, 9.5F, 4.5F, 15, () -> ModItems.DRACONITE),
-    RESONITE(2600, 10.0F, 5.0F, 15, () -> ModItems.RESONITE);
+    RESONITE(2600, 10.0F, 5.0F, 15, () -> ModItems.RESONITE),
+    JADE(1700, 8.5F, 3.0F, 20, () -> OverworldGems.Gem.JADE.gem),
+    OPAL(1800, 8.0F, 3.5F, 16, () -> OverworldGems.Gem.OPAL.gem),
+    GARNET(1650, 8.0F, 4.0F, 14, () -> OverworldGems.Gem.GARNET.gem);
 
     private final int durability;
     private final float speed;

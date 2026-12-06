@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:jade_block"
+    }
+  ],
+  "result": {
+    "id": "mimod:jade",
+    "count": 9
+  }
+}

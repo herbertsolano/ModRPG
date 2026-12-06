@@ -3,6 +3,9 @@
   "values": [
     "mimod:void_leggings",
     "mimod:warden_leggings",
-    "mimod:wither_leggings"
+    "mimod:wither_leggings",
+    "mimod:jade_leggings",
+    "mimod:opal_leggings",
+    "mimod:garnet_leggings"
   ]
 }

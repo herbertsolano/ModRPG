@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:jade_block",
+    "mimod:opal_block",
+    "mimod:garnet_block"
+  ]
+}

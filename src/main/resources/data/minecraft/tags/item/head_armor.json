@@ -3,6 +3,9 @@
   "values": [
     "mimod:void_helmet",
     "mimod:warden_helmet",
-    "mimod:wither_helmet"
+    "mimod:wither_helmet",
+    "mimod:jade_helmet",
+    "mimod:opal_helmet",
+    "mimod:garnet_helmet"
   ]
 }
