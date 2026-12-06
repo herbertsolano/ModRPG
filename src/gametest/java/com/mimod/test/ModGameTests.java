@@ -1332,7 +1332,7 @@ public class ModGameTests implements FabricGameTest {
     public void modAdvancementsAreLoaded(TestContext ctx) {
         var loader = ctx.getWorld().getServer().getAdvancementLoader();
         for (String name : List.of("root", "void_lands", "boss_hunter", "archmage", "sunken_temple", "tamer", "ore_golem", "corrupted_golem", "ore_bag",
-                "enchanted_apple", "sky_realm", "piglin_king", "crystal_golem", "champion")) {
+                "enchanted_apple", "sky_realm", "piglin_king", "crystal_golem", "champion", "married")) {
             ctx.assertTrue(loader.get(Identifier.of("mimod", name)) != null, "Falta el logro " + name);
         }
         var boss = loader.get(Identifier.of("mimod", "boss_hunter")).value();
@@ -2282,6 +2282,93 @@ public class ModGameTests implements FabricGameTest {
         }
         var village = ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", "medieval_village"));
         ctx.assertTrue(village.isPresent() && village.get().getSize().getX() == 47, "Falta la aldea medieval");
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ fase 3: aldeanos con vida propia
+
+    private static net.minecraft.entity.passive.VillagerEntity villagerOnFloor(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        var villager = ctx.spawnMob(EntityType.VILLAGER, new BlockPos(2, 2, 2));
+        villager.setAiDisabled(true);
+        return villager;
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void villagersHaveALifeAndRelationsChange(TestContext ctx) {
+        var villager = villagerOnFloor(ctx);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var life = com.mimod.village.VillagerLife.life(villager);
+        ctx.assertTrue(!life.name().isEmpty() && life.likes().size() == 3 && life.dislikes().size() == 2 && villager.getCustomName() != null,
+                "El aldeano no tiene nombre o gustos");
+        ctx.assertTrue(com.mimod.village.VillagerLife.life(villager).name().equals(life.name()), "El nombre cambia");
+        com.mimod.village.VillagerLife.act(player, villager, com.mimod.village.VillagerLife.Action.TALK, 100);
+        int afterTalk = com.mimod.village.VillagerLife.life(villager).relation(player);
+        ctx.assertTrue(afterTalk >= 1, "Hablar no subió la relación");
+        com.mimod.village.VillagerLife.act(player, villager, com.mimod.village.VillagerLife.Action.TALK, 100);
+        ctx.assertTrue(com.mimod.village.VillagerLife.life(villager).relation(player) == afterTalk, "Hablar dos veces el mismo día sube");
+        var liked = net.minecraft.registry.Registries.ITEM.get(Identifier.of(life.likes().get(0)));
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(liked));
+        com.mimod.village.VillagerLife.act(player, villager, com.mimod.village.VillagerLife.Action.GIFT, 100);
+        ctx.assertTrue(com.mimod.village.VillagerLife.life(villager).relation(player) >= afterTalk + 8 && player.getMainHandStack().isEmpty(), "Regalo que le gusta");
+        int before = com.mimod.village.VillagerLife.life(villager).relation(player);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(net.minecraft.registry.Registries.ITEM.get(Identifier.of(life.dislikes().get(0)))));
+        com.mimod.village.VillagerLife.act(player, villager, com.mimod.village.VillagerLife.Action.GIFT, 101);
+        ctx.assertTrue(com.mimod.village.VillagerLife.life(villager).relation(player) == before - 6, "Regalo que odia");
+        ctx.assertTrue((com.mimod.village.VillagerLife.flags(player, villager) & com.mimod.village.VillagerLife.MenuPayload.CAN_PROPOSE) == 0, "Boda sin relación");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void villagerMarriageAndChildren(TestContext ctx) {
+        var villager = villagerOnFloor(ctx);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        com.mimod.village.VillagerLife.setRelation(villager, player, 85);
+        com.mimod.village.VillagerLife.act(player, villager, com.mimod.village.VillagerLife.Action.PROPOSE, 10);
+        ctx.assertTrue(!com.mimod.village.VillagerLife.life(villager).marriedTo(player), "Se casó sin anillo");
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.village.VillagerLife.RING));
+        var said = com.mimod.village.VillagerLife.act(player, villager, com.mimod.village.VillagerLife.Action.PROPOSE, 10);
+        ctx.assertTrue(com.mimod.village.VillagerLife.life(villager).marriedTo(player) && !player.getMainHandStack().isOf(com.mimod.village.VillagerLife.RING)
+                && player.getAttached(com.mimod.village.VillagerLife.SPOUSE).equals(villager.getUuidAsString()), "No se casaron: " + said.getString()
+                + " / " + com.mimod.village.VillagerLife.life(villager).spouse() + " / " + player.getMainHandStack());
+        com.mimod.village.VillagerLife.setRelation(villager, player, 95);
+        com.mimod.village.VillagerLife.act(player, villager, com.mimod.village.VillagerLife.Action.CHILD, 10);
+        var babies = ctx.getWorld().getEntitiesByClass(net.minecraft.entity.passive.VillagerEntity.class, villager.getBoundingBox().expand(3),
+                v -> v.isBaby() && com.mimod.village.VillagerLife.life(v).parent().equals(player.getUuidAsString()));
+        ctx.assertTrue(babies.size() == 1, "No nació el hijo");
+        com.mimod.village.VillagerLife.act(player, villager, com.mimod.village.VillagerLife.Action.CHILD, 11);
+        ctx.assertTrue(ctx.getWorld().getEntitiesByClass(net.minecraft.entity.passive.VillagerEntity.class, villager.getBoundingBox().expand(3),
+                net.minecraft.entity.passive.VillagerEntity::isBaby).size() == 1, "Tuvo otro hijo antes de 3 días");
+        babies.forEach(net.minecraft.entity.Entity::discard);
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void villagerMenuTradesAndHires(TestContext ctx) {
+        var villager = villagerOnFloor(ctx);
+        villager.setVillagerData(villager.getVillagerData().withProfession(net.minecraft.village.VillagerProfession.FARMER).withLevel(2));
+        villager.setExperience(1);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.setPosition(villager.getPos().add(1, 0, 0));
+        // el clic normal abre el menú, no el comercio
+        villager.interact(player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(villager.getCustomer() == null, "El clic abrió el comercio en vez del menú");
+        com.mimod.village.VillagerLife.act(player, villager, com.mimod.village.VillagerLife.Action.TRADE, 5);
+        ctx.assertTrue(villager.getCustomer() == player, "Comerciar no abrió el comercio");
+        player.closeHandledScreen();
+        com.mimod.village.VillagerLife.act(player, villager, com.mimod.village.VillagerLife.Action.HIRE, 5);
+        ctx.assertTrue(villager.isAlive(), "Se dejó contratar siendo desconocido");
+        com.mimod.village.VillagerLife.setRelation(villager, player, 30);
+        player.getInventory().insertStack(new ItemStack(Items.EMERALD, 4));
+        String name = com.mimod.village.VillagerLife.life(villager).name();
+        com.mimod.village.VillagerLife.act(player, villager, com.mimod.village.VillagerLife.Action.HIRE, 5);
+        var workers = ctx.getWorld().getEntitiesByClass(com.mimod.village.Townsfolk.HirelingEntity.class, villager.getBoundingBox().expand(2), e -> true);
+        ctx.assertTrue(villager.isRemoved() && workers.size() == 1 && workers.get(0).job() == com.mimod.village.Townsfolk.Job.FARMER
+                && workers.get(0).isHired() && workers.get(0).getName().getString().equals(name), "El aldeano granjero no pasó a jornalero");
+        workers.forEach(net.minecraft.entity.Entity::discard);
+        removePlayer(ctx, player);
         ctx.complete();
     }
 

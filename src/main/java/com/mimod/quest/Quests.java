@@ -146,6 +146,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:runic_enchanter", 1, "minecraft:emerald", 12, 150);
         add(c, Type.OBTAIN, "mimod:totem_altar", 1, "minecraft:emerald", 8, 80);
         add(c, Type.OBTAIN, "mimod:tavern_counter", 1, "minecraft:cake", 1, 60);
+        add(c, Type.OBTAIN, "mimod:engagement_ring", 1, "minecraft:poppy", 12, 80);
         add(c, Type.OBTAIN, "mimod:diamond_apple", 1, "minecraft:golden_apple", 2, 80);
         add(c, Type.OBTAIN, "mimod:enchanted_netherite_apple", 1, "mimod:refining_crystal", 2, 300);
         add(c, Type.OBTAIN, "mimod:draconite_block", 1, "mimod:enchanted_draconite_apple", 1, 200);

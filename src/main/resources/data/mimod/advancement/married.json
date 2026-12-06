@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "mimod:engagement_ring"
+    },
+    "title": {
+      "translate": "advancements.mimod.married.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.married.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "married": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "mimod:root",
+  "rewards": {
+    "experience": 100,
+    "loot": [
+      "mimod:advancement/married"
+    ]
+  }
+}

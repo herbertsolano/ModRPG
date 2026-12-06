@@ -225,6 +225,10 @@ public class DragonRealmClient implements ClientModInitializer {
         });
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.item.totem.Totems.FloatingPayload.ID,
                 (payload, context) -> context.client().gameRenderer.showFloatingItem(payload.stack()));
+        ClientPlayNetworking.registerGlobalReceiver(com.mimod.village.VillagerLife.MenuPayload.ID, (payload, context) -> {
+            var client = context.client();
+            if (client.currentScreen == null || client.currentScreen instanceof VillagerMenuScreen) client.setScreen(new VillagerMenuScreen(payload));
+        });
         ClientPlayNetworking.registerGlobalReceiver(Storage.ContentsPayload.ID, (payload, context) -> StorageScreen.contents = payload.entries());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (TALENT_KEY.wasPressed()) {

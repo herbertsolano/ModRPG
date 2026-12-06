@@ -469,6 +469,26 @@ consiguen en el **cofre o barril** a 5 bloques.
 | Guardia | 8 | ataca a los monstruos a 24 bloques de su puesto (espada, 40 de vida, armadura) |
 | Comerciante | 6 | cada 2 minutos vende lo del cofre (trigo, zanahorias, patatas, troncos, piedra, carbón, hierro, remolacha) por esmeraldas |
 
+### Aldeanos con vida propia
+Cada aldeano tiene **nombre** (en español), **sexo**, **personalidad** (amable, tímido, gruñón, bromista, orgulloso o
+romántico), **3 cosas que le gustan** y **2 que odia**, y una **relación** contigo de −100 a 100 (enemigos → desconocidos →
+conocidos → amigos → amigos íntimos → almas gemelas). **Clic derecho** abre su menú (con etiqueta, correa o huevo en la
+mano va como siempre):
+
+| Botón | Efecto |
+|---|---|
+| Hablar | +1 a +3 según su personalidad (1 vez al día); lo que dice cambia con la relación |
+| Saludar | +1 (1 vez al día) |
+| Bromear | +4 si le hace gracia, −3 si no (los bromistas casi siempre ríen; los gruñones casi nunca) |
+| Dar regalo | lo que llevas en la mano: +8 si le gusta (+10 a los orgullosos), −6 si lo odia, +5 esmeralda/diamante/oro, +2 lo demás (1 al día) |
+| Comerciar | abre el comercio de siempre (con los precios de tu reputación); los enemigos no comercian |
+| Contratar | desde relación 20: se vuelve **jornalero** según su oficio (granjero, minero, leñador, guardia o comerciante) y se le paga como a ellos |
+| Cortejar | desde relación 40: +6 o −4 (a los románticos les encanta) |
+| Pedir matrimonio | desde 80, con un **anillo de compromiso** (diamante y 3 lingotes de oro) en la mano; solo una pareja por jugador |
+| Tener un hijo | casados y relación 90, cada 3 días: nace un bebé con nombre que **crece en 3 días** |
+
+Con **reputación de amigo** o más, hablar y saludar dan +1 extra; cada subida grande (+4 o más) da +1 de reputación y casarse +20.
+
 ### Nether: 3 monstruos nuevos
 | Monstruo | Dónde | Vida | Golpe |
 |---|---|---|---|
@@ -500,8 +520,8 @@ daño por caída. **Pluma de roc** (la sueltan los rocs): clic derecho para **pl
 bruto, gemas y piedras que recoges (hasta 2048). La descripción muestra lo que lleva; **clic derecho** la vacía.
 
 ### Logros
-En el menú de **Progresos** (Esc → Progresos) hay una pestaña **Reino del Dragón** con 21 logros: entrar en cada dimensión, matar
-al Señor del Vacío, al archimago, al Rey Piglin, al gólem de cristal, a un campeón de bioma y a los seis jefes, encontrar mazmorras, torres y templos, domar monturas y mascotas,
+En el menú de **Progresos** (Esc → Progresos) hay una pestaña **Reino del Dragón** con 22 logros: entrar en cada dimensión, matar
+al Señor del Vacío, al archimago, al Rey Piglin, al gólem de cristal, a un campeón de bioma y a los seis jefes, casarse, encontrar mazmorras, torres y templos, domar monturas y mascotas,
 construir un gólem de mena, vencer a uno corrupto, la bolsa de minerales y las manzanas de mena. Casi todos dan
 **experiencia y un premio** (fragmentos, manzanas, diamantes, netherita…).
 
@@ -618,7 +638,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-124 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+125 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -649,10 +669,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 104 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 107 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, clases, reputación con aldeas, mejora de armas, títulos, diario del explorador, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, torres de jefe por bioma y campeones, aldea medieval, herrero del pueblo, jornaleros contratables, Islas del Cielo y su portal, monstruos del Nether, Rey Piglin, gólem de cristal, herrero enano, pozo de los deseos, mapas del tesoro, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, clases, reputación con aldeas, mejora de armas, títulos, diario del explorador, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, torres de jefe por bioma y campeones, aldea medieval, herrero del pueblo, jornaleros contratables, aldeanos con vida propia (relaciones, regalos, matrimonio e hijos), Islas del Cielo y su portal, monstruos del Nether, Rey Piglin, gólem de cristal, herrero enano, pozo de los deseos, mapas del tesoro, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).
