@@ -39,10 +39,27 @@ public final class ModVillagers {
             new Block(AbstractBlock.Settings.create().mapColor(MapColor.BROWN).strength(2.5F).sounds(BlockSoundGroup.WOOD)));
     public static final Item TOTEM_ALTAR_ITEM = Registry.register(Registries.ITEM, id("totem_altar"), new BlockItem(TOTEM_ALTAR, new Item.Settings()));
 
+    /** Tiendas de la aldea medieval: tendero, zapatero, sastre y tabernero, cada uno con su mueble de trabajo. */
+    public static final Block SHOP_COUNTER = workBlock("shop_counter");
+    public static final Block COBBLER_BENCH = workBlock("cobbler_bench");
+    public static final Block TAILOR_TABLE = workBlock("tailor_table");
+    public static final Block TAVERN_COUNTER = workBlock("tavern_counter");
+
+    private static Block workBlock(String name) {
+        Block block = Registry.register(Registries.BLOCK, id(name),
+                new Block(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(2.5F).sounds(BlockSoundGroup.WOOD)));
+        Registry.register(Registries.ITEM, id(name), new BlockItem(block, new Item.Settings()));
+        return block;
+    }
+
     public static final RegistryKey<PointOfInterestType> JEWELER_POI = poi("jeweler", Gems.RUNIC_ENCHANTER);
     public static final RegistryKey<PointOfInterestType> TOTEM_CARVER_POI = poi("totem_carver", TOTEM_ALTAR);
     public static final VillagerProfession JEWELER = profession("jeweler", JEWELER_POI);
     public static final VillagerProfession TOTEM_CARVER = profession("totem_carver", TOTEM_CARVER_POI);
+    public static final VillagerProfession SHOPKEEPER = profession("shopkeeper", poi("shopkeeper", SHOP_COUNTER));
+    public static final VillagerProfession COBBLER = profession("cobbler", poi("cobbler", COBBLER_BENCH));
+    public static final VillagerProfession TAILOR = profession("tailor", poi("tailor", TAILOR_TABLE));
+    public static final VillagerProfession TAVERN_KEEPER = profession("tavern_keeper", poi("tavern_keeper", TAVERN_COUNTER));
 
     private static Identifier id(String path) {
         return Identifier.of(DragonRealmMod.MOD_ID, path);
@@ -60,7 +77,12 @@ public final class ModVillagers {
 
     /** Vende {@code item} por esmeraldas. */
     private static TradeOffers.Factory sell(ItemConvertible item, int emeralds, int xp) {
-        return (entity, random) -> new TradeOffer(new TradedItem(Items.EMERALD, emeralds), new ItemStack(item), 6, xp, 0.05F);
+        return sell(item, 1, emeralds, xp);
+    }
+
+    /** Vende {@code count} de {@code item} por esmeraldas. */
+    private static TradeOffers.Factory sell(ItemConvertible item, int count, int emeralds, int xp) {
+        return (entity, random) -> new TradeOffer(new TradedItem(Items.EMERALD, emeralds), new ItemStack(item, count), 8, xp, 0.05F);
     }
 
     /** Compra {@code count} de {@code item} por una esmeralda. */
@@ -84,6 +106,70 @@ public final class ModVillagers {
         });
         TradeOfferHelper.registerVillagerOffers(JEWELER, 4, f -> f.add(sell(ModItems.REFINING_CRYSTAL, 24, 20)));
         TradeOfferHelper.registerVillagerOffers(JEWELER, 5, f -> f.add(sell(ModItems.REFINING_CRYSTAL, 18, 30)));
+
+        // tienda general
+        TradeOfferHelper.registerVillagerOffers(SHOPKEEPER, 1, f -> {
+            f.add(buy(Items.WHEAT, 20, 2));
+            f.add(buy(Items.COBBLESTONE, 32, 2));
+            f.add(sell(Items.TORCH, 16, 1, 1));
+            f.add(sell(Items.BREAD, 6, 1, 1));
+        });
+        TradeOfferHelper.registerVillagerOffers(SHOPKEEPER, 2, f -> {
+            f.add(buy(Items.OAK_LOG, 12, 5));
+            f.add(sell(Items.LANTERN, 2, 1, 5));
+            f.add(sell(Items.CHEST, 2, 1, 5));
+        });
+        TradeOfferHelper.registerVillagerOffers(SHOPKEEPER, 3, f -> {
+            f.add(sell(Items.MAP, 1, 3, 10));
+            f.add(sell(Items.WHITE_BED, 1, 3, 10));
+        });
+        TradeOfferHelper.registerVillagerOffers(SHOPKEEPER, 4, f -> f.add(sell(Items.SADDLE, 1, 8, 15)));
+        TradeOfferHelper.registerVillagerOffers(SHOPKEEPER, 5, f -> f.add(sell(Items.NAME_TAG, 1, 12, 30)));
+        // zapatería
+        TradeOfferHelper.registerVillagerOffers(COBBLER, 1, f -> {
+            f.add(buy(Items.LEATHER, 6, 2));
+            f.add(sell(Items.LEATHER_BOOTS, 1, 3, 2));
+        });
+        TradeOfferHelper.registerVillagerOffers(COBBLER, 2, f -> {
+            f.add(buy(Items.RABBIT_HIDE, 8, 5));
+            f.add(sell(Items.CHAINMAIL_BOOTS, 1, 6, 5));
+        });
+        TradeOfferHelper.registerVillagerOffers(COBBLER, 3, f -> f.add(sell(Items.IRON_BOOTS, 1, 9, 10)));
+        TradeOfferHelper.registerVillagerOffers(COBBLER, 4, f -> f.add(sell(Items.GOLDEN_BOOTS, 1, 10, 15)));
+        TradeOfferHelper.registerVillagerOffers(COBBLER, 5, f -> f.add(sell(Items.DIAMOND_BOOTS, 1, 24, 30)));
+        // sastrería
+        TradeOfferHelper.registerVillagerOffers(TAILOR, 1, f -> {
+            f.add(buy(Items.STRING, 16, 2));
+            f.add(buy(Items.WHITE_WOOL, 12, 2));
+            f.add(sell(Items.LEATHER_HELMET, 1, 3, 2));
+        });
+        TradeOfferHelper.registerVillagerOffers(TAILOR, 2, f -> {
+            f.add(sell(Items.LEATHER_CHESTPLATE, 1, 5, 5));
+            f.add(sell(Items.LEATHER_LEGGINGS, 1, 4, 5));
+            f.add(sell(Items.RED_WOOL, 4, 1, 5));
+        });
+        TradeOfferHelper.registerVillagerOffers(TAILOR, 3, f -> {
+            f.add(sell(Items.WHITE_BANNER, 1, 3, 10));
+            f.add(sell(Items.BLUE_CARPET, 6, 1, 10));
+        });
+        TradeOfferHelper.registerVillagerOffers(TAILOR, 4, f -> f.add(sell(Items.LEATHER_HORSE_ARMOR, 1, 6, 15)));
+        TradeOfferHelper.registerVillagerOffers(TAILOR, 5, f -> f.add(sell(Items.GLOBE_BANNER_PATTERN, 1, 8, 30)));
+        // taberna
+        TradeOfferHelper.registerVillagerOffers(TAVERN_KEEPER, 1, f -> {
+            f.add(buy(Items.WHEAT, 18, 2));
+            f.add(buy(Items.POTATO, 22, 2));
+            f.add(sell(Items.COOKED_BEEF, 4, 1, 2));
+        });
+        TradeOfferHelper.registerVillagerOffers(TAVERN_KEEPER, 2, f -> {
+            f.add(sell(Items.RABBIT_STEW, 1, 2, 5));
+            f.add(sell(Items.HONEY_BOTTLE, 2, 2, 5));
+        });
+        TradeOfferHelper.registerVillagerOffers(TAVERN_KEEPER, 3, f -> {
+            f.add(sell(Items.CAKE, 1, 3, 10));
+            f.add(sell(Items.PUMPKIN_PIE, 3, 2, 10));
+        });
+        TradeOfferHelper.registerVillagerOffers(TAVERN_KEEPER, 4, f -> f.add(sell(Items.GOLDEN_CARROT, 4, 4, 15)));
+        TradeOfferHelper.registerVillagerOffers(TAVERN_KEEPER, 5, f -> f.add(sell(Items.GOLDEN_APPLE, 1, 10, 30)));
 
         TradeOfferHelper.registerVillagerOffers(TOTEM_CARVER, 1, f -> {
             f.add(buy(Items.GOLD_INGOT, 6, 2));

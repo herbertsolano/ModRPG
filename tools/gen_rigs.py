@@ -722,6 +722,35 @@ def dwarf_smith():
           legend={"E": (40, 40, 60, 255)}, scale=1.0, shadow=0.5, seed=86)
 
 
+def townsfolk(name, shirt, pants, hat, tool, seed, beard=None, extra=()):
+    """Gente de la aldea medieval: cabeza de aldeano (nariz grande), camisa, pantalón, gorro y herramienta en la mano."""
+    face = ["........", "........", ".EE..EE.", "........", "........", "........", "........", "........", "........", "........"]
+    head_boxes = [box(-4, -10, -4, 8, 10, 8, "skin", face=face), box(-1, -3, -6, 2, 4, 2, "skin"), box(-4.5, -11, -4.5, 9, 3, 9, "hat")]
+    if beard:
+        head_boxes.append(box(-4, -3, -4.5, 8, 4, 1, "beard"))
+    head = part("head", (0, 0, 0), head_boxes, anim="head")
+    body = part("body", (0, 0, 0), [box(-4, 0, -3, 8, 12, 6, "shirt"), box(-4, 10, -3, 8, 2, 6, "belt", grow=0.1)] + list(extra))
+    arm_r = part("arm_r", (-6, 2, 0), [box(-2, -2, -2, 4, 12, 4, "shirt")] + tool, anim="arm_r")
+    leg = lambda n, x, ph: part(n, (x, 12, 0), [box(-2, 0, -2, 4, 12, 4, "pants")], anim="leg", phase=ph)
+    mats = {"skin": solid((200, 150, 120)), "hat": solid(hat), "shirt": solid(shirt), "belt": solid((60, 40, 24)), "pants": solid(pants),
+            "beard": fur((110, 70, 40)), "wood": solid((110, 75, 40)), "iron": solid((190, 190, 200)), "gem": solid((60, 200, 90)),
+            "apron": solid((100, 64, 36))}
+    build(name, [head, body, arm_r, mirror(part("arm_r", (-6, 2, 0), [box(-2, -2, -2, 4, 12, 4, "shirt")], anim="arm_r")),
+                 leg("leg_r", -2, 0), leg("leg_l", 2, 1)], mats, legend={"E": (40, 60, 40, 255)}, scale=1.0, shadow=0.5, seed=seed)
+
+
+def villagers():
+    handle = lambda: [box(-1, 9, -1, 2, 7, 2, "wood")]
+    head_tool = lambda w, h, mat="iron": handle() + [box(-w / 2, 15, -2, w, h, 3, mat)]
+    townsfolk("village_blacksmith", (70, 70, 80), (50, 40, 30), (40, 40, 44), head_tool(4, 3), 91, beard=True,
+              extra=[box(-4, 1, -3.5, 8, 10, 1, "apron")])
+    townsfolk("hired_farmer", (150, 170, 90), (90, 70, 40), (210, 190, 110), handle() + [box(-3, 15, -1, 4, 1, 2, "iron")], 92)
+    townsfolk("hired_miner", (90, 90, 90), (60, 50, 40), (220, 180, 50), head_tool(6, 2), 93, beard=True)
+    townsfolk("hired_guard", (140, 140, 155), (40, 50, 100), (150, 150, 165), [box(-1, 9, -1, 2, 2, 2, "wood"), box(-0.5, 11, -2, 1, 9, 3, "iron")], 94)
+    townsfolk("hired_lumberjack", (150, 40, 40), (60, 70, 50), (90, 60, 30), handle() + [box(-3, 13, -2, 3, 4, 1, "iron")], 95, beard=True)
+    townsfolk("hired_merchant", (140, 40, 60), (70, 50, 90), (230, 190, 90), [box(-1.5, 9, -1.5, 3, 3, 3, "gem")], 96)
+
+
 def giant_wolf():
     """Lobo gigante: montura rápida de las taigas, con melena clara."""
     face = ["......", ".E..E.", "......"]
@@ -808,6 +837,7 @@ def main():
     crimson_spider()
     roc()
     dwarf_smith()
+    villagers()
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
 

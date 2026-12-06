@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mimod:block/cobbler_bench_top",
+    "side": "mimod:block/cobbler_bench_side",
+    "bottom": "minecraft:block/oak_planks"
+  }
+}

@@ -1,4 +1,4 @@
 {
   "replace": false,
-  "values": ["mimod:jeweler", "mimod:totem_carver"]
+  "values": ["mimod:jeweler", "mimod:totem_carver", "mimod:shopkeeper", "mimod:cobbler", "mimod:tailor", "mimod:tavern_keeper"]
 }

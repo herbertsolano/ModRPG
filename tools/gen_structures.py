@@ -79,12 +79,14 @@ class Template:
         self.blocks = {}
         self.entities = []
 
-    def entity(self, pos, entity_id):
-        """Criatura guardada en la plantilla (no desaparece)."""
+    def entity(self, pos, entity_id, extra=None):
+        """Criatura guardada en la plantilla (no desaparece). {@code extra}: más datos NBT (dict)."""
+        data = {"id": String(entity_id), "PersistenceRequired": Byte(1)}
+        data.update({k: nbt(v) for k, v in (extra or {}).items()})
         self.entities.append(Compound({
             "pos": List(6, [Double(c + 0.5 if i != 1 else float(c)) for i, c in enumerate(pos)]),
             "blockPos": List(3, [Int(c) for c in pos]),
-            "nbt": Compound({"id": String(entity_id), "PersistenceRequired": Byte(1)})}))
+            "nbt": Compound(data)}))
 
     def set(self, pos, name, props=None, be=None):
         if all(0 <= pos[i] < self.size[i] for i in range(3)):
@@ -893,6 +895,189 @@ def biome_tower(key):
     t.save(f"biome_tower_{key}")
 
 
+# ------------------------------------------------------------------------------------------- aldea medieval
+def villager(t, pos, profession=None):
+    data = {"VillagerData": {"profession": profession or "minecraft:none", "level": 2, "type": "minecraft:plains"}, "Xp": 1} if profession else {}
+    t.entity(pos, "minecraft:villager", data)
+
+
+def door(t, pos, facing):
+    for half, dy in (("lower", 0), ("upper", 1)):
+        t.set((pos[0], pos[1] + dy, pos[2]), "minecraft:spruce_door",
+              {"facing": facing, "half": half, "hinge": "left", "open": "false", "powered": "false"})
+
+
+def bed(t, head, facing, color="red"):
+    dx, dz = {"north": (0, 1), "south": (0, -1), "east": (-1, 0), "west": (1, 0)}[facing]
+    t.set(head, f"minecraft:{color}_bed", {"facing": facing, "part": "head", "occupied": "false"})
+    t.set((head[0] + dx, head[1], head[2] + dz), f"minecraft:{color}_bed", {"facing": facing, "part": "foot", "occupied": "false"})
+
+
+def building(t, x0, z0, w, d, floors=1, door_at=None, door_facing="north", wall="minecraft:white_terracotta",
+             beam="minecraft:dark_oak_log", roof="minecraft:dark_oak", base="minecraft:cobblestone"):
+    """Casa de entramado: zócalo de piedra, paredes claras con vigas, ventanas, pisos de madera y tejado a dos aguas."""
+    h = 4 * floors
+    x1, z1 = x0 + w - 1, z0 + d - 1
+    t.fill((x0, 0, z0), (x1, 0, z1), "minecraft:spruce_planks")
+    for y in range(1, h + 1):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                edge = x in (x0, x1) or z in (z0, z1)
+                if not edge:
+                    t.set((x, y, z), AIR)
+                    continue
+                corner = x in (x0, x1) and z in (z0, z1)
+                if corner or y % 4 == 0:
+                    t.set((x, y, z), beam, {"axis": "y"} if corner else {"axis": "x" if z in (z0, z1) else "z"})
+                elif y % 4 == 1:
+                    t.set((x, y, z), base)
+                elif y % 4 == 2 and (x - x0) % 3 == 2 and z in (z0, z1) or y % 4 == 2 and (z - z0) % 3 == 2 and x in (x0, x1):
+                    t.set((x, y, z), "minecraft:glass_pane", {"north": "false", "south": "false", "east": "false", "west": "false", "waterlogged": "false"})
+                else:
+                    t.set((x, y, z), wall)
+        if y % 4 == 0 and y < h:
+            t.fill((x0 + 1, y, z0 + 1), (x1 - 1, y, z1 - 1), "minecraft:spruce_planks")
+            t.set((x0 + 1, y, z1 - 1), AIR)
+    for y in range(1, h if floors > 1 else 1):
+        t.set((x0 + 1, y, z1 - 1), "minecraft:ladder", {"facing": "north", "waterlogged": "false"})
+    # tejado a dos aguas (cumbrera a lo largo de x)
+    for k in range((d + 1) // 2):
+        y = h + 1 + k
+        for x in range(x0 - 1, x1 + 2):
+            if z0 + k == z1 - k:
+                t.set((x, y, z0 + k), roof + "_slab", {"type": "bottom", "waterlogged": "false"})
+                continue
+            t.set((x, y, z0 + k), roof + "_stairs", {"facing": "south", "half": "bottom", "shape": "straight", "waterlogged": "false"})
+            t.set((x, y, z1 - k), roof + "_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"})
+        for z in range(z0 + k + 1, z1 - k):
+            for x in (x0, x1):
+                t.set((x, y, z), wall)
+    if door_at:
+        door(t, (door_at[0], 1, door_at[1]), door_facing)
+    put(t, (x0 + w // 2, h - 1 if floors == 1 else 3, z0 + d // 2), lantern(hanging=True))
+
+
+def medieval_village():
+    """Aldea medieval amurallada: puerta, calle, plaza con pozo, taberna, herrería, tienda, zapatería, sastrería y casas."""
+    rng = random.Random(1201)
+    S = 47
+    t = Template((S, 16, S))
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), "minecraft:grass_block", {"snowy": "false"})
+    # muralla con almenas y torres en las esquinas
+    for i in range(S):
+        for x, z in ((i, 0), (i, S - 1), (0, i), (S - 1, i)):
+            for y in range(1, 6):
+                t.set((x, y, z), "minecraft:stone_bricks" if rng.random() < 0.8 else "minecraft:mossy_stone_bricks")
+            if i % 2 == 0:
+                t.set((x, 6, z), "minecraft:stone_bricks")
+    for cx, cz in ((0, 0), (S - 5, 0), (0, S - 5), (S - 5, S - 5)):
+        for y in range(1, 10):
+            box_walls(t, (cx, y, cz), (cx + 4, y, cz + 4), "minecraft:cobblestone")
+        t.fill((cx + 1, 9, cz + 1), (cx + 3, 9, cz + 3), "minecraft:spruce_planks")
+        for i in range(5):
+            for x, z in ((cx + i, cz), (cx + i, cz + 4), (cx, cz + i), (cx + 4, cz + i)):
+                if i % 2 == 0:
+                    t.set((x, 10, z), "minecraft:cobblestone")
+    c = S // 2
+    for x in range(c - 1, c + 2):
+        for y in range(1, 5):
+            t.set((x, y, 0), AIR)
+    # calle y plaza
+    for z in range(0, c):
+        for x in range(c - 1, c + 2):
+            t.set((x, 0, z), "minecraft:dirt_path")
+    for x in range(c - 6, c + 7):
+        for z in range(c - 6, c + 7):
+            if math.hypot(x - c, z - c) <= 6.5:
+                t.set((x, 0, z), "minecraft:stone_bricks" if (x + z) % 3 else "minecraft:cobblestone")
+    for x in range(c - 1, c + 2):
+        for z in range(c - 1, c + 2):
+            t.set((x, 0, z), "minecraft:water", {"level": "0"}) if (x, z) == (c, c) else t.set((x, 1, z), "minecraft:stone_brick_wall",
+                {"east": "none", "west": "none", "north": "none", "south": "none", "up": "true", "waterlogged": "false"})
+    t.set((c, 1, c), AIR)
+    for x, z in ((c - 1, c - 1), (c + 1, c - 1), (c - 1, c + 1), (c + 1, c + 1)):
+        t.fill((x, 2, z), (x, 3, z), "minecraft:oak_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"})
+    t.fill((c - 1, 4, c - 1), (c + 1, 4, c + 1), "minecraft:oak_slab", {"type": "bottom", "waterlogged": "false"})
+    put(t, (c, 3, c), lantern(hanging=True))
+    # puestos del mercado en la plaza (cofres) con el minero y el comerciante para contratar
+    for x, z in ((c - 5, c + 3), (c + 5, c + 3)):
+        put(t, (x, 1, z), chest("mimod:chests/medieval_market", "south"))
+        t.set((x, 3, z), "minecraft:red_wool")
+    t.entity((c - 4, 1, c + 2), "mimod:hired_miner")
+    t.entity((c + 4, 1, c + 2), "mimod:hired_merchant")
+    # taberna (2 pisos)
+    building(t, 3, 28, 13, 11, floors=2, door_at=(15, 33), door_facing="east")
+    t.set((5, 1, 30), "mimod:tavern_counter")
+    for x in range(6, 10):
+        t.set((x, 1, 30), "minecraft:barrel", {"facing": "up", "open": "false"})
+    for x, z in ((6, 34), (10, 34), (8, 36)):
+        t.set((x, 1, z), "minecraft:spruce_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"})
+        t.set((x, 2, z), "minecraft:oak_pressure_plate", {"powered": "false"})
+    villager(t, (7, 1, 32), "mimod:tavern_keeper")
+    bed(t, (5, 5, 36), "south")
+    bed(t, (8, 5, 36), "south", "blue")
+    # herrería: forja abierta con el herrero del pueblo, armero y herrero de armaduras
+    building(t, 33, 28, 11, 11, door_at=(38, 28), door_facing="south")
+    t.set((35, 1, 36), "minecraft:blast_furnace", {"facing": "south", "lit": "true"})
+    t.set((37, 1, 36), "minecraft:smithing_table")
+    t.set((39, 1, 36), "minecraft:grindstone", {"face": "floor", "facing": "south"})
+    t.set((41, 1, 36), "minecraft:anvil", {"facing": "north"})
+    t.set((41, 1, 30), "minecraft:lava_cauldron")
+    put(t, (35, 1, 30), chest("mimod:chests/medieval_smithy", "south"))
+    t.entity((38, 1, 32), "mimod:village_blacksmith")
+    villager(t, (36, 1, 34), "minecraft:armorer")
+    villager(t, (40, 1, 34), "minecraft:weaponsmith")
+    # tienda general
+    building(t, 35, 16, 9, 9, door_at=(35, 20), door_facing="west")
+    t.set((40, 1, 20), "mimod:shop_counter")
+    for z in (17, 18, 22, 23):
+        t.set((42, 1, z), "minecraft:barrel", {"facing": "up", "open": "false"})
+    villager(t, (38, 1, 20), "mimod:shopkeeper")
+    # zapatería y sastrería
+    building(t, 17, 38, 7, 7, door_at=(20, 38), door_facing="south")
+    t.set((19, 1, 42), "mimod:cobbler_bench")
+    villager(t, (21, 1, 41), "mimod:cobbler")
+    building(t, 25, 38, 7, 7, door_at=(28, 38), door_facing="south")
+    t.set((27, 1, 42), "mimod:tailor_table")
+    t.set((29, 1, 42), "minecraft:loom", {"facing": "north"})
+    villager(t, (28, 1, 40), "mimod:tailor")
+    # casas grandes (2 pisos) con camas y aldeanos
+    for x0, z0, facing, dz in ((3, 16, "east", 20), (3, 4, "east", 8), (35, 4, "west", 8)):
+        building(t, x0, z0, 9, 9, floors=2, door_at=(x0 + 8 if facing == "east" else x0, dz), door_facing=facing)
+        bed(t, (x0 + 2, 5, z0 + 2), "south")
+        bed(t, (x0 + 5, 5, z0 + 2), "south", "white")
+        put(t, (x0 + 6, 1, z0 + 6), chest("mimod:chests/medieval_house", "north"))
+        t.set((x0 + 2, 1, z0 + 6), "minecraft:crafting_table")
+        villager(t, (x0 + 4, 1, z0 + 4))
+    # huerto con el granjero
+    for x in range(15, 21):
+        for z in range(4, 13):
+            if x == 17:
+                t.set((x, 0, z), "minecraft:water", {"level": "0"})
+            else:
+                t.set((x, 0, z), "minecraft:farmland", {"moisture": "7"})
+                t.set((x, 1, z), rng.choice(["minecraft:wheat", "minecraft:carrots", "minecraft:potatoes"]), {"age": "7"})
+    put(t, (15, 1, 13), chest("mimod:chests/medieval_house", "north"))
+    t.entity((18, 1, 13), "mimod:hired_farmer")
+    # leñador junto a unos árboles y guardias en la puerta
+    for x, z in ((27, 6), (30, 10), (27, 12)):
+        t.fill((x, 1, z), (x, 4, z), "minecraft:oak_log", {"axis": "y"})
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                for y in (4, 5):
+                    if (dx, dz) != (0, 0) or y == 5:
+                        t.set((x + dx, y, z + dz), "minecraft:oak_leaves", {"distance": "1", "persistent": "false", "waterlogged": "false"})
+    put(t, (29, 1, 3), chest("mimod:chests/medieval_house", "north"))
+    t.entity((28, 1, 4), "mimod:hired_lumberjack")
+    t.entity((c - 3, 1, 2), "mimod:hired_guard")
+    t.entity((c + 3, 1, 2), "mimod:hired_guard")
+    for x in (c - 2, c + 2):
+        put(t, (x, 3, 1), ("minecraft:wall_torch", {"facing": "north"}, None))
+    t.save("medieval_village")
+
+
 # ------------------------------------------------------------------------------------------- worldgen
 def write_json(rel, obj):
     path = os.path.join(DATA, rel)
@@ -1017,6 +1202,16 @@ def write_loot():
                                     ("minecraft:enchanted_golden_apple", 2, 1, 1), ("minecraft:golden_axe", 6, 1, 1, "levels"),
                                     ("mimod:refining_crystal", 8, 1, 3), ("mimod:flame_totem", 3, 1, 1), ("minecraft:totem_of_undying", 3, 1, 1),
                                     ("minecraft:netherite_upgrade_smithing_template", 2, 1, 1), ("minecraft:diamond", 10, 2, 6)])
+    # aldea medieval
+    loot("medieval_market", (3, 6), [("minecraft:bread", 14, 2, 6), ("minecraft:apple", 12, 2, 5), ("minecraft:emerald", 10, 1, 4),
+                                     ("minecraft:leather", 8, 1, 4), ("minecraft:white_wool", 8, 1, 4), ("minecraft:pumpkin_pie", 6, 1, 3),
+                                     ("minecraft:cookie", 6, 2, 6), ("mimod:treasure_map", 2, 1, 1)])
+    loot("medieval_smithy", (3, 6), [("minecraft:iron_ingot", 16, 2, 6), ("minecraft:coal", 14, 3, 8), ("minecraft:iron_sword", 5, 1, 1),
+                                     ("minecraft:iron_helmet", 4, 1, 1), ("minecraft:iron_boots", 4, 1, 1), ("minecraft:shield", 4, 1, 1),
+                                     ("minecraft:gold_ingot", 6, 1, 3), ("mimod:refining_crystal", 2, 1, 1)])
+    loot("medieval_house", (2, 5), [("minecraft:bread", 16, 1, 4), ("minecraft:wheat_seeds", 12, 2, 8), ("minecraft:carrot", 10, 1, 4),
+                                    ("minecraft:torch", 10, 2, 6), ("minecraft:emerald", 6, 1, 2), ("minecraft:book", 4, 1, 2),
+                                    ("minecraft:string", 6, 1, 4)])
     # torres de jefe por bioma (cofres de la torre y del altar; el jefe tira la tabla 1 + nivel/8 veces)
     tower_base = [("minecraft:emerald", 14, 2, 6), ("minecraft:diamond", 6, 1, 3), ("mimod:refining_crystal", 6, 1, 2),
                   ("minecraft:golden_apple", 5, 1, 2), ("minecraft:experience_bottle", 10, 2, 6), ("mimod:treasure_map", 3, 1, 1),
@@ -1107,5 +1302,7 @@ if __name__ == "__main__":
         biome_tower(key)
         register(f"biome_tower_{key}", "none" if key == "ocean" else "beard_box", 34, 12, 84056170 + i, [], biomes,
                  heightmap="OCEAN_FLOOR_WG" if key == "ocean" else "WORLD_SURFACE_WG")
+    medieval_village()
+    register("medieval_village", "beard_box", 44, 16, 95067181, [], OVERWORLD_BIOMES + ["#minecraft:is_savanna"])
     write_loot()
     print("Estructuras generadas en", os.path.normpath(DATA))

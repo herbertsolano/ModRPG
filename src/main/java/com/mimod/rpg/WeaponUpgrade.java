@@ -109,15 +109,7 @@ public final class WeaponUpgrade {
         int level = level(stack);
         if (level >= MAX) return Result.MAXED;
         if (!player.isCreative() && player.getInventory().count(payment) < amount) return Result.NO_CRYSTALS;
-        if (!player.isCreative()) {
-            for (int i = 0, left = amount; i < player.getInventory().size() && left > 0; i++) {
-                ItemStack s = player.getInventory().getStack(i);
-                if (!s.isOf(payment)) continue;
-                int take = Math.min(left, s.getCount());
-                s.decrement(take);
-                left -= take;
-            }
-        }
+        if (!player.isCreative()) take(player, payment, amount);
         if (roll < CHANCE[level] + bonus) {
             setLevel(stack, level + 1);
             if (level + 1 == MAX && player instanceof ServerPlayerEntity sp) Titles.unlock(sp, Titles.Title.MASTER_SMITH);
@@ -128,6 +120,17 @@ public final class WeaponUpgrade {
             return Result.DOWNGRADE;
         }
         return Result.FAIL;
+    }
+
+    /** Quita {@code amount} de {@code item} del inventario del jugador. */
+    public static void take(PlayerEntity player, Item item, int amount) {
+        for (int i = 0, left = amount; i < player.getInventory().size() && left > 0; i++) {
+            ItemStack s = player.getInventory().getStack(i);
+            if (!s.isOf(item)) continue;
+            int n = Math.min(left, s.getCount());
+            s.decrement(n);
+            left -= n;
+        }
     }
 
     public static class ForgeBlock extends Block {

@@ -1348,7 +1348,9 @@ def gen_gems_enchanter():
             if d < 3.5:
                 forge_top.putpixel((x, y), (120, 230, 255, 255) if d < 2 else (60, 150, 220, 255))
     out("block/upgrade_forge_top.png", forge_top)
-    for prof, robe, trim in (("jeweler", (110, 40, 150), (240, 200, 70)), ("totem_carver", (40, 110, 60), (230, 170, 60))):
+    for prof, robe, trim in (("jeweler", (110, 40, 150), (240, 200, 70)), ("totem_carver", (40, 110, 60), (230, 170, 60)),
+                             ("shopkeeper", (40, 80, 140), (240, 230, 200)), ("cobbler", (100, 64, 36), (60, 36, 20)),
+                             ("tailor", (150, 40, 90), (240, 220, 120)), ("tavern_keeper", (220, 210, 190), (120, 80, 40))):
         cloth = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
         for x in range(28):
             for y in range(38, 64):
@@ -1556,6 +1558,18 @@ def gen_adventures():
             t.putpixel((i, i), gem + (255,))
             t.putpixel((15 - i, i), gem + (255,))
         out(f"block/{name}_top.png", t)
+    # muebles de las tiendas medievales: madera con un detalle del oficio
+    for name, seed, top_color, mark in (("shop_counter", 1640, (150, 110, 60), (60, 200, 90)), ("cobbler_bench", 1641, (120, 80, 45), (90, 55, 30)),
+                                        ("tailor_table", 1642, (150, 115, 70), (200, 40, 60)), ("tavern_counter", 1643, (110, 75, 40), (230, 180, 60))):
+        side = planks_tex(seed, (130, 95, 55))
+        for x in range(16):
+            side.putpixel((x, 0), (70, 50, 30, 255))
+            side.putpixel((x, 15), (70, 50, 30, 255))
+        top = noise_tex(seed + 10, top_color, 8, tuple(c // 2 for c in top_color), 0.15)
+        for x, y in ((6, 6), (7, 6), (8, 6), (9, 6), (6, 9), (7, 9), (8, 9), (9, 9), (6, 7), (6, 8), (9, 7), (9, 8)):
+            top.putpixel((x, y), mark + (255,))
+        out(f"block/{name}_side.png", side)
+        out(f"block/{name}_top.png", top)
     feather = [
         "................",
         "............OO..",

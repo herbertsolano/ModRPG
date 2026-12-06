@@ -125,6 +125,8 @@ public class DragonRealmClient implements ClientModInitializer {
         List.<EntityType<? extends MobEntity>>of(com.mimod.nether.NetherMobs.MAGMA_HOUND, com.mimod.nether.NetherMobs.SOUL_WISP,
                 com.mimod.nether.NetherMobs.CRIMSON_SPIDER, com.mimod.nether.NetherMobs.PIGLIN_KING, com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM,
                 com.mimod.adventure.AdventureMobs.ROC, com.mimod.adventure.AdventureMobs.DWARF_SMITH).forEach(DragonRealmClient::registerRig);
+        registerRig(com.mimod.village.Townsfolk.BLACKSMITH);
+        for (var job : com.mimod.village.Townsfolk.Job.values()) registerRig(job.type());
         registerRig(ModEntities.MINE_WORM, com.mimod.entity.DimensionalMonster::texture);
         registerRig(ModEntities.CYCLOPS, com.mimod.entity.DimensionalMonster::texture);
         EntityRendererRegistry.register(ModEntities.VOID_GUARDIAN, ctx -> new net.minecraft.client.render.entity.GuardianEntityRenderer(ctx) {

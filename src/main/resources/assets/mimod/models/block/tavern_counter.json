@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mimod:block/tavern_counter_top",
+    "side": "mimod:block/tavern_counter_side",
+    "bottom": "minecraft:block/oak_planks"
+  }
+}

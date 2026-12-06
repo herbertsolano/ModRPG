@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "PGP",
+    "P P"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:glass_bottle"
+    },
+    "P": {
+      "item": "minecraft:spruce_planks"
+    },
+    "G": {
+      "item": "minecraft:barrel"
+    }
+  },
+  "result": {
+    "id": "mimod:tavern_counter",
+    "count": 1
+  }
+}

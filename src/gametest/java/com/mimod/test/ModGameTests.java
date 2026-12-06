@@ -1392,7 +1392,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 25, "La etiqueta mimod:explorable no tiene las 25 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 26, "La etiqueta mimod:explorable no tiene las 26 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -2191,12 +2191,106 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    // ------------------------------------------------------------------ fase 2: aldea medieval, herrero y jornaleros
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void villageBlacksmithRepairsWithOres(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var smith = ctx.spawnMob(com.mimod.village.Townsfolk.BLACKSMITH, new BlockPos(1, 2, 1));
+        smith.setAiDisabled(true);
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.setDamage(sword.getMaxDamage() - 1);
+        ctx.assertTrue(com.mimod.village.Townsfolk.repairMaterial(sword) == Items.IRON_INGOT && com.mimod.village.Townsfolk.repairCost(sword) == 4, "Coste de la espada");
+        ctx.assertTrue(smith.repair(player, sword) == com.mimod.village.Townsfolk.Repair.NO_PAYMENT, "Reparó sin cobrar");
+        player.getInventory().insertStack(new ItemStack(Items.IRON_INGOT, 5));
+        ctx.assertTrue(smith.repair(player, sword) == com.mimod.village.Townsfolk.Repair.DONE && sword.getDamage() == 0
+                && player.getInventory().count(Items.IRON_INGOT) == 1, "No reparó la espada o cobró mal");
+        ItemStack chest = new ItemStack(Items.DIAMOND_CHESTPLATE);
+        chest.setDamage(10);
+        ctx.assertTrue(com.mimod.village.Townsfolk.repairMaterial(chest) == Items.DIAMOND && com.mimod.village.Townsfolk.repairCost(chest) == 1, "Coste del peto");
+        ctx.assertTrue(smith.repair(player, new ItemStack(Items.BREAD)) == com.mimod.village.Townsfolk.Repair.NOT_DAMAGED, "Reparó pan");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 300)
+    public void hiredFarmerHarvestsIntoTheChest(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        ctx.setBlockState(new BlockPos(3, 1, 3), Blocks.FARMLAND);
+        ctx.setBlockState(new BlockPos(3, 2, 3), ((net.minecraft.block.CropBlock) Blocks.WHEAT).withAge(7));
+        ctx.setBlockState(new BlockPos(1, 2, 3), Blocks.CHEST);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var farmer = (com.mimod.village.Townsfolk.HirelingEntity) ctx.spawnMob(com.mimod.village.Townsfolk.Job.FARMER.type(), new BlockPos(2, 2, 2));
+        ctx.assertTrue(!farmer.hire(player), "Se dejó contratar sin esmeraldas");
+        player.getInventory().insertStack(new ItemStack(Items.EMERALD, 4));
+        ctx.assertTrue(farmer.hire(player) && farmer.isHired() && farmer.daysLeft() == 3 && player.getInventory().count(Items.EMERALD) == 0, "Contrato");
+        ctx.runAtEveryTick(() -> {
+            if (ctx.getBlockEntity(new BlockPos(1, 2, 3)) instanceof net.minecraft.block.entity.ChestBlockEntity box
+                    && box.count(Items.WHEAT) > 0 && ctx.getBlockState(new BlockPos(3, 2, 3)).isOf(Blocks.WHEAT)
+                    && !((net.minecraft.block.CropBlock) Blocks.WHEAT).isMature(ctx.getBlockState(new BlockPos(3, 2, 3)))) {
+                removePlayer(ctx, player);
+                ctx.complete();
+            }
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void hiredWorkersChopMineAndSell(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.DIRT);
+        for (int y = 2; y <= 5; y++) ctx.setBlockState(new BlockPos(3, y, 3), Blocks.OAK_LOG);
+        ctx.setBlockState(new BlockPos(3, 6, 3), Blocks.OAK_LEAVES);
+        ctx.setBlockState(new BlockPos(1, 2, 1), Blocks.CHEST);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.getInventory().insertStack(new ItemStack(Items.EMERALD, 64));
+        var world = ctx.getWorld();
+        var lumberjack = (com.mimod.village.Townsfolk.HirelingEntity) ctx.spawnMob(com.mimod.village.Townsfolk.Job.LUMBERJACK.type(), new BlockPos(3, 2, 2));
+        lumberjack.setAiDisabled(true);
+        lumberjack.hire(player);
+        ctx.assertTrue(lumberjack.work(world), "El leñador no taló");
+        ctx.assertTrue(ctx.getBlockState(new BlockPos(3, 2, 3)).isOf(Blocks.OAK_SAPLING) && ctx.getBlockState(new BlockPos(3, 5, 3)).isAir(), "No taló el árbol entero ni replantó");
+        var box = (net.minecraft.block.entity.ChestBlockEntity) ctx.getBlockEntity(new BlockPos(1, 2, 1));
+        ctx.assertTrue(box.count(Items.OAK_LOG) == 4, "Troncos en el cofre: " + box.count(Items.OAK_LOG));
+        var miner = (com.mimod.village.Townsfolk.HirelingEntity) ctx.spawnMob(com.mimod.village.Townsfolk.Job.MINER.type(), new BlockPos(2, 2, 2));
+        miner.setAiDisabled(true);
+        miner.hire(player);
+        int before = 0;
+        for (int i = 0; i < box.size(); i++) before += box.getStack(i).getCount();
+        for (int i = 0; i < 30; i++) miner.work(world);
+        int after = 0;
+        for (int i = 0; i < box.size(); i++) after += box.getStack(i).getCount();
+        ctx.assertTrue(after > before, "El minero no trajo nada");
+        box.clear();
+        box.setStack(0, new ItemStack(Items.WHEAT, 40));
+        var merchant = (com.mimod.village.Townsfolk.HirelingEntity) ctx.spawnMob(com.mimod.village.Townsfolk.Job.MERCHANT.type(), new BlockPos(2, 2, 1));
+        merchant.setAiDisabled(true);
+        merchant.hire(player);
+        for (int i = 0; i < 60; i++) merchant.work(world);
+        ctx.assertTrue(box.count(Items.EMERALD) == 2 && box.count(Items.WHEAT) == 0, "El comerciante no vendió el trigo");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void medievalShopsHaveTradesAndTheVillageExists(TestContext ctx) {
+        for (var profession : List.of(com.mimod.village.ModVillagers.SHOPKEEPER, com.mimod.village.ModVillagers.COBBLER,
+                com.mimod.village.ModVillagers.TAILOR, com.mimod.village.ModVillagers.TAVERN_KEEPER)) {
+            var trades = net.minecraft.village.TradeOffers.PROFESSION_TO_LEVELED_TRADE.get(profession);
+            ctx.assertTrue(trades != null && trades.size() == 5 && trades.get(1).length >= 2, "Faltan tratos de " + profession.id());
+            ctx.assertTrue(ctx.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.POINT_OF_INTEREST_TYPE)
+                    .getEntry(Identifier.of("mimod", profession.id())).orElseThrow().isIn(net.minecraft.registry.tag.PointOfInterestTypeTags.ACQUIRABLE_JOB_SITE),
+                    "Puesto de trabajo no adquirible: " + profession.id());
+        }
+        var village = ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", "medieval_village"));
+        ctx.assertTrue(village.isPresent() && village.get().getSize().getX() == 47, "Falta la aldea medieval");
+        ctx.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void newChaptersHaveQuests(TestContext ctx) {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 23, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 24, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

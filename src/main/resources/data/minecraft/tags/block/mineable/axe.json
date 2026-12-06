@@ -3,6 +3,10 @@
   "values": [
     "mimod:void_log",
     "mimod:void_planks",
-    "mimod:totem_altar"
+    "mimod:totem_altar",
+    "mimod:shop_counter",
+    "mimod:cobbler_bench",
+    "mimod:tailor_table",
+    "mimod:tavern_counter"
   ]
 }
