@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:cooked_moose"
+    },
+    {
+      "item": "mimod:chili"
+    },
+    {
+      "item": "mimod:tomato"
+    },
+    {
+      "item": "mimod:onion"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "mimod:spicy_chili",
+    "count": 1
+  }
+}

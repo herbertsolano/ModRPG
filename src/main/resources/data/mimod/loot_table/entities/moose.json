@@ -34,7 +34,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:beef",
+          "name": "mimod:raw_moose",
           "functions": [
             {
               "function": "minecraft:set_count",

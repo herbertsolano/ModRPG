@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:cooked_moose"
+    },
+    {
+      "item": "mimod:garlic"
+    },
+    {
+      "item": "mimod:onion"
+    },
+    {
+      "item": "minecraft:baked_potato"
+    }
+  ],
+  "result": {
+    "id": "mimod:moose_roast",
+    "count": 1
+  }
+}

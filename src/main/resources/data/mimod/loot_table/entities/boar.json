@@ -34,7 +34,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:porkchop",
+          "name": "mimod:raw_boar",
           "functions": [
             {
               "function": "minecraft:set_count",

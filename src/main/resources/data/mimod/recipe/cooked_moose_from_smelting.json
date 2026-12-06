@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "mimod:raw_moose"
+  },
+  "result": {
+    "id": "mimod:cooked_moose"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

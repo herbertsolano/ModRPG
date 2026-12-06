@@ -2449,6 +2449,36 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void ostrichAndMooseAreRiddenAndCapybaraBecomesAPet(TestContext ctx) {
+        for (int x = 0; x < 6; x++) for (int z = 0; z < 6; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK);
+        var player = survivalPlayer(ctx, 2);
+        var ostrich = (com.mimod.entity.Wildlife.WildAnimal) ctx.spawnEntity(com.mimod.entity.Wildlife.OSTRICH, new BlockPos(1, 2, 1));
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Items.SADDLE));
+        ostrich.interactMob(player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(ostrich.isSaddled() && player.getMainHandStack().isEmpty(), "El avestruz no aceptó la silla");
+        ostrich.interactMob(player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(player.getVehicle() == ostrich && ostrich.getControllingPassenger() == player, "No se monta el avestruz");
+        player.stopRiding();
+        var moose = (com.mimod.entity.Wildlife.WildAnimal) ctx.spawnEntity(com.mimod.entity.Wildlife.MOOSE, new BlockPos(4, 2, 4));
+        ctx.assertTrue(moose.canBeSaddled() && moose.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_STEP_HEIGHT) >= 1,
+                "El alce no es montura");
+        var capybara = (com.mimod.entity.Wildlife.WildAnimal) ctx.spawnEntity(com.mimod.entity.Wildlife.CAPYBARA, new BlockPos(3, 2, 1));
+        ctx.assertFalse(capybara.canBeSaddled(), "El capibara no se ensilla");
+        capybara.tame(player, true);
+        ctx.assertTrue(player.getUuid().equals(capybara.friend) && capybara.isTamedByPlayer(), "El capibara no se domó");
+        ctx.assertTrue(new ItemStack(com.mimod.farm.Farming.COOKED_BOAR).isIn(net.minecraft.registry.tag.ItemTags.MEAT), "carne fuera del tag");
+        var stew = new ItemStack(com.mimod.farm.Farming.BOAR_STEW).get(net.minecraft.component.DataComponentTypes.FOOD);
+        ctx.assertTrue(stew != null && stew.effects().get(0).effect().getEffectType() == net.minecraft.entity.effect.StatusEffects.STRENGTH,
+                "El estofado no da Fuerza");
+        var recipes = ctx.getWorld().getRecipeManager();
+        for (String r : List.of("cooked_boar_from_smelting", "cooked_moose_from_smoking", "boar_stew", "hunter_skewer", "moose_roast", "spicy_chili")) {
+            ctx.assertTrue(recipes.get(Identifier.of("mimod", r)).isPresent(), "falta receta " + r);
+        }
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 200)
     public void hungryPredatorsHuntAndHerbivoresEat(TestContext ctx) {
         for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK);

@@ -1810,6 +1810,37 @@ def gen_farming():
             if abs(x - 8) + abs(y - 9) * 2 < 9:
                 bread.putpixel((x, y), jitter(rng, (210, 150, 70) if y > 7 else (236, 230, 200), 12))
     out(i + "garlic_bread.png", bread)
+    def meat_sprite(seed, flesh, fat, bone=True):
+        rng = random.Random(seed)
+        img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        for y in range(3, 13):
+            for x in range(2, 13):
+                if (x - 7) ** 2 / 30 + (y - 8) ** 2 / 20 < 1:
+                    edge = (x - 7) ** 2 / 30 + (y - 8) ** 2 / 20 > 0.7
+                    img.putpixel((x, y), jitter(rng, fat if edge else flesh, 12))
+        if bone:
+            for k in range(4):
+                img.putpixel((11 + k, 11 + k // 2), (236, 230, 214, 255))
+            img.putpixel((14, 12), (250, 246, 236, 255))
+        return img
+    out(i + "raw_boar.png", meat_sprite(1765, (200, 90, 90), (240, 210, 200)))
+    out(i + "cooked_boar.png", meat_sprite(1766, (150, 90, 50), (200, 150, 90)))
+    out(i + "raw_moose.png", meat_sprite(1767, (160, 40, 50), (220, 170, 170), False))
+    out(i + "cooked_moose.png", meat_sprite(1768, (110, 60, 35), (170, 110, 60), False))
+    out(i + "boar_stew.png", bowl_sprite(1769, [(150, 90, 50), (230, 130, 40), (220, 200, 140)]))
+    out(i + "spicy_chili.png", bowl_sprite(1774, [(180, 30, 20), (110, 60, 35), (230, 80, 30)]))
+    skewer = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    rng = random.Random(1775)
+    for k in range(14):
+        skewer.putpixel((1 + k, 14 - k), (140, 110, 70, 255))
+    for k, c in enumerate([(150, 90, 50), (220, 40, 30), (240, 200, 60), (150, 90, 50)]):
+        blob(skewer, 4 + k * 3, 11 - k * 3, 1.5, c, rng, spec=False)
+    out(i + "hunter_skewer.png", skewer)
+    roast = meat_sprite(1776, (120, 65, 35), (180, 120, 60))
+    for x in range(1, 15):
+        roast.putpixel((x, 13), (210, 210, 220, 255))
+        roast.putpixel((x, 14), (170, 170, 180, 255))
+    out(i + "moose_roast.png", roast)
     out(b + "maple_log.png", log_side_tex(1770, (92, 60, 40), (60, 38, 24)))
     out(b + "maple_log_top.png", log_top_tex(1771, (92, 60, 40), (200, 140, 90), (170, 110, 70)))
     out(b + "maple_planks.png", planks_tex(1772, (190, 120, 70)))

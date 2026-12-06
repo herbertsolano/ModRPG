@@ -944,5 +944,13 @@
   "caravan.mimod.start": "Una caravana de comerciantes pasa cerca: escóltala hasta su destino y te pagará.",
   "caravan.mimod.ambush": "¡Emboscada! Los bandidos atacan la caravana.",
   "caravan.mimod.arrived": "La caravana llegó a salvo: el mercader te paga por la escolta.",
-  "caravan.mimod.lost": "La caravana fue asaltada…"
+  "caravan.mimod.lost": "La caravana fue asaltada…",
+  "item.mimod.raw_boar": "Carne de jabalí cruda",
+  "item.mimod.cooked_boar": "Carne de jabalí asada",
+  "item.mimod.raw_moose": "Carne de alce cruda",
+  "item.mimod.cooked_moose": "Carne de alce asada",
+  "item.mimod.boar_stew": "Estofado de jabalí",
+  "item.mimod.hunter_skewer": "Brocheta del cazador",
+  "item.mimod.moose_roast": "Asado de alce",
+  "item.mimod.spicy_chili": "Chile picante con alce"
 }

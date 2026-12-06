@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "mimod:raw_boar"
+  },
+  "result": {
+    "id": "mimod:cooked_boar"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

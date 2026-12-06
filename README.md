@@ -525,6 +525,23 @@ restos de aventureros con calavera, muros caídos, campamentos abandonados (faro
 | **Capibara** | pantanos, manglares, ríos y jungla | pasta hierba; se cría con sandía, caña de azúcar o manzana | tranquilo (no huye); lo cazan lobos y cocodrilos |
 | **Camello** (vanilla) | ahora también aparece solo en el desierto | | |
 
+**Monturas salvajes**: ponle una **silla** a un avestruz o alce adulto y haz clic con la mano vacía para montarlo
+(se quedan domesticados: ya no huyen ni atacan). El **avestruz** es la montura más rápida; el **alce** sube escalones,
+casi no retrocede y da **Resistencia I** a su jinete. Al morir sueltan la silla.
+
+**Capibara mascota**: dale una **sandía** (1 de cada 3 intentos) y será tuya: te sigue (se teletransporta si te alejas),
+clic con la mano vacía para que se siente o te siga, no desaparece y, cerca de ti, te da **Regeneración** suave cada 30 s.
+Se sigue criando con caña de azúcar o manzana.
+
+**Cocina de caza**: el jabalí suelta **carne de jabalí** y el alce **carne de alce** (cocínalas en horno, ahumador o fogata).
+
+| Plato | Receta (sin forma) | Efecto |
+|---|---|---|
+| Estofado de jabalí | jabalí asado + zanahoria + patata + cebolla + cuenco | Fuerza 30 s |
+| Brocheta del cazador | jabalí asado + tomate + maíz + palo | Velocidad 30 s |
+| Asado de alce | alce asado + ajo + cebolla + patata asada | Vida extra 60 s |
+| Chile picante con alce | alce asado + chile + tomate + cebolla + cuenco | Resistencia al fuego 45 s |
+
 Todos tienen **hambre**: comer la baja y los cura; los depredadores solo cazan cuando tienen hambre. Si uno se aleja de
 su manada, vuelve con ella. Sueltan cuero y carne (cruda o asada si mueren quemados).
 

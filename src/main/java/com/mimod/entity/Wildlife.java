@@ -66,6 +66,11 @@ public final class Wildlife {
 
     public static class WildAnimal extends AnimalEntity {
         public int hunger;
+        private static final net.minecraft.entity.data.TrackedData<Boolean> SADDLED = net.minecraft.entity.data.DataTracker.registerData(
+                WildAnimal.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
+        /** Capibara domado: dueño y si está sentado. */
+        public java.util.UUID friend;
+        public boolean sitting;
 
         public WildAnimal(EntityType<? extends AnimalEntity> type, World world) {
             super(type, world);
@@ -79,6 +84,138 @@ public final class Wildlife {
 
         public boolean isHungry() {
             return hunger >= HUNGRY;
+        }
+
+        @Override
+        protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder builder) {
+            super.initDataTracker(builder);
+            builder.add(SADDLED, false);
+        }
+
+        /** Avestruz (rápida) y alce (aguanta golpes: da Resistencia al jinete) se montan con silla. */
+        public boolean canBeSaddled() {
+            return (getType() == OSTRICH || getType() == MOOSE) && !isBaby();
+        }
+
+        public boolean isSaddled() {
+            return dataTracker.get(SADDLED);
+        }
+
+        public void setSaddled(boolean saddled) {
+            dataTracker.set(SADDLED, saddled);
+            if (saddled) setPersistent();
+        }
+
+        /** Domesticado: con silla o capibara con dueño. Ya no huye ni ataca al jugador. */
+        public boolean isTamedByPlayer() {
+            return isSaddled() || friend != null;
+        }
+
+        public PlayerEntity friendPlayer() {
+            return friend == null ? null : getWorld().getPlayerByUuid(friend);
+        }
+
+        @Override
+        public net.minecraft.util.ActionResult interactMob(PlayerEntity player, net.minecraft.util.Hand hand) {
+            ItemStack stack = player.getStackInHand(hand);
+            boolean client = getWorld().isClient;
+            if (canBeSaddled() && !isSaddled() && stack.isOf(Items.SADDLE)) {
+                if (!client) {
+                    setSaddled(true);
+                    stack.decrementUnlessCreative(1, player);
+                    playSound(net.minecraft.sound.SoundEvents.ENTITY_HORSE_SADDLE, 1F, 1F);
+                }
+                return net.minecraft.util.ActionResult.success(client);
+            }
+            if (isSaddled() && stack.isEmpty() && !hasPassengers() && !player.isSneaking()) {
+                if (!client) player.startRiding(this);
+                return net.minecraft.util.ActionResult.success(client);
+            }
+            if (getType() == CAPYBARA && friend == null && stack.isOf(Items.MELON_SLICE) && !isBaby()) {
+                if (!client) {
+                    stack.decrementUnlessCreative(1, player);
+                    tame(player, random.nextInt(3) == 0);
+                }
+                return net.minecraft.util.ActionResult.success(client);
+            }
+            if (getType() == CAPYBARA && player.getUuid().equals(friend) && stack.isEmpty()) {
+                if (!client) {
+                    sitting = !sitting;
+                    getNavigation().stop();
+                }
+                return net.minecraft.util.ActionResult.success(client);
+            }
+            return super.interactMob(player, hand);
+        }
+
+        /** Intenta domar al capibara; si {@code success}, se vuelve mascota del jugador. */
+        public void tame(PlayerEntity player, boolean success) {
+            if (success) {
+                friend = player.getUuid();
+                setPersistent();
+                getNavigation().stop();
+            }
+            getWorld().sendEntityStatus(this, success ? (byte) 7 : (byte) 6);
+        }
+
+        @Override
+        public void handleStatus(byte status) {
+            if (status == 7 || status == 6) {
+                var particle = status == 7 ? net.minecraft.particle.ParticleTypes.HEART : net.minecraft.particle.ParticleTypes.SMOKE;
+                for (int i = 0; i < 7; i++) getWorld().addParticle(particle, getParticleX(1), getRandomBodyY() + 0.5, getParticleZ(1),
+                        random.nextGaussian() * 0.02, random.nextGaussian() * 0.02, random.nextGaussian() * 0.02);
+            } else super.handleStatus(status);
+        }
+
+        @Override
+        public LivingEntity getControllingPassenger() {
+            return isSaddled() && getFirstPassenger() instanceof PlayerEntity player ? player : null;
+        }
+
+        @Override
+        protected void tickControlled(PlayerEntity rider, Vec3d input) {
+            super.tickControlled(rider, input);
+            setRotation(rider.getYaw(), rider.getPitch() * 0.5F);
+            prevYaw = bodyYaw = headYaw = getYaw();
+            if (getType() == MOOSE && !getWorld().isClient && age % 20 == 0) {
+                rider.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(
+                        net.minecraft.entity.effect.StatusEffects.RESISTANCE, 40, 0, true, false));
+            }
+        }
+
+        @Override
+        protected Vec3d getControlledMovementInput(PlayerEntity rider, Vec3d input) {
+            return new Vec3d(rider.sidewaysSpeed * 0.5, 0, rider.forwardSpeed < 0 ? rider.forwardSpeed * 0.3 : rider.forwardSpeed);
+        }
+
+        @Override
+        protected float getSaddledSpeed(PlayerEntity rider) {
+            return (float) getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) * (getType() == OSTRICH ? 1.15F : 1F);
+        }
+
+        @Override
+        protected void dropInventory() {
+            super.dropInventory();
+            if (isSaddled()) dropItem(Items.SADDLE);
+        }
+
+        @Override
+        protected void mobTick() {
+            super.mobTick();
+            if (getType() != CAPYBARA || friend == null || age % 10 != 0) return;
+            PlayerEntity owner = friendPlayer();
+            if (owner == null || sitting) return;
+            double d = squaredDistanceTo(owner);
+            if (d > 24 * 24) refreshPositionAndAngles(owner.getX(), owner.getY(), owner.getZ(), getYaw(), getPitch());
+            else if (d > 5 * 5) getNavigation().startMovingTo(owner, 1.2);
+            // Su calma contagia: cerca del dueño le da Regeneración suave cada 30 s.
+            if (d < 8 * 8 && age % 600 == 0) owner.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(
+                    net.minecraft.entity.effect.StatusEffects.REGENERATION, 100, 0));
+        }
+
+        @Override
+        public boolean canImmediatelyDespawn(double distanceSquared) {
+            return !isTamedByPlayer() && super.canImmediatelyDespawn(distanceSquared);
         }
 
         /** Come: baja el hambre y cura un poco. */
@@ -95,7 +232,7 @@ public final class Wildlife {
                 goalSelector.add(1, new MeleeAttackGoal(this, 1.3, true));
                 targetSelector.add(1, new RevengeGoal(this));
                 targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, 20, true, false,
-                        e -> isHungry() && isPrey(getType(), e.getType())));
+                        e -> isHungry() && !isTamedByPlayer() && isPrey(getType(), e.getType())));
             } else {
                 goalSelector.add(1, new EscapeDangerGoal(this, 1.6));
                 goalSelector.add(2, new FleeEntityGoal<>(this, LivingEntity.class, 10F, 1.2, 1.6,
@@ -103,7 +240,7 @@ public final class Wildlife {
             }
             if (traits.fleesPlayers()) {
                 goalSelector.add(2, new FleeEntityGoal<>(this, PlayerEntity.class, 8F, 1.2, 1.6,
-                        e -> !e.isSneaking() && !((PlayerEntity) e).isCreative() && !isTempting((PlayerEntity) e)));
+                        e -> !isTamedByPlayer() && !e.isSneaking() && !((PlayerEntity) e).isCreative() && !isTempting((PlayerEntity) e)));
             }
             goalSelector.add(3, new AnimalMateGoal(this, 1.0));
             goalSelector.add(4, new TemptGoal(this, 1.1, this::isBreedingItem, false));
@@ -152,12 +289,18 @@ public final class Wildlife {
         public void writeCustomDataToNbt(NbtCompound nbt) {
             super.writeCustomDataToNbt(nbt);
             nbt.putInt("Hunger", hunger);
+            nbt.putBoolean("Saddled", isSaddled());
+            if (friend != null) nbt.putUuid("Friend", friend);
+            nbt.putBoolean("Sitting", sitting);
         }
 
         @Override
         public void readCustomDataFromNbt(NbtCompound nbt) {
             super.readCustomDataFromNbt(nbt);
             hunger = nbt.getInt("Hunger");
+            setSaddled(nbt.getBoolean("Saddled"));
+            friend = nbt.containsUuid("Friend") ? nbt.getUuid("Friend") : null;
+            sitting = nbt.getBoolean("Sitting");
         }
     }
 
@@ -291,8 +434,9 @@ public final class Wildlife {
         FabricDefaultAttributeRegistry.register(MONKEY, attributes(MONKEY_TRAITS));
         FabricDefaultAttributeRegistry.register(CROCODILE, attributes(CROCODILE_TRAITS));
         FabricDefaultAttributeRegistry.register(BOAR, attributes(BOAR_TRAITS));
-        FabricDefaultAttributeRegistry.register(OSTRICH, attributes(OSTRICH_TRAITS));
-        FabricDefaultAttributeRegistry.register(MOOSE, attributes(MOOSE_TRAITS));
+        FabricDefaultAttributeRegistry.register(OSTRICH, attributes(OSTRICH_TRAITS).add(EntityAttributes.GENERIC_STEP_HEIGHT, 1.0));
+        FabricDefaultAttributeRegistry.register(MOOSE, attributes(MOOSE_TRAITS).add(EntityAttributes.GENERIC_STEP_HEIGHT, 1.0)
+                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.6));
         FabricDefaultAttributeRegistry.register(CAPYBARA, attributes(CAPYBARA_TRAITS));
         Predicate<BlockState> grass = s -> s.isIn(BlockTags.ANIMALS_SPAWNABLE_ON);
         spawn(DEER, grass);

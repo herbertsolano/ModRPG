@@ -1,0 +1,4 @@
+{
+  "replace": false,
+  "values": ["mimod:raw_boar", "mimod:cooked_boar", "mimod:raw_moose", "mimod:cooked_moose"]
+}

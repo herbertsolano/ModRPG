@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:cooked_boar"
+    },
+    {
+      "item": "mimod:tomato"
+    },
+    {
+      "item": "mimod:corn"
+    },
+    {
+      "item": "minecraft:stick"
+    }
+  ],
+  "result": {
+    "id": "mimod:hunter_skewer",
+    "count": 1
+  }
+}

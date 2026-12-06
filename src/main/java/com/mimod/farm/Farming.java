@@ -246,6 +246,15 @@ public final class Farming {
     public static final Item SALSA = meal("salsa", 5, 0.5F, true, new StatusEffectInstance(StatusEffects.HASTE, 600));
     public static final Item VEGETABLE_SOUP = meal("vegetable_soup", 10, 0.9F, true, new StatusEffectInstance(StatusEffects.ABSORPTION, 1200));
     public static final Item GARLIC_BREAD = meal("garlic_bread", 7, 0.8F, false, new StatusEffectInstance(StatusEffects.RESISTANCE, 400));
+    // Carnes de caza (jabalí y alce) y platos con efectos cortos.
+    public static final Item RAW_BOAR = meal("raw_boar", 3, 0.3F, false, null);
+    public static final Item COOKED_BOAR = meal("cooked_boar", 8, 0.8F, false, null);
+    public static final Item RAW_MOOSE = meal("raw_moose", 3, 0.3F, false, null);
+    public static final Item COOKED_MOOSE = meal("cooked_moose", 9, 0.9F, false, null);
+    public static final Item BOAR_STEW = meal("boar_stew", 12, 1.0F, true, new StatusEffectInstance(StatusEffects.STRENGTH, 600));
+    public static final Item HUNTER_SKEWER = meal("hunter_skewer", 9, 0.8F, false, new StatusEffectInstance(StatusEffects.SPEED, 600));
+    public static final Item MOOSE_ROAST = meal("moose_roast", 14, 1.1F, false, new StatusEffectInstance(StatusEffects.HEALTH_BOOST, 1200));
+    public static final Item SPICY_CHILI = meal("spicy_chili", 10, 0.9F, true, new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 900));
 
     // ---------------------------------------------------------------- árboles
     public static final SaplingGenerator MAPLE_GENERATOR = new SaplingGenerator("mimod_maple", Optional.empty(),
