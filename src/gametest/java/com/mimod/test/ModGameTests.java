@@ -1984,6 +1984,16 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void skyRealmHasThreeBiomes(TestContext ctx) {
+        var sky = ctx.getWorld().getServer().getWorld(com.mimod.DragonRealmMod.SKY_REALM);
+        var biomes = sky.getChunkManager().getChunkGenerator().getBiomeSource().getBiomes();
+        for (String id : List.of("sky_islands", "sky_gardens", "frost_spires")) {
+            ctx.assertTrue(biomes.stream().anyMatch(b -> b.matchesId(Identifier.of("mimod", id))), "Falta el bioma del cielo " + id);
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void netherMobsApplyTheirEffects(TestContext ctx) {
         for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
         for (var type : List.of(com.mimod.nether.NetherMobs.MAGMA_HOUND, com.mimod.nether.NetherMobs.SOUL_WISP, com.mimod.nether.NetherMobs.CRIMSON_SPIDER)) {

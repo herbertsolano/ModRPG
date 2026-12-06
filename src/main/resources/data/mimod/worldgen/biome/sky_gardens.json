@@ -1,0 +1,83 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.75,
+  "downfall": 0.8,
+  "creature_spawn_probability": 0.1,
+  "effects": {
+    "sky_color": 9881855,
+    "fog_color": 16768250,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "foliage_color": 15040175,
+    "grass_color": 11983713
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "mimod:roc",
+        "weight": 15,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "creature": [
+      {
+        "type": "minecraft:rabbit",
+        "weight": 12,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:sheep",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:bee",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "mimod:deer",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "mimod:sky_clouds",
+      "minecraft:trees_cherry",
+      "minecraft:flower_cherry",
+      "minecraft:flower_meadow",
+      "minecraft:patch_grass_plain"
+    ],
+    []
+  ]
+}

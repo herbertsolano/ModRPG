@@ -23,7 +23,7 @@ Todo el texto está en español: `lang/es_es.json` se copia al compilar a `en_us
 | **Dragon Realm** (`mimod:dragon_realm`) | Piedra del End / ladrillos de piedra del End + **ojo de ender** | Islas tipo End, dragones del vacío, Ender Dragon |
 | **Tierras del Vacío** (`mimod:void_lands`) | **Obsidiana dracónica** + **fragmento de amatista** | Terreno propio, 3 biomas, fauna, jefes |
 | **Abismo de Sculk** (`mimod:sculk_abyss`) | **Obsidiana de sculk** + **fragmento de eco** | Cavernas de pizarra profunda y sculk con techo, 3 biomas, 6 enemigos, chilladores que invocan al Warden |
-| **Islas del Cielo** (`mimod:sky_realm`) | **Bloque de cuarzo** (o cuarzo liso) + **pluma** | Islas flotantes con hierba y árboles, **nubes sólidas** (no hay daño por caída sobre ellas), **rocs** (pájaros gigantes) y el **templo del viento** |
+| **Islas del Cielo** (`mimod:sky_realm`) | **Bloque de cuarzo** (o cuarzo liso) + **pluma** | Islas flotantes con 3 biomas: **Islas flotantes** (hierba y árboles), **Jardines del Cielo** (cerezos, flores, abejas, conejos y ciervos) y **Agujas Heladas** (nieve, pinchos de hielo, osos polares y esqueletos glaciales); **nubes sólidas** (no hay daño por caída sobre ellas), **rocs** (pájaros gigantes) y el **templo del viento** |
 
 Marco vertical como el del Nether (interior de 2×3 a 21×21). Llegas a una plataforma en (0, 0) con portal de vuelta;
 al volver apareces en el portal del overworld por el que entraste. Marcos válidos: `data/mimod/tags/block/*_portal_frame.json`.

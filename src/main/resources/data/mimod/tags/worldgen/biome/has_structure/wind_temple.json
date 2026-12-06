@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "mimod:sky_islands"
+    "mimod:sky_islands",
+    "mimod:sky_gardens",
+    "mimod:frost_spires"
   ]
 }

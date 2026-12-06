@@ -1441,7 +1441,7 @@ if __name__ == "__main__":
     wishing_well()
     crystal_geode()
     piglin_fortress()
-    register("wind_temple", "none", 24, 8, 73045161, [("roc", 100, 1, 2)], ["mimod:sky_islands"], height=140)
+    register("wind_temple", "none", 24, 8, 73045161, [("roc", 100, 1, 2)], ["mimod:sky_islands", "mimod:sky_gardens", "mimod:frost_spires"], height=140)
     register("dwarf_city", "beard_box", 40, 16, 73045162, [], ["#minecraft:is_overworld"], height=-24, step="underground_structures")
     register("wishing_well", "beard_thin", 28, 10, 73045163, [], OVERWORLD_BIOMES + ["minecraft:desert"])
     register("crystal_geode", "none", 32, 12, 73045164, [], ["#minecraft:is_overworld"], height=-40, step="underground_structures")

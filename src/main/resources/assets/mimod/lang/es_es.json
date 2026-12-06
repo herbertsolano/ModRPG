@@ -854,5 +854,9 @@
   "skill.mimod.exploration": "Exploración",
   "skill.mimod.exploration.desc": "+0,4 % velocidad/nivel",
   "skill.mimod.relations": "Relaciones",
-  "skill.mimod.relations.desc": "+1 relación cada 10 niveles"
+  "skill.mimod.relations.desc": "+1 relación cada 10 niveles",
+  "biome.mimod.sky_gardens": "Jardines del Cielo",
+  "biome.mimod.frost_spires": "Agujas Heladas",
+  "dimension.mimod.sky_gardens": "Jardines del Cielo (bioma)",
+  "dimension.mimod.frost_spires": "Agujas Heladas (bioma)"
 }

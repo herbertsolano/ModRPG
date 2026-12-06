@@ -126,6 +126,8 @@ public final class Quests {
         add(c, Type.VISIT, "mimod:sky_realm", 1, "mimod:roc_feather", 2, 120);
         add(c, Type.KILL, "mimod:roc", 3, "minecraft:phantom_membrane", 4, 120);
         add(c, Type.EXPLORE, "mimod:wind_temple", 1, "mimod:wind_totem", 1, 200);
+        add(c, Type.VISIT, "mimod:sky_gardens", 1, "minecraft:cherry_sapling", 4, 100);
+        add(c, Type.VISIT, "mimod:frost_spires", 1, "minecraft:blue_ice", 4, 120);
         add(c, Type.EXPLORE, "mimod:dwarf_city", 1, "minecraft:iron_block", 2, 150);
         add(c, Type.EXPLORE, "mimod:wishing_well", 1, "minecraft:emerald", 6, 60);
         add(c, Type.EXPLORE, "mimod:crystal_geode", 1, "mimod:glow_crystal", 4, 120);
