@@ -2166,6 +2166,27 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void bigBossesFitAndDoNotSuffocate(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) {
+            ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+            ctx.setBlockState(new BlockPos(x, 4, z), Blocks.STONE);
+        }
+        BlockPos core = ctx.getAbsolutePos(new BlockPos(2, 2, 2));
+        var king = com.mimod.entity.ModEntities.CYCLOPS_KING.create(ctx.getWorld());
+        king.refreshPositionAndAngles(core.getX() + 0.5, core.getY(), core.getZ() + 0.5, 0, 0);
+        king.addCommandTag("mimod_dungeon_test");
+        ctx.getWorld().spawnEntity(king);
+        ctx.assertTrue(!ctx.getWorld().isSpaceEmpty(king), "El rey debía empezar atascado bajo el techo");
+        com.mimod.world.Dungeons.fit(ctx.getWorld(), core, king);
+        ctx.assertTrue(ctx.getWorld().isSpaceEmpty(king), "El jefe sigue atascado en los bloques");
+        float health = king.getHealth();
+        king.damage(ctx.getWorld().getDamageSources().inWall(), 5F);
+        ctx.assertTrue(king.getHealth() == health, "El jefe de mazmorra se asfixia");
+        king.discard();
+        ctx.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
     public void bossAltarSummonsALevelledChampion(TestContext ctx) {
         BlockPos rel = new BlockPos(2, 1, 2);

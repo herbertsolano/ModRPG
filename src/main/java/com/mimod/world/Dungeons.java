@@ -96,7 +96,39 @@ public final class Dungeons {
         return Identifier.of(DragonRealmMod.MOD_ID, path);
     }
 
-    public static void init() {}
+    /** Los monstruos de mazmorras y altares no se asfixian dentro de los bloques. */
+    public static void init() {
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+                !source.isOf(net.minecraft.entity.damage.DamageTypes.IN_WALL)
+                        || entity.getCommandTags().stream().noneMatch(t -> t.startsWith("mimod_dungeon_")));
+    }
+
+    /**
+     * Pone al jefe (ya con su tamaño final) en un hueco donde quepa, buscando en anillos alrededor del núcleo; si no hay
+     * ninguno, rompe los bloques que lo aprisionan (nunca los irrompibles ni los que guardan cosas).
+     */
+    public static void fit(ServerWorld world, BlockPos core, MobEntity mob) {
+        if (world.isSpaceEmpty(mob)) return;
+        for (int r = 0; r <= 7; r++) {
+            for (int dy = 0; dy <= 2; dy++) {
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != r || r == 0 && dy == 0) continue;
+                        BlockPos at = core.add(dx, dy, dz);
+                        if (world.getBlockState(at.down()).isAir()) continue;
+                        mob.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, mob.getYaw(), 0F);
+                        if (world.isSpaceEmpty(mob)) return;
+                    }
+                }
+            }
+        }
+        mob.refreshPositionAndAngles(core.getX() + 0.5, core.getY() + 1, core.getZ() + 0.5, mob.getYaw(), 0F);
+        for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(mob.getBoundingBox().minX, mob.getBoundingBox().minY, mob.getBoundingBox().minZ),
+                BlockPos.ofFloored(mob.getBoundingBox().maxX, mob.getBoundingBox().maxY, mob.getBoundingBox().maxZ))) {
+            BlockState state = world.getBlockState(p);
+            if (!state.isAir() && state.getHardness(world, p) >= 0 && world.getBlockEntity(p) == null) world.breakBlock(p, false);
+        }
+    }
 
     public static class CoreBlock extends BlockWithEntity {
         final List<List<EntityType<? extends MobEntity>>> waves;
@@ -202,7 +234,10 @@ public final class Dungeons {
             boolean boss = number > block.waves.size();
             var types = boss ? List.<EntityType<? extends MobEntity>>of(block.boss(world, pos)) : block.wave(world, pos, number);
             var spawned = Waves.spawn(world, types, i -> pos.add(SPOTS[i % SPOTS.length][0], 0, SPOTS[i % SPOTS.length][1]), tag());
-            if (boss) spawned.forEach(mob -> block.prepareBoss(world, pos, mob));
+            if (boss) spawned.forEach(mob -> {
+                block.prepareBoss(world, pos, mob);
+                fit(world, pos, mob);
+            });
             world.playSound(null, pos, SoundEvents.EVENT_RAID_HORN.value(), SoundCategory.HOSTILE, 1.5F, 1F);
             tell(world, boss ? Text.translatable("dungeon.mimod.boss", spawned.isEmpty() ? types.get(0).getName() : spawned.get(0).getDisplayName()).formatted(Formatting.DARK_RED, Formatting.BOLD)
                     : Text.translatable("dungeon.mimod.wave", number, block.totalWaves()).formatted(Formatting.RED));

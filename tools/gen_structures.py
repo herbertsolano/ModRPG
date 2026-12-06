@@ -516,19 +516,20 @@ def sculk_cathedral():
 def dungeon():
     """Mazmorra: sala de ladrillo con columnas y el núcleo en el centro (oleadas de monstruos y cofre final)."""
     rng = random.Random(77)
-    t = Template((15, 7, 15))
+    H = 9  # 7 bloques libres: caben los jefes grandes (el Rey Cíclope mide 5,2)
+    t = Template((15, H, 15))
     bricks = ["minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:cracked_stone_bricks"]
     for x in range(15):
         for z in range(15):
             t.set((x, 0, z), rng.choice(bricks))
-            t.set((x, 6, z), rng.choice(bricks))
+            t.set((x, H - 1, z), rng.choice(bricks))
             edge = x in (0, 14) or z in (0, 14)
-            for y in range(1, 6):
+            for y in range(1, H - 1):
                 t.set((x, y, z), rng.choice(bricks) if edge else AIR)
     for y in (1, 2, 3):
         t.set((7, y, 0), AIR)
     for x, z in ((3, 3), (11, 3), (3, 11), (11, 11)):
-        t.fill((x, 1, z), (x, 5, z), "minecraft:chiseled_stone_bricks")
+        t.fill((x, 1, z), (x, H - 2, z), "minecraft:chiseled_stone_bricks")
         t.set((x, 3, z + (1 if z < 7 else -1)), "minecraft:wall_torch", {"facing": "south" if z < 7 else "north"})
     t.fill((6, 0, 6), (8, 0, 8), "minecraft:polished_blackstone_bricks")
     t.set((7, 1, 7), "mimod:dungeon_core")
