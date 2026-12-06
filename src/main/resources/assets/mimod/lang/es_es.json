@@ -842,7 +842,7 @@
   "screen.mimod.skills": "Progresión",
   "message.mimod.skill_up": "¡%s sube a nivel %s!",
   "skill.mimod.combat": "Combate",
-  "skill.mimod.combat.desc": "+1 % daño/nivel, +½ ❤ cada 5",
+  "skill.mimod.combat.desc": "+0,5 % daño del arma/nivel, +½ ❤ cada 5",
   "skill.mimod.magic": "Magia",
   "skill.mimod.magic.desc": "−1 % enfriamiento de espadas/nivel",
   "skill.mimod.trade": "Comercio",

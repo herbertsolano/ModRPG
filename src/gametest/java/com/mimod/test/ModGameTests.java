@@ -1205,6 +1205,13 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(com.mimod.rpg.Skills.level(player, com.mimod.rpg.Skills.Line.MAGIC) > 100, "Sin nivel máximo");
         ctx.assertTrue(Math.abs(com.mimod.rpg.Skills.cooldownMultiplier(player) - 0.6F) < 0.001F, "La ventaja de magia tiene tope del 40 %");
         ctx.assertTrue(com.mimod.rpg.Champions.playerLevel(player) == 2, "Los campeones escalan con el combate");
+        com.mimod.rpg.Skills.add(player, com.mimod.rpg.Skills.Line.COMBAT, 5_000_000);
+        // como una espada de diamante en la mano (+6)
+        player.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE).addTemporaryModifier(
+                new net.minecraft.entity.attribute.EntityAttributeModifier(Identifier.of("mimod", "test_sword"), 6,
+                        net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_VALUE));
+        double sword = player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE);
+        ctx.assertTrue(Math.abs(sword - 7 * 1.25) < 0.01, "Combate en el tope debía dar +25 % al arma (8,75) y da " + sword);
         removePlayer(ctx, player);
         ctx.complete();
     }

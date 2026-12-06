@@ -179,7 +179,8 @@ public final class Skills {
     }
 
     private static final List<Perk> PERKS = List.of(
-            new Perk(Line.COMBAT, EntityAttributes.GENERIC_ATTACK_DAMAGE, 0.01, 1, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE),
+            // +0,5 % por nivel sobre el daño total (arma incluida): +25 % en el tope
+            new Perk(Line.COMBAT, EntityAttributes.GENERIC_ATTACK_DAMAGE, 0.005, 1, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
             new Perk(Line.COMBAT, EntityAttributes.GENERIC_MAX_HEALTH, 1, 5, EntityAttributeModifier.Operation.ADD_VALUE),
             new Perk(Line.CRAFTING, EntityAttributes.PLAYER_BLOCK_BREAK_SPEED, 0.01, 1, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE),
             new Perk(Line.EXPLORATION, EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.004, 1, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE),

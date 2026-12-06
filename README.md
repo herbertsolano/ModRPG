@@ -266,7 +266,7 @@ barra. Cada nivel pide 40 + 20 × nivel de experiencia. Se conserva al morir.
 
 | Línea | Sube con | Ventaja por nivel |
 |---|---|---|
-| **Combate** | matar monstruos (la mitad de su vida), misiones de matar | +1 % de daño; +½ corazón cada 5 niveles |
+| **Combate** | matar monstruos (la mitad de su vida), misiones de matar | +0,5 % de daño del arma por nivel (hasta +25 %); +½ corazón cada 5 niveles |
 | **Magia** | habilidades de espada (+5), encantar en la mesa (+10 por nivel gastado) | −1 % de enfriamiento de habilidades (hasta −40 %) |
 | **Comercio** | cada trato con aldeanos (+4) | 1 % de que te devuelvan 1 esmeralda (hasta 30 %) |
 | **Agricultura** | cosechar cultivos maduros (+2) | 2 % de cosecha doble (hasta 60 %) |
