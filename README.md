@@ -513,10 +513,22 @@ restos de aventureros con calavera, muros caídos, campamentos abandonados (faro
 | **Foca** | playas nevadas, ríos y océanos helados, picos de hielo | caza bacalao y salmón | en grupo; huye del jugador y de los osos polares |
 | **Mono** | jungla, en tropas de 3-5 | se cría con sandía, manzana o cacao | huye del jugador salvo que lleves su comida |
 | **Cocodrilo** | pantanos y manglares | con hambre caza ciervos, monos, gallinas, cerdos, conejos y ovejas | lento, muerde fuerte |
+| **Jabalí** | bosques y taigas | come bayas; se cría con zanahoria, patata o remolacha | embiste si le pegas |
+| **Avestruz** | sabanas, en grupos | picotea hierba; se cría con semillas | muy rápido, huye del jugador y de los lobos |
+| **Alce** | taigas y llanuras nevadas | pasta hierba; se cría con trigo o algas | enorme; se defiende con fuerza |
+| **Capibara** | pantanos, manglares, ríos y jungla | pasta hierba; se cría con sandía, caña de azúcar o manzana | tranquilo (no huye); lo cazan lobos y cocodrilos |
 | **Camello** (vanilla) | ahora también aparece solo en el desierto | | |
 
 Todos tienen **hambre**: comer la baja y los cura; los depredadores solo cazan cuando tienen hambre. Si uno se aleja de
 su manada, vuelve con ella. Sueltan cuero y carne (cruda o asada si mueren quemados).
+
+### Enemigos del mundo normal
+| Enemigo | Dónde (de noche o a oscuras) | Golpe especial | Botín |
+|---|---|---|---|
+| **Bandido** | llanuras, bosques y sabanas | lleva espada o hacha de hierro; ralentiza | esmeraldas, cuero, a veces hierro |
+| **Escorpión** | desiertos y badlands | veneno | ojo de araña, cuerda, a veces granate |
+| **Acechador del pantano** | pantanos y manglares | lentitud II y te hunde | bolas de slime, nenúfares, a veces jade |
+| **Espectro helado** | biomas nevados | te congela y da fatiga minera | bolas de nieve, hielo compacto, a veces ópalo |
 
 ### Agricultura, plantas medicinales y árboles
 **Hortalizas** (se siembran en tierra arada; maduras también aparecen **silvestres** por el mundo y dan semillas):

@@ -935,6 +935,129 @@ def crocodile():
                  legend={"E": (230, 200, 40, 255)}, scale=1.2, shadow=0.9, seed=95)
 
 
+def boar():
+    """Jabalí: lomo con cerdas, hocico de cerdo y colmillos."""
+    face = ["......", "E....E", "......"]
+    tusk = box(-3, 1, -9, 1, 2, 1, "tusk")
+    ear = box(-3.5, -4, -1, 2, 2, 1, "fur")
+    head = part("head", (0, 14, -7), [box(-3, -3, -5, 6, 6, 5, "fur", face=face), box(-2, 0, -8, 4, 3, 3, "snout"), tusk, mirror_box(tusk),
+                                      ear, mirror_box(ear)], anim="head")
+    body = part("body", (0, 15, 0), [box(-4, -4, -7, 8, 7, 14, "fur"), box(-1, -5, -7, 2, 1, 11, "bristle")])
+    tail = part("tail", (0, 13, 7), [box(-0.5, 0, 0, 1, 3, 1, "bristle")], anim="tail")
+    return build("boar", [head, body, tail, quad_leg("leg_fr", -2.5, 18, -5, 0, 3, 6, "leg"), quad_leg("leg_fl", 2.5, 18, -5, 1, 3, 6, "leg"),
+                          quad_leg("leg_br", -2.5, 18, 5, 1, 3, 6, "leg"), quad_leg("leg_bl", 2.5, 18, 5, 0, 3, 6, "leg")],
+                 {"fur": fur((90, 62, 42)), "bristle": fur((50, 34, 24)), "snout": solid((170, 120, 100)), "tusk": solid((236, 230, 214)),
+                  "leg": fur((60, 42, 28))}, legend={"E": (14, 10, 8, 255)}, shadow=0.6, seed=96)
+
+
+def ostrich():
+    """Avestruz: patas y cuello muy largos, plumaje negro con alas y cola blancas."""
+    face = ["...", "E.E", "..."]
+    head = part("head", (0, -9, 0), [box(-1.5, -3, -2, 3, 3, 3, "skin", face=face), box(-1, -2, -4, 2, 1, 2, "beak")], anim="head")
+    neck = part("neck", (0, 7, -5), [box(-1, -9, -1, 2, 10, 2, "skin")], [head])
+    body = part("body", (0, 10, 0), [box(-4, -3, -6, 8, 7, 11, "feather")])
+    wing = part("wing_r", (-4, 8, -1), [box(-1, 0, -4, 1, 4, 8, "white")], rot=(0, 0, 10))
+    tail = part("tail", (0, 8, 5), [box(-3, -2, 0, 6, 4, 3, "white")], anim="tail", rot=(-30, 0, 0))
+    return build("ostrich", [neck, body, wing, mirror(wing), tail, quad_leg("leg_r", -2, 13, 0, 0, 2, 11, "leg"),
+                             quad_leg("leg_l", 2, 13, 0, 1, 2, 11, "leg")],
+                 {"feather": fur((34, 30, 28)), "white": solid((240, 234, 226), 6), "skin": solid((206, 156, 140)), "beak": solid((222, 190, 120)),
+                  "leg": solid((200, 150, 130))}, legend={"E": (14, 10, 8, 255)}, scale=1.1, shadow=0.6, seed=97)
+
+
+def moose():
+    """Alce: enorme, con joroba, papada y cuernos planos en forma de pala."""
+    face = ["......", "E....E", "......"]
+    antler = part("antler_r", (-2, -4, -1), [box(-1, -1, -0.5, 2, 1, 1, "antler"), box(-6, -3, -1, 5, 2, 3, "antler"),
+                                             box(-7, -6, -1, 1, 3, 1, "antler"), box(-5, -5, 0, 1, 2, 1, "antler"), box(-3, -5, 0, 1, 2, 1, "antler")])
+    head = part("head", (0, -4, -1), [box(-2.5, -4, -4, 5, 5, 5, "fur", face=face), box(-2, -3, -9, 4, 4, 5, "muzzle"),
+                                      box(-1, 1, -4, 2, 3, 1, "dark")], [antler, mirror(antler)], anim="head")
+    neck = part("neck", (0, 6, -8), [box(-2, -4, -2, 4, 6, 4, "fur")], [head], rot=(30, 0, 0))
+    body = part("body", (0, 8, 0), [box(-5, -4, -9, 10, 9, 18, "fur"), box(-4, -6, -8, 8, 2, 7, "dark")])
+    tail = part("tail", (0, 5, 9), [box(-1, 0, 0, 2, 2, 1, "dark")], anim="tail")
+    return build("moose", [neck, body, tail, quad_leg("leg_fr", -3, 13, -6, 0, 3, 11, "leg"), quad_leg("leg_fl", 3, 13, -6, 1, 3, 11, "leg"),
+                           quad_leg("leg_br", -3, 13, 6, 1, 3, 11, "leg"), quad_leg("leg_bl", 3, 13, 6, 0, 3, 11, "leg")],
+                 {"fur": fur((74, 50, 32)), "dark": fur((46, 30, 20)), "muzzle": solid((90, 64, 44)), "antler": solid((206, 186, 146), 6),
+                  "leg": fur((150, 130, 100))}, legend={"E": (10, 8, 6, 255)}, scale=1.3, shadow=1.0, seed=98)
+
+
+def capybara():
+    """Capibara: barril peludo, cabeza cuadrada y patas cortas."""
+    face = ["......", "E....E", "......"]
+    ear = box(-3, -5, 0, 1, 1, 1, "fur")
+    head = part("head", (0, 15, -6), [box(-3, -4, -6, 6, 6, 6, "fur", face=face), box(-2.5, -2, -8, 5, 4, 2, "nose"), ear, mirror_box(ear)],
+                anim="head")
+    body = part("body", (0, 17, 1), [box(-4.5, -4, -7, 9, 8, 14, "fur")])
+    return build("capybara", [head, body, quad_leg("leg_fr", -2.5, 20, -4, 0, 3, 4, "dark"), quad_leg("leg_fl", 2.5, 20, -4, 1, 3, 4, "dark"),
+                              quad_leg("leg_br", -2.5, 20, 5, 1, 3, 4, "dark"), quad_leg("leg_bl", 2.5, 20, 5, 0, 3, 4, "dark")],
+                 {"fur": fur((154, 106, 64)), "nose": solid((70, 46, 30)), "dark": fur((110, 74, 44))},
+                 legend={"E": (14, 10, 8, 255)}, shadow=0.6, seed=99)
+
+
+# ------------------------------------------------------------------------------------------- enemigos del mundo normal
+
+def bandit():
+    """Bandido: capucha, pañuelo rojo tapando la cara, capa y el arma en la mano."""
+    face = ["........", "........", "........", ".EE..EE.", "MMMMMMMM", "MMMMMMMM", "MMMMMMMM", "........"]
+    head = part("head", (0, 0, 0), [box(-4, -8, -4, 8, 8, 8, "skin", face=face), box(-4.5, -9, -4.5, 9, 4, 9, "hood"),
+                                     box(-4.5, -5, 0.5, 9, 5, 4, "hood")], anim="head")
+    cape = part("cape", (0, 0, 2.5), [box(-4.5, 0, 0, 9, 14, 1, "cloak")], anim="cape")
+    body = part("body", (0, 0, 0), [box(-4, 0, -2, 8, 12, 4, "shirt"), box(-4, 9, -2, 8, 2, 4, "belt", grow=0.1),
+                                     box(-2, 1, -2.5, 1, 8, 1, "belt"), box(1, 1, -2.5, 1, 8, 1, "belt")], [cape])
+    return build("bandit", [head, body] + arms(5, 2, 12, "shirt") + legs(12, 12, mat="pants"),
+                 {"skin": solid((170, 120, 90)), "hood": solid((60, 40, 30), 8), "shirt": solid((110, 80, 50)), "pants": solid((60, 50, 40)),
+                  "belt": solid((40, 28, 18)), "cloak": fur((80, 30, 30))},
+                 legend={"E": (20, 20, 20, 255), "M": (150, 30, 30, 255)}, held_items=True, seed=101)
+
+
+def scorpion():
+    """Escorpión: cuerpo bajo con placas, pinzas grandes y cola curvada con aguijón."""
+    face = ["......", "E.EE.E", "......"]
+    head = part("head", (0, 19, -6), [box(-3, -2, -4, 6, 3, 4, "shell", face=face)], anim="head")
+    body = part("body", (0, 19, 0), [box(-4, -2, -6, 8, 4, 12, "shell"), box(-3, -3, -5, 6, 1, 10, "plate")])
+    claw = part("arm_r", (-4, 20, -8), [box(-1, -1, -5, 2, 2, 5, "shell"), box(-2.5, -1.5, -9, 4, 3, 4, "plate"),
+                                        box(-2.5, -1, -11, 1, 2, 2, "plate"), box(0.5, -1, -11, 1, 2, 2, "plate")], anim="arm_r", rot=(0, 20, 0))
+    sting = part("sting", (0, 0, 4), [box(-1, -1, 0, 2, 2, 2, "sting"), box(-0.5, -0.5, 2, 1, 1, 2, "sting")], rot=(30, 0, 0))
+    tail3 = part("tail3", (0, 0, 4), [box(-1, -1, 0, 2, 2, 4, "shell")], [sting], rot=(45, 0, 0))
+    tail2 = part("tail2", (0, 0, 4), [box(-1.5, -1.5, 0, 3, 3, 4, "shell")], [tail3], rot=(45, 0, 0))
+    tail = part("tail", (0, 18, 6), [box(-1.5, -1.5, 0, 3, 3, 4, "shell")], [tail2], anim="tail", rot=(45, 0, 0))
+    legs_ = []
+    for i in range(3):
+        legs_.append(part(f"leg_r{i}", (-4, 20, -3 + i * 3), [box(-8, -1, -1, 8, 2, 2, "leg")], anim="leg", phase=i % 2,
+                          rot=(0, (i - 1) * 20, -25)))
+        legs_.append(mirror(legs_[-1]))
+    return build("scorpion", [head, body, claw, mirror(claw), tail] + legs_,
+                 {"shell": plates((150, 100, 40), 3, 2), "plate": solid((120, 80, 30)), "leg": solid((110, 74, 30)), "sting": solid((40, 20, 10))},
+                 legend={"E": (20, 10, 10, 255)}, scale=1.1, shadow=0.8, seed=102)
+
+
+def bog_lurker():
+    """Acechador del pantano: jorobado, cubierto de musgo y algas, con un nenúfar en la cabeza y ojos que brillan."""
+    face = ["........", "........", ".EE..EE.", "........", "..MMMM..", "........"]
+    head = part("head", (0, 0, -2), [box(-4, -7, -4, 8, 7, 8, "skin", face=face), box(-5, -8, -5, 10, 1, 10, "pad")], anim="head")
+    body = part("body", (0, 0, 0), [box(-5, 0, -3, 10, 12, 6, "moss"), box(-4, 12, -3.5, 1, 4, 1, "weed"), box(0, 12, -3.5, 1, 5, 1, "weed"),
+                                     box(3, 12, -3.5, 1, 3, 1, "weed")], rot=(15, 0, 0))
+    return build("bog_lurker", [head, body] + arms(6, 2, 15, "skin") + legs(12, 12, mat="moss"),
+                 {"skin": spotted((70, 90, 50, 255), (40, 60, 30, 255), 0.2), "moss": fur((60, 80, 40)), "pad": solid((60, 130, 40)),
+                  "weed": solid((40, 70, 30))},
+                 [(200, 255, 80, 255)], {"E": (200, 255, 80, 255), "M": (20, 30, 10, 255)}, shadow=0.6, seed=103)
+
+
+def frost_wraith():
+    """Espectro helado: túnica larga sin piernas, corona de cristales de hielo y esquirlas girando a su alrededor."""
+    face = ["........", "........", ".EE..EE.", "........", "........", "........"]
+    head = part("head", (0, 0, 0), [box(-4, -8, -4, 8, 8, 8, "ice", face=face), box(-4.5, -9, -4.5, 9, 4, 9, "hood"),
+                                     box(-3, -12, -1, 1, 3, 1, "crystal"), box(-1, -13, -1, 2, 4, 1, "crystal"), box(2, -12, -1, 1, 3, 1, "crystal")],
+                anim="head")
+    body = part("body", (0, 0, 0), [box(-4, 0, -2, 8, 12, 4, "robe"), box(-5, 12, -3, 10, 8, 6, "robe"),
+                                     box(-5, 20, -3, 2, 2, 1, "robe"), box(-1, 20, -3, 2, 3, 1, "robe"), box(3, 20, -3, 2, 2, 1, "robe")])
+    shards = part("shards", (0, 6, 0), [box(-9, 0, -1, 2, 3, 2, "crystal"), box(7, 2, -1, 2, 3, 2, "crystal"), box(-1, 4, 7, 2, 3, 2, "crystal")],
+                  anim="spin")
+    return build("frost_wraith", [head, body, shards] + arms(5, 2, 12, "robe"),
+                 {"ice": solid((200, 225, 240)), "hood": solid((60, 90, 140), 8), "robe": gradient((130, 170, 215), (40, 60, 110)),
+                  "crystal": glow((150, 230, 255, 255))},
+                 [(150, 230, 255, 255), (120, 240, 255, 255)], {"E": (120, 240, 255, 255)}, shadow=0.5, seed=104)
+
+
 def main():
     dragon_knight()
     void_sorcerer()
@@ -978,7 +1101,7 @@ def main():
     roc()
     dwarf_smith()
     villagers()
-    for animal in (deer, brown_bear, seal, monkey, crocodile):
+    for animal in (deer, brown_bear, seal, monkey, crocodile, boar, ostrich, moose, capybara, bandit, scorpion, bog_lurker, frost_wraith):
         animal()
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 

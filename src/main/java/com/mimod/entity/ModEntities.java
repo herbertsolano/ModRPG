@@ -243,6 +243,7 @@ public final class ModEntities {
         com.mimod.adventure.AdventureMobs.init();
         com.mimod.village.Townsfolk.init();
         Wildlife.init();
+        OverworldMonsters.init();
         FabricDefaultAttributeRegistry.register(DRAGON_KNIGHT, DragonKnightEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_SORCERER, VoidSorcererEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_WYVERN, VoidWyvernEntity.createAttributes());

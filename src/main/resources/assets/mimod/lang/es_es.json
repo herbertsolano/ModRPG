@@ -909,5 +909,21 @@
   "item.mimod.garnet_dagger": "Daga de granate",
   "item.mimod.garnet_spear": "Lanza de granate",
   "item.mimod.garnet_scythe": "Guadaña de granate",
-  "set.mimod.garnet": "Fuerza"
+  "set.mimod.garnet": "Fuerza",
+  "entity.mimod.boar": "Jabalí",
+  "item.mimod.boar_spawn_egg": "Huevo de Jabalí",
+  "entity.mimod.ostrich": "Avestruz",
+  "item.mimod.ostrich_spawn_egg": "Huevo de Avestruz",
+  "entity.mimod.moose": "Alce",
+  "item.mimod.moose_spawn_egg": "Huevo de Alce",
+  "entity.mimod.capybara": "Capibara",
+  "item.mimod.capybara_spawn_egg": "Huevo de Capibara",
+  "entity.mimod.bandit": "Bandido",
+  "item.mimod.bandit_spawn_egg": "Huevo de Bandido",
+  "entity.mimod.scorpion": "Escorpión",
+  "item.mimod.scorpion_spawn_egg": "Huevo de Escorpión",
+  "entity.mimod.bog_lurker": "Acechador del pantano",
+  "item.mimod.bog_lurker_spawn_egg": "Huevo de Acechador del pantano",
+  "entity.mimod.frost_wraith": "Espectro helado",
+  "item.mimod.frost_wraith_spawn_egg": "Huevo de Espectro helado"
 }

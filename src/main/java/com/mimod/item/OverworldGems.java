@@ -7,7 +7,6 @@ import java.util.function.Predicate;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -46,7 +45,7 @@ public final class OverworldGems {
         JADE("jade", ModToolMaterials.JADE, MapColor.EMERALD_GREEN, 2.0F, 0.0F,
                 c -> c.hasTag(BiomeTags.IS_JUNGLE) || c.hasTag(BiomeTags.IS_FOREST) || c.getBiomeKey().equals(BiomeKeys.LUSH_CAVES)),
         OPAL("opal", ModToolMaterials.OPAL, MapColor.WHITE, 2.0F, 0.0F,
-                c -> c.hasTag(BiomeTags.IS_OCEAN) || c.hasTag(BiomeTags.IS_MOUNTAIN) || c.hasTag(ConventionalBiomeTags.IS_SNOWY)),
+                c -> c.hasTag(BiomeTags.IS_OCEAN) || c.hasTag(BiomeTags.IS_MOUNTAIN) || c.getBiome().getTemperature() < 0.15F),
         GARNET("garnet", ModToolMaterials.GARNET, MapColor.DARK_RED, 2.5F, 0.05F,
                 c -> c.hasTag(BiomeTags.IS_BADLANDS) || c.hasTag(BiomeTags.IS_SAVANNA) || c.getBiomeKey().equals(BiomeKeys.DESERT));
 
@@ -102,7 +101,7 @@ public final class OverworldGems {
 
     public static void init() {
         for (Gem gem : Gem.values()) {
-            BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().and(gem.biomes), GenerationStep.Feature.UNDERGROUND_ORES,
+            BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_OVERWORLD).and(gem.biomes), GenerationStep.Feature.UNDERGROUND_ORES,
                     RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of(DragonRealmMod.MOD_ID, gem.id + "_ore")));
         }
     }

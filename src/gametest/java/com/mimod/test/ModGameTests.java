@@ -2325,6 +2325,36 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void newOverworldAnimalsAndMonstersSpawnAndStrike(TestContext ctx) {
+        var biomes = ctx.getWorld().getRegistryManager().get(RegistryKeys.BIOME);
+        java.util.function.BiPredicate<net.minecraft.registry.RegistryKey<net.minecraft.world.biome.Biome>, EntityType<?>> lives = (biome, type) ->
+                java.util.Arrays.stream(net.minecraft.entity.SpawnGroup.values()).anyMatch(g ->
+                        biomes.get(biome).getSpawnSettings().getSpawnEntries(g).getEntries().stream().anyMatch(e -> e.type == type));
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.FOREST, com.mimod.entity.Wildlife.BOAR), "jabalí en el bosque");
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.SAVANNA, com.mimod.entity.Wildlife.OSTRICH), "avestruz en la sabana");
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.TAIGA, com.mimod.entity.Wildlife.MOOSE), "alce en la taiga");
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.SWAMP, com.mimod.entity.Wildlife.CAPYBARA), "capibara en el pantano");
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.PLAINS, com.mimod.entity.OverworldMonsters.BANDIT), "bandido en las llanuras");
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.DESERT, com.mimod.entity.OverworldMonsters.SCORPION), "escorpión en el desierto");
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.SWAMP, com.mimod.entity.OverworldMonsters.BOG_LURKER), "acechador en el pantano");
+        ctx.assertTrue(lives.test(net.minecraft.world.biome.BiomeKeys.SNOWY_PLAINS, com.mimod.entity.OverworldMonsters.FROST_WRAITH), "espectro en la nieve");
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        var checks = java.util.Map.of(com.mimod.entity.OverworldMonsters.SCORPION, net.minecraft.entity.effect.StatusEffects.POISON,
+                com.mimod.entity.OverworldMonsters.BOG_LURKER, net.minecraft.entity.effect.StatusEffects.SLOWNESS,
+                com.mimod.entity.OverworldMonsters.FROST_WRAITH, net.minecraft.entity.effect.StatusEffects.MINING_FATIGUE);
+        checks.forEach((type, effect) -> {
+            var mob = ctx.spawnMob(type, new BlockPos(1, 2, 1));
+            var victim = ctx.spawnMob(EntityType.PIG, new BlockPos(2, 2, 1));
+            mob.tryAttack(victim);
+            ctx.assertTrue(victim.hasStatusEffect(effect), type.getUntranslatedName() + " no aplica su efecto");
+            mob.discard();
+            victim.discard();
+        });
+        ctx.assertTrue(com.mimod.entity.Wildlife.isPrey(EntityType.WOLF, com.mimod.entity.Wildlife.CAPYBARA), "el lobo no caza capibaras");
+        ctx.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 200)
     public void hungryPredatorsHuntAndHerbivoresEat(TestContext ctx) {
         for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK);

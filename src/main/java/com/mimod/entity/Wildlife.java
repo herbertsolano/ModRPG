@@ -236,9 +236,9 @@ public final class Wildlife {
     public static boolean isPrey(EntityType<?> predator, EntityType<?> prey) {
         if (predator == BROWN_BEAR) return prey == DEER || prey == EntityType.SALMON || prey == EntityType.COD || prey == EntityType.RABBIT;
         if (predator == CROCODILE) return prey == DEER || prey == MONKEY || prey == EntityType.CHICKEN || prey == EntityType.PIG
-                || prey == EntityType.RABBIT || prey == EntityType.SHEEP;
+                || prey == EntityType.RABBIT || prey == EntityType.SHEEP || prey == CAPYBARA;
         if (predator == SEAL) return prey == EntityType.COD || prey == EntityType.SALMON;
-        if (predator == EntityType.WOLF || predator == EntityType.POLAR_BEAR) return prey == DEER || prey == SEAL;
+        if (predator == EntityType.WOLF || predator == EntityType.POLAR_BEAR) return prey == DEER || prey == SEAL || prey == CAPYBARA || prey == OSTRICH;
         return false;
     }
 
@@ -262,7 +262,15 @@ public final class Wildlife {
     public static final EntityType<WildAnimal> SEAL = animal("seal", SEAL_TRAITS, 0.9F, 0.6F, 0x7A8088, 0x3A3E44);
     public static final EntityType<WildAnimal> MONKEY = animal("monkey", MONKEY_TRAITS, 0.6F, 0.9F, 0x6A4628, 0xD8B890);
     public static final EntityType<WildAnimal> CROCODILE = animal("crocodile", CROCODILE_TRAITS, 1.2F, 0.6F, 0x3A5A28, 0xA8B060);
-    public static final List<EntityType<WildAnimal>> ALL = List.of(DEER, BROWN_BEAR, SEAL, MONKEY, CROCODILE);
+    public static final Traits BOAR_TRAITS = new Traits(Set.of(Items.CARROT, Items.POTATO, Items.BEETROOT), true, false, true, false, true, 20, 0.28, 4);
+    public static final Traits OSTRICH_TRAITS = new Traits(Set.of(Items.WHEAT_SEEDS, Items.MELON_SEEDS), true, true, false, true, false, 16, 0.38, 0);
+    public static final Traits MOOSE_TRAITS = new Traits(Set.of(Items.WHEAT, Items.KELP), false, false, true, true, false, 40, 0.24, 7);
+    public static final Traits CAPYBARA_TRAITS = new Traits(Set.of(Items.MELON_SLICE, Items.SUGAR_CANE, Items.APPLE), true, false, false, true, false, 14, 0.22, 0);
+    public static final EntityType<WildAnimal> BOAR = animal("boar", BOAR_TRAITS, 0.9F, 0.9F, 0x5A3E2A, 0xD8D0C0);
+    public static final EntityType<WildAnimal> OSTRICH = animal("ostrich", OSTRICH_TRAITS, 0.8F, 2.0F, 0x2A2420, 0xF0E8E0);
+    public static final EntityType<WildAnimal> MOOSE = animal("moose", MOOSE_TRAITS, 1.3F, 2.1F, 0x4A3020, 0xC8B080);
+    public static final EntityType<WildAnimal> CAPYBARA = animal("capybara", CAPYBARA_TRAITS, 0.8F, 0.8F, 0x9A6A40, 0x5A3A22);
+    public static final List<EntityType<WildAnimal>> ALL = List.of(DEER, BROWN_BEAR, SEAL, MONKEY, CROCODILE, BOAR, OSTRICH, MOOSE, CAPYBARA);
 
     private static DefaultAttributeContainer.Builder attributes(Traits t) {
         var builder = AnimalEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, t.health())
@@ -282,10 +290,18 @@ public final class Wildlife {
         FabricDefaultAttributeRegistry.register(SEAL, attributes(SEAL_TRAITS));
         FabricDefaultAttributeRegistry.register(MONKEY, attributes(MONKEY_TRAITS));
         FabricDefaultAttributeRegistry.register(CROCODILE, attributes(CROCODILE_TRAITS));
+        FabricDefaultAttributeRegistry.register(BOAR, attributes(BOAR_TRAITS));
+        FabricDefaultAttributeRegistry.register(OSTRICH, attributes(OSTRICH_TRAITS));
+        FabricDefaultAttributeRegistry.register(MOOSE, attributes(MOOSE_TRAITS));
+        FabricDefaultAttributeRegistry.register(CAPYBARA, attributes(CAPYBARA_TRAITS));
         Predicate<BlockState> grass = s -> s.isIn(BlockTags.ANIMALS_SPAWNABLE_ON);
         spawn(DEER, grass);
         spawn(BROWN_BEAR, grass);
         spawn(MONKEY, grass);
+        spawn(BOAR, grass);
+        spawn(OSTRICH, grass);
+        spawn(MOOSE, s -> grass.test(s) || s.isOf(Blocks.SNOW_BLOCK) || s.isOf(Blocks.PODZOL));
+        spawn(CAPYBARA, s -> grass.test(s) || s.isOf(Blocks.MUD) || s.isOf(Blocks.DIRT));
         spawn(SEAL, s -> s.isOf(Blocks.SNOW_BLOCK) || s.isOf(Blocks.SAND) || s.isOf(Blocks.GRAVEL) || s.isIn(BlockTags.ICE) || grass.test(s));
         spawn(CROCODILE, s -> grass.test(s) || s.isOf(Blocks.MUD) || s.isOf(Blocks.MUDDY_MANGROVE_ROOTS) || s.isOf(Blocks.DIRT));
         BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_FOREST).or(BiomeSelectors.tag(BiomeTags.IS_TAIGA)),
@@ -297,5 +313,11 @@ public final class Wildlife {
         BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_JUNGLE), SpawnGroup.CREATURE, MONKEY, 12, 3, 5);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), SpawnGroup.CREATURE, CROCODILE, 6, 1, 2);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.DESERT), SpawnGroup.CREATURE, EntityType.CAMEL, 2, 1, 2);
+        BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_FOREST).or(BiomeSelectors.tag(BiomeTags.IS_TAIGA)), SpawnGroup.CREATURE, BOAR, 6, 2, 4);
+        BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_SAVANNA), SpawnGroup.CREATURE, OSTRICH, 10, 2, 4);
+        BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_TAIGA).or(BiomeSelectors.includeByKey(BiomeKeys.SNOWY_PLAINS)),
+                SpawnGroup.CREATURE, MOOSE, 4, 1, 2);
+        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP, BiomeKeys.RIVER, BiomeKeys.JUNGLE),
+                SpawnGroup.CREATURE, CAPYBARA, 8, 2, 4);
     }
 }

@@ -80,8 +80,8 @@ public final class NetherMobs {
     }
 
     /** Monstruo cuerpo a cuerpo con las metas de siempre. */
-    abstract static class Brawler extends HostileEntity {
-        Brawler(EntityType<? extends HostileEntity> type, World world) {
+    public abstract static class Brawler extends HostileEntity {
+        protected Brawler(EntityType<? extends HostileEntity> type, World world) {
             super(type, world);
         }
 
