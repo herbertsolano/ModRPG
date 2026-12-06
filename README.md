@@ -254,33 +254,23 @@ jugador). Úsalo en el suelo: nace una **cría que es tuya**. Te sigue, defiende
 - **Nivel 10: montura voladora.** Clic derecho (sin agacharte) para subir; vuela hacia donde miras (mira arriba para
   subir y abajo para bajar). Mayúsculas para bajarte. No recibe daño por caída ni por fuego.
 
-### Niveles del jugador y talentos
-Nivel propio de 1 a 50 (aparte de la experiencia vanilla): ganas experiencia **matando monstruos** (la mitad de su
-vida) y **completando misiones** (la misma que da la misión). Cada nivel da **1 punto de talento**. Tecla **L**
-(configurable) abre la pantalla con el nivel, la barra y los talentos (máx. 5 rangos cada uno). Se conserva al morir.
+### Progresión abierta (7 líneas)
+No hay nivel único, clases ni talentos: siete **líneas** suben por separado según lo que hagas, **sin nivel máximo**
+(las ventajas dejan de crecer en el nivel 50). Tecla **L** (configurable) abre la pantalla con cada línea, su nivel y su
+barra. Cada nivel pide 40 + 20 × nivel de experiencia. Se conserva al morir.
 
-| Fila | Talento | Por rango |
+| Línea | Sube con | Ventaja por nivel |
 |---|---|---|
-| 1 | Vitalidad | +1 corazón |
-| 1 | Fuerza | +1 de daño |
-| 1 | Agilidad | +3 % de velocidad |
-| 1 | Defensa | +1 de armadura |
-| 2 (10 puntos en la fila 1) | Minero | +15 % de velocidad al picar |
-| 2 | Alcance | +0,5 bloques de alcance de ataque |
-| 2 | Vampirismo | te curas el 3 % del daño que haces |
-
-**Clases** (desde el nivel 5, botones en la misma pantalla): cada una abre una tercera fila con **3 talentos propios**
-(los puntos son los mismos). Cambiar de clase devuelve solo el **70 %** de los puntos gastados en la anterior: el **30 %** (redondeando hacia arriba) se pierde para siempre.
-
-| Clase | Talentos (por rango) |
-|---|---|
-| **Guerrero** | Furia +5 % de daño · Coraza +1 de dureza · Piel de hierro +6 % de resistencia al empuje |
-| **Arquero** | Puntería +8 % de daño de flecha · Pies ligeros +2 % de velocidad · Caída suave +1 bloque sin daño por caída |
-| **Mago** | Arcano −6 % de enfriamiento de las habilidades de espada · Sabiduría +10 % de experiencia de nivel · Meditación cura ½ corazón cada 5 s |
-| **Minero** | Buscador 6 % de doble botín de mena · Excavador +1 de eficiencia al picar · Suertudo +0,5 de suerte |
+| **Combate** | matar monstruos (la mitad de su vida), misiones de matar | +1 % de daño; +½ corazón cada 5 niveles |
+| **Magia** | habilidades de espada (+5), encantar en la mesa (+10 por nivel gastado) | −1 % de enfriamiento de habilidades (hasta −40 %) |
+| **Comercio** | cada trato con aldeanos (+4) | 1 % de que te devuelvan 1 esmeralda (hasta 30 %) |
+| **Agricultura** | cosechar cultivos maduros (+2) | 2 % de cosecha doble (hasta 60 %) |
+| **Artesanía** | fabricar o fundir (1 por objeto, hasta 8), misiones de conseguir | +1 % de velocidad al picar |
+| **Exploración** | bioma nuevo (+15), estructura nueva (+50), misiones de explorar y viajar | +0,4 % de velocidad; +1 bloque de caída sin daño cada 10 |
+| **Relaciones** | cada subida de relación con un aldeano (×2) | +1 a cada subida de relación cada 10 niveles |
 
 ### Reputación con las aldeas
-Se ve en la pantalla de talentos. **Sube**: vencer un asedio (+100), completar misiones (+5), comerciar (+1 por trato) y
+Se ve en la pantalla de progresión (L). **Sube**: vencer un asedio (+100), completar misiones (+5), comerciar (+1 por trato) y
 matar saqueadores (+3). **Baja**: herir aldeanos (−5), matar aldeanos (−50) o gólems de hierro (−25).
 
 | Nivel | Puntos | Efecto al comerciar |
@@ -304,8 +294,8 @@ Si falla desde +3 o más, el arma **baja un nivel** (los cristales se gastan igu
 
 ### Títulos
 Salen **delante del nombre** (sobre la cabeza, en la lista de jugadores y en el chat). Se cambian con el botón
-**Cambiar** de la pantalla de talentos (pasa al siguiente que tengas; tras el último, ninguno).
-Aventurero (nivel 10), Veterano (25), Leyenda (50), Cazajefes (los 5 jefes), Azote del Vacío (Señor del Vacío),
+**Cambiar** de la pantalla de progresión (pasa al siguiente que tengas; tras el último, ninguno).
+Aventurero (suma de niveles de las líneas 25), Veterano (70), Leyenda (una línea a nivel 50), Cazajefes (los 5 jefes), Azote del Vacío (Señor del Vacío),
 Matamagos (archimago), Señor de las Bestias (las 5 monturas y mascotas), Explorador (mazmorra, torre del mago y templo
 submarino), Héroe de las Aldeas (reputación de héroe) y Maestro Herrero (arma a +10).
 
@@ -435,7 +425,7 @@ Aparecen solas por el mundo normal: **arena amurallada** con una **torre de 4 pi
 | Sabana | Gran Devastador de la Sabana (devastador) | saqueadores y vindicador |
 | Bosque, taiga, llanura | Caudillo Bandido (vindicador con hacha) | saqueadores y zombi |
 
-**Campeones**: tienen **nivel** = nivel del jugador más cercano + dificultad (normal +3, difícil +6). Cada nivel da
+**Campeones**: tienen **nivel** = nivel de **combate** del jugador más cercano + dificultad (normal +3, difícil +6). Cada nivel da
 +6 % de vida y +4 % de daño; se ven más grandes, con su nombre y nivel encima y **barra de jefe**. Al morir sueltan
 **30 + 6 × nivel de experiencia** y tiran el botín de su bioma **1 + nivel/8 veces** (+1 en difícil). Vencido, el altar
 se vuelve un cofre con ese botín. Funciona con cualquier criatura (del mod o vanilla).
@@ -720,7 +710,7 @@ Para probar en desarrollo: `./gradlew runClient`.
 `./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 107 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, clases, reputación con aldeas, mejora de armas, títulos, diario del explorador, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, torres de jefe por bioma y campeones, aldea medieval, herrero del pueblo, jornaleros contratables, aldeanos con vida propia (relaciones, regalos, matrimonio e hijos), Islas del Cielo y su portal, monstruos del Nether, Rey Piglin, gólem de cristal, herrero enano, pozo de los deseos, mapas del tesoro, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, progresión abierta en 7 líneas, reputación con aldeas, mejora de armas, títulos, diario del explorador, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, torres de jefe por bioma y campeones, aldea medieval, herrero del pueblo, jornaleros contratables, aldeanos con vida propia (relaciones, regalos, matrimonio e hijos), Islas del Cielo y su portal, monstruos del Nether, Rey Piglin, gólem de cristal, herrero enano, pozo de los deseos, mapas del tesoro, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

@@ -235,7 +235,7 @@ public class DragonRealmClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(Storage.ContentsPayload.ID, (payload, context) -> StorageScreen.contents = payload.entries());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (TALENT_KEY.wasPressed()) {
-                if (client.currentScreen == null && client.player != null) client.setScreen(new TalentScreen());
+                if (client.currentScreen == null && client.player != null) client.setScreen(new SkillsScreen());
             }
             while (ARTIFACT_KEY.wasPressed()) {
                 if (client.currentScreen == null && client.player != null) ClientPlayNetworking.send(new Artifacts.OpenPayload());

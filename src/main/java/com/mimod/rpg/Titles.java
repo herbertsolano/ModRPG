@@ -20,16 +20,16 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 
 /**
- * Títulos: se ganan con logros, niveles, reputación y mejoras; el elegido sale delante del nombre (sobre la cabeza, en la
- * lista de jugadores y en el chat) mediante un equipo del marcador. Se cambian en la pantalla de talentos.
+ * Títulos: se ganan con logros, líneas de progresión, reputación y mejoras; el elegido sale delante del nombre (sobre la cabeza, en la
+ * lista de jugadores y en el chat) mediante un equipo del marcador. Se cambian en la pantalla de progresión (L).
  */
 public final class Titles {
     private Titles() {}
 
     public enum Title {
-        ADVENTURER(Formatting.GREEN, p -> PlayerLevels.stats(p).level() >= 10),
-        VETERAN(Formatting.AQUA, p -> PlayerLevels.stats(p).level() >= 25),
-        LEGEND(Formatting.GOLD, p -> PlayerLevels.stats(p).level() >= PlayerLevels.MAX_LEVEL),
+        ADVENTURER(Formatting.GREEN, p -> Skills.progress(p).total() >= 25),
+        VETERAN(Formatting.AQUA, p -> Skills.progress(p).total() >= 70),
+        LEGEND(Formatting.GOLD, p -> java.util.Arrays.stream(Skills.Line.values()).anyMatch(l -> Skills.level(p, l) >= Skills.PERK_CAP)),
         BOSS_HUNTER(Formatting.DARK_RED, p -> done(p, "boss_hunter")),
         VOID_SLAYER(Formatting.DARK_PURPLE, p -> done(p, "void_lord")),
         MAGE_BANE(Formatting.BLUE, p -> done(p, "archmage")),

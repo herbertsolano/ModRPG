@@ -360,7 +360,8 @@ public final class SwordAbilities {
                 world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 1.0F, 1.0F);
             }
         }
-        player.getItemCooldownManager().set(stack.getItem(), Math.round(cooldownTicks(stack) * com.mimod.rpg.PlayerLevels.cooldownMultiplier(player)));
+        player.getItemCooldownManager().set(stack.getItem(), Math.round(cooldownTicks(stack) * com.mimod.rpg.Skills.cooldownMultiplier(player)));
+        if (player instanceof net.minecraft.server.network.ServerPlayerEntity server) com.mimod.rpg.Skills.add(server, com.mimod.rpg.Skills.Line.MAGIC, 5);
         player.sendMessage(ability.label(), true);
     }
 

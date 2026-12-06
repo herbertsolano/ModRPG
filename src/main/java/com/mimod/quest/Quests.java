@@ -41,6 +41,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:vegetable_soup", 1, "minecraft:golden_carrot", 4, 60);
         add(c, Type.OBTAIN, "mimod:herbal_remedy", 1, "minecraft:glistering_melon_slice", 2, 60);
         add(c, Type.OBTAIN, "mimod:maple_log", 16, "mimod:maple_sapling", 2, 30);
+        add(c, Type.OBTAIN, "minecraft:enchanting_table", 1, "minecraft:lapis_lazuli", 16, 60);
 
         c = Chapter.NETHER_END;
         add(c, Type.OBTAIN, "minecraft:netherite_sword", 1, "mimod:refining_crystal", 2, 200);

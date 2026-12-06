@@ -45,9 +45,9 @@ public final class Champions {
     private static final Identifier MODIFIER = Identifier.of(DragonRealmMod.MOD_ID, "champion");
     private static final Map<UUID, ServerBossBar> BARS = new HashMap<>();
 
-    /** Nivel del jugador para escalar jefes. */
+    /** Nivel del jugador para escalar jefes: su línea de combate. */
     public static int playerLevel(PlayerEntity player) {
-        return PlayerLevels.stats(player).level();
+        return Skills.level(player, Skills.Line.COMBAT);
     }
 
     /** Extra por dificultad: fácil 0, normal 3, difícil 6. */

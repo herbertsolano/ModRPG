@@ -164,6 +164,10 @@ public final class VillagerLife {
 
     /** Cambia la relación; las subidas grandes también suben la reputación con las aldeas. */
     public static void change(VillagerEntity villager, ServerPlayerEntity player, int amount) {
+        if (amount > 0) {
+            amount += com.mimod.rpg.Skills.relationBonus(player);
+            com.mimod.rpg.Skills.onRelation(player, amount);
+        }
         setRelation(villager, player, life(villager).relation(player) + amount);
         if (amount >= 4) Reputation.add(player, 1);
         ((ServerWorld) villager.getWorld()).spawnParticles(amount > 0 ? ParticleTypes.HEART : ParticleTypes.ANGRY_VILLAGER,

@@ -6,10 +6,12 @@
     "CarvedPumpkinBlockMixin",
     "VanillaBiomeParametersMixin",
     "CreeperEntityAccessor",
+    "EnchantSkillMixin",
     "EntityMixin",
     "ItemMixin",
     "LivingEntityMixin",
     "PlayerInventoryMixin",
+    "SkillHooksMixin",
     "VillagerEntityMixin"
   ],
   "client": [
