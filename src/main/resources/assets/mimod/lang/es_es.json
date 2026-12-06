@@ -925,5 +925,6 @@
   "entity.mimod.bog_lurker": "Acechador del pantano",
   "item.mimod.bog_lurker_spawn_egg": "Huevo de Acechador del pantano",
   "entity.mimod.frost_wraith": "Espectro helado",
-  "item.mimod.frost_wraith_spawn_egg": "Huevo de Espectro helado"
+  "item.mimod.frost_wraith_spawn_egg": "Huevo de Espectro helado",
+  "tooltip.mimod.sharpness_damage": "  + Filo: +%s (total %s)"
 }

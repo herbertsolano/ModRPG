@@ -182,6 +182,7 @@ public class DragonRealmClient implements ClientModInitializer {
             if (perk != null) lines.add(1, Text.translatable(perk).formatted(Formatting.GOLD));
             String setBonus = com.mimod.item.ArmorSets.bonusKey(stack.getItem());
             if (setBonus != null) lines.add(Text.translatable("tooltip.mimod.set_bonus", Text.translatable(setBonus)).formatted(Formatting.DARK_AQUA));
+            addSharpnessDamage(stack, lines);
             SwordAbilities.Ability ability = SwordAbilities.of(stack);
             if (ability != null && !CraftRarity.hasAbility(stack)) {
                 lines.add(Text.translatable("tooltip.mimod.no_ability").formatted(Formatting.DARK_GRAY));
@@ -191,6 +192,35 @@ public class DragonRealmClient implements ClientModInitializer {
                 lines.add(Text.translatable("ability.mimod." + ability.name().toLowerCase() + ".desc").formatted(Formatting.GRAY));
             }
         });
+    }
+
+    /**
+     * El juego no cuenta el Filo en «Daño por golpe» (se suma al pegar): debajo se muestra lo que añade y el total.
+     * Filo: +1 a nivel I y +0,5 por nivel extra (data/minecraft/enchantment/sharpness.json).
+     */
+    private static void addSharpnessDamage(net.minecraft.item.ItemStack stack, java.util.List<Text> lines) {
+        int level = 0;
+        for (var entry : stack.getEnchantments().getEnchantmentEntries()) {
+            if (entry.getKey().matchesKey(net.minecraft.enchantment.Enchantments.SHARPNESS)) level = entry.getIntValue();
+        }
+        if (level <= 0) return;
+        float bonus = 1.0F + 0.5F * (level - 1);
+        double[] base = {1.0};
+        stack.getOrDefault(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS,
+                net.minecraft.component.type.AttributeModifiersComponent.DEFAULT).applyModifiers(net.minecraft.entity.EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+            if (attribute.matches(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE)
+                    && modifier.operation() == net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_VALUE) base[0] += modifier.value();
+        });
+        Text line = Text.translatable("tooltip.mimod.sharpness_damage", String.format("%.1f", bonus), String.format("%.1f", base[0] + bonus))
+                .formatted(Formatting.DARK_GREEN);
+        String damageName = Text.translatable("attribute.name.generic.attack_damage").getString();
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).getString().contains(damageName)) {
+                lines.add(i + 1, line);
+                return;
+            }
+        }
+        lines.add(line);
     }
 
     /** Tecla y libro → pantalla de misiones; aviso emergente al completar una (sin avisos de lo ya hecho al entrar). */

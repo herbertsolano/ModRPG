@@ -874,6 +874,18 @@ public class ModGameTests implements FabricGameTest {
     // ------------------------------------------------------------------ niveles y talentos
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void sharpnessAddsDamageToModSwords(TestContext ctx) {
+        ItemStack sword = new ItemStack(ModItems.WARDEN_SWORD);
+        var sharpness = ctx.getWorld().getRegistryManager().get(RegistryKeys.ENCHANTMENT).getEntry(net.minecraft.enchantment.Enchantments.SHARPNESS).orElseThrow();
+        sword.addEnchantment(sharpness, 8);
+        var pig = ctx.spawnEntity(EntityType.PIG, new BlockPos(1, 2, 1));
+        float damage = net.minecraft.enchantment.EnchantmentHelper.getDamage(ctx.getWorld(), sword, pig, ctx.getWorld().getDamageSources().generic(), 10.0F);
+        ctx.assertTrue(Math.abs(damage - 14.5F) < 0.01F, "Filo VIII debía dar 14,5 de daño y da " + damage);
+        pig.discard();
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void oreWeaponsHaveTheirPerks(TestContext ctx) {
         for (var list : com.mimod.item.OreWeapons.ITEMS.values()) ctx.assertTrue(list.size() == com.mimod.item.OreWeapons.MATERIALS.size() && list.size() == 10, "Faltan armas de algún material");
         var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 2, 2, 2);
