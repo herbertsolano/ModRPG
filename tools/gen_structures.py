@@ -256,6 +256,45 @@ def traveler_camp():
     t.save("traveler_camp")
 
 
+def bandit_camp():
+    """Campamento de bandidos: empalizada rota, 3 tiendas oscuras, fogata, botín robado y el jefe con sus bandidos."""
+    S = 17
+    rng = random.Random(55)
+    t = Template((S, 7, S))
+    c = S // 2
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), rng.choice(["minecraft:coarse_dirt", "minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:gravel"]))
+            if (x in (0, S - 1) or z in (0, S - 1)) and rng.random() < 0.7 and not (z == 0 and abs(x - c) <= 1):
+                h = rng.choice([2, 3, 3])
+                t.fill((x, 1, z), (x, h, z), "minecraft:stripped_spruce_log", {"axis": "y"})
+    # tiendas en A (lana negra y marrón)
+    for tx, tz in ((2, 2), (10, 2), (2, 10)):
+        for z in range(tz, tz + 5):
+            for i, y in enumerate(range(1, 4)):
+                wool = "minecraft:black_wool" if z % 2 else "minecraft:brown_wool"
+                t.set((tx + i, y, z), wool)
+                t.set((tx + 4 - i, y, z), wool)
+            t.fill((tx + 1, 1, z), (tx + 3, 2, z), AIR)
+        t.set((tx + 2, 3, tz + 2), "minecraft:black_wool")
+        put(t, (tx + 2, 1, tz + 3), chest("mimod:chests/bandit_camp", "south"))
+    # fogata, troncos, barriles y la carreta del botín
+    t.set((c, 1, c), "minecraft:campfire", {"facing": "north", "lit": "true", "signal_fire": "false", "waterlogged": "false"})
+    for x, z, axis in ((c - 2, c, "z"), (c + 2, c, "z"), (c, c + 2, "x")):
+        t.set((x, 1, z), "minecraft:spruce_log", {"axis": axis})
+    for x, z in ((12, 11), (13, 11), (12, 12)):
+        t.set((x, 1, z), "minecraft:barrel", {"facing": "up", "open": "false"})
+    t.fill((11, 1, 13), (14, 1, 14), "minecraft:spruce_planks")
+    put(t, (13, 2, 14), chest("mimod:chests/bandit_camp", "north"))
+    t.set((14, 1, 9), "minecraft:target", {"power": "0"})
+    t.set((c + 3, 1, c - 3), "minecraft:lantern", {"hanging": "false", "waterlogged": "false"})
+    # el jefe y su banda
+    t.entity((c, 1, c - 2), "mimod:bandit_chief")
+    for x, z in ((c - 3, c + 1), (c + 3, c + 1), (4, 13)):
+        t.entity((x, 1, z), "mimod:bandit")
+    t.save("bandit_camp")
+
+
 def stone_ruin():
     """Ruina de piedra: muros rotos con musgo, columnas, cofre bajo los escombros y piedra de viaje."""
     rng = random.Random(21)
@@ -1464,6 +1503,10 @@ def write_loot():
     }
     for key, extra in extras.items():
         loot(f"biome_tower_{key}", (3, 6), tower_base + extra)
+    loot("bandit_camp", (3, 6), [("minecraft:emerald", 12, 2, 6), ("minecraft:gold_ingot", 10, 1, 4), ("minecraft:iron_ingot", 10, 2, 5),
+                                 ("minecraft:bread", 10, 2, 5), ("minecraft:leather", 8, 2, 5), ("minecraft:saddle", 3, 1, 1),
+                                 ("minecraft:iron_sword", 4, 1, 1, True), ("minecraft:crossbow", 3, 1, 1, True), ("mimod:treasure_map", 3, 1, 1),
+                                 ("minecraft:diamond", 2, 1, 2), ("mimod:garnet", 3, 1, 2)])
     loot("biome_tower_sky_gardens", (4, 7), tower_base + [("minecraft:cherry_sapling", 10, 1, 3), ("minecraft:honey_bottle", 10, 1, 3),
                                                           ("mimod:roc_feather", 8, 1, 2), ("mimod:jade", 5, 1, 3),
                                                           ("minecraft:golden_apple", 4, 1, 2), ("mimod:wind_totem", 2, 1, 1)])
@@ -1562,6 +1605,9 @@ if __name__ == "__main__":
     ice_fortress()
     register("biome_tower_sky_gardens", "none", 26, 10, 84056190, [], ["mimod:sky_gardens"])
     register("biome_tower_frost_spires", "none", 26, 10, 84056191, [], ["mimod:frost_spires"])
+    bandit_camp()
+    register("bandit_camp", "beard_thin", 32, 12, 95067199, [], ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow",
+                                                                  "#minecraft:is_forest", "#minecraft:is_savanna"])
     medieval_village()
     register("medieval_village", "beard_box", 44, 16, 95067181, [], OVERWORLD_BIOMES + ["#minecraft:is_savanna"])
     # subterráneo

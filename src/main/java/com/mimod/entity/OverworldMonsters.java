@@ -13,7 +13,11 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
+import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.SpawnRestriction;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.passive.MerchantEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
@@ -38,11 +42,15 @@ public final class OverworldMonsters {
     public static final EntityType<Monster> SCORPION = monster("scorpion", 1.2F, 0.7F, 0x8A5A20, 0x2A1A0A);
     public static final EntityType<Monster> BOG_LURKER = monster("bog_lurker", 0.8F, 2.0F, 0x3A4A2A, 0x6A8A3A);
     public static final EntityType<Monster> FROST_WRAITH = monster("frost_wraith", 0.6F, 2.0F, 0xC8E0F0, 0x4A80C0);
-    public static final List<EntityType<Monster>> ALL = List.of(BANDIT, SCORPION, BOG_LURKER, FROST_WRAITH);
+    /** Jefe de los bandidos: manda en los campamentos y en los asaltos; bajo la mitad de vida llama a 2 bandidos. */
+    public static final EntityType<Monster> BANDIT_CHIEF = monster("bandit_chief", 0.7F, 2.2F, 0x3A2416, 0xD4A020);
+    public static final List<EntityType<Monster>> ALL = List.of(BANDIT, SCORPION, BOG_LURKER, FROST_WRAITH, BANDIT_CHIEF);
+    public static final String CALLED_TAG = "mimod_chief_called";
 
     /** Efecto de cada golpe (atacante, víctima). */
     private static final Map<EntityType<?>, BiConsumer<Monster, LivingEntity>> ON_HIT = Map.of(
             BANDIT, (self, target) -> target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 0), self),
+            BANDIT_CHIEF, (self, target) -> target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 80, 0), self),
             SCORPION, (self, target) -> target.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100, 0), self),
             BOG_LURKER, (self, target) -> {
                 target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 1), self);
@@ -63,6 +71,17 @@ public final class OverworldMonsters {
             experiencePoints = 8;
         }
 
+        public boolean isBandit() {
+            return getType() == BANDIT || getType() == BANDIT_CHIEF;
+        }
+
+        @Override
+        protected void initGoals() {
+            super.initGoals();
+            // los bandidos también asaltan a aldeanos y comerciantes
+            if (isBandit()) targetSelector.add(3, new ActiveTargetGoal<>(this, MerchantEntity.class, true));
+        }
+
         @Override
         public boolean tryAttack(Entity target) {
             boolean hit = super.tryAttack(target);
@@ -71,10 +90,39 @@ public final class OverworldMonsters {
         }
 
         @Override
+        protected void mobTick() {
+            super.mobTick();
+            if (getType() == BANDIT_CHIEF && getHealth() < getMaxHealth() / 2 && getWorld() instanceof ServerWorld world && addCommandTag(CALLED_TAG)) {
+                callBandits(world);
+            }
+        }
+
+        /** El jefe llama a 2 bandidos a su lado. */
+        public List<Monster> callBandits(ServerWorld world) {
+            List<Monster> called = new java.util.ArrayList<>();
+            for (int i = 0; i < 2; i++) {
+                Monster bandit = BANDIT.create(world);
+                if (bandit == null) continue;
+                bandit.refreshPositionAndAngles(getX() + random.nextBetween(-2, 2), getY(), getZ() + random.nextBetween(-2, 2), getYaw(), 0);
+                bandit.initialize(world, world.getLocalDifficulty(getBlockPos()), SpawnReason.REINFORCEMENT, null);
+                bandit.setTarget(getTarget());
+                world.spawnEntity(bandit);
+                called.add(bandit);
+            }
+            playSound(net.minecraft.sound.SoundEvents.EVENT_RAID_HORN.value(), 2F, 1.4F);
+            return called;
+        }
+
+        @Override
         protected void initEquipment(Random random, LocalDifficulty difficulty) {
             if (getType() == BANDIT) {
                 equipStack(EquipmentSlot.MAINHAND, new ItemStack(random.nextBoolean() ? Items.IRON_SWORD : Items.IRON_AXE));
                 setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.05F);
+            } else if (getType() == BANDIT_CHIEF) {
+                equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_AXE));
+                equipStack(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+                setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.1F);
+                setEquipmentDropChance(EquipmentSlot.HEAD, 0F);
             }
         }
 
@@ -90,6 +138,8 @@ public final class OverworldMonsters {
         FabricDefaultAttributeRegistry.register(SCORPION, attributes(20, 4, 0.32));
         FabricDefaultAttributeRegistry.register(BOG_LURKER, attributes(30, 5, 0.23));
         FabricDefaultAttributeRegistry.register(FROST_WRAITH, attributes(26, 5, 0.27));
+        FabricDefaultAttributeRegistry.register(BANDIT_CHIEF, attributes(90, 8, 0.3).add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR, 6)
+                .add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.5));
         for (var type : ALL) {
             SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
         }

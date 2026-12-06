@@ -535,6 +535,18 @@ su manada, vuelve con ella. Sueltan cuero y carne (cruda o asada si mueren quema
 | **Escorpión** | desiertos y badlands | veneno | ojo de araña, cuerda, a veces granate |
 | **Acechador del pantano** | pantanos y manglares | lentitud II y te hunde | bolas de slime, nenúfares, a veces jade |
 | **Espectro helado** | biomas nevados | te congela y da fatiga minera | bolas de nieve, hielo compacto, a veces ópalo |
+| **Jefe bandido** | campamentos de bandidos y asaltos | hacha de diamante; Debilidad; bajo la mitad de vida **llama a 2 bandidos** | esmeraldas, oro, a veces mapa del tesoro |
+
+Los bandidos también atacan a aldeanos y comerciantes.
+
+**Campamentos de bandidos** (llanuras, praderas, bosques y sabanas): empalizada rota, 3 tiendas, fogata y carreta con el botín
+robado; los guardan el jefe bandido y 3 bandidos.
+
+**Asalto de bandidos** (evento de noche, 6 %): si estás en una aldea, 4 bandidos y su jefe atacan a los aldeanos (`/evento bandidos`).
+
+**Caravanas** (de día, 35 % cada día): pasa un **mercader de caravana** con 2 llamas camino de un destino a 160 bloques. Al minuto
+la **emboscan 3 bandidos**. Si llega (o aguanta 5 minutos), quien esté a menos de 32 bloques cobra **8-14 esmeraldas**,
+experiencia y reputación (`/evento caravana`).
 
 ### Agricultura, plantas medicinales y árboles
 **Hortalizas** (se siembran en tierra arada; maduras también aparecen **silvestres** por el mundo y dan semillas):

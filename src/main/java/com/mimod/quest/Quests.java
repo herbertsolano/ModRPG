@@ -38,6 +38,8 @@ public final class Quests {
         add(c, Type.KILL, "mimod:brown_bear", 1, "minecraft:honey_bottle", 3, 60);
         add(c, Type.KILL, "mimod:boar", 2, "minecraft:cooked_porkchop", 6, 50);
         add(c, Type.KILL, "mimod:bandit", 5, "minecraft:emerald", 6, 80);
+        add(c, Type.EXPLORE, "mimod:bandit_camp", 1, "minecraft:saddle", 1, 100);
+        add(c, Type.KILL, "mimod:bandit_chief", 1, "minecraft:diamond", 2, 150);
         add(c, Type.KILL, "mimod:scorpion", 3, "minecraft:milk_bucket", 1, 70);
         add(c, Type.KILL, "mimod:bog_lurker", 3, "minecraft:lily_pad", 4, 70);
         add(c, Type.KILL, "mimod:frost_wraith", 3, "minecraft:blue_ice", 4, 80);

@@ -995,18 +995,21 @@ def capybara():
 
 # ------------------------------------------------------------------------------------------- enemigos del mundo normal
 
-def bandit():
-    """Bandido: capucha, pañuelo rojo tapando la cara, capa y el arma en la mano."""
+def bandit(name="bandit", chief=False):
+    """Bandido: capucha, pañuelo rojo tapando la cara, capa y el arma en la mano. El jefe: sombrero de ala ancha, capa de piel y hombreras."""
     face = ["........", "........", "........", ".EE..EE.", "MMMMMMMM", "MMMMMMMM", "MMMMMMMM", "........"]
-    head = part("head", (0, 0, 0), [box(-4, -8, -4, 8, 8, 8, "skin", face=face), box(-4.5, -9, -4.5, 9, 4, 9, "hood"),
-                                     box(-4.5, -5, 0.5, 9, 5, 4, "hood")], anim="head")
-    cape = part("cape", (0, 0, 2.5), [box(-4.5, 0, 0, 9, 14, 1, "cloak")], anim="cape")
+    hat = [box(-6, -9, -6, 12, 1, 12, "hat"), box(-4, -12, -4, 8, 3, 8, "hat"), box(-4.5, -10, -4.5, 9, 1, 9, "gold")] if chief else \
+          [box(-4.5, -9, -4.5, 9, 4, 9, "hood"), box(-4.5, -5, 0.5, 9, 5, 4, "hood")]
+    head = part("head", (0, 0, 0), [box(-4, -8, -4, 8, 8, 8, "skin", face=face)] + hat, anim="head")
+    cape = part("cape", (0, 0, 2.5), [box(-5 if chief else -4.5, 0, 0, 10 if chief else 9, 16 if chief else 14, 1, "cloak")], anim="cape")
+    extra = [box(-6, -1, -3, 3, 3, 6, "gold"), box(3, -1, -3, 3, 3, 6, "gold")] if chief else []
     body = part("body", (0, 0, 0), [box(-4, 0, -2, 8, 12, 4, "shirt"), box(-4, 9, -2, 8, 2, 4, "belt", grow=0.1),
-                                     box(-2, 1, -2.5, 1, 8, 1, "belt"), box(1, 1, -2.5, 1, 8, 1, "belt")], [cape])
-    return build("bandit", [head, body] + arms(5, 2, 12, "shirt") + legs(12, 12, mat="pants"),
-                 {"skin": solid((170, 120, 90)), "hood": solid((60, 40, 30), 8), "shirt": solid((110, 80, 50)), "pants": solid((60, 50, 40)),
-                  "belt": solid((40, 28, 18)), "cloak": fur((80, 30, 30))},
-                 legend={"E": (20, 20, 20, 255), "M": (150, 30, 30, 255)}, held_items=True, seed=101)
+                                     box(-2, 1, -2.5, 1, 8, 1, "belt"), box(1, 1, -2.5, 1, 8, 1, "belt")] + extra, [cape])
+    return build(name, [head, body] + arms(5, 2, 12, "shirt") + legs(12, 12, mat="pants"),
+                 {"skin": solid((170, 120, 90)), "hood": solid((60, 40, 30), 8), "shirt": solid((80, 30, 30) if chief else (110, 80, 50)),
+                  "pants": solid((60, 50, 40)), "belt": solid((40, 28, 18)), "cloak": fur((60, 50, 44) if chief else (80, 30, 30)),
+                  "hat": solid((40, 28, 20), 8), "gold": solid((212, 160, 32), 10)},
+                 legend={"E": (20, 20, 20, 255), "M": (150, 30, 30, 255)}, held_items=True, scale=1.15 if chief else 1.0, seed=101 + chief)
 
 
 def scorpion():
@@ -1136,6 +1139,7 @@ def main():
     for animal in (deer, brown_bear, seal, monkey, crocodile, boar, ostrich, moose, capybara, bandit, scorpion, bog_lurker, frost_wraith,
                    cherry_guardian, frost_queen):
         animal()
+    bandit("bandit_chief", chief=True)
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
 

@@ -38,7 +38,8 @@ public final class WorldEvents {
 
     public enum Type {
         BLOOD_MOON("sangre", Formatting.DARK_RED), METEOR_SHOWER("meteoros", Formatting.GOLD), VOID_INVASION("invasion", Formatting.DARK_PURPLE),
-        VILLAGE_SIEGE("asedio", Formatting.DARK_PURPLE), ECLIPSE("eclipse", Formatting.DARK_GRAY);
+        VILLAGE_SIEGE("asedio", Formatting.DARK_PURPLE), ECLIPSE("eclipse", Formatting.DARK_GRAY),
+        BANDIT_RAID("bandidos", Formatting.DARK_RED), CARAVAN("caravana", Formatting.GOLD);
 
         public final String command;
         public final Formatting color;
@@ -61,14 +62,25 @@ public final class WorldEvents {
         return active;
     }
 
-    /** Elige el evento de esta noche (o ninguno): 10 % sangre, 10 % meteoritos, 8 % invasión, 6 % asedio, 2 % eclipse. */
+    /** Elige el evento de esta noche (o ninguno): 10 % sangre, 10 % meteoritos, 8 % invasión, 6 % asedio, 2 % eclipse, 6 % bandidos.
+     *  (Las caravanas pasan de día: {@link Caravans}.) */
     public static Type roll(Random random) {
         float r = random.nextFloat();
         return r < 0.10F ? Type.BLOOD_MOON : r < 0.20F ? Type.METEOR_SHOWER : r < 0.28F ? Type.VOID_INVASION : r < 0.34F ? Type.VILLAGE_SIEGE
-                : r < 0.36F ? Type.ECLIPSE : null;
+                : r < 0.36F ? Type.ECLIPSE : r < 0.42F ? Type.BANDIT_RAID : null;
     }
 
     public static void start(MinecraftServer server, Type type) {
+        if (type == Type.BANDIT_RAID || type == Type.CARAVAN) {
+            // asalto: solo si alguien está en una aldea; caravana: cerca de cualquier jugador
+            ServerWorld world = server.getOverworld();
+            world.getPlayers(p -> !p.isSpectator() && (type == Type.CARAVAN || world.isNearOccupiedPointOfInterest(p.getBlockPos(), 2))).stream()
+                    .findFirst().ifPresent(p -> {
+                        if (type == Type.BANDIT_RAID) Caravans.raid(world, p.getBlockPos());
+                        else Caravans.spawn(world, around(world, p.getBlockPos(), 18, 26));
+                    });
+            return;
+        }
         if (type == Type.VILLAGE_SIEGE) {
             // Solo si alguien está en una aldea (cerca de camas o mesas de trabajo ocupadas).
             ServerWorld world = server.getOverworld();
@@ -97,6 +109,7 @@ public final class WorldEvents {
 
     public static void init() {
         VillageSiege.init();
+        Caravans.init();
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             if (world.getRegistryKey() != World.OVERWORLD) return;
             long time = world.getTimeOfDay() % 24000, day = world.getTimeOfDay() / 24000;
@@ -123,6 +136,8 @@ public final class WorldEvents {
             var root = literal("evento").requires(source -> source.hasPermissionLevel(2));
             for (Type type : Type.values()) root.then(literal(type.command).executes(c -> {
                 if (type == Type.VILLAGE_SIEGE) VillageSiege.start(c.getSource().getWorld(), BlockPos.ofFloored(c.getSource().getPosition()));
+                else if (type == Type.BANDIT_RAID) Caravans.raid(c.getSource().getWorld(), BlockPos.ofFloored(c.getSource().getPosition()));
+                else if (type == Type.CARAVAN) Caravans.spawn(c.getSource().getWorld(), BlockPos.ofFloored(c.getSource().getPosition()));
                 else if (type == Type.ECLIPSE) {
                     c.getSource().getServer().getPlayerManager().broadcast(Text.translatable("event.mimod.eclipse.start").formatted(type.color, Formatting.BOLD), false);
                     eclipse(c.getSource().getWorld(), BlockPos.ofFloored(c.getSource().getPosition()));

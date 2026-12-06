@@ -1405,7 +1405,7 @@ public class ModGameTests implements FabricGameTest {
         var counts = new java.util.HashMap<String, Integer>();
         var random = net.minecraft.util.math.random.Random.create(3);
         for (int i = 0; i < 2000; i++) counts.merge(String.valueOf(com.mimod.world.WorldEvents.roll(random)), 1, Integer::sum);
-        ctx.assertTrue(counts.size() == 6 && counts.get("null") > 1150, "Reparto de eventos raro: " + counts);
+        ctx.assertTrue(counts.size() == 7 && counts.get("null") > 1050, "Reparto de eventos raro: " + counts);
         ServerWorld world = ctx.getWorld();
         var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 1, 2, 1);
         com.mimod.world.WorldEvents.bloodMoon(zombie);
@@ -2266,6 +2266,38 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void caravansGetAmbushedAndPayTheirEscort(TestContext ctx) {
+        for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var trader = com.mimod.world.Caravans.spawn(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(4, 2, 4)));
+        ctx.assertTrue(trader != null && trader.getCommandTags().contains(com.mimod.world.Caravans.TAG), "No salió la caravana");
+        var llamas = ctx.getWorld().getEntitiesByClass(net.minecraft.entity.passive.TraderLlamaEntity.class, trader.getBoundingBox().expand(4),
+                l -> l.getLeashHolder() == trader);
+        ctx.assertTrue(llamas.size() == 2, "La caravana debía llevar 2 llamas y lleva " + llamas.size());
+        var bandits = com.mimod.world.Caravans.ambush(ctx.getWorld(), trader);
+        ctx.assertTrue(!bandits.isEmpty() && bandits.stream().allMatch(b -> b.getTarget() == trader), "Los bandidos no van a por el comerciante");
+        int emeralds = player.getInventory().count(net.minecraft.item.Items.EMERALD);
+        int paid = com.mimod.world.Caravans.arrive(ctx.getWorld(), trader);
+        int now = player.getInventory().count(net.minecraft.item.Items.EMERALD);
+        ctx.assertTrue(paid >= 1 && now > emeralds, "La escolta no cobró: pagados " + paid + ", esmeraldas " + emeralds + " -> " + now
+                + ", distancia " + player.distanceTo(trader));
+        var raid = com.mimod.world.Caravans.raid(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(4, 2, 4)));
+        ctx.assertTrue(raid.stream().anyMatch(m -> m.getType() == com.mimod.entity.OverworldMonsters.BANDIT_CHIEF), "El asalto no trae a su jefe");
+        var chief = (com.mimod.entity.OverworldMonsters.Monster) raid.stream().filter(m -> m.getType() == com.mimod.entity.OverworldMonsters.BANDIT_CHIEF)
+                .findFirst().orElseThrow();
+        var called = chief.callBandits(ctx.getWorld());
+        ctx.assertTrue(called.size() == 2, "El jefe no llamó a sus bandidos");
+        ctx.assertTrue(ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", "bandit_camp")).isPresent(), "Falta el campamento");
+        bandits.forEach(net.minecraft.entity.Entity::discard);
+        raid.forEach(net.minecraft.entity.Entity::discard);
+        called.forEach(net.minecraft.entity.Entity::discard);
+        llamas.forEach(net.minecraft.entity.Entity::discard);
+        trader.discard();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void bigBossesFitAndDoNotSuffocate(TestContext ctx) {
         for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) {
             ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
@@ -2697,7 +2729,7 @@ public class ModGameTests implements FabricGameTest {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 30, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 31, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

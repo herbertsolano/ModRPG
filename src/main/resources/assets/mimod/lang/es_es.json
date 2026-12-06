@@ -934,5 +934,15 @@
   "champion.mimod.sky_gardens": "Guardián de los Cerezos",
   "champion.mimod.frost_spires": "Reina de Escarcha",
   "structure.mimod.biome_tower_sky_gardens": "Pagoda de cerezo",
-  "structure.mimod.biome_tower_frost_spires": "Fortaleza de hielo"
+  "structure.mimod.biome_tower_frost_spires": "Fortaleza de hielo",
+  "entity.mimod.bandit_chief": "Jefe bandido",
+  "item.mimod.bandit_chief_spawn_egg": "Huevo de Jefe bandido",
+  "structure.mimod.bandit_camp": "Campamento de bandidos",
+  "event.mimod.bandidos.start": "¡Los bandidos asaltan la aldea! Protege a los aldeanos.",
+  "event.mimod.caravana.start": "Pasa una caravana de comerciantes.",
+  "caravan.mimod.name": "Mercader de caravana",
+  "caravan.mimod.start": "Una caravana de comerciantes pasa cerca: escóltala hasta su destino y te pagará.",
+  "caravan.mimod.ambush": "¡Emboscada! Los bandidos atacan la caravana.",
+  "caravan.mimod.arrived": "La caravana llegó a salvo: el mercader te paga por la escolta.",
+  "caravan.mimod.lost": "La caravana fue asaltada…"
 }
