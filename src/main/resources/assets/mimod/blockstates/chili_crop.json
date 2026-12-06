@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "mimod:block/chili_stage0"
+    },
+    "age=1": {
+      "model": "mimod:block/chili_stage0"
+    },
+    "age=2": {
+      "model": "mimod:block/chili_stage1"
+    },
+    "age=3": {
+      "model": "mimod:block/chili_stage1"
+    },
+    "age=4": {
+      "model": "mimod:block/chili_stage2"
+    },
+    "age=5": {
+      "model": "mimod:block/chili_stage2"
+    },
+    "age=6": {
+      "model": "mimod:block/chili_stage3"
+    },
+    "age=7": {
+      "model": "mimod:block/chili_stage3"
+    }
+  }
+}

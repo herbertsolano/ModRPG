@@ -7,6 +7,8 @@
     "mimod:shop_counter",
     "mimod:cobbler_bench",
     "mimod:tailor_table",
-    "mimod:tavern_counter"
+    "mimod:tavern_counter",
+    "mimod:maple_log",
+    "mimod:maple_planks"
   ]
 }

@@ -232,6 +232,7 @@ public final class ModItems {
                         entries.add(com.mimod.entity.ModEntities.ABYSSAL_EGG);
                         entries.add(com.mimod.village.ModVillagers.TOTEM_ALTAR_ITEM);
                         entries.add(com.mimod.village.VillagerLife.RING);
+                        com.mimod.farm.Farming.ITEMS.forEach(entries::add);
                         for (var b : List.of(com.mimod.village.ModVillagers.SHOP_COUNTER, com.mimod.village.ModVillagers.COBBLER_BENCH, com.mimod.village.ModVillagers.TAILOR_TABLE, com.mimod.village.ModVillagers.TAVERN_COUNTER)) entries.add(b);
                         entries.add(com.mimod.world.Dungeons.EXPLORER_COMPASS);
                         entries.add(com.mimod.world.Dungeons.CORE_ITEM);

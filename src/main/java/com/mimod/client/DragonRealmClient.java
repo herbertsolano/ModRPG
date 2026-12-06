@@ -107,6 +107,8 @@ public class DragonRealmClient implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(),
                 ModBlocks.VOID_SAPLING, ModBlocks.VOID_BLOOM, ModBlocks.DRAGON_CRYSTAL_CLUSTER);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.VOID_LEAVES, RenderLayer.getCutoutMipped());
+        BlockRenderLayerMap.INSTANCE.putBlock(com.mimod.farm.Farming.MAPLE_LEAVES, RenderLayer.getCutoutMipped());
+        com.mimod.farm.Farming.cutoutBlocks().forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
 
         for (EntityType<? extends MobEntity> type : List.<EntityType<? extends MobEntity>>of(
                 ModEntities.DRAGON_KNIGHT, ModEntities.VOID_SORCERER, ModEntities.VOID_WYVERN, ModEntities.VOID_TITAN,

@@ -37,6 +37,10 @@ public final class Quests {
         add(c, Type.KILL, "mimod:crocodile", 2, "minecraft:turtle_scute", 2, 80);
         add(c, Type.KILL, "mimod:brown_bear", 1, "minecraft:honey_bottle", 3, 60);
         add(c, Type.OBTAIN, "minecraft:leather", 16, "minecraft:saddle", 1, 40);
+        add(c, Type.OBTAIN, "mimod:corn", 16, "mimod:tomato_seeds", 4, 40);
+        add(c, Type.OBTAIN, "mimod:vegetable_soup", 1, "minecraft:golden_carrot", 4, 60);
+        add(c, Type.OBTAIN, "mimod:herbal_remedy", 1, "minecraft:glistering_melon_slice", 2, 60);
+        add(c, Type.OBTAIN, "mimod:maple_log", 16, "mimod:maple_sapling", 2, 30);
 
         c = Chapter.NETHER_END;
         add(c, Type.OBTAIN, "minecraft:netherite_sword", 1, "mimod:refining_crystal", 2, 200);

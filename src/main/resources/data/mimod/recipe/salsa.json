@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:tomato"
+    },
+    {
+      "item": "mimod:chili"
+    },
+    {
+      "item": "mimod:onion"
+    },
+    {
+      "item": "mimod:garlic"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "mimod:salsa",
+    "count": 1
+  }
+}

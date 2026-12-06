@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:onion"
+    }
+  ],
+  "result": {
+    "id": "mimod:onion_seeds",
+    "count": 2
+  }
+}

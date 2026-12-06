@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:tomato"
+    },
+    {
+      "item": "mimod:onion"
+    },
+    {
+      "item": "mimod:garlic"
+    },
+    {
+      "item": "mimod:corn"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "mimod:vegetable_soup",
+    "count": 1
+  }
+}

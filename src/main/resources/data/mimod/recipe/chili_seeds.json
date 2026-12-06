@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:chili"
+    }
+  ],
+  "result": {
+    "id": "mimod:chili_seeds",
+    "count": 2
+  }
+}

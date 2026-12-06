@@ -1631,6 +1631,141 @@ def gen_adventures():
                                                      "B": (80, 150, 90, 255), "R": (220, 30, 30, 255)}))
 
 
+# ------------------------------------------------------------------------------------------- agricultura (fase 6)
+CROP_COLORS = {  # fruto, hoja
+    "tomato": ((220, 40, 30), (60, 140, 50)), "onion": ((200, 150, 90), (90, 170, 70)),
+    "lettuce": ((140, 210, 90), (80, 170, 60)), "corn": ((240, 200, 60), (100, 160, 60)),
+    "garlic": ((236, 230, 214), (120, 170, 90)), "chili": ((200, 30, 20), (50, 130, 40)),
+}
+
+
+def blob(img, cx, cy, r, color, rng, spec=True):
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - cx, (y - cy) * 1.1)
+            if d <= r:
+                f = 1.15 - 0.35 * d / max(r, 1)
+                img.putpixel((x, y), tuple(clamp(c * f + rng.randint(-8, 8)) for c in color) + (255,))
+    if spec and r >= 2:
+        img.putpixel((int(cx - r / 2), int(cy - r / 2)), (255, 255, 255, 200))
+
+
+def crop_stage(seed, fruit, leaf, stage):
+    """Tallos que crecen con la etapa; en la última, con el fruto."""
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    height = 4 + stage * 3
+    for sx in (3, 8, 12):
+        for y in range(16 - height, 16):
+            img.putpixel((sx, y), jitter(rng, leaf, 14))
+            if y % 3 == 0 and y < 15:
+                img.putpixel((sx - 1, y), jitter(rng, shade(leaf, 1.2), 14))
+                img.putpixel((min(15, sx + 1), y - 1), jitter(rng, shade(leaf, 0.85), 14))
+        if stage == 3:
+            blob(img, sx, 16 - height + 2, 1.6, fruit, rng, spec=False)
+    return img
+
+
+def produce_sprite(seed, key, fruit, leaf):
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    if key == "corn":
+        for y in range(3, 14):
+            for x in range(6, 10):
+                img.putpixel((x, y), jitter(rng, fruit if (x + y) % 2 else shade(fruit, 0.8), 10))
+        for y in range(6, 15):
+            img.putpixel((5, y), jitter(rng, leaf, 10))
+            img.putpixel((10, y), jitter(rng, leaf, 10))
+    elif key == "chili":
+        for i in range(9):
+            x, y = 4 + i, 5 + int(i * 0.8)
+            blob(img, x, y, 1.3, fruit, rng, spec=False)
+        img.putpixel((4, 3), leaf + (255,))
+        img.putpixel((4, 4), leaf + (255,))
+    else:
+        blob(img, 8, 9, 5 if key in ("tomato", "lettuce") else 4.2, fruit, rng)
+        for x in range(7, 10):
+            img.putpixel((x, 3), leaf + (255,))
+        img.putpixel((8, 2), leaf + (255,))
+    return img
+
+
+def seeds_sprite(seed, color):
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for _ in range(7):
+        x, y = rng.randint(3, 11), rng.randint(4, 11)
+        img.putpixel((x, y), jitter(rng, color, 12))
+        img.putpixel((x + 1, y), jitter(rng, shade(color, 0.8), 12))
+    return img
+
+
+def bowl_sprite(seed, colors):
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(8, 14):
+        for x in range(2 + (y - 8) // 2, 14 - (y - 8) // 2):
+            img.putpixel((x, y), jitter(rng, (130, 90, 50), 10))
+    for x in range(3, 13):
+        for y in (6, 7):
+            img.putpixel((x, y), jitter(rng, rng.choice(colors), 16))
+    return img
+
+
+def herb_sprite(seed, leaf, flower):
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for stem in (5, 8, 11):
+        top = rng.randint(4, 7)
+        for y in range(top, 16):
+            img.putpixel((stem, y), jitter(rng, leaf, 12))
+            if (y + stem) % 3 == 0:
+                img.putpixel((stem + rng.choice((-1, 1)), y), jitter(rng, shade(leaf, 1.15), 12))
+        if flower:
+            for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 0)):
+                img.putpixel((stem + dx, top + dy), flower + (255,))
+    return img
+
+
+def gen_farming():
+    b, i = "block/", "item/"
+    for n, (key, (fruit, leaf)) in enumerate(CROP_COLORS.items()):
+        for stage in range(4):
+            out(f"{b}{key}_stage{stage}.png", crop_stage(1700 + n * 4 + stage, fruit, leaf, stage))
+        out(f"{i}{key}.png", produce_sprite(1730 + n, key, fruit, leaf))
+        out(f"{i}{key}_seeds.png", seeds_sprite(1740 + n, shade(fruit, 0.7) if key != "lettuce" else (90, 70, 40)))
+    out(b + "healing_herb.png", herb_sprite(1750, (60, 160, 70), (240, 80, 120)))
+    out(b + "chamomile.png", herb_sprite(1751, (100, 170, 80), (250, 250, 240)))
+    out(b + "aloe.png", herb_sprite(1752, (110, 170, 120), None))
+    remedy = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(5, 15):
+        for x in range(4, 12):
+            if y > 6 or 6 <= x <= 9:
+                edge = x in (4, 11) or y in (5, 14)
+                remedy.putpixel((x, y), (200, 220, 230, 255) if edge else (70, 170, 90, 255))
+    for x in (6, 7, 8, 9):
+        remedy.putpixel((x, 3), (130, 90, 50, 255))
+        remedy.putpixel((x, 4), (130, 90, 50, 255))
+    out(i + "herbal_remedy.png", remedy)
+    rc = produce_sprite(1760, "corn", (200, 140, 40), (90, 120, 40))
+    out(i + "roasted_corn.png", rc)
+    out(i + "salad.png", bowl_sprite(1761, [(140, 210, 90), (220, 40, 30), (200, 150, 90)]))
+    out(i + "salsa.png", bowl_sprite(1762, [(220, 40, 30), (200, 30, 20), (240, 120, 60)]))
+    out(i + "vegetable_soup.png", bowl_sprite(1763, [(210, 110, 50), (240, 200, 60), (230, 150, 80)]))
+    bread = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    rng = random.Random(1764)
+    for y in range(6, 12):
+        for x in range(2, 14):
+            if abs(x - 8) + abs(y - 9) * 2 < 9:
+                bread.putpixel((x, y), jitter(rng, (210, 150, 70) if y > 7 else (236, 230, 200), 12))
+    out(i + "garlic_bread.png", bread)
+    out(b + "maple_log.png", log_side_tex(1770, (92, 60, 40), (60, 38, 24)))
+    out(b + "maple_log_top.png", log_top_tex(1771, (92, 60, 40), (200, 140, 90), (170, 110, 70)))
+    out(b + "maple_planks.png", planks_tex(1772, (190, 120, 70)))
+    out(b + "maple_leaves.png", leaves_tex(1773, (200, 60, 30)))
+    out(b + "maple_sapling.png", cross_sprite(SAPLING, {"L": (220, 70, 30, 255), "D": (160, 40, 20, 255), "S": (92, 60, 40, 255)}))
+
+
 if __name__ == "__main__":
     gen_portals()
     gen_blocks()
@@ -1651,6 +1786,7 @@ if __name__ == "__main__":
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))
     gen_abyssal_dragon()
     gen_adventures()
+    gen_farming()
     import gen_rigs
     gen_rigs.main()
     print("Texturas generadas en", os.path.normpath(ROOT))

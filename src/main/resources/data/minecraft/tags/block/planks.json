@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mimod:void_planks"
+    "mimod:void_planks",
+    "mimod:maple_planks"
   ]
 }

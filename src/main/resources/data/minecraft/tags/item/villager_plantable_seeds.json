@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:tomato_seeds",
+    "mimod:onion_seeds",
+    "mimod:lettuce_seeds",
+    "mimod:corn_seeds",
+    "mimod:garlic_seeds",
+    "mimod:chili_seeds"
+  ]
+}

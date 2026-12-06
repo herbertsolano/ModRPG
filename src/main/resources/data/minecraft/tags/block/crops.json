@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:tomato_crop",
+    "mimod:onion_crop",
+    "mimod:lettuce_crop",
+    "mimod:corn_crop",
+    "mimod:garlic_crop",
+    "mimod:chili_crop"
+  ]
+}

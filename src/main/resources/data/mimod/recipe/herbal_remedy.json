@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:healing_herb"
+    },
+    {
+      "item": "mimod:chamomile"
+    },
+    {
+      "item": "mimod:aloe"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "result": {
+    "id": "mimod:herbal_remedy",
+    "count": 1
+  }
+}

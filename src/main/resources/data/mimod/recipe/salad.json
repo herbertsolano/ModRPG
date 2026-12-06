@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:lettuce"
+    },
+    {
+      "item": "mimod:tomato"
+    },
+    {
+      "item": "mimod:onion"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "mimod:salad",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:tomato"
+    }
+  ],
+  "result": {
+    "id": "mimod:tomato_seeds",
+    "count": 2
+  }
+}

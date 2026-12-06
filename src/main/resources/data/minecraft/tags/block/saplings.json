@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mimod:void_sapling"
+    "mimod:void_sapling",
+    "mimod:maple_sapling"
   ]
 }

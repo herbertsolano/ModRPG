@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mimod:void_leaves"
+    "mimod:void_leaves",
+    "mimod:maple_leaves"
   ]
 }

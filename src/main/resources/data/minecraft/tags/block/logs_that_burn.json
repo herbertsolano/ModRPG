@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mimod:void_log"
+    "mimod:void_log",
+    "mimod:maple_log"
   ]
 }

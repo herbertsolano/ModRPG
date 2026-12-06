@@ -2191,6 +2191,68 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    // ------------------------------------------------------------------ fase 6: agricultura, hierbas y árboles
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void cropsGrowWildAndDropProduce(TestContext ctx) {
+        for (var crop : com.mimod.farm.Farming.Crop.values()) {
+            var mature = crop.block.withAge(7);
+            BlockPos grass = ctx.getAbsolutePos(new BlockPos(1, 1, 1));
+            ctx.getWorld().setBlockState(grass, Blocks.GRASS_BLOCK.getDefaultState());
+            ctx.assertTrue(mature.canPlaceAt(ctx.getWorld(), grass.up()), "Silvestre maduro no vive en la hierba: " + crop);
+            ctx.assertTrue(!crop.block.withAge(0).canPlaceAt(ctx.getWorld(), grass.up()), "El brote no debía crecer en hierba: " + crop);
+            var drops = net.minecraft.block.Block.getDroppedStacks(mature, ctx.getWorld(), grass.up(), null);
+            ctx.assertTrue(drops.stream().anyMatch(s -> s.isOf(crop.produce)), "La planta madura no soltó " + crop);
+            ctx.assertTrue(crop.produce.getComponents().contains(net.minecraft.component.DataComponentTypes.FOOD), "No se come: " + crop);
+            ctx.assertTrue(ctx.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.PLACED_FEATURE)
+                    .containsId(Identifier.of("mimod", "wild_" + crop.key())), "No crece silvestre: " + crop);
+        }
+        BlockPos farm = ctx.getAbsolutePos(new BlockPos(3, 1, 3));
+        ctx.getWorld().setBlockState(farm, Blocks.FARMLAND.getDefaultState());
+        ctx.getWorld().setBlockState(farm.up(), com.mimod.farm.Farming.Crop.CORN.block.getDefaultState());
+        com.mimod.farm.Farming.Crop.CORN.block.applyGrowth(ctx.getWorld(), farm.up(), ctx.getWorld().getBlockState(farm.up()));
+        ctx.assertTrue(com.mimod.farm.Farming.Crop.CORN.block.getAge(ctx.getWorld().getBlockState(farm.up())) > 0, "El maíz no creció");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void herbsAndRemediesHeal(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.setHealth(6F);
+        player.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.POISON, 400));
+        player.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.WEAKNESS, 400));
+        ItemStack rest = com.mimod.farm.Farming.HERBAL_REMEDY.finishUsing(new ItemStack(com.mimod.farm.Farming.HERBAL_REMEDY), ctx.getWorld(), player);
+        ctx.assertTrue(player.getHealth() >= 14F, "El remedio no curó: " + player.getHealth());
+        ctx.assertTrue(!player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.POISON)
+                && !player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.WEAKNESS), "El remedio no quitó los efectos malos");
+        ctx.assertTrue(rest.isOf(net.minecraft.item.Items.GLASS_BOTTLE), "El remedio no devolvió la botella");
+        player.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.POISON, 400));
+        com.mimod.farm.Farming.CHAMOMILE_ITEM.finishUsing(new ItemStack(com.mimod.farm.Farming.CHAMOMILE_ITEM), ctx.getWorld(), player);
+        ctx.assertTrue(!player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.POISON), "La manzanilla no quitó el veneno");
+        var recipes = ctx.getWorld().getRecipeManager();
+        for (String id : List.of("herbal_remedy", "salad", "salsa", "vegetable_soup", "garlic_bread", "roasted_corn_from_smelting", "maple_planks")) {
+            ctx.assertTrue(recipes.get(Identifier.of("mimod", id)).isPresent(), "Falta la receta " + id);
+        }
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void mapleSaplingGrowsATree(TestContext ctx) {
+        BlockPos dirt = ctx.getAbsolutePos(new BlockPos(2, 1, 2));
+        ctx.getWorld().setBlockState(dirt, Blocks.DIRT.getDefaultState());
+        ctx.getWorld().setBlockState(dirt.up(), com.mimod.farm.Farming.MAPLE_SAPLING.getDefaultState());
+        boolean grew = com.mimod.farm.Farming.MAPLE_GENERATOR.generate(ctx.getWorld(), ctx.getWorld().getChunkManager().getChunkGenerator(),
+                dirt.up(), ctx.getWorld().getBlockState(dirt.up()), ctx.getWorld().getRandom());
+        ctx.assertTrue(grew && ctx.getWorld().getBlockState(dirt.up()).isOf(com.mimod.farm.Farming.MAPLE_LOG), "El arce no creció");
+        for (String id : List.of("maple_trees", "giant_oak_trees", "healing_herb_patch", "chamomile_patch", "aloe_patch")) {
+            ctx.assertTrue(ctx.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.PLACED_FEATURE)
+                    .containsId(Identifier.of("mimod", id)), "Falta " + id);
+        }
+        for (BlockPos p : BlockPos.iterate(dirt.add(-6, 0, -6), dirt.add(6, 16, 6))) ctx.getWorld().setBlockState(p, Blocks.AIR.getDefaultState(), 2 | 16);
+        ctx.complete();
+    }
+
     // ------------------------------------------------------------------ fase 5: fauna realista
 
     @GameTest(templateName = EMPTY_STRUCTURE)

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "mimod:corn"
+  },
+  "result": {
+    "id": "mimod:roasted_corn"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

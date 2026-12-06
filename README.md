@@ -514,6 +514,29 @@ restos de aventureros con calavera, muros caídos, campamentos abandonados (faro
 Todos tienen **hambre**: comer la baja y los cura; los depredadores solo cazan cuando tienen hambre. Si uno se aleja de
 su manada, vuelve con ella. Sueltan cuero y carne (cruda o asada si mueren quemados).
 
+### Agricultura, plantas medicinales y árboles
+**Hortalizas** (se siembran en tierra arada; maduras también aparecen **silvestres** por el mundo y dan semillas):
+
+| Cultivo | Silvestre en | Al comerlo |
+|---|---|---|
+| Tomate | sabana, jungla y llanuras | 3 de hambre |
+| Cebolla | llanuras y bosques | 2 |
+| Lechuga | llanuras y ríos | 2 |
+| Maíz | llanuras y sabana | 3 (asado en horno, ahumador o fogata: elote asado, 6) |
+| Ajo | bosques y taigas | 1 + Resistencia 10 s |
+| Chile | sabana, jungla y desierto | 1 + Resistencia al fuego 10 s |
+
+Cada hortaliza da 2 semillas en la mesa de crafteo. **Comidas**: ensalada (lechuga, tomate, cebolla y cuenco: 7 + regeneración),
+salsa picante (tomate, chile, cebolla, ajo y cuenco: prisa minera 30 s), sopa de verduras (tomate, cebolla, ajo, maíz, papa y
+cuenco: 10 + absorción) y pan de ajo (pan + ajo: resistencia 20 s).
+
+**Plantas medicinales** (se recogen y se comen crudas): **hierba curativa** (bosques, llanuras y taigas; regeneración),
+**manzanilla** (llanuras y bosque de flores; quita veneno y náusea) y **sábila** (desierto, sabana y mesetas; apaga el fuego y da
+resistencia al fuego). Las tres + una botella = **remedio de hierbas**: cura 8 de vida, quita todos los efectos malos y da regeneración II.
+
+**Árboles nuevos**: el **arce** de hojas rojas (bosques, abedules, bosque de flores y taiga; tronco, tablones, hojas y brote) y el
+**roble gigante** de tronco 2×2 en bosques y bosque oscuro.
+
 ### Nether: 3 monstruos nuevos
 | Monstruo | Dónde | Vida | Golpe |
 |---|---|---|---|
