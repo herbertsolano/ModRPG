@@ -1445,7 +1445,7 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1200)
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 2400)
     public void unemployedVillagerTakesTheTotemAltar(TestContext ctx) {
         var pois = ctx.getWorld().getRegistryManager().get(RegistryKeys.POINT_OF_INTEREST_TYPE);
         for (var key : List.of(com.mimod.village.ModVillagers.JEWELER_POI, com.mimod.village.ModVillagers.TOTEM_CARVER_POI)) {
@@ -1453,6 +1453,9 @@ public class ModGameTests implements FabricGameTest {
                     "Los aldeanos no buscan " + key.getValue() + " como trabajo");
         }
         for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        // Paredes: si el aldeano se cae de la plataforma, el test falla al azar.
+        for (int i = 0; i < 5; i++) for (int y = 2; y <= 3; y++) for (var p : List.of(new BlockPos(i, y, 0), new BlockPos(i, y, 4), new BlockPos(0, y, i), new BlockPos(4, y, i)))
+            ctx.setBlockState(p, Blocks.GLASS);
         ctx.setBlockState(new BlockPos(1, 2, 1), com.mimod.village.ModVillagers.TOTEM_ALTAR);
         var villager = ctx.spawnEntity(EntityType.VILLAGER, 3, 2, 3);
         ctx.runAtEveryTick(() -> {

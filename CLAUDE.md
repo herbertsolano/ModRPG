@@ -27,7 +27,8 @@
 ## Rutina de cada cambio
 1. Compilar: `./gradlew build -q > /tmp/b.log 2>&1`, luego
    `grep -E "required tests failed|All [0-9]+ required" build/run/gameTest/logs/latest.log` y `grep " failed at"` en ese log.
-   Tests inestables conocidos (si fallan solos, reintenta): `unemployedVillagerTakesTheTotemAltar`, `abyssalDragonFliesHigh`.
+   Ignora los avisos `Tried to load a block entity ... failed at` (no son tests). Si falla al resolver dependencias
+   (429 de Maven), reintenta con `--max-workers=2`.
 2. Commit pequeño por fase: `cp build/libs/dragon-realm-mod-0.1.0.jar dist/ && git add -A && git add -f dist/dragon-realm-mod-0.1.0.jar`,
    luego `git commit` y `git push origin Claude`.
 3. Si no hay arte, usa texturas/modelos de marcador y dile al usuario cuáles faltan. Si algo choca con un sistema existente, pregunta.
@@ -69,4 +70,6 @@
 - El mundo de prueba es plano, sin suelo (pon bloques tú) y en pacífico (los hostiles desaparecen al tick siguiente).
 - Los atributos del equipo no se aplican con `tick()`: usa un modificador temporal.
 - Para filtrar biomas usa `BiomeTags.IS_OVERWORLD` y la temperatura (`< 0.15F` frío), no `ConventionalBiomeTags`.
+- Las entidades que vagan se caen de una plataforma sin paredes: pon cristal alrededor. Los voladores que eligen
+  destinos al azar no deben bajar sobre el vacío (ver `AbyssalDragonEntity.groundY`).
 - `initGoals` corre dentro del constructor padre: guarda los datos por tipo en mapas estáticos (`getType()` sí funciona ahí).

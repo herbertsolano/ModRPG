@@ -118,7 +118,7 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
     private double groundY(double x, double z) {
         if (getWorld().getDimension().hasCeiling()) return getY() - 12;
         int top = getWorld().getTopY(Heightmap.Type.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
-        return top <= getWorld().getBottomY() ? getY() - 16 : top;
+        return top <= getWorld().getBottomY() ? getY() - 12 : top;
     }
 
     /** Sin objetivo: planea a puntos altos al azar. */
