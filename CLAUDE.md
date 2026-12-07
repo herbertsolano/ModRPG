@@ -21,3 +21,41 @@
   `git checkout -q tools/__pycache__`.
 - Para comprobar nombres de la API de Minecraft usa `javap` sobre el jar `minecraft-merged` en
   `~/.gradle/caches/fabric-loom/minecraftMaven/`.
+
+## Rutina de cada cambio
+1. Compilar: `./gradlew build -q > /tmp/b.log 2>&1`, luego
+   `grep -E "required tests failed|All [0-9]+ required" build/run/gameTest/logs/latest.log` y `grep " failed at"` en ese log.
+   Tests inestables conocidos (si fallan solos, reintenta): `unemployedVillagerTakesTheTotemAltar`, `abyssalDragonFliesHigh`.
+2. Commit pequeño por fase: `cp build/libs/dragon-realm-mod-0.1.0.jar dist/ && git add -A && git add -f dist/dragon-realm-mod-0.1.0.jar`,
+   luego `git commit` y `git push origin Claude`.
+3. Si no hay arte, usa texturas/modelos de marcador y dile al usuario cuáles faltan. Si algo choca con un sistema existente, pregunta.
+
+## Mapa del código (`src/main/java/com/mimod/`)
+- `entity/ModEntities.register(nombre, builder, huevo1, huevo2)` registra la entidad y su huevo. Cada entidad necesita:
+  rig + textura (`tools/gen_rigs.py`), modelo del huevo `{"parent":"minecraft:item/template_spawn_egg"}`,
+  botín `data/mimod/loot_table/entities/<id>.json`, lang `entity.mimod.<id>` e `item.mimod.<id>_spawn_egg` ("Huevo de …"),
+  y `registerRig(tipo)` en `client/DragonRealmClient`.
+- Fauna: `entity/Wildlife` (WildAnimal: hambre, manadas, silla para avestruz/alce, capibara mascota). Monturas/mascotas
+  domables: `entity/Mounts` + `MountEntity`. Monstruos del mundo normal y bandidos: `entity/OverworldMonsters`.
+  Jefes del cielo: `adventure/SkyBosses`. Torres de jefe: `world/BiomeTowers`.
+- Mundo: `world/WorldEvents` (eventos al azar, `/evento`, `around()`), `world/Waves.spawn` (oleadas), `world/Caravans`,
+  `world/Weather` (ventisca/sequía), `world/VillageSiege`.
+- Comida y cultivos: `farm/Farming` (`meal(...)` crea platos). Gemas/menas del mundo normal: `item/OverworldGems`.
+- Misiones: `quest/Quests` (tipos KILL, OBTAIN, VISIT dimensión o bioma, EXPLORE estructura; el test
+  `newChaptersHaveQuests` cuenta las EXPLORE), `quest/Story` (historia encadenada por dimensión, botón «Historia»
+  del menú del aldeano en `village/VillagerLife` + `client/VillagerMenuScreen`), `quest/QuestManager` (progreso y premios).
+- Progresión RPG: `rpg/Skills`, `rpg/Reputation`. Rarezas de cofres y botines: `tools/gen_structures.py` (`loot(...)`).
+
+## Generadores (`tools/`)
+- `gen_rigs.py`: `part(nombre, pivote, cajas, hijos, anim, fase, rot)`; pivotes de hijos relativos al padre; tamaños enteros.
+  Bípedo: cabeza -8..0, cuerpo 0..12, piernas desde 12, suelo y=24. Ayudas: `arms`, `legs`, `quad_leg`, `mirror`, `mirror_box`.
+  Materiales: `solid`, `fur`, `belly`, `plates`, `cloth`, `scales`, `gradient`, `spotted`, `glow`. `build(..., lighting=True)` da luz
+  y sombra; `held_items=True` muestra el objeto en la mano. Se ejecuta con `cd tools && python3 gen_rigs.py`.
+- `gen_textures.py`: después ejecuta `git checkout -q tools/__pycache__ src/main/resources/assets/mimod/textures/block/runic_enchanter_top.png`.
+- `gen_structures.py`: después revierte los `.nbt` que salgan modificados (` M`) en `data/mimod/structure/`, conservando los nuevos.
+
+## Trampas de los GameTests
+- El mundo de prueba es plano, sin suelo (pon bloques tú) y en pacífico (los hostiles desaparecen al tick siguiente).
+- Los atributos del equipo no se aplican con `tick()`: usa un modificador temporal.
+- Para filtrar biomas usa `BiomeTags.IS_OVERWORLD` y la temperatura (`< 0.15F` frío), no `ConventionalBiomeTags`.
+- `initGoals` corre dentro del constructor padre: guarda los datos por tipo en mapas estáticos (`getType()` sí funciona ahí).
