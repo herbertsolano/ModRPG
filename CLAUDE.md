@@ -6,6 +6,8 @@
 - Antes de cambiar archivos, di qué vas a modificar. Edita lo mínimo, no repitas código.
 - Al terminar, explica que se compila con `./gradlew build` y que el jar queda en
   `build/libs/dragon-realm-mod-0.1.0.jar` (se copia también a `dist/` y se sube con `git add -f`).
+- **Mantén este archivo al día**: cuando descubras dónde se cambia algo (clase, método, generador, trampa),
+  anótalo en una línea en «Mapa del código» o «Trampas», para no tener que volver a buscarlo.
 - **Con cada cosa nueva, actualiza las misiones** (`quest/Quests.java`: matar, conseguir, viajar o explorar) y el README.
 
 ## Pruebas
@@ -45,6 +47,15 @@
   `newChaptersHaveQuests` cuenta las EXPLORE), `quest/Story` (historia encadenada por dimensión, botón «Historia»
   del menú del aldeano en `village/VillagerLife` + `client/VillagerMenuScreen`), `quest/QuestManager` (progreso y premios).
 - Progresión RPG: `rpg/Skills`, `rpg/Reputation`. Rarezas de cofres y botines: `tools/gen_structures.py` (`loot(...)`).
+- Objetos: `item/ModItems` (registro), `ArmorSets`, `GemTools`, `OreWeapons`, `SwordAbilities`, `ModPotions`, tótems en `item/totem/Totems`.
+  Artefactos (ranuras extra): `artifact/Artifacts`. Mochilas: `backpack/Backpacks`. Bloques sueltos: `ModBlocks`.
+- Máquinas y almacenamiento: `machine/Machines` (horno fábrica, `FactoryTier`), `storage/Storage` (red y terminal inalámbrica),
+  encantador rúnico y gemas: `gem/Gems`. Piedras de viaje: `waystone/Waystones`.
+- Dimensiones: portales en `portal/ModPortals`, estado del reino `realm/RealmDirector`; Nether: `nether/NetherMobs`;
+  gólems de mena: `ore/OreGolems`; criaturas de aventura: `adventure/AdventureMobs`.
+- Mundo extra: `world/Dungeons`, `world/Underground`, `world/CrystalForest`, dificultad por avance `world/MobProgression`.
+- RPG extra: `rpg/Bestiary`, `rpg/Champions` (mobs élite), `rpg/HealthBars`, `rpg/Titles`, `rpg/WeaponUpgrade`.
+- Aldeanos: oficios en `village/ModVillagers`, `village/Townsfolk`. Pantallas cliente en `client/*Screen`; ganchos en `mixin/`.
 
 ## Generadores (`tools/`)
 - `gen_rigs.py`: `part(nombre, pivote, cajas, hijos, anim, fase, rot)`; pivotes de hijos relativos al padre; tamaños enteros.
