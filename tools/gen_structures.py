@@ -1470,7 +1470,7 @@ def write_weathering():
 
 
 def register(name, adaptation, spacing, separation, salt, spawns, biomes=VOID_BIOMES, height=None, step="surface_structures",
-             heightmap="WORLD_SURFACE_WG", variants=1, frequency=1.0, avoid_villages=None):
+             heightmap="WORLD_SURFACE_WG", variants=1, frequency=1.0, avoid_villages=None, safe=False):
     """height=None: sobre la superficie; un número: altura fija (flotante o enterrada).
     variants: plantillas name, name_2, ... elegidas al azar. Todas pasan por el procesador mimod:weathering (musgo y grietas).
     avoid_villages: por defecto, las de superficie del mundo normal no salen a menos de 8 chunks de una aldea."""
@@ -1484,7 +1484,8 @@ def register(name, adaptation, spacing, separation, salt, spawns, biomes=VOID_BI
         "step": step,
         "terrain_adaptation": adaptation,
         "spawn_overrides": {"monster": {"bounding_box": "full", "spawns": [
-            {"type": t if ":" in t else f"mimod:{t}", "weight": w, "minCount": a, "maxCount": b} for t, w, a, b in spawns]}} if spawns else {},
+            {"type": t if ":" in t else f"mimod:{t}", "weight": w, "minCount": a, "maxCount": b} for t, w, a, b in spawns]}} if spawns
+        else {"monster": {"bounding_box": "full", "spawns": []}} if safe else {},  # safe: sin monstruos naturales dentro
         "start_pool": f"mimod:{name}/start",
         "size": 1,
         "start_height": {"absolute": 0 if height is None else height},
@@ -1744,7 +1745,7 @@ if __name__ == "__main__":
     register("bandit_camp", "beard_thin", 32, 12, 95067199, [], ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow",
                                                                   "#minecraft:is_forest", "#minecraft:is_savanna"], variants=3)
     medieval_village()
-    register("medieval_village", "beard_box", 44, 16, 95067181, [], OVERWORLD_BIOMES + ["#minecraft:is_savanna"], avoid_villages=False)
+    register("medieval_village", "beard_box", 44, 16, 95067181, [], OVERWORLD_BIOMES + ["#minecraft:is_savanna"], avoid_villages=False, safe=True)
     # subterráneo
     underground_ruins()
     buried_temple()

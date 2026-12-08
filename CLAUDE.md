@@ -47,7 +47,7 @@
   Cría de dragón (`DragonPetEntity`): hambre, guarida (lingote de oro), tesoro, sueño y aliento en `mobTick`. Castillo gigante y su lista de «todos los monstruos»: `world/GrandCastle`.
 - Estructura nueva: función en `gen_structures.py` + llamarla y `register(...)` en `__main__` + `loot(...)`; a mano: núcleo/trono en
   `Dungeons` (y en `CORE_ENTITY`), etiqueta `tags/worldgen/structure/explorable.json` (test cuenta 31), lang `structure.mimod.<id>`
-  y misión EXPLORE (test `newChaptersHaveQuests` cuenta 32). Bloque-núcleo: textura en la lista de `boss_altar` de `gen_textures.py`.
+  y misión EXPLORE (test `newChaptersHaveQuests` cuenta 32). Sin monstruos dentro: `register(..., safe=True)` (`spawn_overrides` vacío). Bloque-núcleo: textura en la lista de `boss_altar` de `gen_textures.py`.
 - Mundo: `world/WorldEvents` (eventos al azar, `/evento`, `around()`), `world/Waves.spawn` (oleadas), `world/Caravans`,
   `world/Weather` (ventisca/sequía; `affect` = efectos y protecciones), `world/VillageSiege`.
 - Comida y cultivos: `farm/Farming` (`meal(...)` crea platos). Gemas/menas del mundo normal: `item/OverworldGems`.

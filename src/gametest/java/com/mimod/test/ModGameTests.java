@@ -1352,6 +1352,15 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void medievalVillageHasNoNaturalMonsters(TestContext ctx) {
+        var village = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE).get(Identifier.of("mimod", "medieval_village"));
+        var monsters = village.getStructureSpawns().get(net.minecraft.entity.SpawnGroup.MONSTER);
+        ctx.assertTrue(monsters != null && monsters.spawns().isEmpty()
+                && monsters.boundingBox() == net.minecraft.world.StructureSpawns.BoundingBox.STRUCTURE, "En la aldea medieval siguen saliendo monstruos");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void lootEnchantedBooksAlwaysHaveEnchantments(TestContext ctx) {
         // enchant_randomly no encanta un «enchanted_book» (no es objeto encantable): salía vacío. Debe partir de un libro.
         var world = ctx.getWorld();

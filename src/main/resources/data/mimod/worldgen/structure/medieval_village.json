@@ -3,7 +3,12 @@
   "biomes": "#mimod:has_structure/medieval_village",
   "step": "surface_structures",
   "terrain_adaptation": "beard_box",
-  "spawn_overrides": {},
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  },
   "start_pool": "mimod:medieval_village/start",
   "size": 1,
   "start_height": {

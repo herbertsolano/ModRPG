@@ -478,7 +478,7 @@ Los dos jefes del cielo atacan el doble de seguido bajo la mitad de vida y suelt
 se vuelve un cofre con ese botín. Funciona con cualquier criatura (del mod o vanilla).
 
 ### Aldea medieval
-Estructura nueva (no sustituye a las aldeas vanilla) en llanuras, bosques, taigas y sabanas: **muralla** con almenas, torres
+Estructura nueva (no sustituye a las aldeas vanilla) en llanuras, bosques, taigas y sabanas; **dentro no aparecen monstruos** de forma natural (los asedios sí llegan): **muralla** con almenas, torres
 en las esquinas y puerta; calle hasta una **plaza** con pozo y puestos del mercado; casas de entramado de 2 pisos; huerto.
 
 | Tienda | Quién | Mueble de trabajo (receta) | Vende / compra |
