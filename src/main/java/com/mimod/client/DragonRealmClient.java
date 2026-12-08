@@ -59,6 +59,10 @@ public class DragonRealmClient implements ClientModInitializer {
     public static final KeyBinding MAP_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.map", GLFW.GLFW_KEY_M, "key.categories.mimod"));
 
+    /** Muestra u oculta el minimapa (N por defecto). */
+    public static final KeyBinding MINIMAP_KEY = KeyBindingHelper.registerKeyBinding(
+            new KeyBinding("key.mimod.minimap", GLFW.GLFW_KEY_N, "key.categories.mimod"));
+
     public static final KeyBinding ARTIFACT_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.artifacts", GLFW.GLFW_KEY_K, "key.categories.mimod"));
     public static final KeyBinding TALENT_KEY = KeyBindingHelper.registerKeyBinding(
@@ -268,10 +272,12 @@ public class DragonRealmClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> MapData.save(client));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             MapData.tick(client);
+            while (MINIMAP_KEY.wasPressed()) MiniMapHud.visible = !MiniMapHud.visible;
             while (MAP_KEY.wasPressed()) {
                 if (client.currentScreen == null && client.player != null) client.setScreen(new WorldMapScreen(client.player.getBlockPos()));
             }
         });
+        net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((ctx, tickCounter) -> MiniMapHud.render(ctx));
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.item.totem.Totems.FloatingPayload.ID,
                 (payload, context) -> context.client().gameRenderer.showFloatingItem(payload.stack()));
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.village.VillagerLife.MenuPayload.ID, (payload, context) -> {

@@ -805,6 +805,8 @@ cristales de prismarina) y Nocturno (visión nocturna, zanahoria dorada).
 descubre y abre el mapa. Aparecen en todas las estructuras nuevas. Si la colocas con un nombre puesto en el yunque, usa
 ese nombre; si no, recibe uno inventado.
 
+**Minimapa** (arriba a la derecha, 64×64 bloques, tecla **N** para ocultarlo): terreno alrededor, flecha hacia donde miras, norte y coordenadas; baja si tienes efectos activos.
+
 **Mapa del mundo** (tecla **M**): muestra el terreno que has explorado (se guarda en `.minecraft/mimod_map/` por mundo y
 dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rueda para el zoom, espacio para centrarte.
 **Clic en una piedra** (en el mapa o en la lista de la izquierda, que incluye las de otras dimensiones) para viajar:

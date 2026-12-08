@@ -324,6 +324,7 @@
   "message.mimod.waystone_gone": "Esa piedra de viaje ya no existe",
   "message.mimod.waystone_cost": "Necesitas %s niveles de experiencia para viajar",
   "key.mimod.map": "Mapa del mundo",
+  "key.mimod.minimap": "Mostrar/ocultar minimapa",
   "screen.mimod.map": "Mapa del mundo",
   "screen.mimod.map.travel": "Clic: viajar (%s niveles)",
   "screen.mimod.map.travel_free": "Clic: viajar",

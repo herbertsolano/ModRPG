@@ -1352,6 +1352,14 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void miniMapSitsTopRightBelowEffects(TestContext ctx) {
+        int[] plain = com.mimod.client.MiniMapLayout.corner(400, 0), withEffects = com.mimod.client.MiniMapLayout.corner(400, 2);
+        ctx.assertTrue(plain[0] + com.mimod.client.MiniMapLayout.SIZE <= 400 && plain[0] > 300 && plain[1] < 10, "El minimapa no está arriba a la derecha");
+        ctx.assertTrue(withEffects[1] >= 52, "El minimapa tapa los iconos de efectos");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void medievalVillageHasNoNaturalMonsters(TestContext ctx) {
         var village = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE).get(Identifier.of("mimod", "medieval_village"));
         var monsters = village.getStructureSpawns().get(net.minecraft.entity.SpawnGroup.MONSTER);
