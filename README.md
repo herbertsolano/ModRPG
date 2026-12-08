@@ -718,6 +718,19 @@ Funde **varios objetos a la vez** y más rápido que un horno, con un solo combu
 Tolvas: por arriba entran los objetos (se reparten entre ranuras), por los lados el combustible y por abajo salen los
 resultados. Al sacar resultados se suelta la experiencia acumulada.
 
+### Gremios (aldea medieval)
+En la plaza de la aldea medieval hay tres **tablones de gremio** (también se fabrican: 5 tablones de roble oscuro,
+2 palos y un arco, un pico de hierro o un libro). Clic derecho para **unirte**; después muestra tu rango, tus puntos y
+la **tarea actual**. Cada tarea da 40 puntos y la siguiente (las tareas se repiten y piden un 50 % más por rango).
+
+| Gremio | Tareas | Ventaja por rango |
+|---|---|---|
+| Cazadores | matar zombis, esqueletos, bandidos, escorpiones, enderman… | +0,5 de daño |
+| Mineros | conseguir carbón, hierro, redstone, oro, lapislázuli, obsidiana, diamantes… | +10 % de velocidad de minado |
+| Magos | polvo de piedra luminosa, perlas, varas de blaze, libros encantados; matar brujas y evocadores | +1 corazón |
+
+Rangos: **Aprendiz** (0), **Oficial** (100), **Veterano** (250), **Maestro** (500) y **Gran Maestro** (1000 puntos).
+
 ### Yunque sin límite
 El yunque nunca dice «¡Demasiado caro!»: se puede reparar, combinar y renombrar aunque cueste 40 niveles o más
 (pagas el coste completo).
@@ -796,7 +809,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-176 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+177 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador

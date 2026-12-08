@@ -74,6 +74,7 @@ public class DragonRealmMod implements ModInitializer {
         QuestManager.init();
         Artifacts.init();
         Machines.init();
+        com.mimod.guild.Guilds.init();
         com.mimod.decor.Decorations.init();
         Storage.init();
         Backpacks.init();

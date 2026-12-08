@@ -98,6 +98,7 @@ public final class QuestManager {
     private static java.util.List<Quest> tracked(ServerPlayerEntity player) {
         var list = new java.util.ArrayList<>(Quests.active(Quests.day(player.getWorld())));
         list.addAll(Story.tracked(progress(player)));
+        list.addAll(com.mimod.guild.Guilds.tracked(player));
         return list;
     }
 
@@ -134,6 +135,7 @@ public final class QuestManager {
                 .formatted(Formatting.GOLD), false);
         player.sendMessage(Text.translatable("quest.mimod.reward", quest.rewardStack().toHoverableText(), quest.xp())
                 .formatted(Formatting.GRAY), false);
+        if (quest.id().startsWith("guild_")) com.mimod.guild.Guilds.onComplete(player, quest);
         if (quest.id().startsWith("story_")) player.sendMessage(Text.translatable("story.mimod.return").formatted(Formatting.AQUA), false);
         player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8F, 1.0F);
     }

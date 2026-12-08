@@ -1215,6 +1215,9 @@ def medieval_village():
     for x, z in ((c - 5, c + 3), (c + 5, c + 3)):
         put(t, (x, 1, z), chest("mimod:chests/medieval_market", "south"))
         t.set((x, 3, z), "minecraft:red_wool")
+    # tablones de los gremios alrededor de la plaza (mirando al pozo)
+    for (x, z), name, facing in (((c - 6, c), "hunters_board", "east"), ((c + 6, c), "miners_board", "west"), ((c, c + 6), "mages_board", "north")):
+        t.set((x, 1, z), "mimod:" + name, {"facing": facing})
     t.entity((c - 4, 1, c + 2), "mimod:hired_miner")
     t.entity((c + 4, 1, c + 2), "mimod:hired_merchant")
     # taberna (2 pisos)

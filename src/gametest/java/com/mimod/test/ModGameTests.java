@@ -1860,6 +1860,30 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void guildsGiveTasksRanksAndPerks(TestContext ctx) {
+        var player = survivalPlayer(ctx, 2);
+        var hunters = com.mimod.guild.Guilds.Guild.HUNTERS;
+        ctx.setBlockState(new BlockPos(1, 2, 1), com.mimod.guild.Guilds.HUNTERS_BOARD);
+        ctx.useBlock(new BlockPos(1, 2, 1), player);
+        ctx.assertTrue(com.mimod.guild.Guilds.isMember(player, hunters), "El tablón no te une al gremio");
+        var task = com.mimod.guild.Guilds.current(player, hunters);
+        ctx.assertTrue(task.type() == Quest.Type.KILL && task.target().equals(Identifier.of("minecraft", "zombie")), "Primera tarea mal: " + task.id());
+        var zombie = EntityType.ZOMBIE.create(ctx.getWorld());
+        for (int i = 0; i < task.count(); i++) QuestManager.onKill(player, zombie);
+        ctx.assertTrue(com.mimod.guild.Guilds.points(player, hunters) == com.mimod.guild.Guilds.POINTS_PER_TASK
+                && !com.mimod.guild.Guilds.current(player, hunters).id().equals(task.id()), "Completar la tarea no da puntos ni la siguiente");
+        double damage = player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE);
+        com.mimod.guild.Guilds.onComplete(player, com.mimod.guild.Guilds.current(player, hunters));
+        com.mimod.guild.Guilds.onComplete(player, com.mimod.guild.Guilds.current(player, hunters));
+        ctx.assertTrue(com.mimod.guild.Guilds.rank(player, hunters) == 1
+                && player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE) > damage, "El rango no da su ventaja");
+        ctx.assertTrue(com.mimod.guild.Guilds.current(player, hunters).count() == 6, "Las tareas no crecen con el rango (4 bandidos × 1,5)");
+        ctx.assertTrue(com.mimod.guild.Guilds.rank(1000) == 4 && com.mimod.guild.Guilds.rank(99) == 0, "Umbrales de rango mal");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void anvilIsNeverTooExpensive(TestContext ctx) {
         var player = survivalPlayer(ctx, 2);
         player.experienceLevel = 1000;

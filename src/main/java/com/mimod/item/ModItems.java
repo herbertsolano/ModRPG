@@ -248,6 +248,7 @@ public final class ModItems {
                         entries.add(com.mimod.world.Dungeons.CRYSTAL_HEART_ITEM);
                         entries.add(com.mimod.world.Dungeons.CASTLE_THRONE_ITEM);
                         com.mimod.decor.Decorations.BLOCKS.forEach(entries::add);
+                        com.mimod.guild.Guilds.BOARDS.forEach(entries::add);
                         entries.add(com.mimod.world.BiomeTowers.ALTAR_ITEM);
                         com.mimod.ore.OreApples.NORMAL.values().forEach(entries::add);
                         OreWeapons.ITEMS.values().forEach(list -> list.forEach(entries::add));

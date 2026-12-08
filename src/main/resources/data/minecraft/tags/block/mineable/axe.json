@@ -12,6 +12,9 @@
     "mimod:maple_planks",
     "mimod:oak_chair",
     "mimod:standing_lamp",
-    "mimod:basket"
+    "mimod:basket",
+    "mimod:hunters_board",
+    "mimod:miners_board",
+    "mimod:mages_board"
   ]
 }

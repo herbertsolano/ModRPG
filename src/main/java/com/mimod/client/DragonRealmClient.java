@@ -130,6 +130,7 @@ public class DragonRealmClient implements ClientModInitializer {
         EntityRendererRegistry.register(com.mimod.decor.Decorations.SEAT, net.minecraft.client.render.entity.EmptyEntityRenderer::new);
         EntityRendererRegistry.register(com.mimod.entity.BigCreatures.PART, net.minecraft.client.render.entity.EmptyEntityRenderer::new);
         com.mimod.decor.Decorations.BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
+        com.mimod.guild.Guilds.BOARDS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
         com.mimod.entity.Wildlife.ALL.forEach(DragonRealmClient::registerRig);
         com.mimod.entity.OverworldMonsters.ALL.forEach(DragonRealmClient::registerRig);
         com.mimod.entity.CreeperVariants.ALL.forEach(DragonRealmClient::registerRig);
