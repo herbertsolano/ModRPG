@@ -2024,6 +2024,26 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void lookPanelAndRecipeViewerFindWhatYouNeed(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 3);
+        ctx.setBlockState(new BlockPos(0, 1, 0), Blocks.STONE);
+        var stone = com.mimod.info.LookInfo.block(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(0, 1, 0)), player);
+        ctx.assertTrue("pickaxe".equals(com.mimod.info.LookInfo.tool(Blocks.STONE.getDefaultState())), "La piedra no pide pico");
+        ctx.assertTrue(stone.get(stone.size() - 1).getString().equals("Minecraft"), "No dice de qué mod es");
+        ctx.assertTrue(com.mimod.info.LookInfo.growth(Blocks.WHEAT.getDefaultState().with(net.minecraft.block.CropBlock.AGE, 7)) == 100
+                && com.mimod.info.LookInfo.growth(Blocks.WHEAT.getDefaultState()) == 0, "No mide el crecimiento");
+        var pet = ctx.spawnEntity(com.mimod.entity.Mounts.LEVIATHAN_HATCHLING, new BlockPos(2, 2, 2));
+        var lines = com.mimod.info.LookInfo.entity(pet);
+        ctx.assertTrue(lines.get(lines.size() - 1).getString().equals("Dragon Realm") && lines.get(1).getString().contains("/ 36"), "Panel de criatura incompleto");
+        var manager = ctx.getWorld().getRecipeManager();
+        var registries = ctx.getWorld().getRegistryManager();
+        ctx.assertTrue(com.mimod.info.RecipeLookup.recipesFor(manager, ModItems.LEVIATHAN_SWORD, registries).size() == 1, "No encuentra la receta de la espada");
+        ctx.assertTrue(com.mimod.info.RecipeLookup.usesOf(manager, ModItems.LEVIATHAN_SCALE).size() >= 12, "No encuentra los usos de la escama");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void leviathanGearAndHatchlingBlessesItsOwner(TestContext ctx) {
         String loot;
         try (var in = ctx.getWorld().getServer().getResourceManager().getResourceOrThrow(

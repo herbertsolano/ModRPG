@@ -12,4 +12,7 @@ public interface HandledScreenAccessor {
 
     @Accessor("y")
     int mimod$getY();
+
+    @Accessor("focusedSlot")
+    net.minecraft.screen.slot.Slot mimod$getFocusedSlot();
 }

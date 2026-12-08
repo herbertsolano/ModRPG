@@ -63,6 +63,14 @@ public class DragonRealmClient implements ClientModInitializer {
     public static final KeyBinding MINIMAP_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.minimap", GLFW.GLFW_KEY_N, "key.categories.mimod"));
 
+    /** Visor de recetas: R = cómo se fabrica lo que señalas (o abre la lista), U = en qué se usa; O oculta el panel de lo que miras. */
+    public static final KeyBinding RECIPE_KEY = KeyBindingHelper.registerKeyBinding(
+            new KeyBinding("key.mimod.recipes", GLFW.GLFW_KEY_R, "key.categories.mimod"));
+    public static final KeyBinding USES_KEY = KeyBindingHelper.registerKeyBinding(
+            new KeyBinding("key.mimod.uses", GLFW.GLFW_KEY_U, "key.categories.mimod"));
+    public static final KeyBinding LOOK_KEY = KeyBindingHelper.registerKeyBinding(
+            new KeyBinding("key.mimod.look_hud", GLFW.GLFW_KEY_O, "key.categories.mimod"));
+
     public static final KeyBinding ARTIFACT_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.artifacts", GLFW.GLFW_KEY_K, "key.categories.mimod"));
     public static final KeyBinding TALENT_KEY = KeyBindingHelper.registerKeyBinding(
@@ -271,12 +279,40 @@ public class DragonRealmClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> MapData.save(client));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             MapData.tick(client);
-            while (MINIMAP_KEY.wasPressed()) MiniMapHud.visible = !MiniMapHud.visible;
+            while (MINIMAP_KEY.wasPressed()) {
+                MiniMapHud.visible = !MiniMapHud.visible;
+                ClientConfig.save();
+            }
+            while (LOOK_KEY.wasPressed()) {
+                ClientConfig.lookHud = !ClientConfig.lookHud;
+                ClientConfig.save();
+            }
+            while (RECIPE_KEY.wasPressed()) {
+                if (client.currentScreen == null && client.player != null) client.setScreen(new RecipeViewerScreen(null, false));
+            }
             while (MAP_KEY.wasPressed()) {
                 if (client.currentScreen == null && client.player != null) client.setScreen(new WorldMapScreen(client.player.getBlockPos()));
             }
         });
-        net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((ctx, tickCounter) -> MiniMapHud.render(ctx));
+        ClientConfig.load();
+        net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((ctx, tickCounter) -> {
+            MiniMapHud.render(ctx);
+            LookHud.render(ctx);
+        });
+        // R / U sobre un objeto de cualquier inventario abre sus recetas o sus usos (como un visor de recetas).
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (!(screen instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?> handled)
+                    || screen instanceof net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen) return;
+            net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents.afterKeyPress(screen).register((s, key, scancode, modifiers) -> {
+                var slot = ((com.mimod.mixin.HandledScreenAccessor) handled).mimod$getFocusedSlot();
+                if (slot == null || !slot.hasStack() || client.player == null) return;
+                boolean recipes = RECIPE_KEY.matchesKey(key, scancode);
+                if (!recipes && !USES_KEY.matchesKey(key, scancode)) return;
+                var item = slot.getStack().getItem();
+                client.player.closeHandledScreen();
+                client.setScreen(new RecipeViewerScreen(item, !recipes));
+            });
+        });
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.item.totem.Totems.FloatingPayload.ID,
                 (payload, context) -> context.client().gameRenderer.showFloatingItem(payload.stack()));
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.village.VillagerLife.MenuPayload.ID, (payload, context) -> {

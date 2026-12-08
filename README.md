@@ -814,6 +814,12 @@ ese nombre; si no, recibe uno inventado.
 
 **Minimapa** (arriba a la derecha, 64×64 bloques, tecla **N** para ocultarlo): terreno alrededor, flecha hacia donde miras, norte y coordenadas; baja si tienes efectos activos.
 
+**Panel de lo que miras** (arriba al centro, tecla **O** para ocultarlo): icono y nombre del bloque o criatura, herramienta que pide (verde si puedes picarlo, rojo si no), crecimiento de cultivos, vida, armadura, dueño, si es cría y de qué mod es.
+
+**Visor de recetas** (tecla **R**): todos los objetos con buscador (`@mimod` = solo Dragon Realm); clic izquierdo = cómo se fabrica, clic derecho = en qué se usa, rueda para pasar recetas. En cualquier inventario, **R** o **U** sobre un objeto abre su receta o sus usos.
+
+**Opciones del cliente**: `config/mimod-client.properties` guarda si se ven el panel y el minimapa.
+
 **Mapa del mundo** (tecla **M**): muestra el terreno que has explorado (se guarda en `.minecraft/mimod_map/` por mundo y
 dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rueda para el zoom, espacio para centrarte.
 **Clic en una piedra** (en el mapa o en la lista de la izquierda, que incluye las de otras dimensiones) para viajar:
