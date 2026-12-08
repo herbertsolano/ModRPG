@@ -295,7 +295,7 @@ barra. Cada nivel pide 40 + 20 × nivel de experiencia. Se conserva al morir.
 | **Relaciones** | cada subida de relación con un aldeano (×2) | +1 a cada subida de relación cada 10 niveles |
 
 ### Reputación con las aldeas
-Se ve en la pantalla de progresión (L). **Sube**: vencer un asedio (+100), completar misiones (+5), comerciar (+1 por trato) y
+Se ve en la pantalla de progresión (I). **Sube**: vencer un asedio (+100), completar misiones (+5), comerciar (+1 por trato) y
 matar saqueadores (+3). **Baja**: herir aldeanos (−5), matar aldeanos (−50) o gólems de hierro (−25).
 
 | Nivel | Puntos | Efecto al comerciar |

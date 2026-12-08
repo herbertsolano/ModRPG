@@ -628,7 +628,7 @@
   "title.mimod.explorer": "Explorador",
   "title.mimod.village_hero": "Héroe de las Aldeas",
   "title.mimod.master_smith": "Maestro Herrero",
-  "message.mimod.title_unlocked": "¡Nuevo título: %s! Cámbialo en la pantalla de progresión (L).",
+  "message.mimod.title_unlocked": "¡Nuevo título: %s! Cámbialo en la pantalla de progresión (I).",
   "message.mimod.title_set": "Título: %s",
   "message.mimod.title_none": "Sin título",
   "block.mimod.upgrade_forge": "Forja de Mejora",

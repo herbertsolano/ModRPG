@@ -74,7 +74,7 @@ public class DragonRealmClient implements ClientModInitializer {
     public static final KeyBinding ARTIFACT_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.artifacts", GLFW.GLFW_KEY_K, "key.categories.mimod"));
     public static final KeyBinding TALENT_KEY = KeyBindingHelper.registerKeyBinding(
-            new KeyBinding("key.mimod.talents", org.lwjgl.glfw.GLFW.GLFW_KEY_L, "key.categories.mimod"));
+            new KeyBinding("key.mimod.talents", org.lwjgl.glfw.GLFW.GLFW_KEY_I, "key.categories.mimod"));
     private static Set<String> lastCompleted = Set.of();
     private static int toastCooldown;
 
