@@ -72,6 +72,10 @@
   Materiales: `solid`, `fur`, `belly`, `plates`, `cloth`, `scales`, `gradient`, `spotted`, `glow`. `build(..., lighting=True)` da luz
   y sombra; `held_items=True` muestra el objeto en la mano. Se ejecuta con `cd tools && python3 gen_rigs.py`.
 - `gen_textures.py`: después ejecuta `git checkout -q tools/__pycache__ src/main/resources/assets/mimod/textures/block/runic_enchanter_top.png`.
+- Técnicas de estructuras (aprendidas de Explorify; licencia ARR, no copiar sus archivos): piezas jigsaw con varias variantes
+  por pool (`size` > 1, `use_expansion_hack`), `processor_list` con reglas `random_block_match` (envejecer: musgo, grietas,
+  caminos) o `minecraft:mossify_10_percent`, y en `structure_set` `frequency` + `exclusion_zone` (p. ej. lejos de `minecraft:villages`).
+  Nuestro `register()` hoy hace estructuras de una sola pieza sin procesadores.
 - `gen_structures.py`: después revierte los `.nbt` que salgan modificados (` M`) en `data/mimod/structure/`, conservando los nuevos.
 
 ## Trampas de los GameTests
