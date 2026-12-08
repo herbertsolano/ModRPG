@@ -31,7 +31,7 @@ import java.util.zip.GZIPOutputStream;
 
 /**
  * Terreno explorado para el mapa del mundo: el cliente toma el color de mapa de cada columna de los chunks
- * cercanos al jugador y lo guarda por mundo y dimensión en .minecraft/mimod_map/. Bajo tierra rellena aparte la capa
+ * cercanos al jugador y lo guarda por mundo (carpeta + semilla) y dimensión en .minecraft/mimod_map/. Bajo tierra rellena aparte la capa
  * de cuevas (`dimensión#cave`), que es la que se ve mientras sigas bajo tierra.
  */
 public final class MapData {
@@ -182,7 +182,9 @@ public final class MapData {
     }
 
     private static String currentWorldId(MinecraftClient client) {
-        String id = client.getServer() != null ? "sp_" + client.getServer().getSaveProperties().getLevelName()
+        // Un jugador: carpeta de la partida + semilla (dos mundos con el mismo nombre no comparten mapa).
+        String id = client.getServer() != null ? "sp_" + client.getServer().getSavePath(net.minecraft.util.WorldSavePath.ROOT)
+                .toAbsolutePath().normalize().getFileName() + "_" + Long.toHexString(client.getServer().getOverworld().getSeed())
                 : client.getCurrentServerEntry() != null ? "mp_" + client.getCurrentServerEntry().address : "unknown";
         return id.replaceAll("[^a-zA-Z0-9._-]", "_");
     }
