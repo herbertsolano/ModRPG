@@ -66,7 +66,7 @@
   gólems de mena: `ore/OreGolems`; criaturas de aventura: `adventure/AdventureMobs`.
 - Mundo extra: `world/Dungeons` (oleadas `CoreEntity.startWave/scaled`, premio `finish`), `world/Underground`, `world/CrystalForest`, dificultad por avance `world/MobProgression`.
 - RPG extra: `rpg/Bestiary`, `rpg/Champions` (mobs élite), `rpg/HealthBars`, `rpg/Titles`, `rpg/WeaponUpgrade`.
-- Aldeanos: oficios en `village/ModVillagers`, `village/Townsfolk`. Pantallas cliente en `client/*Screen`; ganchos en `mixin/`.
+- Aldeanos: oficios en `village/ModVillagers`, `village/Townsfolk`. Pantallas cliente en `client/*Screen`; ganchos en `mixin/` (yunque sin límite: `AnvilNoLimitMixin` + `AnvilScreenNoLimitMixin`).
 
 ## Generadores (`tools/`)
 - `gen_rigs.py`: `part(nombre, pivote, cajas, hijos, anim, fase, rot)`; pivotes de hijos relativos al padre; tamaños enteros.

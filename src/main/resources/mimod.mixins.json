@@ -12,11 +12,13 @@
     "LivingEntityMixin",
     "PlayerInventoryMixin",
     "SkillHooksMixin",
-    "VillagerEntityMixin"
+    "VillagerEntityMixin",
+    "AnvilNoLimitMixin"
   ],
   "client": [
     "EntityRendererMixin",
-    "HandledScreenAccessor"
+    "HandledScreenAccessor",
+    "AnvilScreenNoLimitMixin"
   ],
   "injectors": {
     "defaultRequire": 1

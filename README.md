@@ -718,6 +718,10 @@ Funde **varios objetos a la vez** y más rápido que un horno, con un solo combu
 Tolvas: por arriba entran los objetos (se reparten entre ranuras), por los lados el combustible y por abajo salen los
 resultados. Al sacar resultados se suelta la experiencia acumulada.
 
+### Yunque sin límite
+El yunque nunca dice «¡Demasiado caro!»: se puede reparar, combinar y renombrar aunque cueste 40 niveles o más
+(pagas el coste completo).
+
 ### Decoraciones con función
 
 | Decoración | Receta | Qué hace |

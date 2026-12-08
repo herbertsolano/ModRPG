@@ -1860,6 +1860,24 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void anvilIsNeverTooExpensive(TestContext ctx) {
+        var player = survivalPlayer(ctx, 2);
+        player.experienceLevel = 1000;
+        var anvil = new net.minecraft.screen.AnvilScreenHandler(1, player.getInventory(),
+                net.minecraft.screen.ScreenHandlerContext.create(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(1, 2, 1))));
+        // Espada con un coste de reparación enorme: en vanilla daría «¡Demasiado caro!» (sin resultado).
+        ItemStack sword = new ItemStack(net.minecraft.item.Items.DIAMOND_SWORD);
+        sword.set(net.minecraft.component.DataComponentTypes.REPAIR_COST, 60);
+        sword.setDamage(500);
+        anvil.getSlot(0).setStack(sword);
+        anvil.getSlot(1).setStack(new ItemStack(net.minecraft.item.Items.DIAMOND));
+        anvil.updateResult();
+        ctx.assertTrue(anvil.getLevelCost() >= 40 && !anvil.getSlot(2).getStack().isEmpty(), "El yunque sigue siendo demasiado caro: " + anvil.getLevelCost());
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void bigCreatureTechniquesWork(TestContext ctx) {
         for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
         var world = ctx.getWorld();
