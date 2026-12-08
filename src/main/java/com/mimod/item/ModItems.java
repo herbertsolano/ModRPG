@@ -68,6 +68,13 @@ public final class ModItems {
     public static final Item VITALITY_AMULET = register("vitality_amulet", new ArtifactItem(ArtifactSlot.NECKLACE, 4, new Item.Settings().rarity(Rarity.UNCOMMON)));
     public static final Item VOID_BELT = register("void_belt", new ArtifactItem(ArtifactSlot.BELT, 6, new Item.Settings().rarity(Rarity.RARE)));
     public static final Item DRAGON_TALISMAN = register("dragon_talisman", new ArtifactItem(ArtifactSlot.CHARM, 10, new Item.Settings().rarity(Rarity.EPIC).fireproof()));
+    public static final Item BANDIT_RING = register("bandit_ring", new ArtifactItem(ArtifactSlot.RING, 3, new Item.Settings().rarity(Rarity.UNCOMMON)));
+    public static final Item PIGLIN_AMULET = register("piglin_amulet", new ArtifactItem(ArtifactSlot.NECKLACE, 6, new Item.Settings().rarity(Rarity.RARE)));
+    public static final Item ENDER_TALISMAN = register("ender_talisman", new ArtifactItem(ArtifactSlot.CHARM, 6, new Item.Settings().rarity(Rarity.RARE)));
+    public static final Item VOID_LORD_RING = register("void_lord_ring", new ArtifactItem(ArtifactSlot.RING, 6, new Item.Settings().rarity(Rarity.RARE)));
+    public static final Item DRAGON_KNIGHT_BELT = register("dragon_knight_belt", new ArtifactItem(ArtifactSlot.BELT, 8, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item SCULK_AMULET = register("sculk_amulet", new ArtifactItem(ArtifactSlot.NECKLACE, 8, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item FROST_TALISMAN = register("frost_talisman", new ArtifactItem(ArtifactSlot.CHARM, 10, new Item.Settings().rarity(Rarity.EPIC)));
 
     // ---------------------------------------------------------------- armadura del vacío
     /** Defensa igual al diamante/netherita (3/8/6/3); dureza 2.5 (diamante 2, netherita 3). */
@@ -255,6 +262,13 @@ public final class ModItems {
                         entries.add(VITALITY_AMULET);
                         entries.add(VOID_BELT);
                         entries.add(DRAGON_TALISMAN);
+                        entries.add(BANDIT_RING);
+                        entries.add(PIGLIN_AMULET);
+                        entries.add(ENDER_TALISMAN);
+                        entries.add(VOID_LORD_RING);
+                        entries.add(DRAGON_KNIGHT_BELT);
+                        entries.add(SCULK_AMULET);
+                        entries.add(FROST_TALISMAN);
                         entries.add(VOID_SWORD);
                         entries.add(VOID_AXE);
                         entries.add(VOID_PICKAXE);

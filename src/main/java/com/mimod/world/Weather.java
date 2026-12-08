@@ -62,6 +62,9 @@ public final class Weather {
 
     /** Efectos del clima sobre el jugador (cada 2 s). */
     public static void affect(ServerPlayerEntity player, Kind kind) {
+        // Platos: el chile picante (resistencia al fuego) abriga; la ensalada (respiración acuática) hidrata.
+        if (kind == Kind.SNOWSTORM && player.hasStatusEffect(StatusEffects.FIRE_RESISTANCE)) return;
+        if (kind == Kind.DROUGHT && player.hasStatusEffect(StatusEffects.WATER_BREATHING)) return;
         if (kind == Kind.SNOWSTORM) {
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 0, true, true));
             if (player.canFreeze()) player.setFrozenTicks(Math.min(player.getMinFreezeDamageTicks() + 20, player.getFrozenTicks() + 50));

@@ -242,7 +242,7 @@ public final class Farming {
     }
 
     public static final Item ROASTED_CORN = meal("roasted_corn", 6, 0.6F, false, null);
-    public static final Item SALAD = meal("salad", 7, 0.7F, true, new StatusEffectInstance(StatusEffects.REGENERATION, 100));
+    public static final Item SALAD = meal("salad", 7, 0.7F, true, new StatusEffectInstance(StatusEffects.WATER_BREATHING, 2400));
     public static final Item SALSA = meal("salsa", 5, 0.5F, true, new StatusEffectInstance(StatusEffects.HASTE, 600));
     public static final Item VEGETABLE_SOUP = meal("vegetable_soup", 10, 0.9F, true, new StatusEffectInstance(StatusEffects.ABSORPTION, 1200));
     public static final Item GARLIC_BREAD = meal("garlic_bread", 7, 0.8F, false, new StatusEffectInstance(StatusEffects.RESISTANCE, 400));

@@ -2504,6 +2504,12 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS) && player.getFrozenTicks() > 0, "la ventisca no congela");
         com.mimod.world.Weather.affect(player, com.mimod.world.Weather.Kind.DROUGHT);
         ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.HUNGER), "la sequía no da hambre");
+        var fed = survivalPlayer(ctx, 2);
+        fed.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.FIRE_RESISTANCE, 200));
+        fed.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.WATER_BREATHING, 200));
+        com.mimod.world.Weather.affect(fed, com.mimod.world.Weather.Kind.SNOWSTORM);
+        com.mimod.world.Weather.affect(fed, com.mimod.world.Weather.Kind.DROUGHT);
+        ctx.assertTrue(fed.getFrozenTicks() == 0 && !fed.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.HUNGER), "chile y ensalada no protegen del clima");
         BlockPos center = ctx.getAbsolutePos(new BlockPos(1, 2, 1));
         var storm = com.mimod.world.Weather.spawnFor(world, center, com.mimod.world.Weather.Kind.SNOWSTORM);
         ctx.assertTrue(storm.size() == 1 && (storm.get(0).getType() == com.mimod.entity.OverworldMonsters.FROST_WRAITH
@@ -2819,6 +2825,19 @@ public class ModGameTests implements FabricGameTest {
                 && workers.get(0).isHired() && workers.get(0).getName().getString().equals(name), "El aldeano granjero no pasó a jornalero");
         workers.forEach(net.minecraft.entity.Entity::discard);
         removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void storyArcsEndWithAnArtifactAndFaunaHasQuests(TestContext ctx) {
+        for (var arc : com.mimod.quest.Story.ARCS) {
+            var last = arc.steps().get(arc.steps().size() - 1);
+            ctx.assertTrue(Registries.ITEM.get(last.reward()) instanceof com.mimod.artifact.ArtifactItem, "La historia " + arc.key() + " no da artefacto");
+        }
+        for (String mob : List.of("void_wyvern", "void_bison", "ash_fowl", "crystal_hare")) {
+            ctx.assertTrue(com.mimod.quest.Quests.ALL.stream().anyMatch(q -> q.type() == com.mimod.quest.Quest.Type.KILL
+                    && q.target().equals(Identifier.of(DragonRealmMod.MOD_ID, mob))), "Falta misión de " + mob);
+        }
         ctx.complete();
     }
 

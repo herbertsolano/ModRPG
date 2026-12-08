@@ -58,6 +58,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "minecraft:enchanting_table", 1, "minecraft:lapis_lazuli", 16, 60);
 
         c = Chapter.NETHER_END;
+        add(c, Type.KILL, "mimod:ash_fowl", 6, "minecraft:feather", 16, 30);
         add(c, Type.OBTAIN, "minecraft:netherite_sword", 1, "mimod:refining_crystal", 2, 200);
         add(c, Type.VISIT, "minecraft:the_nether", 1, "minecraft:gold_ingot", 8, 50);
         add(c, Type.KILL, "minecraft:blaze", 5, "minecraft:blaze_rod", 6, 60);
@@ -92,6 +93,8 @@ public final class Quests {
         add(c, Type.KILL, "mimod:abyssal_dragon", 1, "mimod:refining_crystal", 2, 200);
         add(c, Type.OBTAIN, "mimod:void_shard", 16, "mimod:refining_crystal", 1, 120);
         add(c, Type.KILL, "mimod:void_sorcerer", 1, "minecraft:totem_of_undying", 1, 250);
+        add(c, Type.KILL, "mimod:void_wyvern", 3, "minecraft:dragon_breath", 3, 120);
+        add(c, Type.KILL, "mimod:void_bison", 4, "minecraft:cooked_beef", 16, 60);
         add(c, Type.KILL, "mimod:void_titan", 1, "mimod:refining_crystal", 3, 400);
         add(c, Type.OBTAIN, "mimod:umbrite", 8, "mimod:refining_crystal", 1, 150);
         add(c, Type.EXPLORE, "mimod:void_fortress", 1, "mimod:refining_crystal", 2, 250);
@@ -122,6 +125,7 @@ public final class Quests {
         
         c = Chapter.EXPLORATION;
         add(c, Type.EXPLORE, "mimod:traveler_camp", 1, "minecraft:cooked_beef", 8, 40);
+        add(c, Type.KILL, "mimod:crystal_hare", 4, "minecraft:amethyst_shard", 12, 40);
         add(c, Type.EXPLORE, "mimod:stone_ruin", 1, "minecraft:emerald", 4, 50);
         add(c, Type.EXPLORE, "mimod:abandoned_cabin", 1, "minecraft:experience_bottle", 8, 50);
         add(c, Type.OBTAIN, "mimod:waystone", 1, "minecraft:ender_pearl", 4, 60);

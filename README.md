@@ -376,6 +376,13 @@ salvo con `keepInventory`. La rareza de fabricación suma un 15 % por nivel (mí
 | Amuleto de vitalidad | Amuleto | +2 ❤ | cuerda `S S / SDS / _A_` (D diamante, A manzana dorada) |
 | Cinturón del vacío | Cinturón | +3 ❤ | cuero arriba y abajo, fila central fragmento del vacío + diamante + fragmento |
 | Talismán del dragón | Talismán | +5 ❤ | 4 bloques de oro en cruz + corazón del dragón |
+| Anillo del bandido | Anillo | +1,5 ❤ | premio final de la historia (jefe bandido) |
+| Collar del rey piglin | Amuleto | +3 ❤ | premio final de la historia (Rey Piglin) |
+| Talismán del Fin | Talismán | +3 ❤ | premio final de la historia (dragona del Fin) |
+| Anillo del señor del vacío | Anillo | +3 ❤ | premio final de la historia (Señor del Vacío) |
+| Cinturón del caballero dragón | Cinturón | +4 ❤ | premio final de la historia (caballero dragón) |
+| Collar de la reina sculk | Amuleto | +4 ❤ | premio final de la historia (Reina Sculk) |
+| Talismán de escarcha | Talismán | +5 ❤ | premio final de la historia (Reina de Escarcha) |
 
 ### Encantamientos
 Salen en la mesa de encantamientos, en libros de cofres y con aldeanos.
@@ -549,7 +556,7 @@ Se sigue criando con caña de azúcar o manzana.
 | Estofado de jabalí | jabalí asado + zanahoria + patata + cebolla + cuenco | Fuerza 30 s |
 | Brocheta del cazador | jabalí asado + tomate + maíz + palo | Velocidad 30 s |
 | Asado de alce | alce asado + ajo + cebolla + patata asada | Vida extra 60 s |
-| Chile picante con alce | alce asado + chile + tomate + cebolla + cuenco | Resistencia al fuego 45 s |
+| Chile picante con alce | alce asado + chile + tomate + cebolla + cuenco | Resistencia al fuego 45 s; protege de la ventisca |
 
 Todos tienen **hambre**: comer la baja y los cura; los depredadores solo cazan cuando tienen hambre. Si uno se aleja de
 su manada, vuelve con ella. Sueltan cuero y carne (cruda o asada si mueren quemados).
@@ -586,7 +593,7 @@ experiencia y reputación (`/evento caravana`).
 | Ajo | bosques y taigas | 1 + Resistencia 10 s |
 | Chile | sabana, jungla y desierto | 1 + Resistencia al fuego 10 s |
 
-Cada hortaliza da 2 semillas en la mesa de crafteo. **Comidas**: ensalada (lechuga, tomate, cebolla y cuenco: 7 + regeneración),
+Cada hortaliza da 2 semillas en la mesa de crafteo. **Comidas**: ensalada (lechuga, tomate, cebolla y cuenco: 7 + respiración acuática 2 min, que protege de la sequía),
 salsa picante (tomate, chile, cebolla, ajo y cuenco: prisa minera 30 s), sopa de verduras (tomate, cebolla, ajo, maíz, papa y
 cuenco: 10 + absorción) y pan de ajo (pan + ajo: resistencia 20 s).
 
@@ -746,7 +753,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-161 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+165 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -760,7 +767,7 @@ de los logros. En el chat siguen disponibles `/misiones` y `/misiones <capítulo
 ### Historia principal (diálogos con aldeanos)
 En el menú de cualquier aldeano adulto, el botón **Historia** cuenta el siguiente paso de una aventura encadenada que
 recorre los reinos: al hablar aceptas el paso (solo cuenta desde entonces); al cumplirlo, vuelve con un aldeano para
-seguir. Cada arco se abre al terminar el anterior y cada paso da su recompensa.
+seguir. Cada arco se abre al terminar el anterior y cada paso da su recompensa; el último paso de cada arco da un artefacto único.
 
 | Arco | Pasos |
 |---|---|

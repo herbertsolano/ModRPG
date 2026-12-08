@@ -25,30 +25,30 @@ public final class Story {
         arc("overworld",
                 step(Type.KILL, "mimod:bandit", 3, "minecraft:emerald", 8, 80),
                 step(Type.EXPLORE, "mimod:bandit_camp", 1, "minecraft:iron_ingot", 12, 100),
-                step(Type.KILL, "mimod:bandit_chief", 1, "minecraft:diamond", 3, 200));
+                step(Type.KILL, "mimod:bandit_chief", 1, "mimod:bandit_ring", 1, 200));
         arc("nether",
                 step(Type.VISIT, "minecraft:the_nether", 1, "minecraft:fire_charge", 8, 80),
                 step(Type.EXPLORE, "mimod:piglin_fortress", 1, "minecraft:gold_block", 2, 150),
-                step(Type.KILL, "mimod:piglin_king", 1, "minecraft:netherite_scrap", 4, 400));
+                step(Type.KILL, "mimod:piglin_king", 1, "mimod:piglin_amulet", 1, 400));
         arc("end",
                 step(Type.VISIT, "minecraft:the_end", 1, "minecraft:ender_pearl", 8, 100),
-                step(Type.KILL, "minecraft:ender_dragon", 1, "mimod:refining_crystal", 3, 500));
+                step(Type.KILL, "minecraft:ender_dragon", 1, "mimod:ender_talisman", 1, 500));
         arc("void_lands",
                 step(Type.VISIT, "mimod:void_lands", 1, "mimod:void_shard", 6, 120),
                 step(Type.EXPLORE, "mimod:void_fortress", 1, "mimod:refining_crystal", 2, 250),
-                step(Type.KILL, "mimod:void_lord", 1, "minecraft:enchanted_golden_apple", 1, 500));
+                step(Type.KILL, "mimod:void_lord", 1, "mimod:void_lord_ring", 1, 500));
         arc("dragon_realm",
                 step(Type.VISIT, "mimod:dragon_realm", 1, "minecraft:golden_apple", 3, 120),
                 step(Type.EXPLORE, "mimod:dragon_citadel", 1, "mimod:refining_crystal", 2, 250),
-                step(Type.KILL, "mimod:dragon_knight", 1, "minecraft:enchanted_golden_apple", 1, 500));
+                step(Type.KILL, "mimod:dragon_knight", 1, "mimod:dragon_knight_belt", 1, 500));
         arc("sculk_abyss",
                 step(Type.VISIT, "mimod:sculk_abyss", 1, "minecraft:echo_shard", 4, 150),
                 step(Type.EXPLORE, "mimod:sculk_cathedral", 1, "mimod:refining_crystal", 3, 300),
-                step(Type.KILL, "mimod:sculk_queen", 1, "minecraft:enchanted_golden_apple", 2, 600));
+                step(Type.KILL, "mimod:sculk_queen", 1, "mimod:sculk_amulet", 1, 600));
         arc("sky_realm",
                 step(Type.VISIT, "mimod:sky_realm", 1, "mimod:roc_feather", 2, 150),
                 step(Type.EXPLORE, "mimod:wind_temple", 1, "mimod:refining_crystal", 2, 250),
-                step(Type.KILL, "mimod:frost_queen", 1, "minecraft:nether_star", 1, 800));
+                step(Type.KILL, "mimod:frost_queen", 1, "mimod:frost_talisman", 1, 800));
     }
 
     private static Quest step(Type type, String target, int count, String reward, int rewardCount, int xp) {
