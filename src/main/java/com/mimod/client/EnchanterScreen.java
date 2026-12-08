@@ -44,7 +44,7 @@ public class EnchanterScreen extends HandledScreen<EnchanterScreenHandler> {
         List<EnchanterScreenHandler.Option> options = options();
         scroll = Math.max(0, Math.min(scroll, options.size() - ROWS));
         if (options.isEmpty()) {
-            ctx.drawText(textRenderer, Text.translatable("screen.mimod.enchanter_empty"), LIST_X + 3, LIST_Y + 3, 0xFFAAAAAA, false);
+            ctx.drawTextWrapped(textRenderer, Text.translatable("screen.mimod.enchanter_empty"), LIST_X + 3, LIST_Y + 3, LIST_W - 6, 0xFFAAAAAA);
             return;
         }
         int hover = hovered(mouseX, mouseY);

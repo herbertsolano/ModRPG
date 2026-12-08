@@ -394,7 +394,7 @@
   "message.mimod.socketed": "¡%s encajada!",
   "message.mimod.socket_fail": "Pon en la otra mano un arma o armadura con hueco libre que admita esta gema",
   "block.mimod.runic_enchanter": "Encantador rúnico",
-  "screen.mimod.enchanter_empty": "Pon un objeto encantable",
+  "screen.mimod.enchanter_empty": "Arriba: un objeto encantable.\nAbajo: el pago (esmeralda, umbrita, draconita o resonita).\nLuego elige aquí el encantamiento.",
   "screen.mimod.enchanter_cost": "Cuesta %s niveles y %s gemas (esmeralda, umbrita, draconita o resonita)",
   "entity.mimod.cyclops_king": "Rey Cíclope",
   "item.mimod.cyclops_king_spawn_egg": "Huevo de Rey Cíclope",
