@@ -1039,6 +1039,116 @@ def elemental_dragon(element):
           scale=2.2, shadow=2.2, follow_pitch=True, seed=90 + len(element), lighting=True)
 
 
+# Criaturas por dimensión (entity/DimensionMobs): 4 cuerpos con la paleta y los adornos de cada una.
+# id: (cuerpo, color principal, secundario, brillo, adorno)
+DIMENSION_MOBS = {
+    "grave_wraith": ("floater", (54, 66, 66), (24, 30, 30), (140, 250, 230), "hood"),
+    "highland_troll": ("brute", (106, 112, 88), (70, 64, 46), (230, 200, 90), "tusks"),
+    "thorn_stalker": ("stalker", (46, 90, 30), (110, 70, 30), (160, 230, 70), "thorns"),
+    "ember_imp": ("floater", (140, 42, 16), (60, 20, 10), (255, 180, 50), "horns"),
+    "basalt_brute": ("brute", (58, 54, 56), (30, 28, 30), (255, 120, 30), "cracks"),
+    "soul_crawler": ("crawler", (66, 46, 34), (36, 26, 20), (80, 230, 245), "skull"),
+    "ender_crawler": ("crawler", (26, 16, 40), (12, 8, 20), (210, 130, 255), "crystal"),
+    "end_sentinel": ("brute", (232, 228, 176), (138, 80, 192), (220, 160, 255), "crystal"),
+    "chorus_wisp": ("floater", (138, 90, 138), (90, 50, 90), (245, 200, 245), "petals"),
+    "void_prowler": ("stalker", (36, 16, 58), (18, 8, 30), (200, 110, 255), "crystal"),
+    "ashen_brute": ("brute", (74, 68, 72), (40, 36, 40), (220, 210, 200), "cracks"),
+    "prism_wisp": ("floater", (112, 216, 240), (60, 140, 200), (255, 255, 255), "crystal"),
+    "drake_warrior": ("brute", (122, 42, 24), (224, 160, 48), (255, 200, 60), "horns"),
+    "wyrmling": ("stalker", (160, 48, 24), (240, 192, 64), (255, 220, 80), "horns"),
+    "scale_shaman": ("floater", (90, 26, 64), (255, 128, 64), (255, 160, 60), "hood"),
+    "echo_crawler": ("crawler", (10, 30, 38), (20, 60, 70), (48, 208, 224), "crystal"),
+    "sculk_horror": ("brute", (12, 32, 48), (20, 50, 60), (64, 240, 224), "tendrils"),
+    "resonant_wisp": ("floater", (26, 58, 74), (14, 30, 40), (154, 248, 255), "tendrils"),
+    "storm_harpy": ("floater", (106, 106, 138), (60, 60, 90), (240, 224, 96), "wings"),
+    "cloud_ram": ("stalker", (240, 240, 248), (160, 176, 208), (200, 220, 255), "horns"),
+    "frost_sprite": ("floater", (208, 240, 255), (80, 144, 208), (180, 240, 255), "crystal"),
+    "abyss_angler": ("stalker", (16, 32, 42), (10, 20, 26), (96, 255, 208), "lure"),
+    "coral_brute": ("brute", (192, 64, 96), (240, 160, 64), (255, 200, 120), "coral"),
+    "trench_crab": ("crawler", (106, 42, 26), (240, 112, 64), (255, 220, 120), "claws"),
+}
+
+
+def dimension_mob(name):
+    body, main, second, shine, extra = DIMENSION_MOBS[name]
+    eyes4 = ["........", "........", ".EE..EE.", "........"]
+    deco = []
+
+    def ornaments(px, py, pz):
+        """Adorno sobre la cabeza/lomo según la criatura (cajas relativas al punto dado)."""
+        if extra == "horns":
+            h = box(px - 3, py - 3, pz, 1, 3, 1, "extra")
+            return [h, mirror_box(h)]
+        if extra == "tusks":
+            t = box(px - 2.5, py + 1, pz - 1, 1, 2, 1, "extra")
+            return [t, mirror_box(t)]
+        if extra == "crystal":
+            return [box(px - 1, py - 4, pz, 2, 4, 2, "glow"), box(px + 1, py - 2, pz + 2, 1, 2, 1, "glow")]
+        if extra in ("thorns", "coral"):
+            return [box(px - 2, py - 2, pz, 1, 2, 1, "extra"), box(px + 1, py - 3, pz + 1, 1, 3, 1, "extra"), box(px - 0.5, py - 2, pz + 3, 1, 2, 1, "extra")]
+        if extra == "cracks":
+            return [box(px - 2, py - 1, pz, 4, 1, 1, "glow")]
+        if extra == "lure":
+            return [box(px - 0.5, py - 4, pz - 2, 1, 4, 1, "extra"), box(px - 1, py - 6, pz - 4, 2, 2, 2, "glow")]
+        if extra == "skull":
+            return [box(px - 2, py - 3, pz, 4, 3, 3, "bone")]
+        return []
+
+    if body == "stalker":
+        face = ["......", ".E..E.", "......"]
+        head = part("head", (0, 13, -7), [box(-3, -3, -5, 6, 6, 5, "main", face=face), box(-2, 0, -8, 4, 3, 3, "second")]
+                    + ornaments(0, -3, -3), anim="head")
+        torso = part("body", (0, 14, 0), [box(-4, -3.5, -6, 8, 7, 13, "main"), box(-3, 3, -5, 6, 1, 11, "second")] + ornaments(0, -3.5, -4))
+        tail = part("tail", (0, 12, 7), [box(-1, -1, 0, 2, 2, 8, "second")], anim="tail", rot=(-20, 0, 0))
+        leg = lambda n, x, z, ph: part(n, (x, 17, z), [box(-1.5, 0, -1.5, 3, 7, 3, "main"), box(-2, 6, -2.5, 4, 1, 4, "second")], anim="leg", phase=ph)
+        parts = [head, torso, tail, leg("leg_fr", -2.5, -4, 0), leg("leg_fl", 2.5, -4, 1), leg("leg_br", -2.5, 5, 1), leg("leg_bl", 2.5, 5, 0)]
+        scale, shadow = 1.0, 0.6
+    elif body == "brute":
+        head = part("head", (0, -2, -1), [box(-4, -8, -4, 8, 8, 8, "main", face=["........", "........", "........", ".EE..EE.", "........", "........"]),
+                                           box(-3, -2, -5, 6, 3, 1, "second")] + ornaments(0, -8, -1), anim="head")
+        torso = part("body", (0, -2, 0), [box(-6, 0, -3, 12, 13, 7, "main"), box(-5, 2, -4, 10, 6, 1, "second"), box(-6.5, 12, -3.5, 13, 2, 8, "second")]
+                     + ornaments(0, 0, 2))
+        arm = part("arm_r", (-7, 0, 0), [box(-4, -2, -2.5, 5, 16, 5, "main"), box(-4.5, 12, -3, 6, 4, 6, "second")], anim="arm_r")
+        leg = part("leg_r", (-3, 12, 0), [box(-2.5, 0, -2.5, 5, 12, 5, "second")], anim="leg")
+        parts = [head, torso, arm, mirror(arm), leg, mirror(leg)]
+        scale, shadow = 1.25, 0.9
+    elif body == "floater":
+        head = part("head", (0, 2, 0), [box(-3.5, -7, -3.5, 7, 7, 7, "main", face=["......."[:7], "......."[:7], ".EE.EE.", ".......", "......."]),
+                                         ] + ornaments(0, -7, -1), anim="head")
+        if extra == "hood":
+            head["boxes"].append(box(-4, -8, -3, 8, 8, 8, "second"))
+        robe = part("body", (0, 2, 0), [box(-4, 0, -2.5, 8, 10, 5, "second"), box(-3, 10, -2, 6, 5, 4, "second"), box(-2, 15, -1.5, 4, 3, 3, "main")],
+                    anim="cape")
+        arm = part("arm_r", (-5, 2, 0), [box(-2, -1, -1, 2, 10, 2, "main")], anim="arm_r")
+        parts = [head, robe, arm, mirror(arm)]
+        if extra == "wings":
+            w = part("wing_r", (-3, 3, 2), [box(-12, 0, 0, 12, 1, 6, "second")], anim="wing")
+            parts += [w, mirror(w)]
+        elif extra in ("tendrils", "petals"):
+            for i, x in enumerate((-3, 0, 3)):
+                parts.append(part(f"tendril{i}", (x, 18, 0), [box(-0.5, 0, -0.5, 1, 5, 1, "glow" if extra == "tendrils" else "extra")], anim="tendril", phase=i * 0.6))
+        orb = part("orb", (0, 2, 0), [], anim="bob")
+        orb["children"] = parts
+        parts = [orb]
+        scale, shadow = 1.0, 0.4
+    else:  # crawler: cuerpo bajo y ancho con 6 patas
+        head = part("head", (0, 18, -7), [box(-3.5, -3, -5, 7, 5, 5, "main", face=["........"[:7], ".E.E.E."[:7], "......."[:7]])] + ornaments(0, -3, -3),
+                    anim="head")
+        torso = part("body", (0, 18, 2), [box(-6, -3, -8, 12, 5, 16, "main"), box(-5, -4, -6, 10, 1, 12, "second")] + ornaments(0, -4, 0))
+        parts = [head, torso]
+        for i, z in enumerate((-5, 1, 7)):
+            parts.append(part(f"leg_r{i}", (-6, 18, z), [box(-10, -1, -1, 10, 2, 2, "second")], anim="leg", phase=i % 2, rot=(0, (i - 1) * 25, -30)))
+            parts.append(part(f"leg_l{i}", (6, 18, z), [box(0, -1, -1, 10, 2, 2, "second")], anim="leg", phase=(i + 1) % 2, rot=(0, -(i - 1) * 25, 30)))
+        if extra == "claws":
+            claw = part("claw_r", (-4, 18, -8), [box(-3, -2, -6, 3, 3, 6, "extra"), box(-3, -3, -8, 3, 2, 3, "extra")], anim="arm_r")
+            parts += [claw, mirror(claw)]
+        scale, shadow = 1.0, 0.8
+    build(name, parts, {"main": scales(main, second) if body in ("stalker", "crawler") else plates(main, 3, 2, shine + (255,), 0.06),
+                        "second": solid(second, 8), "extra": solid(tuple(min(255, c + 60) for c in second), 8), "glow": glow(shine + (255,)),
+                        "bone": solid((220, 220, 200), 6)},
+          [shine + (255,)], {"E": shine + (255,)}, scale=scale, shadow=shadow, seed=200 + len(name), lighting=True)
+
+
 def abyssal_manta():
     """Manta abisal: montura submarina plana con alas que ondulan y cola larga."""
     body = part("body", (0, 21, 0), [box(-5, -2, -7, 10, 3, 13, "skin"), box(-3, -1, -9, 6, 2, 2, "skin")], anim="bob")
@@ -1355,6 +1465,8 @@ def main():
     leviathan_hatchling()
     for element in ELEMENTAL_DRAGONS:
         elemental_dragon(element)
+    for name in DIMENSION_MOBS:
+        dimension_mob(name)
     void_sorcerer("archmage", 1.3, robe=(26, 42, 110), trim=(240, 208, 96))
     corrupted_golem()
     fire_fox()

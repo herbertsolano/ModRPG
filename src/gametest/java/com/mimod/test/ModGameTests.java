@@ -1617,7 +1617,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 42, "La etiqueta mimod:explorable no tiene las 42 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 44, "La etiqueta mimod:explorable no tiene las 44 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -2105,6 +2105,32 @@ public class ModGameTests implements FabricGameTest {
         });
         // La arena: 5 oleadas sin jefe y premio en su cofre.
         ctx.assertTrue(com.mimod.world.Dungeons.ARENA_CORE.totalWaves() == 5, "La arena no tiene 5 oleadas");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void dimensionMobsCemeteryAndAbyssTemple(TestContext ctx) {
+        var dims = com.mimod.entity.DimensionMobs.BY_DIMENSION;
+        ctx.assertTrue(dims.size() == 8 && dims.values().stream().allMatch(l -> l.size() == 3)
+                && com.mimod.entity.DimensionMobs.ALL.size() == 24, "Deben ser 3 criaturas en cada una de las 8 dimensiones");
+        for (var type : com.mimod.entity.DimensionMobs.ALL) {
+            var spec = com.mimod.entity.DimensionMobs.spec(type);
+            var mob = ctx.spawnEntity(type, 1, 2, 1);
+            ctx.assertTrue(Math.abs(mob.getMaxHealth() - spec.health()) < 0.01, spec.id() + " no tiene su vida");
+            var pig = ctx.spawnEntity(EntityType.PIG, 2, 2, 2);
+            com.mimod.entity.DimensionMobs.afflict(spec, mob, pig);
+            ctx.assertTrue(!pig.getStatusEffects().isEmpty() || pig.isOnFire(), spec.id() + " no aplica su efecto");
+            mob.discard();
+            pig.discard();
+        }
+        var manager = ctx.getWorld().getStructureTemplateManager();
+        String cemetery = manager.getTemplate(Identifier.of("mimod", "cursed_cemetery")).orElseThrow().writeNbt(new net.minecraft.nbt.NbtCompound()).toString();
+        ctx.assertTrue(cemetery.contains("mimod:grave_wraith") && cemetery.contains("minecraft:iron_bars") && cemetery.contains("mimod:chests/cursed_cemetery"),
+                "El cementerio no tiene verjas, espectro y cofre");
+        String temple = manager.getTemplate(Identifier.of("mimod", "abyss_temple")).orElseThrow().writeNbt(new net.minecraft.nbt.NbtCompound()).toString();
+        ctx.assertTrue(temple.contains("mimod:abyss_throne") && temple.contains("minecraft:water") && !temple.contains("minecraft:air\""),
+                "El templo debe estar lleno de agua y tener el trono");
+        ctx.assertTrue(com.mimod.world.Dungeons.ABYSS_THRONE.totalWaves() == 4, "El trono del leviatán no tiene 3 oleadas + jefe");
         ctx.complete();
     }
 
@@ -3432,7 +3458,7 @@ public class ModGameTests implements FabricGameTest {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 43, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 45, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

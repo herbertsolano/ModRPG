@@ -150,6 +150,7 @@ public class DragonRealmClient implements ClientModInitializer {
                 com.mimod.entity.Mounts.FIRE_FOX, com.mimod.entity.Mounts.OWL, com.mimod.entity.Mounts.ABYSSAL_MANTA,
                 com.mimod.entity.Mounts.LEVIATHAN_HATCHLING).forEach(DragonRealmClient::registerRig);
         com.mimod.entity.ElementalDragons.TYPES.values().forEach(DragonRealmClient::registerRig);
+        com.mimod.entity.DimensionMobs.ALL.forEach(DragonRealmClient::registerRig);
         com.mimod.entity.ElementalDragons.EGGS.values().forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
         registerRig(com.mimod.ore.OreGolems.CORRUPTED, com.mimod.ore.CorruptedGolemEntity::texture);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.mimod.decor.Decorations.BASKET_ENTITY, BasketRenderer::new);

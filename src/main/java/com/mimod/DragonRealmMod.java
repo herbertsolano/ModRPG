@@ -70,6 +70,7 @@ public class DragonRealmMod implements ModInitializer {
         com.mimod.item.totem.Totems.init();
         ModEntities.init();
         com.mimod.entity.ElementalDragons.init();
+        com.mimod.entity.DimensionMobs.init();
         com.mimod.entity.BigCreatures.init();
         com.mimod.entity.CreeperVariants.init();
         RealmDirector.init();

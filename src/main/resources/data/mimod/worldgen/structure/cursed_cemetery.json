@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#mimod:has_structure/cursed_cemetery",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "minecraft:zombie",
+          "weight": 50,
+          "minCount": 1,
+          "maxCount": 3
+        },
+        {
+          "type": "minecraft:skeleton",
+          "weight": 30,
+          "minCount": 1,
+          "maxCount": 2
+        },
+        {
+          "type": "mimod:grave_wraith",
+          "weight": 20,
+          "minCount": 1,
+          "maxCount": 1
+        }
+      ]
+    }
+  },
+  "start_pool": "mimod:cursed_cemetery/start",
+  "size": 1,
+  "start_height": {
+    "absolute": 0
+  },
+  "max_distance_from_center": 80,
+  "use_expansion_hack": false,
+  "project_start_to_heightmap": "WORLD_SURFACE_WG"
+}

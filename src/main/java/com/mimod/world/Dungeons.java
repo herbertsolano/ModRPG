@@ -93,10 +93,21 @@ public final class Dungeons {
     public static final CoreBlock ARENA_CORE = Registry.register(Registries.BLOCK, id("arena_core"), new CoreBlock(coreSettings(),
             ARENA_WAVES, List.of(), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/gladiator_arena"))));
     public static final Item ARENA_CORE_ITEM = Registry.register(Registries.ITEM, id("arena_core"), new BlockItem(ARENA_CORE, new Item.Settings()));
+    /** Trono del templo del Abismo Marino: 3 oleadas de criaturas del abismo y el leviatán como jefe. */
+    public static final List<List<EntityType<? extends MobEntity>>> ABYSS_TEMPLE_WAVES = abyssWaves();
+    public static final CoreBlock ABYSS_THRONE = Registry.register(Registries.BLOCK, id("abyss_throne"), new CoreBlock(coreSettings(),
+            ABYSS_TEMPLE_WAVES, List.of(ModEntities.LEVIATHAN), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/abyss_temple"))));
+    public static final Item ABYSS_THRONE_ITEM = Registry.register(Registries.ITEM, id("abyss_throne"), new BlockItem(ABYSS_THRONE, new Item.Settings()));
+
+    private static List<List<EntityType<? extends MobEntity>>> abyssWaves() {
+        List<? extends EntityType<? extends MobEntity>> m = com.mimod.entity.DimensionMobs.BY_DIMENSION.get("sea_abyss");
+        return List.of(List.of(m.get(2), m.get(2), m.get(0), EntityType.DROWNED), List.of(m.get(0), m.get(0), m.get(1), m.get(2)),
+                List.of(m.get(1), m.get(1), m.get(0), m.get(0), EntityType.GUARDIAN));
+    }
     public static final CoreBlock CASTLE_THRONE = Registry.register(Registries.BLOCK, id("castle_throne"), new GrandCastle.Throne(coreSettings()));
     public static final Item CASTLE_THRONE_ITEM = Registry.register(Registries.ITEM, id("castle_throne"), new BlockItem(CASTLE_THRONE, new Item.Settings()));
     public static final BlockEntityType<CoreEntity> CORE_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("dungeon_core"),
-            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART, CASTLE_THRONE, BiomeTowers.ALTAR, ARENA_CORE).build());
+            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART, CASTLE_THRONE, BiomeTowers.ALTAR, ARENA_CORE, ABYSS_THRONE).build());
 
     private static AbstractBlock.Settings coreSettings() {
         return AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(-1F, 3600000F).sounds(BlockSoundGroup.STONE).luminance(s -> 7).dropsNothing();

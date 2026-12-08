@@ -41,6 +41,7 @@
 - Fauna: `entity/Wildlife` (WildAnimal: hambre, manadas, silla para avestruz/alce, capibara mascota). Monturas/mascotas
   domables: `entity/Mounts` + `MountEntity` (niveles: `addMountXp`, `applyLevel`, guardado en NBT `MountXp`). Monstruos del mundo normal y bandidos: `entity/OverworldMonsters`.
   Variantes de creeper: `entity/CreeperVariants` (`aftermath` = efecto al explotar; rigs con `creeper_variant` en `gen_rigs.py`).
+  Criaturas por dimensión (3 × 8): `entity/DimensionMobs` (tabla `Spec`: cuerpo, poder, efecto, biomas; `BY_DIMENSION`; rigs `dimension_mob` en `gen_rigs.py`).
   Jefes del cielo: `adventure/SkyBosses`. Torres de jefe: `world/BiomeTowers`. Jefes: `BossBarSupport` (barra, fase 2, `weaken`,
   `summon`; su `tick` también asusta y rompe bloques) y `BossAbilities` (onda, bolas de fuego). Criaturas grandes:
   `entity/BigCreatures` (`breathe` cono, `scare`, `smash`, partes con `tickParts`/`PartSpec`); cola con retraso: `client/ChainBuffer`.
@@ -48,8 +49,8 @@
   Dragones elementales (fuego/hielo/rayo): `entity/ElementalDragons` (registro, `Element`, huevo-bloque `EggBlock`/`EggEntity` con `hatchesAt`) + `ElementalDragonEntity` (extiende la cría; `stage`, `rideLevel`, `breath`); rig `elemental_dragon(element)` en `gen_rigs.py` (anims `dragon_wing`/`dragon_tip`/`neck` en `RigModel`); bonus de set en `SET_BONUS` (ArmorSets los añade).
   Cría de dragón (`DragonPetEntity`): hambre, guarida (lingote de oro), tesoro, sueño y aliento en `mobTick`. Castillo gigante y su lista de «todos los monstruos»: `world/GrandCastle`.
 - Estructura nueva: función en `gen_structures.py` + llamarla y `register(...)` en `__main__` + `loot(...)`; a mano: núcleo/trono en
-  `Dungeons` (y en `CORE_ENTITY`), etiqueta `tags/worldgen/structure/explorable.json` (test cuenta 31), lang `structure.mimod.<id>`
-  y misión EXPLORE (test `newChaptersHaveQuests` cuenta 32). Sin monstruos dentro: `register(..., safe=True)` (`spawn_overrides` vacío). Bloque-núcleo: textura en la lista de `boss_altar` de `gen_textures.py`.
+  `Dungeons` (y en `CORE_ENTITY`), etiqueta `tags/worldgen/structure/explorable.json` (test cuenta 44), lang `structure.mimod.<id>`
+  y misión EXPLORE (test `newChaptersHaveQuests` cuenta 45). Sin monstruos dentro: `register(..., safe=True)` (`spawn_overrides` vacío). Bloque-núcleo: textura en la lista de `boss_altar` de `gen_textures.py`.
 - Mundo: `world/WorldEvents` (eventos al azar, `/evento`, `around()`), `world/Waves.spawn` (oleadas), `world/Caravans`,
   `world/Weather` (ventisca/sequía; `affect` = efectos y protecciones), `world/VillageSiege`.
 - Comida y cultivos: `farm/Farming` (`meal(...)` crea platos). Plantas medicinales: `herb(...)` + `strongHerb(...)` (JSON copiados de `chamomile`, desc en `block.mimod.<id>.desc`); remedios: `RemedyItem(settings, vida, efectos)`. Objetos visibles en un bloque: `BasketEntity` (`toUpdatePacket`, `markDirty`→`updateListeners`) + `client/BasketRenderer`. Gemas/menas del mundo normal: `item/OverworldGems`. Bolsa de minerales y sus niveles: `item/OreBagItem` + `ModItems.ORE_BAGS` (mejora = recetas `smithing_transform`, que conservan los componentes).
@@ -98,7 +99,7 @@
   Jupiter: configuración que se sincroniza servidor→cliente con pantalla propia.
 - `gen_structures.py`: después revierte los `.nbt` que salgan modificados (` M`) en `data/mimod/structure/`, conservando los nuevos.
   Revierte también los `loot_table/chests/*.json` que ya existían y salgan modificados (algunos se retocaron a mano).
-  Mundo normal (2): `lighthouse`, `abandoned_mine`, `witch_tower`, `mountain_monastery`, `pirate_ship`, `gladiator_arena` (núcleo `Dungeons.ARENA_CORE`, oleadas `ARENA_WAVES`).
+  Mundo normal (2): `lighthouse`, `abandoned_mine`, `witch_tower`, `mountain_monastery`, `pirate_ship`, `gladiator_arena` (núcleo `Dungeons.ARENA_CORE`, oleadas `ARENA_WAVES`), `cursed_cemetery`; Abismo Marino: `abyss_temple` (`Dungeons.ABYSS_THRONE`, `totalWaves` cuenta el jefe).
   Estructuras de dragones: `dragon_roost(element)`, `dragon_hoard_cave(variant)`, `dragon_hunter_camp()` (aldeano con `Offers` fijas en NBT).
 
 ## Trampas de los GameTests

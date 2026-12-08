@@ -1860,6 +1860,124 @@ def pirate_ship():
     t.save("pirate_ship")
 
 
+def cursed_cemetery():
+    """Cementerio maldito: tumbas, verjas de hierro, podsol y un mausoleo con cofre; de noche salen no-muertos."""
+    S, H = 25, 9
+    c = S // 2
+    rng = random.Random(1311)
+    t = Template((S, H, S))
+    fence = {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"}
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), rng.choice(("minecraft:podzol", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:soul_soil")))
+            for y in range(1, H):
+                t.set((x, y, z), AIR)
+            if x in (0, S - 1) or z in (0, S - 1):
+                if not (z == 0 and c - 1 <= x <= c + 1):
+                    t.set((x, 1, z), "minecraft:iron_bars", dict(fence, **{"east": str(z in (0, S - 1)).lower(), "west": str(z in (0, S - 1)).lower(),
+                                                                         "north": str(x in (0, S - 1)).lower(), "south": str(x in (0, S - 1)).lower()}))
+                    if (x + z) % 6 == 0:
+                        t.set((x, 1, z), "minecraft:cobblestone_wall", {"east": "none", "north": "none", "south": "none", "up": "true", "west": "none",
+                                                                       "waterlogged": "false"})
+                        put(t, (x, 2, z), lantern(False))
+    # tumbas en filas: lápida + montículo de tierra
+    for gx in range(3, S - 3, 4):
+        for gz in range(3, 13, 4):
+            if rng.random() < 0.15:
+                continue
+            t.set((gx, 1, gz), rng.choice(("minecraft:mossy_stone_bricks", "minecraft:cracked_stone_bricks", "minecraft:stone_bricks")))
+            t.set((gx, 2, gz), rng.choice(("minecraft:stone_brick_wall", "minecraft:mossy_stone_brick_wall")),
+                  {"east": "none", "north": "none", "south": "none", "up": "true", "west": "none", "waterlogged": "false"})
+            t.set((gx, 0, gz + 1), "minecraft:coarse_dirt")
+            t.set((gx, 0, gz + 2), "minecraft:rooted_dirt")
+            if rng.random() < 0.3:
+                t.set((gx + 1, 1, gz + 1), "minecraft:wither_rose")
+    for _ in range(10):
+        x, z = rng.randrange(2, S - 2), rng.randrange(2, S - 2)
+        if x % 4 != 3:
+            t.set((x, 1, z), rng.choice(("minecraft:dead_bush", "minecraft:cobweb", "minecraft:skeleton_skull")))
+    # mausoleo al fondo
+    for x in range(c - 4, c + 5):
+        for z in range(15, 23):
+            edge = x in (c - 4, c + 4) or z in (15, 22)
+            for y in range(1, 6):
+                t.set((x, y, z), rng.choice(("minecraft:deepslate_bricks", "minecraft:cracked_deepslate_bricks", "minecraft:polished_blackstone_bricks"))
+                      if edge else AIR)
+            t.set((x, 0, z), "minecraft:polished_blackstone")
+            t.set((x, 6, z), "minecraft:deepslate_tile_slab", {"type": "bottom", "waterlogged": "false"})
+    for y in (1, 2, 3):
+        t.set((c, y, 15), AIR)
+    t.set((c, 4, 15), "minecraft:chiseled_deepslate")
+    put(t, (c, 1, 21), chest("mimod:chests/cursed_cemetery", "north"))
+    t.set((c - 2, 1, 20), "minecraft:soul_lantern", {"hanging": "false", "waterlogged": "false"})
+    t.set((c + 2, 1, 20), "minecraft:soul_lantern", {"hanging": "false", "waterlogged": "false"})
+    put(t, (c - 3, 1, 17), spawner("minecraft:zombie"))
+    put(t, (c + 3, 1, 17), spawner("mimod:grave_wraith"))
+    t.save("cursed_cemetery")
+
+
+def abyss_temple():
+    """Templo del Abismo Marino: palacio sumergido de prismarina, lleno de agua, con el trono del leviatán (oleadas + jefe)."""
+    S, H = 31, 17
+    c = S // 2
+    rng = random.Random(2777)
+    t = Template((S, H, S))
+    W = "minecraft:water"
+    brick = lambda: rng.choice(("minecraft:prismarine_bricks", "minecraft:dark_prismarine", "minecraft:prismarine_bricks", "minecraft:prismarine"))
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), "minecraft:dark_prismarine")
+            for y in range(1, H):
+                t.set((x, y, z), W)
+    # muros del palacio, techo y torres en las esquinas
+    for x in range(2, S - 2):
+        for z in range(2, S - 2):
+            edge = x in (2, S - 3) or z in (2, S - 3)
+            for y in range(1, 11):
+                if edge:
+                    t.set((x, y, z), "minecraft:sea_lantern" if y in (4, 8) and (x + z) % 6 == 0 else brick())
+            t.set((x, 11, z), "minecraft:dark_prismarine" if (x + z) % 5 else "minecraft:sea_lantern")
+            t.set((x, 1 if not edge else 0, z), "minecraft:prismarine_bricks" if not edge else "minecraft:dark_prismarine")
+    for cx, cz in ((2, 2), (2, S - 3), (S - 3, 2), (S - 3, S - 3)):
+        for y in range(1, 16):
+            for dx in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    x, z = cx + dx, cz + dz
+                    if 0 <= x < S and 0 <= z < S:
+                        t.set((x, y, z), "minecraft:sea_lantern" if y == 15 else brick())
+    # puerta grande al sur
+    for x in range(c - 2, c + 3):
+        for y in range(2, 7):
+            t.set((x, y, S - 3), W)
+    # columnas interiores y alfombra de algas
+    for x in (c - 7, c + 7):
+        for z in range(7, S - 6, 5):
+            for y in range(2, 11):
+                t.set((x, y, z), "minecraft:prismarine" if y % 3 else "minecraft:sea_lantern")
+    for z in range(6, S - 3):
+        t.set((c, 1, z), "minecraft:dark_prismarine")
+        if rng.random() < 0.5:
+            t.set((c - 3 + rng.randrange(7), 2, z), "minecraft:sea_pickle", {"pickles": str(rng.randint(1, 4)), "waterlogged": "true"})
+    # trono sobre un estrado al norte
+    for x in range(c - 3, c + 4):
+        for z in range(4, 9):
+            t.set((x, 2, z), "minecraft:dark_prismarine")
+    t.set((c, 3, 5), "mimod:abyss_throne")
+    for dx in (-2, 2):
+        for y in range(3, 7):
+            t.set((c + dx, y, 4), "minecraft:prismarine_wall", {"east": "none", "north": "none", "south": "none", "up": "true", "west": "none",
+                                                                 "waterlogged": "true"})
+        t.set((c + dx, 7, 4), "minecraft:sea_lantern")
+    put(t, (c - 10, 2, 6), chest("mimod:chests/abyss_temple_vault", "east"))
+    put(t, (c + 10, 2, 6), chest("mimod:chests/abyss_temple_vault", "west"))
+    for pos in ((c - 10, 2, S - 7), (c + 10, 2, S - 7)):
+        put(t, pos, spawner("mimod:coral_brute"))
+    for x, z in ((5, 20), (24, 12), (8, 9)):
+        for y in range(2, 2 + rng.randint(2, 6)):
+            t.set((x, y, z), "minecraft:kelp_plant")
+    t.save("abyss_temple")
+
+
 def gladiator_arena():
     """Arena de gladiadores: anillo de gradas, suelo de arena, puertas y el núcleo de la arena (5 oleadas, cofre de premio)."""
     S, H = 33, 9
@@ -2157,6 +2275,13 @@ def write_loot():
                                      ("minecraft:diamond_sword", 6, 1, 1, "levels"), ("minecraft:diamond_chestplate", 4, 1, 1, "levels"),
                                      ("minecraft:enchanted_golden_apple", 2, 1, 1), ("minecraft:totem_of_undying", 3, 1, 1),
                                      ("minecraft:experience_bottle", 12, 4, 10), ("mimod:refining_crystal", 6, 1, 2)])
+    loot("cursed_cemetery", (4, 7), basic + [("minecraft:bone", 14, 2, 8), ("minecraft:rotten_flesh", 12, 2, 6), ("minecraft:gold_ingot", 8, 1, 4),
+                                             ("minecraft:diamond", 3, 1, 2), ("minecraft:book", 4, 1, 1, True), ("minecraft:wither_skeleton_skull", 1, 1, 1)])
+    loot("abyss_temple", (6, 9), [("minecraft:diamond", 12, 2, 5), ("minecraft:heart_of_the_sea", 6, 1, 1), ("minecraft:trident", 4, 1, 1),
+                                  ("minecraft:prismarine_crystals", 14, 4, 12), ("minecraft:nautilus_shell", 10, 1, 3), ("minecraft:emerald", 12, 4, 10),
+                                  ("minecraft:book", 6, 1, 1, True)])
+    loot("abyss_temple_vault", (3, 6), basic + [("minecraft:prismarine_shard", 14, 4, 12), ("minecraft:gold_ingot", 10, 2, 6),
+                                                ("minecraft:nautilus_shell", 6, 1, 2)])
     loot("gladiator_arena_stands", (2, 5), basic + [("minecraft:arrow", 14, 4, 12), ("minecraft:iron_ingot", 10, 2, 5)])
     loot("crypt", (4, 7), deep + [("minecraft:bone", 14, 3, 8), ("minecraft:wither_skeleton_skull", 1, 1, 1),
                                    ("minecraft:iron_sword", 4, 1, 1, True), ("mimod:totem_core", 3, 1, 1)])
@@ -2284,6 +2409,13 @@ if __name__ == "__main__":
     mountain_monastery()
     pirate_ship()
     gladiator_arena()
+    cursed_cemetery()
+    abyss_temple()
+    register("cursed_cemetery", "beard_thin", 30, 12, 96078212, [("minecraft:zombie", 50, 1, 3), ("minecraft:skeleton", 30, 1, 2),
+                                                                  ("mimod:grave_wraith", 20, 1, 1)],
+             ["minecraft:plains", "minecraft:dark_forest", "minecraft:taiga", "minecraft:old_growth_spruce_taiga", "minecraft:swamp"])
+    register("abyss_temple", "none", 40, 16, 96078213, [("mimod:abyss_angler", 50, 1, 2), ("mimod:trench_crab", 50, 1, 2)],
+             ["mimod:abyssal_trench", "mimod:coral_depths"], heightmap="OCEAN_FLOOR_WG", avoid_villages=False)
     register("lighthouse", "beard_thin", 34, 12, 96078206, [], ["minecraft:beach", "minecraft:stony_shore", "minecraft:snowy_beach"],
              avoid_villages=False, safe=True)
     register("abandoned_mine", "beard_box", 36, 14, 96078207, [], ["#minecraft:is_overworld"], height=-6, step="underground_structures")

@@ -883,7 +883,15 @@ oro y cobre); **torre de la bruja** en el pantano (sobre pilotes, calderos, sopo
 hierbas raras); **monasterio de montaña** (claustro, fuente, capilla con campana, biblioteca con mesa de encantar y libros encantados,
 monjes); **barco pirata varado** en la playa (velas, cañones, bodega y el camarote del capitán con mapas del tesoro); **arena de
 gladiadores** (gradas y ruedo de arena: pisa cerca del núcleo y empiezan **5 oleadas**; al vencerlas, cofre de premio con diamantes,
-equipo encantado y tótems).
+equipo encantado y tótems). **Cementerio maldito** (tumbas, verjas y un mausoleo con cofre; de noche salen zombis, esqueletos y
+espectros de tumba). En el Abismo Marino, el **Templo del Abismo Marino**: palacio sumergido de prismarina con el **trono del leviatán**
+(3 oleadas de criaturas del abismo y luego el leviatán).
+
+**Criaturas por dimensión** (3 en cada una, con misiones de caza): mundo normal (espectro de tumba, trol de las montañas, acechador de
+espinas), Nether (diablillo de brasas, bruto de basalto, reptador de almas), End (reptador del End, centinela del End, fuego fatuo de coro),
+Tierras del Vacío (merodeador, bruto de ceniza, fuego fatuo de prisma), Reino Dragón (guerrero dracónido, dragoncillo, chamán de escamas
+que llama refuerzos), Abismo de Sculk (reptador del eco, horror de sculk, fuego fatuo resonante), Reino del Cielo (arpía de tormenta,
+carnero de nube, duendecillo de escarcha) y Abismo Marino (rape abisal, bruto de coral, cangrejo de la fosa).
 
 **Estructuras de dragones**: **nidos de dragón** de fuego (badlands, desierto, colinas), hielo (nieve, picos helados) y rayo
 (junglas, sabanas): cráter quemado, congelado o calcinado con un montón de oro, 2 huevos, 2 cofres y un **adulto dormido**. Duerme

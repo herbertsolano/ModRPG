@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mimod:block/abyss_throne_top",
+    "side": "mimod:block/abyss_throne_side",
+    "bottom": "mimod:block/abyss_throne_side"
+  }
+}
