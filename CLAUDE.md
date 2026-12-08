@@ -72,7 +72,7 @@
 - Gremios: `guild/Guilds` (tareas por gremio, rangos `RANKS`, ventajas `applyPerks`, tablones `BoardBlock`); las tareas entran en
   `QuestManager.tracked` y al completarse llaman a `Guilds.onComplete`. Tablones en la plaza de `medieval_village()`.
 - Mapa: datos `client/MapData` (colores por chunk), pantalla `client/WorldMapScreen` (M), minimapa `client/MiniMapHud` (N, `HudRenderCallback`; posición en `MiniMapLayout`).
-- Aldeanos: oficios en `village/ModVillagers`, `village/Townsfolk`. Pantallas cliente en `client/*Screen`; ganchos en `mixin/` (yunque sin límite: `AnvilNoLimitMixin` + `AnvilScreenNoLimitMixin`).
+- Aldeanos: oficios en `village/ModVillagers`, `village/Townsfolk`. Jornaleros: `Townsfolk.HirelingEntity` (`act` FOLLOW/WORK_HERE/EXTEND/FIRE, panel `menu`/`openMenu` + `client/HirelingScreen`). Pantallas cliente en `client/*Screen`; ganchos en `mixin/` (yunque sin límite: `AnvilNoLimitMixin` + `AnvilScreenNoLimitMixin`).
 
 ## Generadores (`tools/`)
 - `gen_rigs.py`: `part(nombre, pivote, cajas, hijos, anim, fase, rot)`; pivotes de hijos relativos al padre; tamaños enteros.

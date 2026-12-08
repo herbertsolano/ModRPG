@@ -284,6 +284,10 @@ public class DragonRealmClient implements ClientModInitializer {
             var client = context.client();
             if (client.currentScreen == null || client.currentScreen instanceof VillagerMenuScreen) client.setScreen(new VillagerMenuScreen(payload));
         });
+        ClientPlayNetworking.registerGlobalReceiver(com.mimod.village.Townsfolk.HirelingMenuPayload.ID, (payload, context) -> {
+            var client = context.client();
+            if (client.currentScreen == null || client.currentScreen instanceof HirelingScreen) client.setScreen(new HirelingScreen(payload));
+        });
         ClientPlayNetworking.registerGlobalReceiver(Storage.ContentsPayload.ID, (payload, context) -> StorageScreen.contents = payload.entries());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (TALENT_KEY.wasPressed()) {

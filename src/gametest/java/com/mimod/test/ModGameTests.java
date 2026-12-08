@@ -1369,6 +1369,26 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void hirelingPanelFollowsExtendsAndFires(TestContext ctx) {
+        for (int x = 0; x <= 9; x++) for (int z = 0; z <= 9; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.getInventory().setStack(0, new ItemStack(net.minecraft.item.Items.EMERALD, 64));
+        var worker = ctx.spawnEntity(com.mimod.village.Townsfolk.Job.MINER.type(), new BlockPos(7, 2, 7));
+        ctx.assertTrue(worker.hire(player) && worker.daysLeft() == 3, "No se contrató");
+        var menu = com.mimod.village.Townsfolk.menu(worker);
+        ctx.assertTrue(menu.numbers().get(0) == 3 && menu.job().equals("miner") && menu.numbers().get(3) == 0, "Panel mal: " + menu.numbers());
+        ctx.assertTrue(worker.act(player, "FOLLOW") && worker.following(), "No te sigue");
+        ctx.assertTrue(worker.act(player, "EXTEND") && worker.daysLeft() == 6, "No alargó el contrato: " + worker.daysLeft());
+        ctx.runAtTick(40, () -> {
+            ctx.assertTrue(worker.squaredDistanceTo(player) < 6 * 6, "El jornalero no se acercó al dueño");
+            ctx.assertTrue(worker.act(player, "FIRE") && !worker.isHired(), "No se pudo despedir");
+            worker.discard();
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void miniMapSitsTopRightBelowEffects(TestContext ctx) {
         int[] plain = com.mimod.client.MiniMapLayout.corner(400, 0), withEffects = com.mimod.client.MiniMapLayout.corner(400, 2);
         ctx.assertTrue(plain[0] + com.mimod.client.MiniMapLayout.SIZE <= 400 && plain[0] > 300 && plain[1] < 10, "El minimapa no está arriba a la derecha");

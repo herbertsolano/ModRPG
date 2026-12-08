@@ -501,6 +501,9 @@ Los aldeanos sin oficio pueden tomar estos muebles como cualquier puesto de trab
 **Jornaleros contratables** (en la aldea, o con su huevo): clic derecho con esmeraldas = **3 días** de contrato (se puede
 alargar). Trabajan alrededor del sitio donde los contratas (el dueño, agachado + clic, lo cambia) y guardan lo que
 consiguen en el **cofre o barril** a 5 bloques.
+**Panel del jornalero** (clic derecho de su dueño, sin esmeraldas): muestra oficio, **días de contrato que quedan**, estado,
+puesto de trabajo y trabajos hechos, con botones **Sígueme / Deja de seguirme** (te sigue sin trabajar; el guardia te defiende),
+**Trabaja aquí**, **Alargar** (paga otros 3 días) y **Despedir**.
 
 | Jornalero | Precio | Trabajo |
 |---|---|---|

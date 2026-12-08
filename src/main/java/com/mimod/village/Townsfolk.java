@@ -1,6 +1,7 @@
 package com.mimod.village;
 
 import com.mimod.DragonRealmMod;
+import net.minecraft.server.network.ServerPlayerEntity;
 import com.mimod.entity.ModEntities;
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -101,6 +102,14 @@ public final class Townsfolk {
     public static final long DAY = 24000L;
 
     public static void init() {
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(HirelingMenuPayload.ID, HirelingMenuPayload.CODEC);
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(HirelingActionPayload.ID, HirelingActionPayload.CODEC);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(HirelingActionPayload.ID, (payload, context) -> {
+            ServerPlayerEntity player = context.player();
+            if (!(player.getServerWorld().getEntityById(payload.entity()) instanceof HirelingEntity worker) || worker.squaredDistanceTo(player) > 8 * 8) return;
+            worker.act(player, payload.action());
+            openMenu(player, worker); // con 0 días el cliente cierra el panel
+        });
         FabricDefaultAttributeRegistry.register(BLACKSMITH, MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 30)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25));
         for (Job job : Job.values()) {
@@ -177,6 +186,48 @@ public final class Townsfolk {
 
     // ------------------------------------------------------------------------------------------- jornaleros
 
+    // ---------------------------------------------------------------- panel del jornalero
+
+    /** Datos del panel: números = {días que quedan, trabajos hechos, precio de alargar, siguiéndote (1/0)}. */
+    public record HirelingMenuPayload(int entity, Text name, String job, BlockPos home, java.util.List<Integer> numbers)
+            implements net.minecraft.network.packet.CustomPayload {
+        public static final Id<HirelingMenuPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "hireling_menu"));
+        public static final net.minecraft.network.codec.PacketCodec<net.minecraft.network.RegistryByteBuf, HirelingMenuPayload> CODEC =
+                net.minecraft.network.codec.PacketCodec.tuple(
+                        net.minecraft.network.codec.PacketCodecs.VAR_INT, HirelingMenuPayload::entity,
+                        net.minecraft.text.TextCodecs.REGISTRY_PACKET_CODEC, HirelingMenuPayload::name,
+                        net.minecraft.network.codec.PacketCodecs.STRING, HirelingMenuPayload::job,
+                        BlockPos.PACKET_CODEC, HirelingMenuPayload::home,
+                        net.minecraft.network.codec.PacketCodecs.VAR_INT.collect(net.minecraft.network.codec.PacketCodecs.toList()), HirelingMenuPayload::numbers,
+                        HirelingMenuPayload::new);
+
+        @Override
+        public Id<? extends net.minecraft.network.packet.CustomPayload> getId() {
+            return ID;
+        }
+    }
+
+    public record HirelingActionPayload(int entity, String action) implements net.minecraft.network.packet.CustomPayload {
+        public static final Id<HirelingActionPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "hireling_action"));
+        public static final net.minecraft.network.codec.PacketCodec<net.minecraft.network.RegistryByteBuf, HirelingActionPayload> CODEC =
+                net.minecraft.network.codec.PacketCodec.tuple(net.minecraft.network.codec.PacketCodecs.VAR_INT, HirelingActionPayload::entity,
+                        net.minecraft.network.codec.PacketCodecs.STRING, HirelingActionPayload::action, HirelingActionPayload::new);
+
+        @Override
+        public Id<? extends net.minecraft.network.packet.CustomPayload> getId() {
+            return ID;
+        }
+    }
+
+    public static HirelingMenuPayload menu(HirelingEntity worker) {
+        return new HirelingMenuPayload(worker.getId(), worker.getDisplayName(), worker.job().key(), worker.home(),
+                java.util.List.of((int) worker.daysLeft(), worker.jobsDone(), worker.job().price, worker.following() ? 1 : 0));
+    }
+
+    public static void openMenu(ServerPlayerEntity player, HirelingEntity worker) {
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, menu(worker));
+    }
+
     /** Guarda {@code stack} en el primer cofre o barril a 5 bloques de {@code home}; lo que no quepa, al suelo. */
     public static void deposit(ServerWorld world, BlockPos home, ItemStack stack, MobEntity worker) {
         for (BlockPos pos : BlockPos.iterateOutwards(home, 5, 3, 5)) {
@@ -206,6 +257,8 @@ public final class Townsfolk {
         private long contractEnd;
         private int workCooldown = 40;
         private BlockPos target;
+        private boolean following;
+        private int jobsDone;
 
         public HirelingEntity(EntityType<? extends PathAwareEntity> type, World world) {
             super(type, world);
@@ -231,6 +284,14 @@ public final class Townsfolk {
             return home == null ? getBlockPos() : home;
         }
 
+        public boolean following() {
+            return following;
+        }
+
+        public int jobsDone() {
+            return jobsDone;
+        }
+
         public long daysLeft() {
             return isHired() ? (contractEnd - getWorld().getTime() + DAY - 1) / DAY : 0;
         }
@@ -244,7 +305,7 @@ public final class Townsfolk {
             goalSelector.add(8, new LookAroundGoal(this));
             targetSelector.add(1, new RevengeGoal(this));
             targetSelector.add(2, new ActiveTargetGoal<>(this, HostileEntity.class, 10, true, false,
-                    e -> job() == Job.GUARD && isHired() && e.squaredDistanceTo(home().toCenterPos()) < 24 * 24));
+                    e -> job() == Job.GUARD && isHired() && e.squaredDistanceTo(following ? getPos() : home().toCenterPos()) < 24 * 24));
         }
 
         /** Contrata (o alarga) pagando con esmeraldas. Devuelve si se hizo. */
@@ -268,14 +329,41 @@ public final class Townsfolk {
             return true;
         }
 
+        /** Botones del panel (solo el dueño): FOLLOW (seguir/dejar de seguir), WORK_HERE, EXTEND, FIRE. Devuelve si se hizo. */
+        public boolean act(PlayerEntity player, String action) {
+            if (!isHired() || !player.getUuid().equals(owner)) return false;
+            switch (action) {
+                case "FOLLOW" -> following = !following;
+                case "WORK_HERE" -> {
+                    home = getBlockPos();
+                    following = false;
+                }
+                case "EXTEND" -> {
+                    return hire(player);
+                }
+                case "FIRE" -> {
+                    contractEnd = getWorld().getTime();
+                    following = false;
+                    player.sendMessage(Text.translatable("hireling.mimod.fired", getDisplayName()).formatted(Formatting.YELLOW), false);
+                }
+                default -> {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         @Override
         protected ActionResult interactMob(PlayerEntity player, Hand hand) {
             if (getWorld().isClient) return ActionResult.SUCCESS;
             if (player.isSneaking() && isHired() && player.getUuid().equals(owner)) {
                 home = getBlockPos();
+                following = false;
                 player.sendMessage(Text.translatable("hireling.mimod.home").formatted(Formatting.GREEN), true);
             } else if (player.getStackInHand(hand).isOf(Items.EMERALD) || !isHired()) {
                 hire(player);
+            } else if (player.getUuid().equals(owner) && player instanceof ServerPlayerEntity serverPlayer) {
+                openMenu(serverPlayer, this); // panel del jornalero
             } else {
                 player.sendMessage(Text.translatable("hireling.mimod.status", Text.translatable("hireling.mimod.job." + job().key()), daysLeft())
                         .formatted(Formatting.GOLD), true);
@@ -292,12 +380,23 @@ public final class Townsfolk {
                 if (boss != null) boss.sendMessage(Text.translatable("hireling.mimod.ended", getDisplayName()).formatted(Formatting.YELLOW), false);
                 owner = null;
                 target = null;
+                following = false;
             }
             if (!isHired()) return;
+            if (following) { // te sigue y no trabaja; si te alejas mucho, aparece a tu lado
+                PlayerEntity boss = world.getPlayerByUuid(owner);
+                if (boss != null && boss.getWorld() == world) {
+                    double d = squaredDistanceTo(boss);
+                    if (d > 24 * 24) requestTeleport(boss.getX(), boss.getY(), boss.getZ());
+                    else if (d > 3 * 3) getNavigation().startMovingTo(boss, 1.15);
+                    else getNavigation().stop();
+                }
+                return;
+            }
             if (squaredDistanceTo(home.toCenterPos()) > 20 * 20 && getTarget() == null) getNavigation().startMovingTo(home.getX(), home.getY(), home.getZ(), 1.0);
             if (--workCooldown > 0) return;
             workCooldown = 40;
-            work(world);
+            if (work(world)) jobsDone++;
         }
 
         /** Un paso de trabajo (cada 2 s). Devuelve si hizo algo. */
@@ -421,6 +520,8 @@ public final class Townsfolk {
             if (owner != null) nbt.putUuid("Owner", owner);
             if (home != null) nbt.put("Home", NbtHelper.fromBlockPos(home));
             nbt.putLong("ContractEnd", contractEnd);
+            nbt.putBoolean("Following", following);
+            nbt.putInt("JobsDone", jobsDone);
         }
 
         @Override
@@ -429,6 +530,8 @@ public final class Townsfolk {
             owner = nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
             home = NbtHelper.toBlockPos(nbt, "Home").orElse(null);
             contractEnd = nbt.getLong("ContractEnd");
+            following = nbt.getBoolean("Following");
+            jobsDone = nbt.getInt("JobsDone");
         }
 
         @Override public boolean cannotDespawn() { return true; }
