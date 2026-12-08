@@ -67,7 +67,7 @@
   Criaturas acuáticas: respirar bajo el agua = tag `minecraft:can_breathe_under_water`; `FollowOwnerGoal` no admite `SwimNavigation`.
 - Dimensiones: portales en `portal/ModPortals`, estado del reino `realm/RealmDirector`; Nether: `nether/NetherMobs`;
   gólems de mena: `ore/OreGolems`; criaturas de aventura: `adventure/AdventureMobs`.
-- Mundo extra: `world/Dungeons` (oleadas `CoreEntity.startWave/scaled`, premio `finish`), `world/Underground`, `world/CrystalForest`, dificultad por avance `world/MobProgression`.
+- Mundo extra: `world/Dungeons` (oleadas `CoreEntity.startWave/scaled`, correa `leash`/`LEASH`, premio `finish`), `world/Underground`, `world/CrystalForest`, dificultad por avance `world/MobProgression`.
 - RPG extra: `rpg/Bestiary`, `rpg/Champions` (mobs élite), `rpg/HealthBars`, `rpg/Titles`, `rpg/WeaponUpgrade`.
 - Gremios: `guild/Guilds` (tareas por gremio, rangos `RANKS`, ventajas `applyPerks`, tablones `BoardBlock`); las tareas entran en
   `QuestManager.tracked` y al completarse llaman a `Guilds.onComplete`. Tablones en la plaza de `medieval_village()`.

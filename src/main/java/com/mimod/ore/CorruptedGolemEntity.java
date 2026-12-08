@@ -117,6 +117,7 @@ public class CorruptedGolemEntity extends HostileEntity {
     @Override
     protected void mobTick() {
         super.mobTick();
+        if (!isGlowing()) setGlowing(true); // contorno visible a través de las paredes para encontrarlo
         if (bossBar.tick(this)) addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, StatusEffectInstance.INFINITE, 0));
     }
 

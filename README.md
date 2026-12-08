@@ -80,7 +80,7 @@ En los cofres del mod lo común (comida, antorchas, lingotes…) sale el doble d
 | Campamento de viajeros | mundo normal | tienda, cama, fogata, cofre y piedra de viaje |
 | Ruina de piedra | mundo normal | muros rotos con musgo, cofre (puede traer un tótem de inmortalidad) y piedra de viaje |
 | Cabaña abandonada | bosques y taigas | cabaña de abeto con mesa, horno, estanterías y cofre; zombis y esqueletos alrededor |
-| **Mazmorra** | mundo normal | sala de ladrillo con el **núcleo de mazmorra**: al acercarte lanza **6 oleadas** (zombis y esqueletos → arañas y mini monstruos → cíclope, zombis y bruja → vindicadores, esqueletos y mini enderman → cíclope, esqueletos wither, blaze y evocador → **un jefe al azar debilitado**); al vencer la última se vuelve un **cofre** con diamantes, manzanas doradas, cristales, etc. Con la dificultad del mundo (días) cada 2 niveles sale un monstruo más por oleada, y al terminar da +30 de experiencia por nivel y, desde el nivel 2, cristales de refinado extra. Si te alejas, se reinicia. Los jefes de mazmorras y altares aparecen donde quepan (si no hay hueco, rompen el techo) y no se asfixian |
+| **Mazmorra** | mundo normal | sala de ladrillo con el **núcleo de mazmorra**: al acercarte lanza **6 oleadas** (zombis y esqueletos → arañas y mini monstruos → cíclope, zombis y bruja → vindicadores, esqueletos y mini enderman → cíclope, esqueletos wither, blaze y evocador → **un jefe al azar debilitado**); al vencer la última se vuelve un **cofre** con diamantes, manzanas doradas, cristales, etc. Con la dificultad del mundo (días) cada 2 niveles sale un monstruo más por oleada, y al terminar da +30 de experiencia por nivel y, desde el nivel 2, cristales de refinado extra. Si te alejas, se reinicia. Los monstruos de las oleadas (de todas las estructuras con núcleo, altar o trono) **no se alejan**: si pasan de 14 bloques del núcleo, vuelven a él. Los jefes de mazmorras y altares aparecen donde quepan (si no hay hueco, rompen el techo) y no se asfixian |
 | **Torre del mago** | llanuras, bosques, taigas y montañas | torre de 5 pisos con bibliotecas, cofres de **libros encantados raros** (nivel 30-39 y de tesoro) y brujas; arriba, el **altar del mago** invoca al **Archimago** (jefe, 300 de vida) y al vencerlo se vuelve un cofre aún mejor |
 | **Barco hundido del vacío** | océanos | casco roto de madera del vacío en el fondo con 3 cofres anegados y ahogados |
 | **Templo del viento** | Islas del Cielo (altura 140) | plataforma de nubes con 8 columnas de cuarzo, faro, 3 cofres (plumas de roc, élitros, tótem del viento) y generador de rocs |
@@ -699,7 +699,7 @@ más vida, daño y armadura (de 70 puntos de vida el de carbón a 220 el de reso
 draconita), lanza al aire (cobre), debilita (oro), ralentiza (redstone), hace levitar (lapislázuli), ciega (cuarzo), le cura
 (esmeralda), empuja muy lejos (netherita), teletransporta (umbrita) u oscurece (resonita).
 
-**Gólem de mena corrupto** (minijefe): aparece a oscuras en las cuevas (por debajo de y=30). Su mena sale al azar (carbón,
+**Gólem de mena corrupto** (minijefe): aparece a oscuras en las cuevas (por debajo de y=30) y **brilla** (su contorno se ve a través de las paredes). Su mena sale al azar (carbón,
 cobre, hierro, oro, redstone, lapislázuli, esmeralda o diamante), tiene barra de jefe, 120 de vida, golpea con
 **Marchitamiento** y lanza al aire, y al morir suelta **2-4 bloques** de su mena.
 

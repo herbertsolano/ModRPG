@@ -228,10 +228,29 @@ public final class Dungeons {
                 core.alive(world).forEach(MobEntity::discard);
                 core.wave = 0;
                 core.markDirty();
-            } else if (core.alive(world).isEmpty()) {
+            } else if (core.leash(world) >= 0 && core.alive(world).isEmpty()) {
                 if (core.wave < core.block().totalWaves()) core.startWave(server, core.wave + 1);
                 else core.finish(server);
             }
+        }
+
+        /** Los monstruos de la oleada no se alejan: quedan atados al núcleo y, si pasan de {@link #LEASH} bloques, vuelven. */
+        public static final int LEASH = 14;
+
+        public int leash(World world) {
+            int pulled = 0;
+            List<MobEntity> mobs = alive(world);
+            for (int i = 0; i < mobs.size(); i++) {
+                MobEntity mob = mobs.get(i);
+                mob.setPositionTarget(pos, LEASH - 2);
+                if (mob.squaredDistanceTo(pos.toCenterPos()) > LEASH * LEASH) {
+                    int[] spot = SPOTS[i % SPOTS.length];
+                    mob.requestTeleport(pos.getX() + spot[0] + 0.5, pos.getY(), pos.getZ() + spot[1] + 0.5);
+                    mob.getNavigation().stop();
+                    pulled++;
+                }
+            }
+            return pulled;
         }
 
         private void startWave(ServerWorld world, int number) {

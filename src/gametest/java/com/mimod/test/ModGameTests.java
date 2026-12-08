@@ -1352,6 +1352,29 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void corruptedGolemGlowsAndWaveMobsStayNearTheCore(TestContext ctx) {
+        var golem = ctx.spawnEntity(com.mimod.ore.OreGolems.CORRUPTED, 2, 2, 2);
+        ctx.runAtTick(2, () -> {
+            ctx.assertTrue(golem.isGlowing(), "El gólem corrupto no brilla");
+            golem.discard();
+        });
+        // Un monstruo de la oleada que se aleja del núcleo vuelve a su lado.
+        BlockPos core = new BlockPos(1, 1, 1);
+        for (int x = -6; x <= 25; x++) for (int z = -6; z <= 7; z++) ctx.setBlockState(new BlockPos(x, 0, z), Blocks.STONE);
+        ctx.setBlockState(core, com.mimod.world.Dungeons.CORE);
+        var entity = (com.mimod.world.Dungeons.CoreEntity) ctx.getBlockEntity(core);
+        var mob = ctx.spawnEntity(EntityType.VILLAGER, new BlockPos(22, 1, 1));
+        mob.addCommandTag("mimod_dungeon_" + ctx.getAbsolutePos(core).asLong());
+        ctx.runAtTick(3, () -> {
+            ctx.assertTrue(entity.leash(ctx.getWorld()) == 1, "No trae de vuelta al monstruo alejado");
+            ctx.assertTrue(mob.squaredDistanceTo(ctx.getAbsolutePos(core).toCenterPos()) <= 14 * 14, "El monstruo sigue lejos del núcleo");
+            ctx.assertTrue(mob.hasPositionTarget(), "El monstruo no queda atado al núcleo");
+            mob.discard();
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void corruptedGolemWithersAndDropsOreBlocks(TestContext ctx) {
         var golem = ctx.spawnEntity(com.mimod.ore.OreGolems.CORRUPTED, 2, 2, 2);
         golem.setOre(com.mimod.ore.OreKind.DIAMOND);
