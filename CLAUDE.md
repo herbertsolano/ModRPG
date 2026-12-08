@@ -1,7 +1,7 @@
 # Dragon Realm (mod `mimod`, Fabric 1.21.1, yarn)
 
 ## Con el usuario
-- Responde en español y breve: no expliques todo, solo la información clave al final.
+- Responde en español y muy breve (1-3 líneas al final). Detalles solo si el usuario los pide.
 - Todo texto del juego en español: solo se edita `assets/mimod/lang/es_es.json`.
 - Antes de cambiar archivos, di qué vas a modificar. Edita lo mínimo, no repitas código.
 - Al terminar, explica que se compila con `./gradlew build` y que el jar queda en
