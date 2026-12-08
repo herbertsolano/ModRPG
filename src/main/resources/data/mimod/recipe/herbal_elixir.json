@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:ginseng"
+    },
+    {
+      "item": "mimod:lavender"
+    },
+    {
+      "item": "mimod:mint"
+    },
+    {
+      "item": "mimod:echinacea"
+    },
+    {
+      "item": "mimod:mandrake"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "result": {
+    "id": "mimod:herbal_elixir",
+    "count": 1
+  }
+}

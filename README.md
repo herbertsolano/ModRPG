@@ -628,6 +628,14 @@ cuenco: 10 + absorción) y pan de ajo (pan + ajo: resistencia 20 s).
 **manzanilla** (llanuras y bosque de flores; quita veneno y náusea) y **sábila** (desierto, sabana y mesetas; apaga el fuego y da
 resistencia al fuego); su descripción en el juego dice qué hace cada una. Las tres + una botella = **remedio de hierbas**: cura 8 de vida, quita todos los efectos malos y da regeneración II.
 
+**Plantas medicinales fuertes**: **ginseng** (bosques y taigas; fuerza y +2 corazones), **lavanda** (praderas; quita ceguera,
+oscuridad, lentitud, debilidad y fatiga; resistencia), **menta** (ríos y llanuras; quita hambre y náusea; velocidad II y prisa),
+**equinácea** (sabanas y llanuras; quita veneno y marchitamiento; absorción II y regeneración) y **mandrágora** (rara, pantanos y
+bosque oscuro; quita todo lo malo, regeneración II, resistencia II y visión nocturna, pero marea un poco). Las cinco + una botella =
+**elixir de hierbas**: cura 16 de vida, quita lo malo y da regeneración II, resistencia, absorción II y fuerza.
+
+**Cesto**: los objetos que guardas se ven dentro.
+
 **Árboles nuevos**: el **arce** de hojas rojas (bosques, abedules, bosque de flores y taiga; tronco, tablones, hojas y brote) y el
 **roble gigante** de tronco 2×2 en bosques y bosque oscuro.
 

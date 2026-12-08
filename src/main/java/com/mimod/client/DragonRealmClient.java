@@ -150,6 +150,7 @@ public class DragonRealmClient implements ClientModInitializer {
                 com.mimod.entity.Mounts.FIRE_FOX, com.mimod.entity.Mounts.OWL, com.mimod.entity.Mounts.ABYSSAL_MANTA,
                 com.mimod.entity.Mounts.LEVIATHAN_HATCHLING).forEach(DragonRealmClient::registerRig);
         registerRig(com.mimod.ore.OreGolems.CORRUPTED, com.mimod.ore.CorruptedGolemEntity::texture);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.mimod.decor.Decorations.BASKET_ENTITY, BasketRenderer::new);
         List.<EntityType<? extends MobEntity>>of(com.mimod.nether.NetherMobs.MAGMA_HOUND, com.mimod.nether.NetherMobs.SOUL_WISP,
                 com.mimod.nether.NetherMobs.CRIMSON_SPIDER, com.mimod.nether.NetherMobs.PIGLIN_KING, com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM,
                 com.mimod.adventure.AdventureMobs.ROC, com.mimod.adventure.AdventureMobs.DWARF_SMITH).forEach(DragonRealmClient::registerRig);

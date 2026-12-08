@@ -1113,5 +1113,17 @@
   "recipeviewer.mimod.smoking": "Ahumador",
   "recipeviewer.mimod.campfire_cooking": "Hoguera",
   "recipeviewer.mimod.stonecutting": "Cortapiedras",
-  "recipeviewer.mimod.smithing": "Mesa de herrería"
+  "recipeviewer.mimod.smithing": "Mesa de herrería",
+  "block.mimod.ginseng": "Ginseng",
+  "block.mimod.lavender": "Lavanda",
+  "block.mimod.mint": "Menta",
+  "block.mimod.echinacea": "Equinácea",
+  "block.mimod.mandrake": "Mandrágora",
+  "item.mimod.herbal_elixir": "Elixir de hierbas",
+  "item.mimod.herbal_elixir.desc": "Cura 8 corazones, quita lo malo y da Regeneración II, Resistencia, Absorción II y Fuerza",
+  "block.mimod.ginseng.desc": "Crudo: Fuerza 30 s y +2 corazones 60 s (bosques y taigas)",
+  "block.mimod.lavender.desc": "Quita ceguera, oscuridad, lentitud, debilidad y fatiga; da Resistencia 30 s (praderas)",
+  "block.mimod.mint.desc": "Quita hambre y náusea; da Velocidad II 45 s y Prisa 30 s (ríos y llanuras)",
+  "block.mimod.echinacea.desc": "Quita veneno y marchitamiento; da Absorción II 60 s y Regeneración (sabanas y llanuras)",
+  "block.mimod.mandrake.desc": "Rara: quita todo lo malo; Regeneración II, Resistencia II y Visión nocturna, pero marea un poco (pantanos y bosque oscuro)"
 }

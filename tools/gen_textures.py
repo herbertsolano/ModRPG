@@ -1819,6 +1819,10 @@ def gen_farming():
     out(b + "healing_herb.png", herb_sprite(1750, (60, 160, 70), (240, 80, 120)))
     out(b + "chamomile.png", herb_sprite(1751, (100, 170, 80), (250, 250, 240)))
     out(b + "aloe.png", herb_sprite(1752, (110, 170, 120), None))
+    for n, (name, leaf, flower) in enumerate((("ginseng", (70, 130, 60), (220, 40, 40)), ("lavender", (110, 150, 100), (160, 110, 220)),
+                                             ("mint", (70, 200, 110), None), ("echinacea", (80, 150, 70), (230, 110, 190)),
+                                             ("mandrake", (50, 100, 50), (120, 60, 150)))):
+        out(b + name + ".png", herb_sprite(1753 + n, leaf, flower))
     remedy = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(5, 15):
         for x in range(4, 12):
@@ -1829,6 +1833,11 @@ def gen_farming():
         remedy.putpixel((x, 3), (130, 90, 50, 255))
         remedy.putpixel((x, 4), (130, 90, 50, 255))
     out(i + "herbal_remedy.png", remedy)
+    elixir = remedy.copy()
+    for y in range(7, 14):
+        for x in range(5, 11):
+            elixir.putpixel((x, y), (170, 70, 200, 255) if (x + y) % 3 else (240, 190, 255, 255))
+    out(i + "herbal_elixir.png", elixir)
     rc = produce_sprite(1760, "corn", (200, 140, 40), (90, 120, 40))
     out(i + "roasted_corn.png", rc)
     out(i + "salad.png", bowl_sprite(1761, [(140, 210, 90), (220, 40, 30), (200, 150, 90)]))

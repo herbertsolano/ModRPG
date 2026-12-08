@@ -2024,6 +2024,28 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void basketShowsItsItemsAndStrongHerbsWork(TestContext ctx) {
+        ctx.setBlockState(new BlockPos(0, 1, 0), com.mimod.decor.Decorations.BASKET);
+        var basket = (com.mimod.decor.Decorations.BasketEntity) ctx.getBlockEntity(new BlockPos(0, 1, 0));
+        basket.setStack(0, new ItemStack(net.minecraft.item.Items.APPLE, 3));
+        basket.setStack(4, new ItemStack(com.mimod.farm.Farming.MINT_ITEM));
+        ctx.assertTrue(basket.shown().size() == 2, "El cesto no dice qué tiene dentro");
+        ctx.assertTrue(basket.toInitialChunkDataNbt(ctx.getWorld().getRegistryManager()).contains("Items"), "El cesto no manda sus objetos al cliente");
+        ServerPlayerEntity player = survivalPlayer(ctx, 3);
+        player.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(StatusEffects.POISON, 200));
+        player.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(StatusEffects.BLINDNESS, 200));
+        new ItemStack(com.mimod.farm.Farming.MANDRAKE_ITEM).finishUsing(ctx.getWorld(), player);
+        ctx.assertTrue(!player.hasStatusEffect(StatusEffects.POISON) && !player.hasStatusEffect(StatusEffects.BLINDNESS)
+                && player.hasStatusEffect(StatusEffects.RESISTANCE), "La mandrágora no cura ni protege");
+        player.setHealth(4F);
+        new ItemStack(com.mimod.farm.Farming.HERBAL_ELIXIR).finishUsing(ctx.getWorld(), player);
+        ctx.assertTrue(player.getHealth() >= 19F && player.hasStatusEffect(StatusEffects.STRENGTH), "El elixir no cura 16 ni da fuerza");
+        ctx.assertTrue(com.mimod.farm.Farming.STRONG_HERBS.size() == 5, "Faltan plantas medicinales");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void lookPanelAndRecipeViewerFindWhatYouNeed(TestContext ctx) {
         ServerPlayerEntity player = survivalPlayer(ctx, 3);
         ctx.setBlockState(new BlockPos(0, 1, 0), Blocks.STONE);

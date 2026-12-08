@@ -228,6 +228,27 @@ public final class Decorations {
         @Override protected void setHeldStacks(DefaultedList<ItemStack> stacks) { items = stacks; }
         @Override protected Text getContainerName() { return Text.translatable("block.mimod.basket"); }
 
+        /** Objetos que se ven dentro del cesto (los dibuja el cliente). */
+        public List<ItemStack> shown() {
+            return items.stream().filter(stack -> !stack.isEmpty()).toList();
+        }
+
+        @Override
+        public void markDirty() {
+            super.markDirty();
+            if (world != null && !world.isClient) world.updateListeners(pos, getCachedState(), getCachedState(), net.minecraft.block.Block.NOTIFY_LISTENERS);
+        }
+
+        @Override
+        public net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket toUpdatePacket() {
+            return net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket.create(this);
+        }
+
+        @Override
+        public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+            return createNbt(registries);
+        }
+
         @Override
         protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
             return new Generic3x3ContainerScreenHandler(syncId, playerInventory, this);

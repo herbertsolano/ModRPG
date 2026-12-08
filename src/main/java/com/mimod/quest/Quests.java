@@ -57,6 +57,8 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:moose_roast", 1, "minecraft:golden_apple", 1, 80);
         add(c, Type.OBTAIN, "mimod:hunter_skewer", 2, "minecraft:saddle", 1, 60);
         add(c, Type.OBTAIN, "mimod:herbal_remedy", 1, "minecraft:glistering_melon_slice", 2, 60);
+        add(c, Type.OBTAIN, "mimod:mandrake", 2, "minecraft:golden_carrot", 4, 120);
+        add(c, Type.OBTAIN, "mimod:herbal_elixir", 1, "minecraft:golden_apple", 1, 200);
         add(c, Type.OBTAIN, "mimod:maple_log", 16, "mimod:maple_sapling", 2, 30);
         add(c, Type.OBTAIN, "minecraft:enchanting_table", 1, "minecraft:lapis_lazuli", 16, 60);
 
