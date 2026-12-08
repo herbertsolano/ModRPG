@@ -70,11 +70,12 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
                     if (a.anim().equals("arm_r") && handSwingProgress > 0) p.pitch -= MathHelper.sin(handSwingProgress * MathHelper.PI) * 1.4F;
                 }
                 case "wing" -> p.roll += side * (MathHelper.sin(age * (raised ? 0.55F : 0.35F)) * 0.55F + 0.1F);
-                // Alas de dragón: plegadas hacia la cola en el suelo; baten al volar (sin tocar el suelo ni estar en el agua).
+                // Alas de dragón: baten al volar; abiertas si lo montan o pelea; plegadas hacia la cola si descansa en el suelo.
                 case "dragon_wing", "dragon_tip" -> {
                     boolean flying = !entity.isOnGround() && !entity.isTouchingWater();
                     boolean tip = a.anim().equals("dragon_tip");
                     if (flying) p.roll += side * (MathHelper.sin(age * 0.3F + (tip ? 0.6F : 0)) * (tip ? 0.5F : 0.7F) + 0.05F);
+                    else if (entity.hasPassengers() || raised) p.roll += side * (MathHelper.sin(age * 0.12F + (tip ? 0.5F : 0)) * 0.15F - (tip ? 0.05F : 0.25F));
                     else {
                         p.yaw += side * (tip ? 0.35F : 1.3F);
                         p.roll += side * (tip ? -0.25F : -0.35F - MathHelper.sin(age * 0.05F) * 0.03F);

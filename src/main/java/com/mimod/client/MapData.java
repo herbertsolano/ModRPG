@@ -11,6 +11,10 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.Heightmap;
+import net.minecraft.block.Blocks;
+import net.minecraft.client.color.world.BiomeColors;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
 
@@ -27,7 +31,8 @@ import java.util.zip.GZIPOutputStream;
 
 /**
  * Terreno explorado para el mapa del mundo: el cliente toma el color de mapa de cada columna de los chunks
- * cercanos al jugador y lo guarda por mundo y dimensión en .minecraft/mimod_map/.
+ * cercanos al jugador y lo guarda por mundo y dimensión en .minecraft/mimod_map/. Bajo tierra rellena aparte la capa
+ * de cuevas (`dimensión#cave`), que es la que se ve mientras sigas bajo tierra.
  */
 public final class MapData {
     private MapData() {}
@@ -54,10 +59,25 @@ public final class MapData {
         return colors == null ? 0 : colors[(z & 15) * 16 + (x & 15)];
     }
 
+    /** Capa del mapa que se ve y se rellena: la dimensión, o su capa de cuevas si estás bajo tierra en una sin techo. */
+    public static String layer(MinecraftClient client) {
+        String dim = client.world.getRegistryKey().getValue().toString();
+        return underground(client) ? dim + "#cave" : dim;
+    }
+
+    /** Bajo tierra: sin cielo encima y al menos 10 bloques por debajo de la superficie (en dimensiones sin techo). */
+    public static boolean underground(MinecraftClient client) {
+        ClientWorld world = client.world;
+        if (world.getDimension().hasCeiling()) return false;
+        BlockPos pos = client.player.getBlockPos();
+        return !world.isSkyVisible(pos) && pos.getY() < world.getTopY(Heightmap.Type.WORLD_SURFACE, pos.getX(), pos.getZ()) - 10;
+    }
+
     public static void tick(MinecraftClient client) {
         ClientWorld world = client.world;
         if (world == null || client.player == null || world.getTime() % 5 != 0) return;
-        String dim = world.getRegistryKey().getValue().toString();
+        boolean cave = underground(client);
+        String dim = layer(client);
         Long2LongOpenHashMap sampled = SAMPLED_AT.computeIfAbsent(dim, d -> new Long2LongOpenHashMap());
         ChunkPos center = client.player.getChunkPos();
         int done = 0;
@@ -70,7 +90,7 @@ public final class MapData {
                     if (world.getTime() - sampled.getOrDefault(key, Long.MIN_VALUE / 2) < REFRESH_TICKS) continue;
                     WorldChunk chunk = (WorldChunk) world.getChunkManager().getChunk(center.x + dx, center.z + dz, ChunkStatus.FULL, false);
                     if (chunk == null || chunk.isEmpty()) continue;
-                    chunks(dim).put(key, sample(world, chunk, client.player.getBlockY()));
+                    chunks(dim).put(key, sample(world, chunk, client.player.getBlockY(), cave));
                     sampled.put(key, world.getTime());
                     done++;
                 }
@@ -79,36 +99,72 @@ public final class MapData {
         if (done > 0) version++;
     }
 
-    private static int[] sample(ClientWorld world, WorldChunk chunk, int playerY) {
-        int[] heights = new int[256];
-        MapColor[] colors = new MapColor[256];
-        boolean ceiling = world.getDimension().hasCeiling();
+    /**
+     * Color de cada columna: color de mapa del bloque (hierba, hojas y agua con el tinte de su bioma), relieve según la
+     * altura de las vecinas del norte y el oeste, y el agua más oscura cuanto más honda (la poco honda deja ver el fondo).
+     */
+    private static int[] sample(ClientWorld world, WorldChunk chunk, int playerY, boolean cave) {
+        int[] heights = new int[256], depths = new int[256], base = new int[256];
+        boolean ceiling = world.getDimension().hasCeiling() || cave;
         int bottom = world.getBottomY();
         BlockPos.Mutable pos = new BlockPos.Mutable();
         int baseX = chunk.getPos().getStartX(), baseZ = chunk.getPos().getStartZ();
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
+                int i = z * 16 + x;
                 int y = ceiling ? caveFloor(chunk, pos.set(baseX + x, 0, baseZ + z), playerY, bottom)
                         : chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, x, z);
+                BlockState state = Blocks.AIR.getDefaultState();
                 MapColor color = MapColor.CLEAR;
                 while (y > bottom) {
-                    BlockState state = chunk.getBlockState(pos.set(baseX + x, y, baseZ + z));
+                    state = chunk.getBlockState(pos.set(baseX + x, y, baseZ + z));
                     color = state.getMapColor(world, pos);
                     if (color != MapColor.CLEAR) break;
                     y--;
                 }
-                heights[z * 16 + x] = y;
-                colors[z * 16 + x] = color;
+                heights[i] = y;
+                if (color == MapColor.CLEAR) continue;
+                if (state.getFluidState().isIn(FluidTags.WATER)) {
+                    int water = MapShading.fromRgb(BiomeColors.getWaterColor(world, pos));
+                    int depth = 0;
+                    BlockState below = state;
+                    while (y - depth > bottom && depth < 32 && below.getFluidState().isIn(FluidTags.WATER)) {
+                        depth++;
+                        below = chunk.getBlockState(pos.set(baseX + x, y - depth, baseZ + z));
+                    }
+                    depths[i] = depth;
+                    int floor = below.getMapColor(world, pos).getRenderColor(MapColor.Brightness.NORMAL);
+                    base[i] = depth <= 2 && below.getMapColor(world, pos) != MapColor.CLEAR ? MapShading.mix(water, floor, 0.35F) : water;
+                } else if (state.isOf(Blocks.GRASS_BLOCK)) {
+                    base[i] = MapShading.shade(MapShading.fromRgb(BiomeColors.getGrassColor(world, pos)), 0.9F);
+                } else if (state.isIn(BlockTags.LEAVES) && !state.isOf(Blocks.CHERRY_LEAVES) && !state.isOf(Blocks.AZALEA_LEAVES)
+                        && !state.isOf(Blocks.FLOWERING_AZALEA_LEAVES)) {
+                    base[i] = MapShading.shade(MapShading.fromRgb(BiomeColors.getFoliageColor(world, pos)), 0.75F);
+                } else {
+                    base[i] = color.getRenderColor(MapColor.Brightness.NORMAL);
+                }
             }
         }
         int[] out = new int[256];
         for (int i = 0; i < 256; i++) {
-            if (colors[i] == MapColor.CLEAR) continue;
-            int north = i >= 16 ? heights[i - 16] : heights[i];
-            MapColor.Brightness b = heights[i] > north ? MapColor.Brightness.HIGH : heights[i] < north ? MapColor.Brightness.LOW : MapColor.Brightness.NORMAL;
-            out[i] = colors[i].getRenderColor(b);
+            if (base[i] == 0) continue;
+            int x = i & 15, z = i >> 4;
+            if (depths[i] > 0) {
+                out[i] = MapShading.shade(base[i], MapShading.depth(depths[i]));
+                continue;
+            }
+            int north = z > 0 ? heights[i - 16] : neighbor(world, ceiling, baseX + x, baseZ - 1, heights[i]);
+            int west = x > 0 ? heights[i - 1] : neighbor(world, ceiling, baseX - 1, baseZ + z, heights[i]);
+            out[i] = MapShading.shade(base[i], MapShading.relief(heights[i], north, west));
         }
         return out;
+    }
+
+    /** Altura de una columna del chunk vecino (si no está cargado o es una cueva, la misma que la propia). */
+    private static int neighbor(ClientWorld world, boolean ceiling, int x, int z, int fallback) {
+        if (ceiling) return fallback;
+        int y = world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
+        return y <= world.getBottomY() ? fallback : y;
     }
 
     /** Dimensiones con techo: el primer suelo bajo el aire que hay a la altura del jugador. */

@@ -65,7 +65,7 @@ public class WorldMapScreen extends Screen {
             client.getTextureManager().registerTexture(TEXTURE_ID, texture);
         }
         NativeImage image = texture.getImage();
-        var chunks = MapData.chunks(dimension());
+        var chunks = MapData.chunks(MapData.layer(client));
         double s = scale();
         for (int py = 0; py < h; py++) {
             int z = MathHelper.floor(centerZ + (py - h / 2.0) / s);
@@ -148,7 +148,8 @@ public class WorldMapScreen extends Screen {
         }
 
         // Cabecera y pie
-        ctx.drawCenteredTextWithShadow(textRenderer, title.copy().append(" — ").append(dimensionName(client.world.getRegistryKey().getValue())),
+        ctx.drawCenteredTextWithShadow(textRenderer, title.copy().append(" — ").append(dimensionName(client.world.getRegistryKey().getValue()))
+                        .append(MapData.underground(client) ? Text.translatable("screen.mimod.map.caves") : Text.empty()),
                 width / 2, 7, 0xFFFFFF);
         Text footer = Text.translatable("screen.mimod.map.help");
         if (inMap(mouseX, mouseY)) {

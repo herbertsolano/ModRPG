@@ -118,7 +118,7 @@ public final class ElementalDragons {
     static {
         for (Element e : Element.values()) {
             TYPES.put(e, ModEntities.register(e.id + "_dragon", EntityType.Builder.create(ElementalDragonEntity::new, SpawnGroup.CREATURE)
-                    .dimensions(2.4F, 1.9F).eyeHeight(1.5F).passengerAttachments(1.9F).maxTrackingRange(12), e.egg1, e.egg2));
+                    .dimensions(3.4F, 2.8F).eyeHeight(2.3F).passengerAttachments(2.8F).maxTrackingRange(12), e.egg1, e.egg2));
             Item scale = Registry.register(Registries.ITEM, id(e.id + "_dragon_scale"), new Item(new Item.Settings().rarity(Rarity.RARE)
                     .component(net.minecraft.component.DataComponentTypes.FIRE_RESISTANT, net.minecraft.util.Unit.INSTANCE)));
             SCALES.put(e, scale);

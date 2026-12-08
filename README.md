@@ -833,7 +833,9 @@ ese nombre; si no, recibe uno inventado.
 **Opciones del cliente**: `config/mimod-client.properties` guarda si se ven el panel y el minimapa.
 
 **Mapa del mundo** (tecla **M**): muestra el terreno que has explorado (se guarda en `.minecraft/mimod_map/` por mundo y
-dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rueda para el zoom, espacio para centrarte.
+dimensión), tu posición y las piedras descubiertas. Tiene **relieve** (sombras según la altura), el **agua más oscura cuanto
+más honda**, la hierba y las hojas con el **color de su bioma**, y **modo cueva**: bajo tierra el mapa y el minimapa muestran
+las cuevas a tu altura. Arrastra para moverte, rueda para el zoom, espacio para centrarte.
 **Clic en una piedra** (en el mapa o en la lista de la izquierda, que incluye las de otras dimensiones) para viajar:
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 

@@ -1424,6 +1424,13 @@ public class ModGameTests implements FabricGameTest {
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void miniMapSitsTopRightBelowEffects(TestContext ctx) {
         int[] plain = com.mimod.client.MiniMapLayout.corner(400, 0), withEffects = com.mimod.client.MiniMapLayout.corner(400, 2);
+        // Sombreado del mapa: relieve (lo alto, más claro), agua más oscura cuanto más honda y tinte de bioma RGB → ABGR.
+        ctx.assertTrue(com.mimod.client.MapShading.relief(70, 66, 66) > 1.2F && com.mimod.client.MapShading.relief(60, 64, 64) < 0.8F
+                && com.mimod.client.MapShading.relief(64, 64, 64) == 1.0F, "El relieve no sombrea");
+        ctx.assertTrue(com.mimod.client.MapShading.depth(1) > com.mimod.client.MapShading.depth(10)
+                && com.mimod.client.MapShading.depth(10) > com.mimod.client.MapShading.depth(30), "El agua honda no se oscurece");
+        ctx.assertTrue(com.mimod.client.MapShading.fromRgb(0x3F76E4) == 0xFFE4763F
+                && com.mimod.client.MapShading.shade(0xFF808080, 0.5F) == 0xFF404040, "Los colores del mapa no se convierten bien");
         ctx.assertTrue(plain[0] + com.mimod.client.MiniMapLayout.SIZE <= 400 && plain[0] > 300 && plain[1] < 10, "El minimapa no está arriba a la derecha");
         ctx.assertTrue(withEffects[1] >= 52, "El minimapa tapa los iconos de efectos");
         ctx.complete();

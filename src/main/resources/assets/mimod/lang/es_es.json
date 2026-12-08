@@ -332,6 +332,7 @@
   "screen.mimod.map.none": "Usa una piedra de viaje para descubrirla",
   "screen.mimod.map.help": "Arrastra para moverte · rueda para el zoom · espacio para centrar",
   "screen.mimod.map.you": "Tú",
+  "screen.mimod.map.caves": " (cuevas)",
   "screen.mimod.map.dim.overworld": "Mundo normal",
   "screen.mimod.map.dim.the_nether": "Nether",
   "screen.mimod.map.dim.the_end": "End",

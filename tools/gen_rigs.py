@@ -1007,10 +1007,14 @@ def elemental_dragon(element):
     tip = part("wingtip_r", (-14, 0, 0), [box(-12, -0.5, -0.5, 12, 1, 1, "bone"), box(-12, 0, 0, 12, 0, 11, "membrane"),
                                           box(-13, -0.5, -0.5, 1, 1, 1, "horn")], anim="dragon_tip")
     wing = part("wing_r", (-4.5, -4, -5), [box(-14, -1, -1, 14, 2, 2, "bone"), box(-14, 0, 0, 14, 0, 13, "membrane")], [tip], anim="dragon_wing")
-    # Patas con garras; las traseras, más gruesas.
-    claws = lambda z: [box(-2, 6, z, 4, 1, 3, "scale"), box(-2, 6, z - 1, 1, 1, 1, "horn"), box(1, 6, z - 1, 1, 1, 1, "horn")]
-    front = part("leg_fr", (-3.5, 3, -6), [box(-1.5, -1, -1.5, 3, 7, 3, "scale")] + claws(-2), anim="leg")
-    back = part("leg_br", (-3.5, 3, 6), [box(-2, -2, -2, 4, 8, 4, "scale")] + claws(-2), anim="leg", phase=1.0)
+    # Patas largas (muslo, pierna y pie con garras); las traseras, más gruesas. Del cuerpo (y=13) al suelo (y=24).
+    def leg(name, z, thick, phase):
+        t = thick
+        return part(name, (-4, 3, z), [box(-t / 2 - 0.5, -2, -t / 2 - 0.5, t + 1, 7, t + 1, "scale"), box(-t / 2, 5, -t / 2, t, 5, t, "scale"),
+                                       box(-2, 10, -3.5, 4, 1, 5, "scale"), box(-2, 10, -4.5, 1, 1, 1, "horn"),
+                                       box(-0.5, 10, -4.5, 1, 1, 1, "horn"), box(1, 10, -4.5, 1, 1, 1, "horn")], anim="leg", phase=phase)
+    front = leg("leg_fr", -6, 3, 0.0)
+    back = leg("leg_br", 6, 4, 1.0)
     # Cola en 5 segmentos que se balancean con retraso; remate por elemento.
     seg = None
     for i in reversed(range(5)):
@@ -1025,14 +1029,14 @@ def elemental_dragon(element):
                 boxes.append(box(-0.5, -1, 6, 1, 3, 5, "spike"))
         seg = part(f"tail{i}", (0, -1 if i == 0 else 0, 9 if i == 0 else 7), boxes, [seg] if seg else [], anim="tail", phase=0.2 * (i + 1))
     spikes = [box(-0.5, -7, z, 1, 2, 2, "spike") for z in range(-8, 9, 4)]
-    body = part("body", (0, 14, 0), [box(-5, -5, -9, 10, 10, 18, "scale"), box(-4, 4, -8, 8, 2, 16, "belly")] + spikes,
+    body = part("body", (0, 10, 0), [box(-5, -5, -9, 10, 10, 18, "scale"), box(-4, 4, -8, 8, 2, 16, "belly")] + spikes,
                 [neck1, wing, mirror(wing), front, mirror(front), back, mirror(back), seg], anim="breathe")
     spike_mat = glow(spike_c) if element == "lightning" else solid(spike_c, 8)
     build(f"{element}_dragon", [body], {"scale": scales(scale_c, line), "belly": solid(belly_c, 8), "membrane": gradient(mem_top, mem_bottom),
                                         "bone": solid(tuple(int(c * 0.8) for c in scale_c), 6), "horn": solid(horn_c, 6), "spike": spike_mat,
                                         "eye": glow(eye_c)},
           glow_colors=[eye_c] + ([spike_c] if element == "lightning" else []), legend={"E": (20, 10, 10, 255)},
-          scale=1.5, shadow=1.4, follow_pitch=True, seed=90 + len(element), lighting=True)
+          scale=2.2, shadow=2.2, follow_pitch=True, seed=90 + len(element), lighting=True)
 
 
 def abyssal_manta():

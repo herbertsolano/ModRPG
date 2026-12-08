@@ -25,7 +25,7 @@ public final class MiniMapHud {
         if (!visible || client.player == null || client.world == null || client.options.hudHidden
                 || client.getDebugHud().shouldShowDebugHud()) return;
         int px = client.player.getBlockX(), pz = client.player.getBlockZ();
-        String dimension = client.world.getRegistryKey().getValue().toString();
+        String dimension = MapData.layer(client);
         if (texture == null) {
             texture = new NativeImageBackedTexture(new NativeImage(SIZE, SIZE, false));
             client.getTextureManager().registerTexture(TEXTURE_ID, texture);
