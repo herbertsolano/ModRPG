@@ -98,5 +98,6 @@
 - Para filtrar biomas usa `BiomeTags.IS_OVERWORLD` y la temperatura (`< 0.15F` frío), no `ConventionalBiomeTags`.
 - Las entidades que vagan se caen de una plataforma sin paredes: pon cristal alrededor. Los voladores que eligen
   destinos al azar no deben bajar sobre el vacío (ver `AbyssalDragonEntity.groundY`).
+- Los voladores con `FlightMoveControl` aceleran solo 0,02 en el aire (≈0,2 bloques/tick): sobrescribe `getOffGroundSpeed` (ver `AbyssalDragonEntity`). Los proyectiles ignoran las partes de su dueño (`OwnPartsProjectileMixin`).
 - Recién aparecidas, las criaturas no pueden buscar camino (no están en el suelo): espera unos ticks (`runAtTick`).
 - `initGoals` corre dentro del constructor padre: guarda los datos por tipo en mapas estáticos (`getType()` sí funciona ahí).

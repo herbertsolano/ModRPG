@@ -573,6 +573,21 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void abyssalDragonFliesFastEnoughToCircle(TestContext ctx) {
+        // Antes volaba a ~0,2 bloques/tick y el punto de su círculo (0,5/tick) se le escapaba: solo giraba en el sitio.
+        var dragon = ctx.spawnEntity(ModEntities.ABYSSAL_DRAGON, new BlockPos(1, 30, 1));
+        dragon.setAiDisabled(false);
+        Vec3d start = dragon.getPos();
+        for (int t = 1; t <= 40; t++) ctx.runAtTick(t, () -> dragon.getMoveControl().moveTo(start.x + 60, start.y, start.z, 1.1));
+        ctx.runAtTick(41, () -> {
+            double moved = Math.abs(dragon.getX() - start.x);
+            ctx.assertTrue(moved > 12, "El dragón vuela demasiado lento: " + moved + " bloques en 2 s");
+            dragon.discard();
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void recipesAreLoaded(TestContext ctx) {
         var recipes = ctx.getWorld().getRecipeManager();
         for (String name : List.of("void_sword", "void_axe", "void_pickaxe", "void_helmet", "void_chestplate",

@@ -128,6 +128,12 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
         breathCooldown = BREATH_COOLDOWN + random.nextInt(40);
     }
 
+    /** En el aire los mobs aceleran solo 0,02 (≈0,2 bloques/tick): muy lento para dar vueltas; usa su velocidad de vuelo. */
+    @Override
+    protected float getOffGroundSpeed() {
+        return getControllingPassenger() == null ? getMovementSpeed() * 0.08F : super.getOffGroundSpeed();
+    }
+
     @Override
     public boolean isInAir() {
         return !isOnGround();
