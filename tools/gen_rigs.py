@@ -918,6 +918,36 @@ def void_beetle():
           glow_colors=[VOID_GLOW], legend={"E": CYAN_GLOW}, scale=1.4, shadow=1.0, seed=71)
 
 
+def leviathan():
+    """Leviatán: serpiente marina mítica. Cabeza con cuernos y cresta, mandíbula con colmillos, ojos que brillan,
+    aletas y un cuerpo de 8 segmentos con púas que ondula al nadar (anim "tail" con fase creciente)."""
+    eye_color = (90, 255, 230)
+    snout_face = ["F.F..F.F", "........", ".N....N."]
+    horn = box(-5, -9, -3, 2, 6, 2, "bone")
+    head = part("head", (0, -1, 0), [
+        box(-5, -4, -10, 10, 7, 10, "scales"),
+        box(-3.5, -2, -16, 7, 4, 6, "scales", face=snout_face),
+        box(-5.5, -2, -8, 1, 1, 2, "eye"), box(4.5, -2, -8, 1, 1, 2, "eye"),
+        horn, mirror_box(horn),
+        box(-0.5, -7, -8, 1, 3, 8, "fin"),
+    ], [part("jaw", (0, 3, -2), [box(-4.5, 0, -14, 9, 2, 14, "belly"), box(-3.5, -1, -14, 1, 1, 1, "bone"),
+                                  box(2.5, -1, -14, 1, 1, 1, "bone")], anim="jaw")], anim="head")
+    fin = part("fin_r", (-5, 3, 2), [box(-9, 0, -2, 9, 1, 7, "fin")], anim="wing")
+    segs = None
+    widths = [9, 8, 7, 6, 5, 4, 3, 2]
+    for i in reversed(range(len(widths))):
+        w = widths[i]
+        boxes = [box(-w / 2, -w / 2, 0, w, w, 8, "scales"), box(-0.5, -w / 2 - 3, 2, 1, 3, 4, "bone")]
+        if i == len(widths) - 1:
+            boxes.append(box(-0.5, -5, 6, 1, 10, 7, "fin"))
+        segs = part(f"seg{i}", (0, 0, 8), boxes, [segs] if segs else [], anim="tail", phase=0.25 * (i + 1))
+    body = part("body", (0, 17, -6), [box(-5, -5, 0, 10, 10, 8, "scales"), box(-0.5, -8, 2, 1, 3, 4, "bone")],
+                [head, fin, mirror(fin), segs], anim="breathe")
+    build("leviathan", [body], {"scales": scales((18, 70, 92), (8, 36, 52)), "belly": solid((120, 190, 170)),
+                                "bone": solid((225, 215, 185), 6), "fin": gradient((40, 150, 160), (10, 60, 80)), "eye": glow(eye_color)},
+          glow_colors=[eye_color], legend={"F": (240, 240, 230, 255), "N": (5, 20, 30, 255)}, scale=1.0, shadow=0.0, seed=74, lighting=True)
+
+
 def abyssal_manta():
     """Manta abisal: montura submarina plana con alas que ondulan y cola larga."""
     body = part("body", (0, 21, 0), [box(-5, -2, -7, 10, 3, 13, "skin"), box(-3, -1, -9, 6, 2, 2, "skin")], anim="bob")
@@ -1230,6 +1260,7 @@ def main():
     void_beetle()
     griffin()
     abyssal_manta()
+    leviathan()
     void_sorcerer("archmage", 1.3, robe=(26, 42, 110), trim=(240, 208, 96))
     corrupted_golem()
     fire_fox()

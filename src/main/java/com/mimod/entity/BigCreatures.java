@@ -43,14 +43,14 @@ import java.util.List;
 public final class BigCreatures {
     private BigCreatures() {}
 
-    public enum Breath { FIRE, ICE }
+    public enum Breath { FIRE, ICE, WATER }
 
     // ------------------------------------------------------------------ aliento
 
     /** Chorro en cono desde {@code mouth}: daña y quema (o congela) lo que haya delante hasta {@code range} bloques. */
     public static int breathe(ServerWorld world, LivingEntity source, Vec3d mouth, Vec3d dir, double range, float damage, Breath kind) {
         dir = dir.normalize();
-        ParticleEffect particle = kind == Breath.FIRE ? ParticleTypes.FLAME : ParticleTypes.SNOWFLAKE;
+        ParticleEffect particle = kind == Breath.FIRE ? ParticleTypes.FLAME : kind == Breath.WATER ? ParticleTypes.BUBBLE : ParticleTypes.SNOWFLAKE;
         for (double d = 0.5; d < range; d += 0.7) {
             Vec3d p = mouth.add(dir.multiply(d));
             double spread = d * 0.12;
@@ -63,8 +63,13 @@ public final class BigCreatures {
             Vec3d to = e.getBoundingBox().getCenter().subtract(mouth);
             double len = to.length();
             if (len > range || len < 0.01 || to.normalize().dotProduct(dir) < 0.9) continue; // ~25°
-            e.damage(kind == Breath.FIRE ? world.getDamageSources().inFire() : world.getDamageSources().freeze(), damage);
+            e.damage(kind == Breath.FIRE ? world.getDamageSources().inFire() : kind == Breath.WATER ? world.getDamageSources().drown()
+                    : world.getDamageSources().freeze(), damage);
             if (kind == Breath.FIRE) e.setOnFireFor(4);
+            else if (kind == Breath.WATER) { // chorro de agua: empuja lejos
+                e.addVelocity(dir.x * 1.2, 0.3, dir.z * 1.2);
+                e.velocityModified = true;
+            }
             else {
                 e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 2));
                 if (e.canFreeze()) e.setFrozenTicks(Math.max(e.getFrozenTicks(), 200));

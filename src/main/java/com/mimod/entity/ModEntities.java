@@ -307,7 +307,7 @@ public final class ModEntities {
                 net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, net.minecraft.entity.mob.GuardianEntity::canSpawn);
         FabricDefaultAttributeRegistry.register(LEVIATHAN, LeviathanEntity.createAttributes());
         net.minecraft.entity.SpawnRestriction.register(LEVIATHAN, net.minecraft.entity.SpawnLocationTypes.IN_WATER,
-                net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, net.minecraft.entity.mob.GuardianEntity::canSpawn);
+                net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, LeviathanEntity::canSpawn);
         monsterSpawn(CYCLOPS);
         BiomeModifications.addSpawn(everyDimension, SpawnGroup.MONSTER, CYCLOPS, 3, 1, 1);
         // Mini monstruos: la mitad de tamaño y de vida, más rápidos.

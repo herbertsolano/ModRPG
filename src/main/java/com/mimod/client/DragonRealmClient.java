@@ -152,9 +152,7 @@ public class DragonRealmClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.VOID_GUARDIAN, ctx -> new net.minecraft.client.render.entity.GuardianEntityRenderer(ctx) {
             @Override public Identifier getTexture(net.minecraft.entity.mob.GuardianEntity e) { return texture("void_guardian"); }
         });
-        EntityRendererRegistry.register(ModEntities.LEVIATHAN, ctx -> new net.minecraft.client.render.entity.GuardianEntityRenderer(ctx) {
-            @Override public Identifier getTexture(net.minecraft.entity.mob.GuardianEntity e) { return texture("leviathan"); }
-        });
+        registerRig(ModEntities.LEVIATHAN); // serpiente marina con modelo propio (tools/gen_rigs.py → leviathan)
         EntityRendererRegistry.register(ModEntities.MINI_SKELETON, net.minecraft.client.render.entity.SkeletonEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.MINI_CREEPER, net.minecraft.client.render.entity.CreeperEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.MINI_SPIDER, net.minecraft.client.render.entity.SpiderEntityRenderer::new);

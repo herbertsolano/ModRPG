@@ -2036,6 +2036,9 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(boss.getMaxHealth() >= 900 && boss.getScale() >= 3, "El leviatán no es un jefe: " + boss.getMaxHealth() + " / " + boss.getScale());
         ctx.assertTrue(boss.whirlpool(ctx.getWorld()) == 1 && player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.MINING_FATIGUE)
                 && player.getVelocity().x > 0, "El remolino no arrastra al jugador");
+        ctx.assertTrue(!boss.usesGuardianBeam(), "El leviatán aún usa el rayo del guardián");
+        ctx.assertTrue(!com.mimod.entity.LeviathanEntity.canSpawn(ModEntities.LEVIATHAN, ctx.getWorld(), net.minecraft.entity.SpawnReason.NATURAL,
+                ctx.getAbsolutePos(new BlockPos(6, 2, 1)), net.minecraft.util.math.random.Random.create()), "Con otro leviatán cerca no debe aparecer otro");
         boss.discard();
         // Manta: se doma con pescado y montada da respiración acuática.
         var manta = ctx.spawnEntity(com.mimod.entity.Mounts.ABYSSAL_MANTA, new BlockPos(1, 2, 3));
@@ -3322,7 +3325,7 @@ public class ModGameTests implements FabricGameTest {
             if (!id.getNamespace().equals(DragonRealmMod.MOD_ID)) continue;
             translated.accept(type.getTranslationKey());
             String name = id.getPath();
-            if (name.startsWith("mini_") || name.equals("abyssal_dragon") || name.equals("dragon_pet") || name.equals("void_guardian") || name.equals("leviathan") || name.equals("seat") || name.equals("creature_part")) continue; // renderizadores propios o vanilla
+            if (name.startsWith("mini_") || name.equals("abyssal_dragon") || name.equals("dragon_pet") || name.equals("void_guardian") || name.equals("seat") || name.equals("creature_part")) continue; // renderizadores propios o vanilla
             java.nio.file.Path rig = res(a + "rigs/" + name + ".json");
             if (rig == null) {
                 errors.add("criatura sin modelo (rig): " + id);

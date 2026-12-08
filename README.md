@@ -845,7 +845,7 @@ seguir. Cada arco se abre al terminar el anterior y cada paso da su recompensa; 
 | Reino del Dragón | viajar → explorar la ciudadela dragón → derrotar al caballero dragón |
 | Abismo de Sculk | viajar → explorar la catedral de sculk → derrotar a la Reina Sculk |
 | Islas del Cielo | viajar → explorar el templo del viento → derrotar a la Reina de Escarcha (estrella del Nether) |
-| Abismo Marino | viajar → llegar a la fosa abisal → derrotar al **Leviatán** (900 de vida; remolino que te arrastra y da fatiga; en la 2.ª fase invoca guardianes y ahogados) → **Colgante de la marea** |
+| Abismo Marino | viajar → llegar a la fosa abisal → derrotar al **Leviatán** (serpiente marina mítica de 12 bloques con cuernos, colmillos y ojos que brillan; muy raro en la fosa abisal; 900 de vida; muerde, lanza un **chorro de agua** que empuja, crea **remolinos** que te arrastran y dan fatiga; en la 2.ª fase invoca guardianes y ahogados; hitbox por partes) → **Colgante de la marea** |
 
 ### Modelos de las criaturas
 Todas las criaturas del mod tienen modelo propio (no de vanilla): cuernos, capas, hombreras, alas articuladas, colas,
