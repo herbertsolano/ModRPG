@@ -1617,7 +1617,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 31, "La etiqueta mimod:explorable no tiene las 31 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 36, "La etiqueta mimod:explorable no tiene las 36 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -2084,6 +2084,32 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(com.mimod.client.ItemPanelLayout.grid(320, 240, 248)[1] == 3, "Con poco sitio debería estrecharse");
         ctx.assertTrue(com.mimod.client.ItemPanelLayout.grid(200, 240, 188)[1] == 0, "Sin sitio no debería mostrarse");
         removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void dragonStructuresHaveDragonsEggsAndHunter(TestContext ctx) {
+        var manager = ctx.getWorld().getStructureTemplateManager();
+        for (String element : List.of("fire", "ice", "lightning")) {
+            var nest = manager.getTemplate(Identifier.of("mimod", "dragon_roost_" + element));
+            ctx.assertTrue(nest.isPresent(), "Falta el nido de " + element);
+            var nbt = nest.get().writeNbt(new net.minecraft.nbt.NbtCompound()).toString();
+            ctx.assertTrue(nbt.contains("mimod:" + element + "_dragon_egg") && nbt.contains("mimod:" + element + "_dragon\"")
+                    && nbt.contains("minecraft:gold_block"), "El nido de " + element + " no tiene dragón, huevos y oro");
+        }
+        for (String cave : List.of("dragon_hoard_cave", "dragon_hoard_cave_2", "dragon_hoard_cave_3")) {
+            var t = manager.getTemplate(Identifier.of("mimod", cave));
+            ctx.assertTrue(t.isPresent() && t.get().writeNbt(new net.minecraft.nbt.NbtCompound()).toString().contains("_dragon\""), "La cueva no tiene dragón: " + cave);
+        }
+        var camp = manager.getTemplate(Identifier.of("mimod", "dragon_hunter_camp"));
+        ctx.assertTrue(camp.isPresent() && camp.get().writeNbt(new net.minecraft.nbt.NbtCompound()).toString().contains("mimod:fire_dragon_scale"),
+                "El cazador no compra escamas");
+        // Dormido en su nido: no ataca al que se acerca agachado; sí al que llega de pie.
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(x, 1, z, Blocks.STONE);
+        var dragon = ctx.spawnEntity(com.mimod.entity.ElementalDragons.Element.FIRE.type(), 2, 2, 2);
+        dragon.setLevel(9);
+        ctx.assertTrue(com.mimod.entity.ElementalDragonEntity.SNEAK_WAKE_RANGE < com.mimod.entity.ElementalDragonEntity.WAKE_RANGE,
+                "Agachado debería poder acercarse más");
         ctx.complete();
     }
 
@@ -3385,7 +3411,7 @@ public class ModGameTests implements FabricGameTest {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 32, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 37, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

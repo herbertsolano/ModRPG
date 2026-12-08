@@ -1432,6 +1432,156 @@ def lost_city():
     t.save("lost_city")
 
 
+# ------------------------------------------------------------------------------------------- dragones elementales
+ROOST = {
+    # suelo, borde, adornos (posición relativa al centro → bloque)
+    "fire": (("minecraft:blackstone", "minecraft:basalt", "minecraft:coal_block", "minecraft:magma_block", "minecraft:blackstone"),
+             ("minecraft:blackstone", "minecraft:basalt", "minecraft:gilded_blackstone")),
+    "ice": (("minecraft:packed_ice", "minecraft:snow_block", "minecraft:blue_ice", "minecraft:packed_ice", "minecraft:snow_block"),
+            ("minecraft:packed_ice", "minecraft:snow_block", "minecraft:blue_ice")),
+    "lightning": (("minecraft:tuff", "minecraft:cobbled_deepslate", "minecraft:calcite", "minecraft:tuff", "minecraft:weathered_copper"),
+                  ("minecraft:tuff", "minecraft:polished_tuff", "minecraft:oxidized_copper")),
+}
+
+
+def gold_pile(t, rng, cx, cz, radius, y=1):
+    """Montón de oro: bloques de oro y oro en bruto en el centro, placas de oro (monedas) alrededor."""
+    for x in range(cx - radius, cx + radius + 1):
+        for z in range(cz - radius, cz + radius + 1):
+            d = abs(x - cx) + abs(z - cz)
+            if d <= radius // 2:
+                t.set((x, y, z), rng.choice(("minecraft:gold_block", "minecraft:raw_gold_block", "minecraft:gold_block")))
+                if d == 0:
+                    t.set((x, y + 1, z), "minecraft:gold_block")
+            elif d <= radius and rng.random() < 0.6:
+                t.set((x, y, z), "minecraft:light_weighted_pressure_plate", {"power": "0"})
+
+
+def dragon_roost(element):
+    """Nido de dragón: cráter quemado, congelado o calcinado con un montón de oro, dos huevos, cofres y un adulto dormido."""
+    S, H = 23, 8
+    c = S // 2
+    rng = random.Random(500 + len(element))
+    floor, rim = ROOST[element]
+    t = Template((S, H, S))
+    for x in range(S):
+        for z in range(S):
+            r = ((x - c) ** 2 + (z - c) ** 2) ** 0.5
+            if r > 11.4:
+                continue
+            t.set((x, 0, z), rng.choice(floor))
+            mound = 2 if 8.5 <= r <= 10.2 else 1 if 7.5 <= r <= 11 else 0
+            for y in range(1, H):
+                t.set((x, y, z), rng.choice(rim) if y <= mound else AIR)
+    gold_pile(t, rng, c, c, 4)
+    for dx, dz in ((-2, 2), (2, 2)):
+        t.set((c + dx, 1, c + dz), f"mimod:{element}_dragon_egg")
+    put(t, (c - 4, 1, c - 2), chest(f"mimod:chests/dragon_roost_{element}", "east"))
+    put(t, (c + 4, 1, c - 2), chest(f"mimod:chests/dragon_roost_{element}", "west"))
+    # adornos del elemento en el borde (lejos de los huevos)
+    for i in range(10):
+        a = i * 0.628
+        x, z = int(c + 7 * math.cos(a)), int(c + 7 * math.sin(a))
+        if element == "fire":
+            t.set((x, 0, z), "minecraft:netherrack")
+            t.set((x, 1, z), "minecraft:fire", {"age": "0", "east": "false", "north": "false", "south": "false", "up": "false", "west": "false"})
+        elif element == "ice":
+            for y in range(1, 2 + i % 3):
+                t.set((x, y, z), "minecraft:packed_ice")
+        elif i % 2 == 0:
+            t.set((x, 1, z), "minecraft:oxidized_copper")
+            t.set((x, 2, z), "minecraft:lightning_rod", {"facing": "up", "powered": "false", "waterlogged": "false"})
+    t.entity((c, 1, c - 5), f"mimod:{element}_dragon", {"PetLevel": 9})
+    t.save(f"dragon_roost_{element}")
+
+
+def dragon_hoard_cave(variant=0):
+    """Cueva del tesoro: gruta bajo tierra con un dragón adulto sobre su botín (variante = elemento)."""
+    element = ("fire", "ice", "lightning")[variant]
+    W, H, L = 21, 11, 21
+    c = W // 2
+    rng = random.Random(530 + variant)
+    wall = {"fire": ("minecraft:stone", "minecraft:blackstone", "minecraft:basalt"),
+            "ice": ("minecraft:stone", "minecraft:packed_ice", "minecraft:calcite"),
+            "lightning": ("minecraft:deepslate", "minecraft:tuff", "minecraft:amethyst_block")}[element]
+    t = Template((W, H, L))
+    for x in range(W):
+        for y in range(H):
+            for z in range(L):
+                # elipsoide hueco: dentro aire, la cáscara de piedra del elemento
+                e = ((x - c) / 9.5) ** 2 + ((y - 1) / 9.0) ** 2 + ((z - c) / 9.5) ** 2
+                if y == 0 or e >= 1.0:
+                    if e < 1.45 or y == 0:
+                        t.set((x, y, z), rng.choice(wall))
+                else:
+                    t.set((x, y, z), AIR)
+    gold_pile(t, rng, c, c, 5)
+    for dx, dz in ((-5, 0), (5, 0), (0, 6)):
+        put(t, (c + dx, 1, c + dz), chest("mimod:chests/dragon_hoard_cave", "north"))
+    t.set((c + 3, 1, c + 3), f"mimod:{element}_dragon_egg")
+    for x, z in ((c - 6, c - 5), (c + 6, c - 5), (c - 6, c + 5), (c + 6, c + 5)):
+        t.set((x, 1, z), "minecraft:bone_block", {"axis": "y"})
+        light = {"fire": "minecraft:magma_block", "ice": "minecraft:sea_lantern", "lightning": "minecraft:pearlescent_froglight"}[element]
+        t.set((x, 2, z), light, {"axis": "y"} if element == "lightning" else None)
+    t.entity((c, 1, c - 4), f"mimod:{element}_dragon", {"PetLevel": 10})
+    t.save(variant_name("dragon_hoard_cave", variant))
+
+
+def dragon_hunter_camp():
+    """Campamento de cazadores de dragones: dos tiendas, ballestas apuntando al cielo, fogata, armero y un cazador que compra escamas."""
+    S = 17
+    rng = random.Random(560)
+    t = Template((S, 7, S))
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), rng.choice(("minecraft:coarse_dirt", "minecraft:dirt_path", "minecraft:grass_block")))
+            for y in range(1, 7):
+                t.set((x, y, z), AIR)
+
+    def tent(x0, z0, a, b):
+        for z in range(z0, z0 + 5):
+            for i, y in enumerate(range(1, 4)):
+                wool = a if z % 2 else b
+                t.set((x0 + i, y, z), wool)
+                t.set((x0 + 4 - i, y, z), wool)
+            t.set((x0 + 2, 4, z), b)
+            t.fill((x0 + 1, 1, z), (x0 + 3, 2, z), AIR)
+        t.fill((x0 + 1, 1, z0 + 4), (x0 + 3, 2, z0 + 4), a)
+        t.set((x0 + 2, 1, z0 + 4), AIR)
+        bed(t, (x0 + 1, 1, z0 + 1), "north", "brown")
+    tent(1, 1, "minecraft:brown_wool", "minecraft:green_wool")
+    tent(11, 1, "minecraft:brown_wool", "minecraft:green_wool")
+    put(t, (3, 1, 2), chest("mimod:chests/dragon_hunter_camp", "south"))
+    put(t, (13, 1, 2), chest("mimod:chests/dragon_hunter_camp", "south"))
+    # ballestas: dispensador sobre poste mirando arriba, con flechas
+    for x, z in ((2, 13), (14, 13), (8, 15)):
+        t.set((x, 1, z), "minecraft:oak_fence", {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"})
+        t.set((x, 2, z), "minecraft:dispenser", {"facing": "up", "triggered": "false"},
+              {"id": "minecraft:dispenser", "Items": List(10, [Compound({"Slot": Byte(0), "id": String("minecraft:arrow"), "count": Int(32)})])})
+    t.set((8, 1, 9), "minecraft:campfire", {"facing": "north", "lit": "true", "signal_fire": "false", "waterlogged": "false"})
+    t.set((6, 1, 9), "minecraft:oak_log", {"axis": "z"})
+    t.set((10, 1, 9), "minecraft:oak_log", {"axis": "z"})
+    t.set((8, 1, 12), "minecraft:cauldron")
+    t.set((15, 1, 8), "minecraft:fletching_table")
+    t.set((1, 1, 8), "minecraft:smithing_table")
+    # trofeo: cráneo y huesos
+    t.set((8, 1, 6), "minecraft:bone_block", {"axis": "y"})
+    t.set((8, 2, 6), "minecraft:skeleton_skull", {"rotation": "8", "powered": "false"})
+    offer = lambda buy, n, sell, m, uses=12: {"buy": {"id": buy, "count": n}, "sell": {"id": sell, "count": m}, "maxUses": uses, "xp": 5}
+    t.entity((8, 1, 10), "minecraft:villager", {
+        "VillagerData": {"profession": "minecraft:leatherworker", "level": 5, "type": "minecraft:plains"}, "Xp": 250,
+        "CustomName": '{"translate":"entity.mimod.dragon_hunter"}',
+        "Offers": {"Recipes": List(10, [nbt(offer("mimod:fire_dragon_scale", 4, "minecraft:emerald", 8)),
+                                        nbt(offer("mimod:ice_dragon_scale", 4, "minecraft:emerald", 8)),
+                                        nbt(offer("mimod:lightning_dragon_scale", 4, "minecraft:emerald", 8)),
+                                        nbt(offer("mimod:fire_dragon_egg", 1, "minecraft:emerald", 48, 2)),
+                                        nbt(offer("mimod:ice_dragon_egg", 1, "minecraft:emerald", 48, 2)),
+                                        nbt(offer("mimod:lightning_dragon_egg", 1, "minecraft:emerald", 48, 2)),
+                                        nbt(offer("minecraft:emerald", 6, "minecraft:crossbow", 1)),
+                                        nbt(offer("minecraft:emerald", 3, "minecraft:spectral_arrow", 16))])}})
+    t.save("dragon_hunter_camp")
+
+
 def write_json(rel, obj):
     path = os.path.join(DATA, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -1651,6 +1801,17 @@ def write_loot():
     loot("underground_ruins", (3, 6), deep + [("minecraft:iron_pickaxe", 4, 1, 1, True), ("minecraft:rail", 8, 4, 12)])
     loot("buried_temple", (4, 7), deep + [("minecraft:gold_block", 4, 1, 2), ("minecraft:golden_apple", 5, 1, 2),
                                            ("minecraft:totem_of_undying", 2, 1, 1), ("minecraft:enchanted_golden_apple", 1, 1, 1)])
+    hoard = [("minecraft:gold_ingot", 20, 4, 12), ("minecraft:gold_nugget", 16, 8, 24), ("minecraft:diamond", 8, 1, 4),
+             ("minecraft:emerald", 10, 2, 6), ("minecraft:golden_apple", 4, 1, 2), ("minecraft:enchanted_golden_apple", 1, 1, 1),
+             ("minecraft:book", 6, 1, 1, "treasure"), ("minecraft:golden_sword", 4, 1, 1, "levels"), ("minecraft:diamond_chestplate", 2, 1, 1, True)]
+    for element, extra in (("fire", "minecraft:blaze_powder"), ("ice", "minecraft:blue_ice"), ("lightning", "minecraft:lightning_rod")):
+        loot(f"dragon_roost_{element}", (4, 7), hoard + [(f"mimod:{element}_dragon_scale", 12, 2, 6), (extra, 10, 2, 6)])
+    loot("dragon_hoard_cave", (5, 8), hoard + [("mimod:fire_dragon_scale", 6, 2, 5), ("mimod:ice_dragon_scale", 6, 2, 5),
+                                                ("mimod:lightning_dragon_scale", 6, 2, 5), ("minecraft:gold_block", 4, 1, 3)])
+    loot("dragon_hunter_camp", (3, 6), [("minecraft:arrow", 20, 8, 24), ("minecraft:crossbow", 6, 1, 1, True), ("minecraft:iron_ingot", 12, 2, 6),
+                                        ("minecraft:cooked_beef", 14, 2, 6), ("minecraft:leather", 10, 2, 6), ("minecraft:spectral_arrow", 8, 4, 12),
+                                        ("mimod:fire_dragon_scale", 3, 1, 3), ("mimod:ice_dragon_scale", 3, 1, 3), ("mimod:lightning_dragon_scale", 3, 1, 3),
+                                        ("mimod:treasure_map", 3, 1, 1)])
     loot("crypt", (4, 7), deep + [("minecraft:bone", 14, 3, 8), ("minecraft:wither_skeleton_skull", 1, 1, 1),
                                    ("minecraft:iron_sword", 4, 1, 1, True), ("mimod:totem_core", 3, 1, 1)])
     loot("lost_city", (5, 8), deep + [("minecraft:echo_shard", 8, 1, 3), ("minecraft:diamond", 8, 1, 3),
@@ -1756,5 +1917,20 @@ if __name__ == "__main__":
              height=30, step="underground_structures")
     register("crypt", "beard_box", 32, 12, 95067192, [], ["#minecraft:is_overworld"], height=-4, step="underground_structures")
     register("lost_city", "beard_box", 48, 20, 95067193, [], ["#minecraft:is_overworld"], height=-50, step="underground_structures")
+    dragon_roost("fire")
+    dragon_roost("ice")
+    dragon_roost("lightning")
+    for v in range(3):
+        dragon_hoard_cave(v)
+    dragon_hunter_camp()
+    register("dragon_roost_fire", "beard_thin", 48, 18, 96078201, [], ["#minecraft:is_badlands", "minecraft:desert", "minecraft:windswept_hills",
+                                                                       "minecraft:stony_peaks"], safe=True)
+    register("dragon_roost_ice", "beard_thin", 48, 18, 96078202, [], ["minecraft:snowy_plains", "minecraft:ice_spikes", "minecraft:snowy_slopes",
+                                                                      "minecraft:frozen_peaks", "minecraft:jagged_peaks"], safe=True)
+    register("dragon_roost_lightning", "beard_thin", 48, 18, 96078203, [], ["#minecraft:is_jungle", "#minecraft:is_savanna"], safe=True)
+    register("dragon_hoard_cave", "beard_box", 44, 18, 96078204, [], ["#minecraft:is_overworld"], height=-20, step="underground_structures",
+             variants=3, safe=True)
+    register("dragon_hunter_camp", "beard_thin", 36, 14, 96078205, [], OVERWORLD_BIOMES + ["#minecraft:is_badlands", "#minecraft:is_jungle"],
+             safe=True)
     write_loot()
     print("Estructuras generadas en", os.path.normpath(DATA))

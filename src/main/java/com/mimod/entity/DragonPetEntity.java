@@ -197,7 +197,7 @@ public class DragonPetEntity extends TameableEntity {
             if (age % 200 == 0) hoard = countHoard();
             double d = home.getSquaredDistance(getPos());
             if (world.isNight() && free && d > 5 * 5) getNavigation().startMovingTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 1.0);
-            boolean sleep = world.isNight() && free && d <= 5 * 5 && isOnGround();
+            boolean sleep = wantsSleep(world, free, d);
             if (sleep != sleeping()) setInSittingPose(sleep || isSitting());
             if (hoard >= 4 && d < 8 * 8 && age % 100 == 0) {
                 addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.REGENERATION, 120, 0));
@@ -217,6 +217,11 @@ public class DragonPetEntity extends TameableEntity {
             breathCooldown = 120;
             world.playSound(null, getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.NEUTRAL, 1F, 1.4F);
         }
+    }
+
+    /** ¿Duerme ahora? La cría: de noche, libre, en su guarida y en el suelo. {@code homeDistSq}: distancia² a la guarida. */
+    protected boolean wantsSleep(ServerWorld world, boolean free, double homeDistSq) {
+        return world.isNight() && free && homeDistSq <= 5 * 5 && isOnGround();
     }
 
     /** Nivel desde el que se puede montar. */

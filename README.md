@@ -877,6 +877,13 @@ lluvia (rayo), y la cría es de quien lo puso. Desde el nivel 7 se **monta** y v
 Lingote de oro: marca su guarida. **Armadura de escamas** (casco, peto, grebas, botas) con bonus de set: fuego = resistencia al fuego y
 fuerza; hielo = resistencia y regeneración; rayo = velocidad y prisa.
 
+**Estructuras de dragones**: **nidos de dragón** de fuego (badlands, desierto, colinas), hielo (nieve, picos helados) y rayo
+(junglas, sabanas): cráter quemado, congelado o calcinado con un montón de oro, 2 huevos, 2 cofres y un **adulto dormido**. Duerme
+mientras nadie se acerque: de pie lo despiertas a 8 bloques, **agachado** puedes llegar a 2,5 para robar los huevos (si le pegas, se
+despierta). **Cueva del tesoro** bajo tierra (de fuego, hielo o rayo): un dragón adulto sobre su botín, 3 cofres y un huevo.
+**Campamento de cazadores de dragones**: tiendas, ballestas, fogata y un **cazador** que compra escamas (4 → 8 esmeraldas) y huevos
+(48 esmeraldas) y vende ballestas y flechas espectrales.
+
 **Equipo de leviatán:** el Leviatán suelta 8-14 **escamas de leviatán** (armadura con bonus de set *respiración acuática + poder del conducto*, espada, pico, hacha, pala, azada, daga, lanza y guadaña) y, con un 35 % de probabilidad, un **huevo de leviatán**: nace una **cría de leviatán** domada (come pescado) que, a 20 bloques o menos de ti, te da **respiración acuática y fuerza**, que duran 30 s más después de alejarte.
 
 

@@ -194,6 +194,11 @@ public final class Quests {
         add(c, Type.EXPLORE, "mimod:crypt", 1, "minecraft:bone_block", 4, 100);
         add(c, Type.EXPLORE, "mimod:buried_temple", 1, "minecraft:gold_ingot", 10, 120);
         add(c, Type.EXPLORE, "mimod:lost_city", 1, "minecraft:diamond", 2, 200);
+        add(c, Type.EXPLORE, "mimod:dragon_roost_fire", 1, "minecraft:gold_block", 2, 250);
+        add(c, Type.EXPLORE, "mimod:dragon_roost_ice", 1, "minecraft:gold_block", 2, 250);
+        add(c, Type.EXPLORE, "mimod:dragon_roost_lightning", 1, "minecraft:gold_block", 2, 250);
+        add(c, Type.EXPLORE, "mimod:dragon_hoard_cave", 1, "minecraft:diamond", 3, 300);
+        add(c, Type.EXPLORE, "mimod:dragon_hunter_camp", 1, "minecraft:emerald", 8, 120);
         
         c = Chapter.INVENTIONS;
         add(c, Type.OBTAIN, "mimod:oak_chair", 2, "minecraft:oak_log", 16, 20);

@@ -97,6 +97,8 @@
   Uranus: animaciones por clave (`Animation` id+duración, `AnimationHandler` sincroniza por paquete, `ModelAnimator`).
   Jupiter: configuración que se sincroniza servidor→cliente con pantalla propia.
 - `gen_structures.py`: después revierte los `.nbt` que salgan modificados (` M`) en `data/mimod/structure/`, conservando los nuevos.
+  Revierte también los `loot_table/chests/*.json` que ya existían y salgan modificados (algunos se retocaron a mano).
+  Estructuras de dragones: `dragon_roost(element)`, `dragon_hoard_cave(variant)`, `dragon_hunter_camp()` (aldeano con `Offers` fijas en NBT).
 
 ## Trampas de los GameTests
 - El mundo de prueba es plano, sin suelo (pon bloques tú) y en pacífico (los hostiles desaparecen al tick siguiente).

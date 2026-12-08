@@ -31,6 +31,11 @@
     "mimod:buried_temple",
     "mimod:crypt",
     "mimod:lost_city",
-    "mimod:grand_castle"
+    "mimod:grand_castle",
+    "mimod:dragon_roost_fire",
+    "mimod:dragon_roost_ice",
+    "mimod:dragon_roost_lightning",
+    "mimod:dragon_hoard_cave",
+    "mimod:dragon_hunter_camp"
   ]
 }

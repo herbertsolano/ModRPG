@@ -48,11 +48,32 @@ public class ElementalDragonEntity extends DragonPetEntity {
     @Override
     protected void initGoals() {
         super.initGoals();
+        targetSelector.add(2, new net.minecraft.entity.ai.goal.RevengeGoal(this).setGroupRevenge());
         targetSelector.add(3, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, this::huntable));
     }
 
+    /** Distancia a la que un jugador despierta al salvaje dormido (agachado hay que acercarse mucho más). */
+    public static final double WAKE_RANGE = 8, SNEAK_WAKE_RANGE = 2.5;
+
     private boolean huntable(LivingEntity target) {
-        return !isTamed() && getLevel() >= HOSTILE_LEVEL && target.getWorld().getDifficulty() != Difficulty.PEACEFUL;
+        if (isTamed() || getLevel() < HOSTILE_LEVEL || target.getWorld().getDifficulty() == Difficulty.PEACEFUL) return false;
+        return !sleeping() || wakes(target);
+    }
+
+    private boolean wakes(LivingEntity player) {
+        double range = player.isSneaking() ? SNEAK_WAKE_RANGE : WAKE_RANGE;
+        return squaredDistanceTo(player) < range * range;
+    }
+
+    /** Los salvajes duermen en su nido (de día y de noche) mientras nadie se acerque; los domados, como la cría. */
+    @Override
+    protected boolean wantsSleep(ServerWorld world, boolean free, double homeDistSq) {
+        if (isTamed()) return super.wantsSleep(world, free, homeDistSq);
+        if (!free || homeDistSq > 4 * 4 || !isOnGround()) return false;
+        boolean intruder = world.getPlayers().stream().anyMatch(p -> !p.isSpectator() && !p.isCreative() && wakes(p));
+        if (intruder) return false;
+        getNavigation().stop();
+        return true;
     }
 
     /** Vida 30 + 17/nivel (adulto: 200), daño 4 + 1,5/nivel, armadura 2/nivel; tamaño 0,25 → 1 (la cría cabe en una mano). */
@@ -71,7 +92,7 @@ public class ElementalDragonEntity extends DragonPetEntity {
         EntityData result = super.initialize(world, difficulty, reason, data);
         if (!isTamed() && reason != SpawnReason.BREEDING) {
             // Salvajes: de etapa 2 a 5, con su guarida donde aparecen (vuelven a dormir allí de noche).
-            setLevel(3 + random.nextInt(8));
+            setLevel(reason == SpawnReason.STRUCTURE ? 8 + random.nextInt(3) : 3 + random.nextInt(8)); // en nidos y cuevas, adultos
             setHealth(getMaxHealth());
             setHome(getBlockPos());
         }
@@ -90,7 +111,12 @@ public class ElementalDragonEntity extends DragonPetEntity {
 
     @Override
     protected void mobTick() {
+        // Los que trae una estructura no pasan por initialize: su guarida es donde aparecen.
+        if (!isTamed() && home() == null) setHome(getBlockPos());
         super.mobTick();
+        if (sleeping() && age % 40 == 0 && getWorld() instanceof ServerWorld sleepy) {
+            sleepy.spawnParticles(net.minecraft.particle.ParticleTypes.SMOKE, getX(), getBodyY(0.9), getZ(), 2, 0.3, 0.1, 0.3, 0.01);
+        }
         // El dragón del rayo adulto llama rayos sobre su objetivo de vez en cuando.
         if (element() == Element.LIGHTNING && getLevel() >= RIDE_LEVEL && age % 80 == 0 && getTarget() != null && getTarget().isAlive()
                 && getWorld() instanceof ServerWorld world && squaredDistanceTo(getTarget()) < 16 * 16) {
