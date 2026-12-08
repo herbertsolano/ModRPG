@@ -40,6 +40,7 @@
   y `registerRig(tipo)` en `client/DragonRealmClient`.
 - Fauna: `entity/Wildlife` (WildAnimal: hambre, manadas, silla para avestruz/alce, capibara mascota). Monturas/mascotas
   domables: `entity/Mounts` + `MountEntity` (niveles: `addMountXp`, `applyLevel`, guardado en NBT `MountXp`). Monstruos del mundo normal y bandidos: `entity/OverworldMonsters`.
+  Variantes de creeper: `entity/CreeperVariants` (`aftermath` = efecto al explotar; rigs con `creeper_variant` en `gen_rigs.py`).
   Jefes del cielo: `adventure/SkyBosses`. Torres de jefe: `world/BiomeTowers`. Jefes: `BossBarSupport` (barra, fase 2, `weaken`,
   `summon`) y `BossAbilities` (onda, bolas de fuego). Castillo gigante y su lista de «todos los monstruos»: `world/GrandCastle`.
 - Estructura nueva: función en `gen_structures.py` + llamarla y `register(...)` en `__main__` + `loot(...)`; a mano: núcleo/trono en

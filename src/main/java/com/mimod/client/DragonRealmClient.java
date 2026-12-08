@@ -131,6 +131,7 @@ public class DragonRealmClient implements ClientModInitializer {
         com.mimod.decor.Decorations.BLOCKS.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
         com.mimod.entity.Wildlife.ALL.forEach(DragonRealmClient::registerRig);
         com.mimod.entity.OverworldMonsters.ALL.forEach(DragonRealmClient::registerRig);
+        com.mimod.entity.CreeperVariants.ALL.forEach(DragonRealmClient::registerRig);
         List.of(com.mimod.entity.Mounts.GIANT_WOLF, com.mimod.entity.Mounts.VOID_BEETLE, com.mimod.entity.Mounts.GRIFFIN,
                 com.mimod.entity.Mounts.FIRE_FOX, com.mimod.entity.Mounts.OWL).forEach(DragonRealmClient::registerRig);
         registerRig(com.mimod.ore.OreGolems.CORRUPTED, com.mimod.ore.CorruptedGolemEntity::texture);

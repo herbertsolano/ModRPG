@@ -609,6 +609,17 @@ resistencia al fuego). Las tres + una botella = **remedio de hierbas**: cura 8 d
 **Árboles nuevos**: el **arce** de hojas rojas (bosques, abedules, bosque de flores y taiga; tronco, tablones, hojas y brote) y el
 **roble gigante** de tronco 2×2 en bosques y bosque oscuro.
 
+### Variantes de creeper
+Explotan como un creeper normal y además dejan un efecto propio. Sueltan pólvora y un objeto de su tipo.
+
+| Creeper | Dónde | Al explotar | Botín extra |
+|---|---|---|---|
+| De escarcha | biomas fríos | Lentitud III y congelación a 6 bloques; hiela el agua y deja nieve | bolas de nieve |
+| De magma | desierto, badlands y Nether | prende fuego a los jugadores y al suelo (inmune al fuego) | crema de magma |
+| Tóxico | pantanos y junglas | nube de Veneno II durante 10 s | ojo de araña |
+| De tormenta | llanuras, prados y montañas | rayos donde explota y sobre cada jugador cercano | lingotes de cobre |
+| De ender | el Fin | se teletransporta junto a ti si estás lejos; al explotar te teletransporta al azar | perla de ender |
+
 ### Nether: 3 monstruos nuevos
 | Monstruo | Dónde | Vida | Golpe |
 |---|---|---|---|
@@ -768,7 +779,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-170 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+175 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador

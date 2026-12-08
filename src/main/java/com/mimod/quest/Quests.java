@@ -21,6 +21,9 @@ public final class Quests {
         add(c, Type.KILL, "minecraft:zombie", 10, "minecraft:iron_ingot", 8, 40);
         add(c, Type.KILL, "minecraft:skeleton", 10, "minecraft:arrow", 32, 40);
         add(c, Type.KILL, "minecraft:creeper", 5, "minecraft:tnt", 4, 40);
+        add(c, Type.KILL, "mimod:frost_creeper", 3, "minecraft:blue_ice", 4, 50);
+        add(c, Type.KILL, "mimod:toxic_creeper", 3, "minecraft:slime_ball", 6, 50);
+        add(c, Type.KILL, "mimod:storm_creeper", 2, "minecraft:lightning_rod", 2, 60);
         add(c, Type.KILL, "minecraft:spider", 8, "minecraft:string", 16, 30);
         add(c, Type.OBTAIN, "minecraft:diamond", 5, "minecraft:golden_apple", 2, 80);
         add(c, Type.OBTAIN, "minecraft:diamond_pickaxe", 1, "mimod:refining_crystal", 1, 60);
@@ -59,6 +62,8 @@ public final class Quests {
 
         c = Chapter.NETHER_END;
         add(c, Type.KILL, "mimod:ash_fowl", 6, "minecraft:feather", 16, 30);
+        add(c, Type.KILL, "mimod:magma_creeper", 3, "minecraft:fire_charge", 8, 60);
+        add(c, Type.KILL, "mimod:ender_creeper", 3, "minecraft:ender_pearl", 4, 80);
         add(c, Type.OBTAIN, "minecraft:netherite_sword", 1, "mimod:refining_crystal", 2, 200);
         add(c, Type.VISIT, "minecraft:the_nether", 1, "minecraft:gold_ingot", 8, 50);
         add(c, Type.KILL, "minecraft:blaze", 5, "minecraft:blaze_rod", 6, 60);

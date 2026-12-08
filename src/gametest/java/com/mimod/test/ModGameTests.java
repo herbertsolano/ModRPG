@@ -1859,6 +1859,27 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void creeperVariantsLeaveTheirMark(TestContext ctx) {
+        for (int x = 0; x < 7; x++) for (int z = 0; z < 7; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        var player = survivalPlayer(ctx, 3);
+        BlockPos center = ctx.getAbsolutePos(new BlockPos(3, 2, 3));
+        com.mimod.entity.CreeperVariants.aftermath(ctx.getWorld(), center, com.mimod.entity.CreeperVariants.Kind.FROST);
+        ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS) && player.getFrozenTicks() > 0, "El de escarcha no congela");
+        com.mimod.entity.CreeperVariants.aftermath(ctx.getWorld(), center, com.mimod.entity.CreeperVariants.Kind.TOXIC);
+        ctx.assertTrue(!ctx.getWorld().getEntitiesByClass(net.minecraft.entity.AreaEffectCloudEntity.class, new net.minecraft.util.math.Box(center).expand(2), e -> true).isEmpty(),
+                "El tóxico no deja nube");
+        com.mimod.entity.CreeperVariants.aftermath(ctx.getWorld(), center, com.mimod.entity.CreeperVariants.Kind.MAGMA);
+        ctx.assertTrue(player.isOnFire(), "El de magma no quema");
+        for (var type : com.mimod.entity.CreeperVariants.ALL) {
+            var creeper = type.create(ctx.getWorld());
+            ctx.assertTrue(creeper != null && creeper.kind() != null, "Variante sin tipo: " + type);
+        }
+        ctx.assertTrue(com.mimod.entity.CreeperVariants.MAGMA_CREEPER.isFireImmune(), "El de magma arde");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 40)
     public void decorationsWork(TestContext ctx) {
         for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);

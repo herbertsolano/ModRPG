@@ -1093,6 +1093,17 @@ def bandit(name="bandit", chief=False):
                  lighting=True)
 
 
+def creeper_variant(name, skin, spots, eyes, glow_eyes=False, seed=80):
+    """Creeper: cabeza 8x8x8, cuerpo 8x12x4 y cuatro patas cortas; la cara la da la leyenda."""
+    face = ["........", "........", ".EE..EE.", ".EE..EE.", "...EE...", "..EEEE..", "..EEEE..", "..E..E.."]
+    head = part("head", (0, 6, 0), [box(-4, -8, -4, 8, 8, 8, "skin", face=face)], anim="head")
+    body = part("body", (0, 6, 0), [box(-4, 0, -2, 8, 12, 4, "skin")])
+    legs_ = [quad_leg(n, x, 18, z, ph, 4, 6, "skin") for n, x, z, ph in
+             (("leg_fr", -2, -4, 0), ("leg_fl", 2, -4, 0.5), ("leg_br", -2, 4, 0.5), ("leg_bl", 2, 4, 0))]
+    return build(name, [head, body] + legs_, {"skin": spotted(skin, spots, 0.3)},
+                 [eyes] if glow_eyes else [], {"E": eyes}, seed=seed)
+
+
 def scorpion():
     """Escorpión: cuerpo bajo con placas, pinzas grandes y cola curvada con aguijón."""
     face = ["......", "E.EE.E", "......"]
@@ -1219,6 +1230,11 @@ def main():
     roc()
     dwarf_smith()
     villagers()
+    creeper_variant("frost_creeper", (190, 225, 240), (120, 170, 210), (20, 50, 90, 255), seed=81)
+    creeper_variant("magma_creeper", (70, 26, 12), (230, 110, 20), (255, 200, 60, 255), glow_eyes=True, seed=82)
+    creeper_variant("toxic_creeper", (80, 110, 30), (160, 220, 40), (30, 40, 10, 255), seed=83)
+    creeper_variant("storm_creeper", (90, 100, 112), (60, 66, 76), (245, 230, 90, 255), glow_eyes=True, seed=84)
+    creeper_variant("ender_creeper", (26, 16, 36), (60, 30, 80), (200, 125, 255, 255), glow_eyes=True, seed=85)
     for animal in (deer, brown_bear, seal, monkey, crocodile, boar, ostrich, moose, capybara, bandit, scorpion, bog_lurker, frost_wraith,
                    cherry_guardian, frost_queen):
         animal()
