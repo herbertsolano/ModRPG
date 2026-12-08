@@ -1547,7 +1547,7 @@ def write_loot():
     loot("dungeon", (5, 8), [("minecraft:diamond", 10, 1, 3), ("minecraft:emerald", 12, 2, 6), ("minecraft:golden_apple", 8, 1, 2),
                              ("mimod:refining_crystal", 6, 1, 2), ("mimod:totem_core", 5, 1, 1), ("minecraft:experience_bottle", 10, 3, 8),
                              ("minecraft:iron_sword", 5, 1, 1, True), ("minecraft:diamond_sword", 2, 1, 1, True), ("mimod:explorer_compass", 3, 1, 1),
-                             ("minecraft:enchanted_book", 6, 1, 1, True), ("minecraft:totem_of_undying", 1, 1, 1)])
+                             ("minecraft:book", 6, 1, 1, True), ("minecraft:totem_of_undying", 1, 1, 1)])
     loot("void_fortress", (5, 9), [("mimod:void_shard", 20, 2, 6), ("minecraft:diamond", 10, 1, 4), ("minecraft:ender_pearl", 12, 2, 5),
                                    ("mimod:umbrite", 8, 1, 3), ("mimod:refining_crystal", 4, 1, 1), ("mimod:void_sword", 3, 1, 1, True),
                                    ("mimod:void_chestplate", 2, 1, 1, True), ("mimod:cyclops_eye", 4, 1, 1), ("mimod:totem_core", 5, 1, 2),
@@ -1560,7 +1560,7 @@ def write_loot():
     loot("sculk_cathedral", (5, 9), [("minecraft:echo_shard", 14, 1, 4), ("mimod:resonite", 8, 1, 2), ("minecraft:experience_bottle", 12, 4, 10),
                                      ("minecraft:sculk_catalyst", 6, 1, 1), ("mimod:refining_crystal", 5, 1, 2), ("mimod:echo_totem", 2, 1, 1),
                                      ("mimod:night_totem", 3, 1, 1), ("minecraft:totem_of_undying", 2, 1, 1), ("minecraft:diamond", 8, 2, 5),
-                                     ("minecraft:enchanted_book", 6, 1, 1, True), ("minecraft:disc_fragment_5", 4, 1, 3)])
+                                     ("minecraft:book", 6, 1, 1, True), ("minecraft:disc_fragment_5", 4, 1, 3)])
 
     books = [("minecraft:book", 14, 1, 1, "levels"), ("minecraft:book", 6, 1, 1, "treasure")]
     loot("wizard_tower", (4, 7), books + [("minecraft:book", 10, 2, 5), ("minecraft:lapis_lazuli", 14, 4, 12),
@@ -1581,7 +1581,7 @@ def write_loot():
     # aventuras
     loot("wind_temple", (4, 8), [("mimod:roc_feather", 16, 1, 3), ("minecraft:phantom_membrane", 10, 1, 4), ("minecraft:diamond", 8, 1, 3),
                                  ("minecraft:elytra", 1, 1, 1), ("mimod:wind_totem", 3, 1, 1), ("mimod:treasure_map", 6, 1, 1),
-                                 ("minecraft:feather", 14, 3, 9), ("mimod:refining_crystal", 4, 1, 2), ("minecraft:enchanted_book", 5, 1, 1, True)])
+                                 ("minecraft:feather", 14, 3, 9), ("mimod:refining_crystal", 4, 1, 2), ("minecraft:book", 5, 1, 1, True)])
     loot("dwarf_city", (4, 8), [("minecraft:iron_ingot", 18, 3, 9), ("minecraft:gold_ingot", 12, 2, 6), ("minecraft:diamond", 6, 1, 3),
                                 ("minecraft:netherite_scrap", 2, 1, 1), ("mimod:refining_crystal", 6, 1, 2), ("minecraft:iron_pickaxe", 5, 1, 1, True),
                                 ("minecraft:diamond_pickaxe", 2, 1, 1, True), ("mimod:ore_bag", 2, 1, 1), ("mimod:treasure_map", 5, 1, 1),
@@ -1594,12 +1594,12 @@ def write_loot():
                                      ("minecraft:fire_charge", 8, 2, 6), ("mimod:treasure_map", 4, 1, 1), ("minecraft:ancient_debris", 2, 1, 1)])
     loot("grand_castle", (5, 9), [("minecraft:iron_ingot", 20, 3, 8), ("minecraft:gold_ingot", 14, 2, 6), ("minecraft:diamond", 8, 1, 3),
                                   ("minecraft:emerald", 10, 2, 6), ("minecraft:golden_apple", 5, 1, 2), ("minecraft:diamond_sword", 3, 1, 1, "levels"),
-                                  ("minecraft:diamond_chestplate", 3, 1, 1, "levels"), ("minecraft:enchanted_book", 6, 1, 1, "treasure"),
+                                  ("minecraft:diamond_chestplate", 3, 1, 1, "levels"), ("minecraft:book", 6, 1, 1, "treasure"),
                                   ("mimod:refining_crystal", 4, 1, 2), ("minecraft:bread", 20, 4, 10)])
     loot("castle_throne", (10, 14), [("minecraft:netherite_ingot", 6, 1, 3), ("minecraft:diamond_block", 6, 1, 3),
                                     ("minecraft:enchanted_golden_apple", 4, 1, 2), ("minecraft:totem_of_undying", 4, 1, 2),
                                     ("minecraft:nether_star", 3, 1, 1), ("mimod:refining_crystal", 10, 3, 6),
-                                    ("minecraft:netherite_sword", 3, 1, 1, "levels"), ("minecraft:enchanted_book", 8, 1, 2, "treasure"),
+                                    ("minecraft:netherite_sword", 3, 1, 1, "levels"), ("minecraft:book", 8, 1, 2, "treasure"),
                                     ("minecraft:elytra", 2, 1, 1), ("minecraft:emerald_block", 8, 2, 5)])
     loot("piglin_throne", (6, 10), [("minecraft:netherite_ingot", 3, 1, 1), ("minecraft:netherite_scrap", 8, 1, 3), ("minecraft:gold_block", 12, 2, 4),
                                     ("minecraft:enchanted_golden_apple", 2, 1, 1), ("minecraft:golden_axe", 6, 1, 1, "levels"),
@@ -1618,7 +1618,7 @@ def write_loot():
     # torres de jefe por bioma (cofres de la torre y del altar; el jefe tira la tabla 1 + nivel/8 veces)
     tower_base = [("minecraft:emerald", 14, 2, 6), ("minecraft:diamond", 6, 1, 3), ("mimod:refining_crystal", 6, 1, 2),
                   ("minecraft:golden_apple", 5, 1, 2), ("minecraft:experience_bottle", 10, 2, 6), ("mimod:treasure_map", 3, 1, 1),
-                  ("minecraft:enchanted_book", 4, 1, 1, True), ("mimod:totem_core", 2, 1, 1)]
+                  ("minecraft:book", 4, 1, 1, True), ("mimod:totem_core", 2, 1, 1)]
     extras = {
         "desert": [("minecraft:gold_ingot", 14, 3, 8), ("minecraft:golden_sword", 4, 1, 1, True), ("minecraft:sand", 6, 4, 12)],
         "snow": [("minecraft:blue_ice", 8, 2, 6), ("minecraft:bow", 4, 1, 1, True), ("minecraft:arrow", 10, 6, 16)],

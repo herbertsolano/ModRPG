@@ -1352,6 +1352,29 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void lootEnchantedBooksAlwaysHaveEnchantments(TestContext ctx) {
+        // enchant_randomly no encanta un «enchanted_book» (no es objeto encantable): salía vacío. Debe partir de un libro.
+        var world = ctx.getWorld();
+        var params = new net.minecraft.loot.context.LootContextParameterSet.Builder(world)
+                .add(net.minecraft.loot.context.LootContextParameters.ORIGIN, Vec3d.ZERO).build(net.minecraft.loot.context.LootContextTypes.CHEST);
+        int books = 0;
+        for (String name : List.of("castle_throne", "grand_castle", "dungeon", "wind_temple", "sculk_cathedral", "biome_tower_forest")) {
+            var table = world.getServer().getReloadableRegistries().getLootTable(
+                    net.minecraft.registry.RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of("mimod", "chests/" + name)));
+            for (int i = 0; i < 60; i++) {
+                for (ItemStack stack : table.generateLoot(params)) {
+                    if (!stack.isOf(net.minecraft.item.Items.ENCHANTED_BOOK)) continue;
+                    books++;
+                    ctx.assertTrue(!stack.getOrDefault(net.minecraft.component.DataComponentTypes.STORED_ENCHANTMENTS,
+                            net.minecraft.component.type.ItemEnchantmentsComponent.DEFAULT).isEmpty(), "Libro encantado vacío en " + name);
+                }
+            }
+        }
+        ctx.assertTrue(books > 0, "No salió ningún libro encantado");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void treasureMapGivesOneMapPerClickAndSculkAbyssIsBrighter(TestContext ctx) {
         var player = ctx.createMockCreativeServerPlayerInWorld();
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.adventure.Adventures.TREASURE_MAP, 2));
