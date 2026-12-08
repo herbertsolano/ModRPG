@@ -1554,6 +1554,33 @@ def gen_leviathan_gear():
     gen_armor("leviathan", 1050, metal=(24, 100, 120), trim=(150, 240, 225), gem=(200, 255, 245, 255), slit=(4, 26, 34, 255))
 
 
+ELEMENTAL_DRAGON_GEAR = {
+    # escama (borde, cuerpo, brillo, sombra), armadura (metal, adorno, gema, rendija), huevo (base, motas)
+    "fire": (((60, 10, 6), (170, 40, 24), (250, 170, 70), (110, 22, 12)), ((140, 36, 22), (240, 170, 70), (255, 210, 90, 255), (40, 8, 4, 255)),
+             ((120, 28, 18), (240, 150, 50))),
+    "ice": (((70, 110, 150), (190, 225, 245), (250, 255, 255), (120, 170, 210)), ((150, 200, 230), (245, 252, 255), (120, 220, 255, 255), (30, 60, 90, 255)),
+            ((176, 214, 238), (250, 255, 255))),
+    "lightning": (((16, 12, 40), (70, 56, 130), (190, 160, 255), (40, 30, 90)), ((60, 48, 120), (190, 160, 255), (220, 200, 255, 255), (12, 8, 30, 255)),
+                  ((48, 40, 96), (170, 130, 255))),
+}
+
+
+def gen_elemental_dragon_gear():
+    """Escamas de dragón de fuego, hielo y rayo, su armadura (objetos y capas) y los huevos (bloque)."""
+    rgba = lambda c: tuple(c) + (255,)
+    for i, (element, ((o, l, a, d), (metal, trim, gem, slit), (egg, spots))) in enumerate(ELEMENTAL_DRAGON_GEAR.items()):
+        name = f"{element}_dragon_scale"
+        pal = {"O": rgba(o), "L": rgba(l), "A": rgba(a), "D": rgba(d)}
+        out(f"item/{name}.png", item_from_art(SHARD, dict(pal, G=pal["A"], P=pal["A"], H=pal["D"])))
+        armor = dict(pal, H=shade(pal["O"], 1.4), G=pal["A"], P=pal["A"])
+        out(f"item/{name}_helmet.png", item_from_art(shift(HELMET, 2), armor))
+        out(f"item/{name}_chestplate.png", item_from_art(shift(CHESTPLATE, 3), armor))
+        out(f"item/{name}_leggings.png", item_from_art(shift(LEGGINGS, 3), armor))
+        out(f"item/{name}_boots.png", item_from_art(shift(BOOTS, 2), armor))
+        gen_armor(name, 1100 + i * 10, metal=metal, trim=trim, gem=gem, slit=slit)
+        out(f"block/{element}_dragon_egg.png", noise_tex(1200 + i, egg, 14, spots, 0.12))
+
+
 def gen_weapons_tools():
     """Dagas, lanzas, guadañas, herramientas de gema e imanes."""
     rgba = lambda c: tuple(c) + (255,)
@@ -1915,6 +1942,7 @@ if __name__ == "__main__":
     gen_armor("umbrite", 960, metal=(110, 30, 100), trim=(240, 150, 230), gem=(255, 190, 250, 255), slit=(30, 6, 28, 255))
     gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
     gen_leviathan_gear()
+    gen_elemental_dragon_gear()
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))
     gen_overworld_gems()
     gen_abyssal_dragon()

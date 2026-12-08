@@ -163,7 +163,7 @@ public final class ModItems {
             .attributeModifiers(HoeItem.createAttributeModifiers(ModToolMaterials.LEVIATHAN, -4.0F, 0.0F))));
     public static final List<Item> LEVIATHAN_TOOLS = List.of(LEVIATHAN_SWORD, LEVIATHAN_PICKAXE, LEVIATHAN_AXE, LEVIATHAN_SHOVEL, LEVIATHAN_HOE);
 
-    static RegistryEntry<ArmorMaterial> gemMaterial(String name, Item gem, int enchantability, float toughness, float knockback) {
+    public static RegistryEntry<ArmorMaterial> gemMaterial(String name, Item gem, int enchantability, float toughness, float knockback) {
         return Registry.registerReference(Registries.ARMOR_MATERIAL, Identifier.of(DragonRealmMod.MOD_ID, name),
                 new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), enchantability, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
                         () -> Ingredient.ofItems(gem), List.of(new ArmorMaterial.Layer(Identifier.of(DragonRealmMod.MOD_ID, name))),
@@ -171,7 +171,7 @@ public final class ModItems {
     }
 
     /** Casco, peto, grebas y botas. */
-    static List<Item> gemArmor(String name, RegistryEntry<ArmorMaterial> material, int durability, Rarity rarity, boolean fireproof) {
+    public static List<Item> gemArmor(String name, RegistryEntry<ArmorMaterial> material, int durability, Rarity rarity, boolean fireproof) {
         return List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS).stream().map(type -> {
             Item.Settings settings = new Item.Settings().rarity(rarity).maxDamage(type.getMaxDamage(durability));
             if (fireproof) settings.fireproof();
@@ -261,6 +261,7 @@ public final class ModItems {
                         LEVIATHAN_ARMOR.forEach(entries::add);
                         LEVIATHAN_TOOLS.forEach(entries::add);
                         entries.add(com.mimod.entity.Mounts.LEVIATHAN_EGG);
+                        com.mimod.entity.ElementalDragons.items().forEach(entries::add);
                         OverworldGems.items().forEach(entries::add);
                         entries.add(CYCLOPS_EYE);
                         entries.add(com.mimod.item.totem.Totems.CORE);

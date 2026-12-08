@@ -2081,6 +2081,51 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void elementalDragonsHatchGrowAndDropScales(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(x, 1, z, Blocks.STONE);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        // Huevo de fuego junto a una fogata encendida: eclosiona y la cría es de quien lo puso.
+        BlockPos eggPos = new BlockPos(1, 2, 1);
+        ctx.setBlockState(eggPos, com.mimod.entity.ElementalDragons.Element.FIRE.egg());
+        BlockPos abs = ctx.getAbsolutePos(eggPos);
+        var egg = (com.mimod.entity.ElementalDragons.EggEntity) ctx.getWorld().getBlockEntity(abs);
+        ctx.assertFalse(com.mimod.entity.ElementalDragons.Element.FIRE.hatchesAt(ctx.getWorld(), abs), "Eclosiona sin fuego");
+        ctx.setBlockState(new BlockPos(2, 2, 1), Blocks.CAMPFIRE);
+        ctx.assertTrue(com.mimod.entity.ElementalDragons.Element.FIRE.hatchesAt(ctx.getWorld(), abs), "No detecta la fogata");
+        egg.owner = player.getUuid();
+        egg.progress = com.mimod.entity.ElementalDragons.HATCH_TICKS - 1;
+        egg.tick(ctx.getWorld(), abs);
+        ctx.assertTrue(ctx.getWorld().getBlockState(abs).isAir(), "El huevo no se rompió");
+        var babies = ctx.getWorld().getEntitiesByClass(com.mimod.entity.ElementalDragonEntity.class, new net.minecraft.util.math.Box(abs).expand(2), e -> true);
+        ctx.assertTrue(babies.size() == 1, "No nació la cría");
+        var baby = babies.get(0);
+        ctx.assertTrue(baby.isTamed() && player.getUuid().equals(baby.getOwnerUuid()) && baby.getLevel() == 1 && baby.stage() == 1
+                && baby.element() == com.mimod.entity.ElementalDragons.Element.FIRE && baby.isFireImmune(), "La cría no es de fuego, nivel 1 y tuya");
+        // El de hielo necesita agua.
+        BlockPos icePos = new BlockPos(3, 2, 3);
+        ctx.setBlockState(icePos, com.mimod.entity.ElementalDragons.Element.ICE.egg());
+        ctx.assertFalse(com.mimod.entity.ElementalDragons.Element.ICE.hatchesAt(ctx.getWorld(), ctx.getAbsolutePos(icePos)), "El de hielo eclosiona sin agua");
+        ctx.setBlockState(new BlockPos(4, 2, 3), Blocks.WATER);
+        ctx.assertTrue(com.mimod.entity.ElementalDragons.Element.ICE.hatchesAt(ctx.getWorld(), ctx.getAbsolutePos(icePos)), "El de hielo no detecta el agua");
+        // Un adulto salvaje: etapa 5, 200 de vida, tamaño completo; al morir suelta muchas escamas.
+        var wild = ctx.spawnEntity(com.mimod.entity.ElementalDragons.Element.ICE.type(), 2, 2, 3);
+        wild.setLevel(10);
+        ctx.assertTrue(wild.stage() == 5 && wild.getMaxHealth() == 200 && wild.getScale() == 1.0F && !wild.isTamed(), "El adulto no tiene sus estadísticas");
+        wild.kill();
+        int scales = ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, wild.getBoundingBox().expand(4),
+                e -> e.getStack().isOf(com.mimod.entity.ElementalDragons.Element.ICE.scale())).stream().mapToInt(e -> e.getStack().getCount()).sum();
+        ctx.assertTrue(scales >= 10, "El adulto soltó pocas escamas: " + scales);
+        // Armadura de escamas de fuego: el set completo da su bonus.
+        var armor = com.mimod.entity.ElementalDragons.Element.FIRE.armor();
+        net.minecraft.entity.EquipmentSlot[] slots = {net.minecraft.entity.EquipmentSlot.HEAD, net.minecraft.entity.EquipmentSlot.CHEST,
+                net.minecraft.entity.EquipmentSlot.LEGS, net.minecraft.entity.EquipmentSlot.FEET};
+        for (int i = 0; i < 4; i++) player.equipStack(slots[i], new ItemStack(armor.get(i)));
+        ctx.assertTrue(com.mimod.item.ArmorSets.fullSet(player) == com.mimod.entity.ElementalDragons.Element.FIRE.armorMaterial(), "El set de escamas no da bonus");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void leviathanGearAndHatchlingBlessesItsOwner(TestContext ctx) {
         String loot;
         try (var in = ctx.getWorld().getServer().getResourceManager().getResourceOrThrow(

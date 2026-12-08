@@ -145,7 +145,7 @@ public class DragonPetEntity extends TameableEntity {
             }
             return ActionResult.success(getWorld().isClient);
         }
-        if (stack.isEmpty() && getLevel() >= MAX_LEVEL && !player.isSneaking()) {
+        if (stack.isEmpty() && getLevel() >= rideLevel() && !player.isSneaking()) {
             if (!getWorld().isClient) {
                 setSitting(false);
                 player.startRiding(this);
@@ -168,6 +168,7 @@ public class DragonPetEntity extends TameableEntity {
 
     public int hunger() { return hunger; }
     public net.minecraft.util.math.BlockPos home() { return home; }
+    public void setHome(net.minecraft.util.math.BlockPos pos) { home = pos; }
     public int hoard() { return hoard; }
 
     /** Bloques de oro a 3 bloques de la guarida (el tesoro). */
@@ -210,12 +211,22 @@ public class DragonPetEntity extends TameableEntity {
         if (getLevel() < 5 || target == null || !target.isAlive()) { breathTicks = 0; return; }
         Vec3d mouth = getPos().add(getRotationVector().multiply(getWidth())).add(0, getHeight() * 0.6, 0);
         if (breathTicks > 0) {
-            if (--breathTicks % 2 == 0) BigCreatures.breathe(world, this, mouth, target.getEyePos().subtract(mouth), 6 + getLevel() * 0.4, 1.5F + getLevel() * 0.3F, BigCreatures.Breath.FIRE);
+            if (--breathTicks % 2 == 0) BigCreatures.breathe(world, this, mouth, target.getEyePos().subtract(mouth), 6 + getLevel() * 0.4, 1.5F + getLevel() * 0.3F, breath());
         } else if (breathCooldown == 0 && squaredDistanceTo(target) < 8 * 8 && canSee(target)) {
             breathTicks = 20;
             breathCooldown = 120;
             world.playSound(null, getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.NEUTRAL, 1F, 1.4F);
         }
+    }
+
+    /** Nivel desde el que se puede montar. */
+    protected int rideLevel() {
+        return MAX_LEVEL;
+    }
+
+    /** Tipo de aliento (los dragones elementales lo cambian). */
+    protected BigCreatures.Breath breath() {
+        return BigCreatures.Breath.FIRE;
     }
 
     // ------------------------------------------------------------ montura voladora

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "M M",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "mimod:fire_dragon_scale"
+    }
+  },
+  "result": {
+    "id": "mimod:fire_dragon_scale_leggings",
+    "count": 1
+  }
+}

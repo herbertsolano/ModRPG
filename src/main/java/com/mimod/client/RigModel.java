@@ -70,6 +70,21 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
                     if (a.anim().equals("arm_r") && handSwingProgress > 0) p.pitch -= MathHelper.sin(handSwingProgress * MathHelper.PI) * 1.4F;
                 }
                 case "wing" -> p.roll += side * (MathHelper.sin(age * (raised ? 0.55F : 0.35F)) * 0.55F + 0.1F);
+                // Alas de dragón: plegadas hacia la cola en el suelo; baten al volar (sin tocar el suelo ni estar en el agua).
+                case "dragon_wing", "dragon_tip" -> {
+                    boolean flying = !entity.isOnGround() && !entity.isTouchingWater();
+                    boolean tip = a.anim().equals("dragon_tip");
+                    if (flying) p.roll += side * (MathHelper.sin(age * 0.3F + (tip ? 0.6F : 0)) * (tip ? 0.5F : 0.7F) + 0.05F);
+                    else {
+                        p.yaw += side * (tip ? 0.35F : 1.3F);
+                        p.roll += side * (tip ? -0.25F : -0.35F - MathHelper.sin(age * 0.05F) * 0.03F);
+                    }
+                }
+                // Cuello por segmentos: cada uno sigue un poco a la cabeza.
+                case "neck" -> {
+                    p.yaw += headYaw * MathHelper.RADIANS_PER_DEGREE * 0.25F;
+                    p.pitch += headPitch * MathHelper.RADIANS_PER_DEGREE * 0.2F + MathHelper.sin(age * 0.06F + ph) * 0.04F;
+                }
                 case "tail" -> {
                     p.yaw += MathHelper.sin(age * 0.12F + ph) * 0.25F + ChainBuffer.sway(entity, (int) (a.phase() * 2));
                     p.pitch += MathHelper.cos(walk) * 0.15F * limbDistance;

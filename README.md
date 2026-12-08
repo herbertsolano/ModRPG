@@ -865,6 +865,16 @@ seguir. Cada arco se abre al terminar el anterior y cada paso da su recompensa; 
 | Islas del Cielo | viajar → explorar el templo del viento → derrotar a la Reina de Escarcha (estrella del Nether) |
 | Abismo Marino | viajar → llegar a la fosa abisal → derrotar al **Leviatán** (serpiente marina mítica de 12 bloques con cuernos, colmillos y ojos que brillan; muy raro en la fosa abisal; 900 de vida; muerde, lanza un **chorro de agua** que empuja, crea **remolinos** que te arrastran y dan fatiga; en la 2.ª fase invoca guardianes y ahogados; hitbox por partes) → **Colgante de la marea** |
 
+**Dragones elementales** (ideas de Ice and Fire, modelo y código propios): dragones de **fuego** (badlands, desiertos, colinas),
+**hielo** (nieve y picos helados) y **rayo** (junglas y sabanas), muy raros. Tienen **niveles 1-10 en 5 etapas** (crecen al comer carne,
+con el tiempo y al pelear): vida 30 → 200, más daño, armadura y tamaño; desde el nivel 5 echan su **aliento** (fuego que quema, hielo
+que congela y ralentiza, rayo que debilita; el del rayo adulto además llama rayos). Los salvajes de etapa 3+ atacan, tienen su guarida
+donde aparecen y duermen allí de noche. Al morir sueltan **escamas** según su nivel y los adultos (etapa 4+) a veces un **huevo**.
+El huevo es un bloque: nace en **2 minutos** si está junto a fuego/lava/fogata (fuego), junto a agua (hielo) o a cielo abierto con
+lluvia (rayo), y la cría es de quien lo puso. Desde el nivel 7 se **monta** y vuela (mano vacía; mira arriba/abajo para subir o bajar).
+Lingote de oro: marca su guarida. **Armadura de escamas** (casco, peto, grebas, botas) con bonus de set: fuego = resistencia al fuego y
+fuerza; hielo = resistencia y regeneración; rayo = velocidad y prisa.
+
 **Equipo de leviatán:** el Leviatán suelta 8-14 **escamas de leviatán** (armadura con bonus de set *respiración acuática + poder del conducto*, espada, pico, hacha, pala, azada, daga, lanza y guadaña) y, con un 35 % de probabilidad, un **huevo de leviatán**: nace una **cría de leviatán** domada (come pescado) que, a 20 bloques o menos de ti, te da **respiración acuática y fuerza**, que duran 30 s más después de alejarte.
 
 

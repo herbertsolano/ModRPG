@@ -163,6 +163,11 @@ public final class Quests {
         add(c, Type.KILL, "mimod:leviathan", 1, "minecraft:trident", 1, 600);
         add(c, Type.OBTAIN, "mimod:leviathan_scale", 8, "mimod:refining_crystal", 3, 400);
         add(c, Type.OBTAIN, "mimod:leviathan_egg", 1, "minecraft:heart_of_the_sea", 1, 500);
+        add(c, Type.KILL, "mimod:fire_dragon", 1, "minecraft:gold_block", 2, 300);
+        add(c, Type.KILL, "mimod:ice_dragon", 1, "minecraft:blue_ice", 16, 300);
+        add(c, Type.KILL, "mimod:lightning_dragon", 1, "minecraft:lightning_rod", 4, 300);
+        add(c, Type.OBTAIN, "mimod:fire_dragon_scale", 16, "minecraft:diamond", 4, 300);
+        add(c, Type.OBTAIN, "mimod:fire_dragon_egg", 1, "minecraft:golden_apple", 2, 500);
         add(c, Type.KILL, "mimod:roc", 3, "minecraft:phantom_membrane", 4, 120);
         add(c, Type.EXPLORE, "mimod:wind_temple", 1, "mimod:wind_totem", 1, 200);
         add(c, Type.VISIT, "mimod:sky_gardens", 1, "minecraft:cherry_sapling", 4, 100);

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "mimod:ice_dragon_scale"
+    }
+  },
+  "result": {
+    "id": "mimod:ice_dragon_scale_helmet",
+    "count": 1
+  }
+}

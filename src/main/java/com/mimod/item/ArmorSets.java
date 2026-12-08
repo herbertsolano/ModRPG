@@ -24,7 +24,7 @@ public final class ArmorSets {
 
     private record Bonus(RegistryEntry<StatusEffect> effect, int amplifier) {}
 
-    private static final Map<RegistryEntry<ArmorMaterial>, List<Bonus>> BONUSES = Map.of(
+    private static final Map<RegistryEntry<ArmorMaterial>, List<Bonus>> BONUSES = new java.util.HashMap<>(Map.of(
             ModItems.VOID_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.SPEED, 0), new Bonus(StatusEffects.JUMP_BOOST, 0)),
             ModItems.WARDEN_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.NIGHT_VISION, 0)),
             ModItems.WITHER_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.STRENGTH, 0)),
@@ -34,7 +34,13 @@ public final class ArmorSets {
             ModItems.LEVIATHAN_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.WATER_BREATHING, 0), new Bonus(StatusEffects.CONDUIT_POWER, 0)),
             OverworldGems.Gem.JADE.armorMaterial, List.of(new Bonus(StatusEffects.REGENERATION, 0)),
             OverworldGems.Gem.OPAL.armorMaterial, List.of(new Bonus(StatusEffects.WATER_BREATHING, 0), new Bonus(StatusEffects.DOLPHINS_GRACE, 0)),
-            OverworldGems.Gem.GARNET.armorMaterial, List.of(new Bonus(StatusEffects.STRENGTH, 0)));
+            OverworldGems.Gem.GARNET.armorMaterial, List.of(new Bonus(StatusEffects.STRENGTH, 0))));
+
+    static {
+        // Escamas de dragón elemental: el bonus de cada elemento.
+        com.mimod.entity.ElementalDragons.SET_BONUS.forEach((element, effects) ->
+                BONUSES.put(element.armorMaterial(), effects.stream().map(effect -> new Bonus(effect, 0)).toList()));
+    }
 
     public static int count(LivingEntity entity, Class<?> armorClass) {
         int pieces = 0;

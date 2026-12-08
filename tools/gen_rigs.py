@@ -42,7 +42,7 @@ def mirror(p, name=None):
     swap = {"arm_r": "arm_l", "arm_l": "arm_r"}
     return {"name": name or p["name"].replace("_r", "_l"), "pivot": [-p["pivot"][0]] + p["pivot"][1:],
             "rot": [p["rot"][0], -p["rot"][1], -p["rot"][2]], "anim": swap.get(p["anim"], p["anim"]),
-            "phase": 1.0 - p["phase"] if p["anim"] in ("wing", "leg", "crawl") else p["phase"],
+            "phase": 1.0 - p["phase"] if p["anim"] in ("wing", "leg", "crawl", "dragon_wing", "dragon_tip") else p["phase"],
             "boxes": [mirror_box(b) for b in p["boxes"]],
             "children": [mirror(c) for c in p["children"]]}
 
@@ -972,6 +972,69 @@ def leviathan_hatchling():
           glow_colors=[eye_color], legend={"E": (5, 20, 30, 255)}, scale=1.0, shadow=0.5, seed=75, lighting=True)
 
 
+ELEMENTAL_DRAGONS = {
+    # escamas, línea entre escamas, vientre, membrana (arriba, abajo), cuernos, púas, ojos
+    "fire": ((150, 32, 20), (88, 16, 10), (232, 168, 72), ((206, 76, 32), (110, 22, 10)), (58, 40, 30), (40, 20, 14), (255, 200, 40)),
+    "ice": ((204, 230, 246), (128, 178, 214), (242, 250, 255), ((156, 214, 242), (78, 140, 200)), (236, 246, 255), (104, 168, 220), (80, 200, 255)),
+    "lightning": ((52, 46, 92), (28, 24, 60), (132, 112, 204), ((96, 62, 176), (38, 20, 90)), (30, 30, 42), (172, 132, 255), (206, 176, 255)),
+}
+
+
+def elemental_dragon(element):
+    """Dragón elemental (ideas de Ice and Fire, modelo propio): cuello en 3 segmentos, alas con dedo y membrana que se pliegan,
+    cola de 5 segmentos con remate según el elemento, cuernos/cresta distintos para fuego, hielo y rayo."""
+    scale_c, line, belly_c, (mem_top, mem_bottom), horn_c, spike_c, eye_c = ELEMENTAL_DRAGONS[element]
+    eyes = [".......", "E.....E", "......."]
+    # Cabeza: cráneo, hocico, mandíbula que se abre al atacar; adornos según el elemento.
+    head_boxes = [box(-3.5, -3, -7, 7, 6, 7, "scale", face=eyes), box(-2.5, -2, -12, 5, 3, 5, "scale"),
+                  box(-2, -2.5, -12, 1, 1, 1, "horn"), box(1, -2.5, -12, 1, 1, 1, "horn"),
+                  box(-4, -1, -5, 1, 1, 1, "eye"), box(3, -1, -5, 1, 1, 1, "eye")]
+    if element == "fire":   # cuernos largos curvados hacia atrás
+        horn = [box(-3.5, -4, -2, 2, 2, 5, "horn"), box(-3, -5, 3, 1, 2, 4, "horn")]
+    elif element == "ice":  # cresta de púas y gorguera
+        horn = [box(-2.5, -5, -3, 1, 2, 6, "spike"), box(-3.5, -2, 0, 0, 4, 5, "membrane")]
+        head_boxes.append(box(0, -7, -6, 0, 4, 8, "membrane"))
+    else:                   # dos pares de cuernos rectos con punta brillante
+        horn = [box(-3, -5, -1, 1, 1, 6, "horn"), box(-3, -5, 5, 1, 1, 1, "spike"), box(-4, -2, 0, 1, 1, 4, "horn")]
+    head_boxes += horn + [mirror_box(b) for b in horn]
+    jaw = part("jaw", (0, 2, -6), [box(-2.5, 0, -6, 5, 2, 6, "belly"), box(-2, -1, -6, 1, 1, 1, "horn"), box(1, -1, -6, 1, 1, 1, "horn")], anim="jaw")
+    head = part("head", (0, -1, -6), head_boxes, [jaw], anim="head", rot=(28, 0, 0))
+    neck2 = part("neck2", (0, -1, -5), [box(-2.5, -2.5, -6, 5, 5, 6, "scale"), box(-0.5, -4, -5, 1, 2, 3, "spike"),
+                                         box(-2, 2, -6, 4, 1, 6, "belly")], [head], anim="neck", phase=0.5, rot=(-14, 0, 0))
+    neck1 = part("neck1", (0, -2, -8), [box(-3, -3, -6, 6, 6, 6, "scale"), box(-0.5, -5, -5, 1, 2, 3, "spike"),
+                                         box(-2.5, 2.5, -6, 5, 1, 6, "belly")], [neck2], anim="neck", rot=(-16, 0, 0))
+    # Alas: hueso del brazo + membrana; la punta (dedo) se pliega aparte.
+    tip = part("wingtip_r", (-14, 0, 0), [box(-12, -0.5, -0.5, 12, 1, 1, "bone"), box(-12, 0, 0, 12, 0, 11, "membrane"),
+                                          box(-13, -0.5, -0.5, 1, 1, 1, "horn")], anim="dragon_tip")
+    wing = part("wing_r", (-4.5, -4, -5), [box(-14, -1, -1, 14, 2, 2, "bone"), box(-14, 0, 0, 14, 0, 13, "membrane")], [tip], anim="dragon_wing")
+    # Patas con garras; las traseras, más gruesas.
+    claws = lambda z: [box(-2, 6, z, 4, 1, 3, "scale"), box(-2, 6, z - 1, 1, 1, 1, "horn"), box(1, 6, z - 1, 1, 1, 1, "horn")]
+    front = part("leg_fr", (-3.5, 3, -6), [box(-1.5, -1, -1.5, 3, 7, 3, "scale")] + claws(-2), anim="leg")
+    back = part("leg_br", (-3.5, 3, 6), [box(-2, -2, -2, 4, 8, 4, "scale")] + claws(-2), anim="leg", phase=1.0)
+    # Cola en 5 segmentos que se balancean con retraso; remate por elemento.
+    seg = None
+    for i in reversed(range(5)):
+        w = 6 - i
+        boxes = [box(-w / 2, -w / 2, 0, w, w, 7, "scale"), box(-0.5, -w / 2 - 2, 2, 1, 2, 2, "spike")]
+        if i == 4:
+            if element == "fire":
+                boxes.append(box(-3, -0.5, 6, 6, 1, 4, "membrane"))
+            elif element == "ice":
+                boxes += [box(-0.5, -4, 4, 1, 3, 4, "spike"), box(-3, -0.5, 6, 2, 1, 3, "spike"), box(1, -0.5, 6, 2, 1, 3, "spike")]
+            else:
+                boxes.append(box(-0.5, -1, 6, 1, 3, 5, "spike"))
+        seg = part(f"tail{i}", (0, -1 if i == 0 else 0, 9 if i == 0 else 7), boxes, [seg] if seg else [], anim="tail", phase=0.2 * (i + 1))
+    spikes = [box(-0.5, -7, z, 1, 2, 2, "spike") for z in range(-8, 9, 4)]
+    body = part("body", (0, 14, 0), [box(-5, -5, -9, 10, 10, 18, "scale"), box(-4, 4, -8, 8, 2, 16, "belly")] + spikes,
+                [neck1, wing, mirror(wing), front, mirror(front), back, mirror(back), seg], anim="breathe")
+    spike_mat = glow(spike_c) if element == "lightning" else solid(spike_c, 8)
+    build(f"{element}_dragon", [body], {"scale": scales(scale_c, line), "belly": solid(belly_c, 8), "membrane": gradient(mem_top, mem_bottom),
+                                        "bone": solid(tuple(int(c * 0.8) for c in scale_c), 6), "horn": solid(horn_c, 6), "spike": spike_mat,
+                                        "eye": glow(eye_c)},
+          glow_colors=[eye_c] + ([spike_c] if element == "lightning" else []), legend={"E": (20, 10, 10, 255)},
+          scale=1.5, shadow=1.4, follow_pitch=True, seed=90 + len(element), lighting=True)
+
+
 def abyssal_manta():
     """Manta abisal: montura submarina plana con alas que ondulan y cola larga."""
     body = part("body", (0, 21, 0), [box(-5, -2, -7, 10, 3, 13, "skin"), box(-3, -1, -9, 6, 2, 2, "skin")], anim="bob")
@@ -1286,6 +1349,8 @@ def main():
     abyssal_manta()
     leviathan()
     leviathan_hatchling()
+    for element in ELEMENTAL_DRAGONS:
+        elemental_dragon(element)
     void_sorcerer("archmage", 1.3, robe=(26, 42, 110), trim=(240, 208, 96))
     corrupted_golem()
     fire_fox()

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "M M",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "mimod:ice_dragon_scale"
+    }
+  },
+  "result": {
+    "id": "mimod:ice_dragon_scale_leggings",
+    "count": 1
+  }
+}
