@@ -77,6 +77,14 @@
   caminos) o `minecraft:mossify_10_percent`, y en `structure_set` `frequency` + `exclusion_zone` (p. ej. lejos de `minecraft:villages`).
   Ya aplicado en `register()`: `variants=N` (plantillas `name`, `name_2`…; ver `variant_name`, `repaint`), procesador
   `mimod:weathering` (`write_weathering`) en todas, `frequency` y `exclusion_zone` de aldeas en las de superficie (`avoid_villages`).
+- Técnicas de Ice and Fire CE (+ libs Uranus y Jupiter, LGPL-3.0; aprender, no copiar):
+  dragones con crecimiento por edad (`AGE_TICKS` en DataTracker → etapas de tamaño), hambre, sueño, guarida (`HomePosition`)
+  y tesoro; hitbox por partes (`MultipartPartEntity`: cabeza, cuello, alas, cola como entidades hijas que reenvían el daño);
+  aliento como proyectiles "charge" + rayo de partículas; `DestructionManager` (los grandes rompen bloques al chocar);
+  aldeanos y animales huyen de criaturas peligrosas (`IVillagerFear`, `IAnimalFear` + goal de huida);
+  `ChainBuffer` para cola/cuello que se balancean con retardo; estatuas de piedra (gorgona) como entidad.
+  Uranus: animaciones por clave (`Animation` id+duración, `AnimationHandler` sincroniza por paquete, `ModelAnimator`).
+  Jupiter: configuración que se sincroniza servidor→cliente con pantalla propia.
 - `gen_structures.py`: después revierte los `.nbt` que salgan modificados (` M`) en `data/mimod/structure/`, conservando los nuevos.
 
 ## Trampas de los GameTests
