@@ -83,10 +83,20 @@ public final class Dungeons {
     public static final CoreBlock CRYSTAL_HEART = Registry.register(Registries.BLOCK, id("crystal_heart"), new CoreBlock(coreSettings(),
             List.of(), List.of(com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/crystal_geode"))));
     public static final Item CRYSTAL_HEART_ITEM = Registry.register(Registries.ITEM, id("crystal_heart"), new BlockItem(CRYSTAL_HEART, new Item.Settings()));
+    /** Núcleo de la arena de gladiadores: 5 oleadas cada vez más duras (sin jefe); al vencerlas, cofre de premio. */
+    public static final List<List<EntityType<? extends MobEntity>>> ARENA_WAVES = List.of(
+            List.of(EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.HUSK, EntityType.HUSK),
+            List.of(EntityType.SKELETON, EntityType.SKELETON, EntityType.STRAY, EntityType.STRAY, EntityType.SPIDER),
+            List.of(EntityType.VINDICATOR, EntityType.VINDICATOR, EntityType.PILLAGER, EntityType.PILLAGER, EntityType.WITCH),
+            List.of(ModEntities.CYCLOPS, EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.SKELETON, EntityType.SKELETON),
+            List.of(EntityType.RAVAGER, EntityType.VINDICATOR, EntityType.VINDICATOR, EntityType.EVOKER));
+    public static final CoreBlock ARENA_CORE = Registry.register(Registries.BLOCK, id("arena_core"), new CoreBlock(coreSettings(),
+            ARENA_WAVES, List.of(), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/gladiator_arena"))));
+    public static final Item ARENA_CORE_ITEM = Registry.register(Registries.ITEM, id("arena_core"), new BlockItem(ARENA_CORE, new Item.Settings()));
     public static final CoreBlock CASTLE_THRONE = Registry.register(Registries.BLOCK, id("castle_throne"), new GrandCastle.Throne(coreSettings()));
     public static final Item CASTLE_THRONE_ITEM = Registry.register(Registries.ITEM, id("castle_throne"), new BlockItem(CASTLE_THRONE, new Item.Settings()));
     public static final BlockEntityType<CoreEntity> CORE_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("dungeon_core"),
-            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART, CASTLE_THRONE, BiomeTowers.ALTAR).build());
+            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART, CASTLE_THRONE, BiomeTowers.ALTAR, ARENA_CORE).build());
 
     private static AbstractBlock.Settings coreSettings() {
         return AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(-1F, 3600000F).sounds(BlockSoundGroup.STONE).luminance(s -> 7).dropsNothing();

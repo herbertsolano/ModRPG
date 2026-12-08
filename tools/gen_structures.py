@@ -1582,6 +1582,330 @@ def dragon_hunter_camp():
     t.save("dragon_hunter_camp")
 
 
+# ------------------------------------------------------------------------------------------- mundo normal (2)
+def lighthouse():
+    """Faro de la costa: torre a franjas blancas y rojas con escalera, linterna arriba y cofre junto a la luz."""
+    S, H = 9, 27
+    c = S // 2
+    t = Template((S, H, S))
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), "minecraft:stone_bricks")
+            for y in range(1, 4):  # roca de la base
+                if abs(x - c) + abs(z - c) <= 6:
+                    t.set((x, y, z), "minecraft:cobblestone" if (x + z + y) % 3 else "minecraft:mossy_cobblestone")
+    for y in range(4, 21):
+        band = "minecraft:white_terracotta" if (y // 3) % 2 == 0 else "minecraft:red_terracotta"
+        for x in range(c - 2, c + 3):
+            for z in range(c - 2, c + 3):
+                edge = x in (c - 2, c + 2) or z in (c - 2, c + 2)
+                t.set((x, y, z), band if edge else AIR)
+        t.set((c, y, c - 1), "minecraft:ladder", {"facing": "south", "waterlogged": "false"})
+        if y % 4 == 2:
+            t.set((c + 2, y, c), "minecraft:glass_pane", {"east": "false", "north": "true", "south": "true", "west": "false", "waterlogged": "false"})
+    for y in range(1, 4):
+        for x in range(c - 2, c + 3):
+            for z in range(c - 2, c + 3):
+                if not (x in (c - 2, c + 2) or z in (c - 2, c + 2)):
+                    t.set((x, y, z), AIR)
+        t.set((c, y, c - 1), "minecraft:ladder", {"facing": "south", "waterlogged": "false"})
+    door(t, (c, 1, c + 2), "south")
+    # balcón y linterna
+    t.fill((c - 3, 21, c - 3), (c + 3, 21, c + 3), "minecraft:polished_andesite")
+    t.fill((c - 1, 21, c - 1), (c + 1, 21, c + 1), "minecraft:stone_bricks")
+    t.set((c, 21, c - 1), "minecraft:ladder", {"facing": "south", "waterlogged": "false"})
+    for x in range(c - 3, c + 4):
+        for z in range(c - 3, c + 4):
+            if x in (c - 3, c + 3) or z in (c - 3, c + 3):
+                t.set((x, 22, z), "minecraft:iron_bars", {"east": "true", "north": "true", "south": "true", "west": "true", "waterlogged": "false"})
+    for x in range(c - 1, c + 2):
+        for z in range(c - 1, c + 2):
+            for y in (22, 23):
+                t.set((x, y, z), "minecraft:glass")
+    t.set((c, 22, c), "minecraft:sea_lantern")
+    t.set((c, 23, c), "minecraft:glowstone")
+    t.fill((c - 2, 24, c - 2), (c + 2, 24, c + 2), "minecraft:red_terracotta")
+    t.fill((c - 1, 25, c - 1), (c + 1, 25, c + 1), "minecraft:red_terracotta")
+    t.set((c, 26, c), "minecraft:lightning_rod", {"facing": "up", "powered": "false", "waterlogged": "false"})
+    put(t, (c - 2, 22, c + 2), chest("mimod:chests/lighthouse", "north"))
+    t.save("lighthouse")
+
+
+def abandoned_mine():
+    """Mina enana abandonada: galerías en cruz con raíles, vagonetas con cofre, vetas en las paredes, soportes y gólems de mena."""
+    S, H = 33, 7
+    c = S // 2
+    rng = random.Random(610)
+    t = Template((S, H, S))
+    ores = ["minecraft:iron_ore"] * 6 + ["minecraft:coal_ore"] * 6 + ["minecraft:copper_ore"] * 4 + ["minecraft:gold_ore"] * 3 \
+        + ["minecraft:redstone_ore", "minecraft:lapis_ore", "minecraft:diamond_ore", "minecraft:emerald_ore"]
+    rock = ("minecraft:stone", "minecraft:andesite", "minecraft:tuff", "minecraft:stone")
+
+    def tunnel(a, b):
+        (x0, z0), (x1, z1) = a, b
+        for x in range(min(x0, x1) - 2, max(x0, x1) + 3):
+            for z in range(min(z0, z1) - 2, max(z0, z1) + 3):
+                for y in range(0, H):
+                    inside = min(x0, x1) - 1 <= x <= max(x0, x1) + 1 and min(z0, z1) - 1 <= z <= max(z0, z1) + 1 and 1 <= y <= 4
+                    if inside:
+                        t.set((x, y, z), AIR)
+                    elif (x, y, z) not in t.blocks or t.blocks[(x, y, z)][0] != AIR:
+                        t.set((x, y, z), rng.choice(ores) if rng.random() < 0.12 and 1 <= y <= 4 else rng.choice(rock))
+    tunnel((c, 2), (c, S - 3))
+    tunnel((2, c), (S - 3, c))
+    # sala central
+    for x in range(c - 5, c + 6):
+        for z in range(c - 5, c + 6):
+            for y in range(1, 6):
+                t.set((x, y, z), AIR)
+    # raíles por el centro de las galerías
+    for z in range(2, S - 2):
+        t.set((c, 1, z), "minecraft:rail", {"shape": "north_south", "waterlogged": "false"})
+    for x in range(2, S - 2):
+        if abs(x - c) > 0:
+            t.set((x, 1, c), "minecraft:rail", {"shape": "east_west", "waterlogged": "false"})
+    # soportes de madera cada 4 bloques
+    for i in range(3, S - 3, 4):
+        for (x, z, ax) in ((c - 1, i, "z"), (c + 1, i, "z"), (i, c - 1, "x"), (i, c + 1, "x")):
+            if abs(i - c) > 5:
+                t.set((x, 1, z), "minecraft:oak_fence", {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"})
+                t.set((x, 2, z), "minecraft:oak_fence", {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"})
+        for (x, z, ax) in ((c, i, "x"), (i, c, "z")):
+            if abs(i - c) > 5:
+                t.set((x, 3, z), "minecraft:oak_log", {"axis": ax})
+                t.set((x + (1 if ax == "x" else 0), 3, z + (1 if ax == "z" else 0)), "minecraft:oak_log", {"axis": ax})
+                t.set((x - (1 if ax == "x" else 0), 3, z - (1 if ax == "z" else 0)), "minecraft:oak_log", {"axis": ax})
+    for z in (6, S - 7):
+        t.set((c - 1, 3, z), "minecraft:lantern", {"hanging": "false", "waterlogged": "false"})
+    # sala: forja enana, yunque, cofres y vagonetas
+    t.set((c - 4, 1, c - 4), "minecraft:blast_furnace", {"facing": "south", "lit": "false"})
+    t.set((c - 3, 1, c - 4), "minecraft:anvil", {"facing": "east"})
+    t.set((c + 4, 1, c - 4), "minecraft:smithing_table")
+    put(t, (c + 4, 1, c + 4), chest("mimod:chests/abandoned_mine", "west"))
+    put(t, (c - 4, 1, c + 4), chest("mimod:chests/abandoned_mine", "east"))
+    for x, z in ((c, 4), (c, S - 5), (4, c), (S - 5, c)):
+        t.entity((x, 1, z), "minecraft:chest_minecart", {"LootTable": "mimod:chests/abandoned_mine"})
+    for x, z in ((c - 3, c), (c + 3, c)):
+        put(t, (x, 4, z), lantern(hanging=True))
+    put(t, (c, 1, c + 3), spawner("minecraft:cave_spider"))
+    t.entity((c - 2, 1, c - 2), "mimod:iron_golem")
+    t.entity((c + 2, 1, c + 2), "mimod:gold_golem")
+    t.entity((c + 2, 1, c - 2), "mimod:copper_golem")
+    t.save("abandoned_mine")
+
+
+def witch_tower():
+    """Torre de la bruja: sobre pilotes en el pantano, 3 pisos con calderos, soporte de pociones y un huerto de plantas raras."""
+    S, H = 13, 18
+    c = S // 2
+    t = Template((S, H, S))
+    # huerto a ras de suelo con mandrágoras y hierbas
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), "minecraft:mud" if (x + z) % 4 == 0 else "minecraft:grass_block", {"snowy": "false"} if (x + z) % 4 else None)
+    for i, (x, z) in enumerate(((1, 1), (2, 1), (1, 2), (11, 1), (10, 1), (11, 2), (1, 11), (2, 11), (11, 11), (10, 11), (11, 10), (1, 10))):
+        t.set((x, 1, z), ("mimod:mandrake", "mimod:echinacea", "mimod:lavender", "mimod:mint", "mimod:ginseng", "mimod:mandrake")[i % 6])
+    # pilotes
+    for x, z in ((c - 3, c - 3), (c + 3, c - 3), (c - 3, c + 3), (c + 3, c + 3)):
+        for y in range(1, 4):
+            t.set((x, y, z), "minecraft:mangrove_log", {"axis": "y"})
+    for floor in range(3):
+        y0 = 4 + floor * 4
+        r = 3 - (1 if floor == 2 else 0)
+        for x in range(c - r, c + r + 1):
+            for z in range(c - r, c + r + 1):
+                t.set((x, y0, z), "minecraft:dark_oak_planks")
+                for y in range(y0 + 1, y0 + 4):
+                    edge = x in (c - r, c + r) or z in (c - r, c + r)
+                    corner = x in (c - r, c + r) and z in (c - r, c + r)
+                    t.set((x, y, z), ("minecraft:mangrove_log" if corner else "minecraft:mangrove_planks") if edge else AIR,
+                          {"axis": "y"} if edge and corner else None)
+        t.set((c + r, y0 + 2, c), "minecraft:glass_pane", {"east": "false", "north": "true", "south": "true", "west": "false", "waterlogged": "false"})
+        t.set((c - r, y0 + 2, c), "minecraft:glass_pane", {"east": "false", "north": "true", "south": "true", "west": "false", "waterlogged": "false"})
+        for y in range(y0, y0 + 4):  # escalera de mano
+            t.set((c, y, c - r + 1), "minecraft:ladder", {"facing": "south", "waterlogged": "false"})
+    for y in range(1, 4):
+        t.set((c, y, c - 2), "minecraft:ladder", {"facing": "south", "waterlogged": "false"})
+        t.set((c, y, c - 3), "minecraft:mangrove_planks")
+    # planta 1: calderos; planta 2: pociones; planta 3: cofre y mesa de encantar
+    for x in (c - 2, c + 2):
+        t.set((x, 5, c + 2), "minecraft:water_cauldron", {"level": "3"})
+    t.set((c, 5, c + 2), "minecraft:cauldron")
+    t.set((c - 2, 9, c + 2), "minecraft:brewing_stand", {"has_bottle_0": "true", "has_bottle_1": "false", "has_bottle_2": "true"})
+    t.set((c + 2, 9, c + 2), "minecraft:potted_red_mushroom")
+    t.set((c + 2, 9, c - 2), "minecraft:potted_brown_mushroom")
+    put(t, (c - 1, 13, c + 1), chest("mimod:chests/witch_tower", "north"))
+    t.set((c + 1, 13, c + 1), "minecraft:crafting_table")
+    # tejado puntiagudo
+    for i, y in enumerate(range(16, 18)):
+        rr = 2 - i
+        t.fill((c - rr, y, c - rr), (c + rr, y, c + rr), "minecraft:dark_oak_planks")
+    t.set((c + 1, 13, c - 1), "minecraft:cauldron")
+    t.save("witch_tower")
+
+
+def mountain_monastery():
+    """Monasterio de montaña: claustro alrededor de un patio con fuente, capilla con campana y biblioteca con libros encantados."""
+    S, H = 23, 13
+    c = S // 2
+    rng = random.Random(640)
+    t = Template((S, H, S))
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), rng.choice(("minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:cracked_stone_bricks")))
+            for y in range(1, H):
+                t.set((x, y, z), AIR)
+    # muro exterior y tejado del claustro
+    for x in range(S):
+        for z in range(S):
+            outer = x in (0, S - 1) or z in (0, S - 1)
+            inner = x in (5, S - 6) and 5 <= z <= S - 6 or z in (5, S - 6) and 5 <= x <= S - 6
+            if outer:
+                for y in range(1, 6):
+                    t.set((x, y, z), "minecraft:stone_bricks")
+            if inner:
+                if (x + z) % 3 == 0:
+                    for y in range(1, 5):
+                        t.set((x, y, z), "minecraft:stone_brick_wall", {"east": "none", "north": "none", "south": "none", "up": "true", "west": "none",
+                                                                       "waterlogged": "false"})
+            if 0 <= x < S and (x <= 5 or x >= S - 6 or z <= 5 or z >= S - 6):
+                t.set((x, 5, z), "minecraft:spruce_planks")
+                t.set((x, 6, z), "minecraft:deepslate_tiles" if outer else AIR)
+    for x in range(c - 1, c + 2):  # puerta
+        for y in range(1, 4):
+            t.set((x, y, S - 1), AIR)
+    # patio con fuente
+    for x in range(6, S - 6):
+        for z in range(6, S - 6):
+            t.set((x, 0, z), "minecraft:grass_block", {"snowy": "false"})
+    t.fill((c - 1, 0, c - 1), (c + 1, 0, c + 1), "minecraft:stone_bricks")
+    t.set((c, 1, c), "minecraft:water")
+    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        t.set((c + dx, 1, c + dz), "minecraft:stone_brick_slab", {"type": "bottom", "waterlogged": "false"})
+    # biblioteca (ala oeste) y capilla (ala norte)
+    for z in range(1, S - 1, 2):
+        for y in range(1, 4):
+            t.set((1, y, z), "minecraft:bookshelf")
+            if 2 <= z <= S - 3:
+                t.set((3, y, z), "minecraft:bookshelf")
+    t.set((2, 1, c), "minecraft:enchanting_table")
+    t.set((2, 1, c + 2), "minecraft:lectern", {"facing": "east", "has_book": "false", "powered": "false"})
+    put(t, (2, 1, 2), chest("mimod:chests/mountain_monastery", "south"))
+    put(t, (2, 1, S - 3), chest("mimod:chests/mountain_monastery", "north"))
+    t.set((c, 1, 2), "minecraft:bell", {"attachment": "floor", "facing": "south", "powered": "false"})
+    for x in range(c - 4, c + 5, 2):
+        t.set((x, 1, 3), "minecraft:spruce_stairs", {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"})
+    for x in (c - 3, c + 3):
+        put(t, (x, 1, 1), ("minecraft:candle", {"candles": "4", "lit": "true", "waterlogged": "false"}, None))
+    # celdas (ala este) con camas y monjes
+    for z in (3, 8, 14, 19):
+        bed(t, (S - 2, 1, z), "west", "brown")
+    for pos, prof in (((c, 1, 8), "minecraft:librarian"), ((c + 3, 1, 14), "minecraft:cleric")):
+        villager(t, pos, prof)
+    for x, z in ((6, 6), (S - 7, 6), (6, S - 7), (S - 7, S - 7)):
+        put(t, (x, 4, z), lantern(hanging=True))
+    t.save("mountain_monastery")
+
+
+def pirate_ship():
+    """Barco pirata varado: casco de madera oscura medio enterrado en la arena, mástiles con velas, cañones y el cofre del capitán."""
+    W, H, L = 11, 18, 29
+    c = W // 2
+    t = Template((W, H, L))
+    hull = "minecraft:dark_oak_planks"
+    for z in range(L):
+        half = 4 if 4 <= z <= L - 5 else 3 if 2 <= z <= L - 3 else 2
+        for y in range(0, 5):
+            w = max(1, half - (2 - y if y < 2 else 0))
+            for x in range(c - w, c + w + 1):
+                edge = abs(x - c) == w or y == 0 or z in (0, L - 1)
+                t.set((x, y, z), hull if edge else AIR)
+        for x in range(c - half + 1, c + half):  # cubierta
+            t.set((x, 4, z), "minecraft:spruce_planks")
+        for x in (c - half, c + half):
+            t.set((x, 5, z), "minecraft:dark_oak_fence", {"east": "false", "north": "true", "south": "true", "west": "false", "waterlogged": "false"})
+    # popa elevada con camarote del capitán
+    for z in range(L - 7, L - 1):
+        for x in range(c - 3, c + 4):
+            t.set((x, 7, z), "minecraft:spruce_planks")
+            for y in (5, 6):
+                edge = x in (c - 3, c + 3) or z in (L - 7, L - 2)
+                t.set((x, y, z), hull if edge else AIR)
+    door(t, (c, 5, L - 7), "north")
+    put(t, (c, 5, L - 3), chest("mimod:chests/pirate_ship", "north"))
+    put(t, (c - 2, 5, L - 3), chest("mimod:chests/pirate_ship", "north"))
+    t.set((c + 2, 5, L - 3), "minecraft:cartography_table")
+    # bodega con barriles y otro cofre
+    for z in range(6, 12, 2):
+        t.set((c - 2, 1, z), "minecraft:barrel", {"facing": "up", "open": "false"})
+    put(t, (c + 2, 1, 8), chest("mimod:chests/pirate_ship", "west"))
+    t.set((c, 4, 10), "minecraft:ladder", {"facing": "north", "waterlogged": "false"})
+    t.set((c, 4, 10), AIR)
+    # mástiles con velas y bandera negra
+    for mz, top in ((9, 16), (18, 14)):
+        for y in range(5, top + 1):
+            t.set((c, y, mz), "minecraft:dark_oak_log", {"axis": "y"})
+        for y in range(top - 6, top - 1):
+            for x in range(c - 3, c + 4):
+                if x != c:
+                    t.set((x, y, mz + 1), "minecraft:white_wool")
+        t.set((c, top + 1, mz), "minecraft:black_wool")
+        t.set((c + 1, top + 1, mz), "minecraft:black_wool")
+    # cañones
+    for z in (7, 13, 19):
+        for x, f in ((c - 3, "west"), (c + 3, "east")):
+            t.set((x, 5, z), "minecraft:dispenser", {"facing": f, "triggered": "false"})
+    t.set((c, 4, 0), "minecraft:dark_oak_log", {"axis": "z"})
+    t.set((c, 5, 0), "minecraft:dark_oak_fence", {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"})
+    t.save("pirate_ship")
+
+
+def gladiator_arena():
+    """Arena de gladiadores: anillo de gradas, suelo de arena, puertas y el núcleo de la arena (5 oleadas, cofre de premio)."""
+    S, H = 33, 9
+    c = S // 2
+    rng = random.Random(670)
+    t = Template((S, H, S))
+    for x in range(S):
+        for z in range(S):
+            r = ((x - c) ** 2 + (z - c) ** 2) ** 0.5
+            if r > 16.4:
+                continue
+            t.set((x, 0, z), "minecraft:sand" if r < 10 else "minecraft:smooth_sandstone")
+            for y in range(1, H):
+                t.set((x, y, z), AIR)
+            if 10 <= r < 11:  # muro bajo del ruedo
+                for y in (1, 2):
+                    t.set((x, y, z), rng.choice(("minecraft:sandstone", "minecraft:cut_sandstone", "minecraft:chiseled_sandstone")))
+            elif 11 <= r < 15:  # gradas
+                step = int(r - 11) + 1
+                for y in range(1, step + 2):
+                    t.set((x, y, z), "minecraft:smooth_sandstone" if y < step + 1 else "minecraft:cut_sandstone_slab",
+                          {"type": "bottom", "waterlogged": "false"} if y == step + 1 else None)
+            elif 15 <= r <= 16.4:  # muro exterior con almenas
+                for y in range(1, 7):
+                    t.set((x, y, z), "minecraft:sandstone")
+                if (x + z) % 2 == 0:
+                    t.set((x, 7, z), "minecraft:sandstone_wall", {"east": "none", "north": "none", "south": "none", "up": "true", "west": "none",
+                                                                 "waterlogged": "false"})
+    # puertas norte y sur
+    for z in (0, 1, 2, 3, 4, 5, 6, S - 7, S - 6, S - 5, S - 4, S - 3, S - 2, S - 1):
+        for x in range(c - 1, c + 2):
+            for y in range(1, 4):
+                t.set((x, y, z), AIR)
+            t.set((x, 0, z), "minecraft:smooth_sandstone")
+    for x in (c - 2, c + 2):
+        for z in (6, S - 7):
+            put(t, (x, 3, z), ("minecraft:torch", None, None))
+    # armas colgadas y estandartes; el núcleo en el centro
+    t.set((c, 1, c), "mimod:arena_core")
+    for dx, dz in ((-6, 0), (6, 0), (0, -6), (0, 6)):
+        t.set((c + dx, 1, c + dz), "minecraft:chiseled_sandstone")
+        t.set((c + dx, 2, c + dz), "minecraft:torch")
+    put(t, (c + 13, 2, c), chest("mimod:chests/gladiator_arena_stands", "west"))
+    t.save("gladiator_arena")
+
+
 def write_json(rel, obj):
     path = os.path.join(DATA, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -1812,6 +2136,28 @@ def write_loot():
                                         ("minecraft:cooked_beef", 14, 2, 6), ("minecraft:leather", 10, 2, 6), ("minecraft:spectral_arrow", 8, 4, 12),
                                         ("mimod:fire_dragon_scale", 3, 1, 3), ("mimod:ice_dragon_scale", 3, 1, 3), ("mimod:lightning_dragon_scale", 3, 1, 3),
                                         ("mimod:treasure_map", 3, 1, 1)])
+    loot("lighthouse", (3, 6), basic + [("minecraft:spyglass", 6, 1, 1), ("minecraft:cod", 12, 2, 6), ("minecraft:heart_of_the_sea", 1, 1, 1),
+                                        ("minecraft:nautilus_shell", 6, 1, 2), ("mimod:treasure_map", 5, 1, 1), ("minecraft:prismarine_shard", 8, 2, 6)])
+    loot("abandoned_mine", (4, 7), [("minecraft:raw_iron", 18, 3, 9), ("minecraft:raw_gold", 12, 2, 6), ("minecraft:raw_copper", 14, 4, 12),
+                                    ("minecraft:coal", 16, 4, 12), ("minecraft:diamond", 5, 1, 3), ("minecraft:emerald", 6, 1, 3),
+                                    ("minecraft:iron_pickaxe", 6, 1, 1, True), ("minecraft:rail", 12, 4, 12), ("minecraft:torch", 12, 4, 12),
+                                    ("mimod:ore_bag", 1, 1, 1), ("minecraft:tnt", 4, 1, 3), ("minecraft:diamond_pickaxe", 1, 1, 1, True)])
+    loot("witch_tower", (4, 7), [("mimod:mandrake", 10, 1, 3), ("mimod:echinacea", 10, 1, 3), ("mimod:lavender", 10, 1, 3),
+                                 ("mimod:ginseng", 8, 1, 2), ("mimod:herbal_remedy", 8, 1, 3), ("mimod:herbal_elixir", 2, 1, 1),
+                                 ("minecraft:glass_bottle", 12, 2, 6), ("minecraft:nether_wart", 10, 2, 6), ("minecraft:glowstone_dust", 10, 2, 6),
+                                 ("minecraft:redstone", 10, 2, 8), ("minecraft:spider_eye", 10, 1, 4), ("minecraft:book", 4, 1, 1, "treasure")])
+    loot("mountain_monastery", (4, 7), [("minecraft:book", 14, 1, 1, "treasure"), ("minecraft:book", 10, 1, 1, True),
+                                        ("minecraft:experience_bottle", 10, 2, 6), ("minecraft:lapis_lazuli", 12, 4, 12),
+                                        ("minecraft:paper", 12, 3, 9), ("minecraft:candle", 10, 2, 5), ("minecraft:golden_apple", 3, 1, 1),
+                                        ("minecraft:bread", 12, 2, 6), ("minecraft:enchanted_golden_apple", 1, 1, 1)])
+    loot("pirate_ship", (4, 8), [("mimod:treasure_map", 12, 1, 1), ("minecraft:gold_ingot", 16, 3, 9), ("minecraft:gold_nugget", 16, 8, 24),
+                                 ("minecraft:emerald", 10, 2, 6), ("minecraft:diamond", 5, 1, 3), ("minecraft:gunpowder", 12, 2, 6), ("minecraft:iron_sword", 6, 1, 1, True), ("minecraft:crossbow", 4, 1, 1, True),
+                                 ("minecraft:compass", 8, 1, 1), ("minecraft:spyglass", 5, 1, 1), ("minecraft:heart_of_the_sea", 1, 1, 1)])
+    loot("gladiator_arena", (6, 9), [("minecraft:diamond", 12, 2, 5), ("minecraft:emerald", 14, 4, 10), ("minecraft:golden_apple", 8, 1, 3),
+                                     ("minecraft:diamond_sword", 6, 1, 1, "levels"), ("minecraft:diamond_chestplate", 4, 1, 1, "levels"),
+                                     ("minecraft:enchanted_golden_apple", 2, 1, 1), ("minecraft:totem_of_undying", 3, 1, 1),
+                                     ("minecraft:experience_bottle", 12, 4, 10), ("mimod:refining_crystal", 6, 1, 2)])
+    loot("gladiator_arena_stands", (2, 5), basic + [("minecraft:arrow", 14, 4, 12), ("minecraft:iron_ingot", 10, 2, 5)])
     loot("crypt", (4, 7), deep + [("minecraft:bone", 14, 3, 8), ("minecraft:wither_skeleton_skull", 1, 1, 1),
                                    ("minecraft:iron_sword", 4, 1, 1, True), ("mimod:totem_core", 3, 1, 1)])
     loot("lost_city", (5, 8), deep + [("minecraft:echo_shard", 8, 1, 3), ("minecraft:diamond", 8, 1, 3),
@@ -1932,5 +2278,21 @@ if __name__ == "__main__":
              variants=3, safe=True)
     register("dragon_hunter_camp", "beard_thin", 36, 14, 96078205, [], OVERWORLD_BIOMES + ["#minecraft:is_badlands", "#minecraft:is_jungle"],
              safe=True)
+    lighthouse()
+    abandoned_mine()
+    witch_tower()
+    mountain_monastery()
+    pirate_ship()
+    gladiator_arena()
+    register("lighthouse", "beard_thin", 34, 12, 96078206, [], ["minecraft:beach", "minecraft:stony_shore", "minecraft:snowy_beach"],
+             avoid_villages=False, safe=True)
+    register("abandoned_mine", "beard_box", 36, 14, 96078207, [], ["#minecraft:is_overworld"], height=-6, step="underground_structures")
+    register("witch_tower", "beard_thin", 28, 10, 96078208, [("minecraft:witch", 100, 1, 1)], ["minecraft:swamp", "minecraft:mangrove_swamp"])
+    register("mountain_monastery", "beard_box", 40, 16, 96078209, [], ["minecraft:meadow", "minecraft:grove", "minecraft:cherry_grove",
+                                                                        "minecraft:windswept_hills"], safe=True)
+    register("pirate_ship", "beard_thin", 36, 14, 96078210, [("minecraft:skeleton", 60, 1, 2), ("minecraft:zombie", 40, 1, 2)],
+             ["minecraft:beach", "minecraft:snowy_beach"], avoid_villages=False)
+    register("gladiator_arena", "beard_box", 44, 18, 96078211, [], ["minecraft:plains", "minecraft:savanna", "minecraft:desert",
+                                                                     "minecraft:sunflower_plains"], safe=True)
     write_loot()
     print("Estructuras generadas en", os.path.normpath(DATA))

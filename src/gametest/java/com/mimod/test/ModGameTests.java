@@ -1617,7 +1617,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 36, "La etiqueta mimod:explorable no tiene las 36 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 42, "La etiqueta mimod:explorable no tiene las 42 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -2084,6 +2084,27 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(com.mimod.client.ItemPanelLayout.grid(320, 240, 248)[1] == 3, "Con poco sitio debería estrecharse");
         ctx.assertTrue(com.mimod.client.ItemPanelLayout.grid(200, 240, 188)[1] == 0, "Sin sitio no debería mostrarse");
         removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void coastMineSwampMountainAndArenaStructures(TestContext ctx) {
+        var manager = ctx.getWorld().getStructureTemplateManager();
+        java.util.Map<String, List<String>> expected = java.util.Map.of(
+                "lighthouse", List.of("minecraft:sea_lantern", "mimod:chests/lighthouse", "minecraft:ladder"),
+                "abandoned_mine", List.of("minecraft:rail", "minecraft:chest_minecart", "mimod:iron_golem", "minecraft:diamond_ore"),
+                "witch_tower", List.of("mimod:mandrake", "minecraft:water_cauldron", "minecraft:brewing_stand"),
+                "mountain_monastery", List.of("minecraft:bookshelf", "minecraft:enchanting_table", "mimod:chests/mountain_monastery"),
+                "pirate_ship", List.of("mimod:chests/pirate_ship", "minecraft:white_wool", "minecraft:dispenser"),
+                "gladiator_arena", List.of("mimod:arena_core", "minecraft:sand"));
+        expected.forEach((name, parts) -> {
+            var t = manager.getTemplate(Identifier.of("mimod", name));
+            ctx.assertTrue(t.isPresent(), "Falta la estructura " + name);
+            String nbt = t.get().writeNbt(new net.minecraft.nbt.NbtCompound()).toString();
+            for (String part : parts) ctx.assertTrue(nbt.contains(part), name + " no tiene " + part);
+        });
+        // La arena: 5 oleadas sin jefe y premio en su cofre.
+        ctx.assertTrue(com.mimod.world.Dungeons.ARENA_CORE.totalWaves() == 5, "La arena no tiene 5 oleadas");
         ctx.complete();
     }
 
@@ -3411,7 +3432,7 @@ public class ModGameTests implements FabricGameTest {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 37, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 43, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

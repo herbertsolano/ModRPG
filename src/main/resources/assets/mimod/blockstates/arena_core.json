@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mimod:block/arena_core"
+    }
+  }
+}

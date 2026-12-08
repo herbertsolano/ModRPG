@@ -877,6 +877,14 @@ lluvia (rayo), y la cría es de quien lo puso. Desde el nivel 7 se **monta** y v
 Lingote de oro: marca su guarida. **Armadura de escamas** (casco, peto, grebas, botas) con bonus de set: fuego = resistencia al fuego y
 fuerza; hielo = resistencia y regeneración; rayo = velocidad y prisa.
 
+**Más estructuras del mundo normal**: **faro** en la costa (escalera hasta la linterna y cofre en el balcón); **mina enana
+abandonada** bajo tierra (galerías en cruz con raíles, vagonetas con cofre, vetas en las paredes, forja y gólems de mena de hierro,
+oro y cobre); **torre de la bruja** en el pantano (sobre pilotes, calderos, soporte de pociones y un huerto con mandrágoras y otras
+hierbas raras); **monasterio de montaña** (claustro, fuente, capilla con campana, biblioteca con mesa de encantar y libros encantados,
+monjes); **barco pirata varado** en la playa (velas, cañones, bodega y el camarote del capitán con mapas del tesoro); **arena de
+gladiadores** (gradas y ruedo de arena: pisa cerca del núcleo y empiezan **5 oleadas**; al vencerlas, cofre de premio con diamantes,
+equipo encantado y tótems).
+
 **Estructuras de dragones**: **nidos de dragón** de fuego (badlands, desierto, colinas), hielo (nieve, picos helados) y rayo
 (junglas, sabanas): cráter quemado, congelado o calcinado con un montón de oro, 2 huevos, 2 cofres y un **adulto dormido**. Duerme
 mientras nadie se acerque: de pie lo despiertas a 8 bloques, **agachado** puedes llegar a 2,5 para robar los huevos (si le pegas, se

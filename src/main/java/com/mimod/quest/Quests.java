@@ -199,6 +199,12 @@ public final class Quests {
         add(c, Type.EXPLORE, "mimod:dragon_roost_lightning", 1, "minecraft:gold_block", 2, 250);
         add(c, Type.EXPLORE, "mimod:dragon_hoard_cave", 1, "minecraft:diamond", 3, 300);
         add(c, Type.EXPLORE, "mimod:dragon_hunter_camp", 1, "minecraft:emerald", 8, 120);
+        add(c, Type.EXPLORE, "mimod:lighthouse", 1, "minecraft:spyglass", 1, 80);
+        add(c, Type.EXPLORE, "mimod:abandoned_mine", 1, "minecraft:diamond_pickaxe", 1, 150);
+        add(c, Type.EXPLORE, "mimod:witch_tower", 1, "mimod:herbal_elixir", 1, 120);
+        add(c, Type.EXPLORE, "mimod:mountain_monastery", 1, "minecraft:experience_bottle", 8, 150);
+        add(c, Type.EXPLORE, "mimod:pirate_ship", 1, "mimod:treasure_map", 1, 120);
+        add(c, Type.EXPLORE, "mimod:gladiator_arena", 1, "minecraft:golden_apple", 2, 200);
         
         c = Chapter.INVENTIONS;
         add(c, Type.OBTAIN, "mimod:oak_chair", 2, "minecraft:oak_log", 16, 20);

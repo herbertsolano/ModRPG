@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "mimod:abandoned_mine",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 14,
+    "salt": 96078207
+  }
+}

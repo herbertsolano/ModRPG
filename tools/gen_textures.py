@@ -1663,7 +1663,8 @@ def gen_adventures():
     for name, seed, base, rune, gem in (("boss_altar", 1630, (70, 64, 58), (200, 40, 40), (255, 210, 80)),
                                         ("piglin_throne", 1610, (60, 34, 30), (230, 180, 40), (255, 240, 120)),
                                         ("crystal_heart", 1620, (60, 40, 90), (200, 120, 255), (255, 220, 255)),
-                                        ("castle_throne", 1640, (40, 30, 20), (240, 190, 50), (220, 30, 40))):
+                                        ("castle_throne", 1640, (40, 30, 20), (240, 190, 50), (220, 30, 40)),
+                                        ("arena_core", 1650, (150, 120, 80), (200, 60, 30), (250, 220, 120))):
         side = noise_tex(seed, base, 10, tuple(c // 2 for c in base), 0.25)
         for i in range(2, 14):
             for x, y in ((i, 2), (i, 13), (2, i), (13, i)):

@@ -36,6 +36,12 @@
     "mimod:dragon_roost_ice",
     "mimod:dragon_roost_lightning",
     "mimod:dragon_hoard_cave",
-    "mimod:dragon_hunter_camp"
+    "mimod:dragon_hunter_camp",
+    "mimod:lighthouse",
+    "mimod:abandoned_mine",
+    "mimod:witch_tower",
+    "mimod:mountain_monastery",
+    "mimod:pirate_ship",
+    "mimod:gladiator_arena"
   ]
 }

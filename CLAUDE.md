@@ -98,6 +98,7 @@
   Jupiter: configuración que se sincroniza servidor→cliente con pantalla propia.
 - `gen_structures.py`: después revierte los `.nbt` que salgan modificados (` M`) en `data/mimod/structure/`, conservando los nuevos.
   Revierte también los `loot_table/chests/*.json` que ya existían y salgan modificados (algunos se retocaron a mano).
+  Mundo normal (2): `lighthouse`, `abandoned_mine`, `witch_tower`, `mountain_monastery`, `pirate_ship`, `gladiator_arena` (núcleo `Dungeons.ARENA_CORE`, oleadas `ARENA_WAVES`).
   Estructuras de dragones: `dragon_roost(element)`, `dragon_hoard_cave(variant)`, `dragon_hunter_camp()` (aldeano con `Offers` fijas en NBT).
 
 ## Trampas de los GameTests

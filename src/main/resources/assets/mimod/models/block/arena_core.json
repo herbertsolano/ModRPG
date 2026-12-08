@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mimod:block/arena_core_top",
+    "side": "mimod:block/arena_core_side",
+    "bottom": "mimod:block/arena_core_side"
+  }
+}
