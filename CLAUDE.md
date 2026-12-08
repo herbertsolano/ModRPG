@@ -40,7 +40,11 @@
   y `registerRig(tipo)` en `client/DragonRealmClient`.
 - Fauna: `entity/Wildlife` (WildAnimal: hambre, manadas, silla para avestruz/alce, capibara mascota). Monturas/mascotas
   domables: `entity/Mounts` + `MountEntity` (niveles: `addMountXp`, `applyLevel`, guardado en NBT `MountXp`). Monstruos del mundo normal y bandidos: `entity/OverworldMonsters`.
-  Jefes del cielo: `adventure/SkyBosses`. Torres de jefe: `world/BiomeTowers`.
+  Jefes del cielo: `adventure/SkyBosses`. Torres de jefe: `world/BiomeTowers`. Jefes: `BossBarSupport` (barra, fase 2, `weaken`,
+  `summon`) y `BossAbilities` (onda, bolas de fuego). Castillo gigante y su lista de «todos los monstruos»: `world/GrandCastle`.
+- Estructura nueva: función en `gen_structures.py` + llamarla y `register(...)` en `__main__` + `loot(...)`; a mano: núcleo/trono en
+  `Dungeons` (y en `CORE_ENTITY`), etiqueta `tags/worldgen/structure/explorable.json` (test cuenta 31), lang `structure.mimod.<id>`
+  y misión EXPLORE (test `newChaptersHaveQuests` cuenta 32). Bloque-núcleo: textura en la lista de `boss_altar` de `gen_textures.py`.
 - Mundo: `world/WorldEvents` (eventos al azar, `/evento`, `around()`), `world/Waves.spawn` (oleadas), `world/Caravans`,
   `world/Weather` (ventisca/sequía; `affect` = efectos y protecciones), `world/VillageSiege`.
 - Comida y cultivos: `farm/Farming` (`meal(...)` crea platos). Gemas/menas del mundo normal: `item/OverworldGems`.
@@ -71,6 +75,7 @@
 
 ## Trampas de los GameTests
 - El mundo de prueba es plano, sin suelo (pon bloques tú) y en pacífico (los hostiles desaparecen al tick siguiente).
+- La vida máxima de cualquier criatura está limitada a 1024 (usa Resistencia para hacerla más dura).
 - Los atributos del equipo no se aplican con `tick()`: usa un modificador temporal.
 - Para filtrar biomas usa `BiomeTags.IS_OVERWORLD` y la temperatura (`< 0.15F` frío), no `ConventionalBiomeTags`.
 - Las entidades que vagan se caen de una plataforma sin paredes: pon cristal alrededor. Los voladores que eligen

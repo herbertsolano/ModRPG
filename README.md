@@ -87,6 +87,7 @@ En los cofres del mod lo común (comida, antorchas, lingotes…) sale el doble d
 | **Pozo de los deseos** | llanuras, bosques, taigas, desierto | pozo de piedra con techo y el bloque **pozo de los deseos** en el centro |
 | **Geoda de cristal** | bajo tierra (altura −40) | geoda gigante de basalto, calcita y amatista con **cristales luminosos**; en el fondo, el **corazón de cristal** invoca al **gólem de cristal** |
 | **Bastión del Rey Piglin** | todo el Nether (altura 40) | torre de piedra negra con oro, 6 cofres, piglins y sabuesos de magma; en la azotea, el **trono** invoca al **Rey Piglin** |
+| **Castillo del Emperador** | llanuras, prados y sabanas (muy raro) | castillo gigante de 63×63: muralla con almenas, 4 torres con cofres y la torre del homenaje con el **Trono del Emperador**. Al acercarte lanza oleadas con **todos los monstruos del juego** (vanilla y del mod, de 10 en 10, de más débil a más fuerte) y al final sale el **Emperador del Castillo**: 1024 de vida (el máximo del juego), 30 de armadura y Resistencia permanente, onda sísmica cada 8 s, llama a monstruos cada 15 s; bajo la mitad de vida invoca un jefe del mod debilitado, gana Fuerza II y Resistencia II y lanza bolas de fuego de dragón. El trono se vuelve un cofre con netherita, estrellas del Nether, élitros, tótems y más |
 | **Templo submarino** | océanos profundos | pirámide de prismarina oscura con conducto, 4 cofres (corazón del mar, tridente…) y **guardianes del vacío** (50 de vida, su rayo marchita y oscurece) |
 
 **Brújula del explorador** (brújula, 4 mapas y 4 esmeraldas): clic derecho y apunta a la estructura del mod más cercana
@@ -758,7 +759,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-166 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+168 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador

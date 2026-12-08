@@ -83,8 +83,10 @@ public final class Dungeons {
     public static final CoreBlock CRYSTAL_HEART = Registry.register(Registries.BLOCK, id("crystal_heart"), new CoreBlock(coreSettings(),
             List.of(), List.of(com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/crystal_geode"))));
     public static final Item CRYSTAL_HEART_ITEM = Registry.register(Registries.ITEM, id("crystal_heart"), new BlockItem(CRYSTAL_HEART, new Item.Settings()));
+    public static final CoreBlock CASTLE_THRONE = Registry.register(Registries.BLOCK, id("castle_throne"), new GrandCastle.Throne(coreSettings()));
+    public static final Item CASTLE_THRONE_ITEM = Registry.register(Registries.ITEM, id("castle_throne"), new BlockItem(CASTLE_THRONE, new Item.Settings()));
     public static final BlockEntityType<CoreEntity> CORE_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("dungeon_core"),
-            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART, BiomeTowers.ALTAR).build());
+            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART, CASTLE_THRONE, BiomeTowers.ALTAR).build());
 
     private static AbstractBlock.Settings coreSettings() {
         return AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(-1F, 3600000F).sounds(BlockSoundGroup.STONE).luminance(s -> 7).dropsNothing();
@@ -147,7 +149,12 @@ public final class Dungeons {
 
         /** Oleadas en total (las normales y la del jefe). */
         public int totalWaves() {
-            return waves.size() + (bosses.isEmpty() ? 0 : 1);
+            return waveCount() + (bosses.isEmpty() ? 0 : 1);
+        }
+
+        /** Oleadas normales (sin la del jefe). */
+        protected int waveCount() {
+            return waves.size();
         }
 
         /** Monstruos de la oleada {@code number} (1..waves). */
@@ -231,7 +238,7 @@ public final class Dungeons {
             wave = number;
             markDirty();
             CoreBlock block = block();
-            boolean boss = number > block.waves.size();
+            boolean boss = number > block.waveCount();
             var types = boss ? List.<EntityType<? extends MobEntity>>of(block.boss(world, pos)) : scaled(block.wave(world, pos, number), MobProgression.tier(world));
             var spawned = Waves.spawn(world, types, i -> pos.add(SPOTS[i % SPOTS.length][0], 0, SPOTS[i % SPOTS.length][1]), tag());
             if (boss) spawned.forEach(mob -> {

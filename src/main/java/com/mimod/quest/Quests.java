@@ -126,6 +126,8 @@ public final class Quests {
         c = Chapter.EXPLORATION;
         add(c, Type.EXPLORE, "mimod:traveler_camp", 1, "minecraft:cooked_beef", 8, 40);
         add(c, Type.KILL, "mimod:crystal_hare", 4, "minecraft:amethyst_shard", 12, 40);
+        add(c, Type.EXPLORE, "mimod:grand_castle", 1, "minecraft:diamond", 4, 200);
+        add(c, Type.KILL, "mimod:castle_emperor", 1, "minecraft:nether_star", 2, 1500);
         add(c, Type.EXPLORE, "mimod:stone_ruin", 1, "minecraft:emerald", 4, 50);
         add(c, Type.EXPLORE, "mimod:abandoned_cabin", 1, "minecraft:experience_bottle", 8, 50);
         add(c, Type.OBTAIN, "mimod:waystone", 1, "minecraft:ender_pearl", 4, 60);

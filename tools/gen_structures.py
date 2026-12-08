@@ -813,6 +813,77 @@ def crystal_geode():
     t.save("crystal_geode")
 
 
+def grand_castle():
+    """Castillo gigante: muralla con 4 torres, patio y torre del homenaje con el trono del Emperador del Castillo."""
+    S, WALL, TOWER, KEEP = 63, 12, 22, 20
+    rng = random.Random(88)
+    t = Template((S, TOWER + 2, S))
+    bricks = ["minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:cracked_stone_bricks"]
+    stone = lambda: rng.choices(bricks, (75, 15, 10))[0]
+    # suelo de todo el castillo y aire en el patio (limpia el terreno)
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), "minecraft:cobblestone" if rng.random() < 0.3 else "minecraft:stone_bricks")
+            for y in range(1, 8):
+                t.set((x, y, z), AIR)
+    # muralla de 2 de grueso con almenas
+    for i in range(S):
+        for x, z in ((i, 0), (i, 1), (i, S - 1), (i, S - 2), (0, i), (1, i), (S - 1, i), (S - 2, i)):
+            for y in range(1, WALL):
+                t.set((x, y, z), stone())
+        for x, z in ((i, 0), (i, S - 1), (0, i), (S - 1, i)):
+            if i % 2 == 0:
+                t.set((x, WALL, z), "minecraft:stone_bricks")
+    # puerta norte
+    c = S // 2
+    t.fill((c - 2, 1, 0), (c + 2, 7, 1), AIR)
+    t.fill((c - 3, 8, 0), (c + 3, 8, 1), "minecraft:chiseled_stone_bricks")
+    # torres de las esquinas (9x9, huecas, con cofres y escalera de mano)
+    for x0, z0 in ((0, 0), (S - 9, 0), (0, S - 9), (S - 9, S - 9)):
+        for x in range(x0, x0 + 9):
+            for z in range(z0, z0 + 9):
+                edge = x in (x0, x0 + 8) or z in (z0, z0 + 8)
+                for y in range(1, TOWER):
+                    t.set((x, y, z), stone() if edge or y in (WALL, TOWER - 1) else AIR)
+                if edge and (x + z) % 2 == 0:
+                    t.set((x, TOWER, z), "minecraft:stone_bricks")
+        cx, cz = x0 + 4, z0 + 4
+        for y in range(1, TOWER):
+            t.set((cx, y, cz), "minecraft:ladder", {"facing": "north", "waterlogged": "false"})
+            t.set((cx, y, cz + 1), "minecraft:stone_bricks")
+        for y in (1, WALL + 1):
+            put(t, (cx + 2, y, cz - 2), chest("mimod:chests/grand_castle", "south"))
+        # entrada de la torre desde el patio
+        dx = x0 + 8 if x0 == 0 else x0
+        dz = z0 + 8 if z0 == 0 else z0
+        t.fill((dx, 1, cz), (dx, 3, cz), AIR)
+        t.fill((cx, 1, dz), (cx, 3, dz), AIR)
+    # torre del homenaje (25x25) con la sala del trono
+    k0, k1 = c - 12, c + 12
+    for x in range(k0, k1 + 1):
+        for z in range(k0, k1 + 1):
+            edge = x in (k0, k1) or z in (k0, k1)
+            t.set((x, 0, z), "minecraft:polished_deepslate" if not edge else "minecraft:stone_bricks")
+            for y in range(1, KEEP):
+                t.set((x, y, z), stone() if edge or y == KEEP - 1 else AIR)
+            if edge and (x + z) % 2 == 0:
+                t.set((x, KEEP, z), "minecraft:stone_bricks")
+    t.fill((c - 2, 1, k0), (c + 2, 6, k0), AIR)
+    # alfombra hasta el trono, columnas y luces
+    t.fill((c - 1, 0, k0 + 1), (c + 1, 0, c - 3), "minecraft:red_concrete")
+    for x, z in ((k0 + 4, k0 + 4), (k1 - 4, k0 + 4), (k0 + 4, k1 - 4), (k1 - 4, k1 - 4)):
+        t.fill((x, 1, z), (x, KEEP - 2, z), "minecraft:chiseled_stone_bricks")
+        t.set((x, KEEP - 3, z + (1 if z < c else -1)), "minecraft:wall_torch", {"facing": "south" if z < c else "north"})
+    for x in range(k0 + 2, k1 - 1, 4):
+        for z, f in ((k0 + 1, "south"), (k1 - 1, "north")):
+            t.set((x, 8, z), "minecraft:wall_torch", {"facing": f})
+    t.fill((c - 2, 0, c - 2), (c + 2, 0, c + 2), "minecraft:gold_block")
+    t.set((c, 1, c), "mimod:castle_throne")
+    for x, z, f in ((k0 + 2, k1 - 2, "north"), (k1 - 2, k1 - 2, "north")):
+        put(t, (x, 1, z), chest("mimod:chests/grand_castle", f))
+    t.save("grand_castle")
+
+
 def piglin_fortress():
     """Bastión mejorado: torre de piedra negra con oro, cofres y el trono del Rey Piglin arriba."""
     S, H = 21, 18
@@ -1473,6 +1544,15 @@ def write_loot():
     loot("piglin_fortress", (4, 8), [("minecraft:gold_ingot", 18, 3, 9), ("minecraft:gold_block", 6, 1, 2), ("minecraft:netherite_scrap", 4, 1, 2),
                                      ("minecraft:golden_carrot", 10, 2, 6), ("minecraft:crying_obsidian", 8, 1, 4), ("minecraft:golden_sword", 5, 1, 1, True),
                                      ("minecraft:fire_charge", 8, 2, 6), ("mimod:treasure_map", 4, 1, 1), ("minecraft:ancient_debris", 2, 1, 1)])
+    loot("grand_castle", (5, 9), [("minecraft:iron_ingot", 20, 3, 8), ("minecraft:gold_ingot", 14, 2, 6), ("minecraft:diamond", 8, 1, 3),
+                                  ("minecraft:emerald", 10, 2, 6), ("minecraft:golden_apple", 5, 1, 2), ("minecraft:diamond_sword", 3, 1, 1, "levels"),
+                                  ("minecraft:diamond_chestplate", 3, 1, 1, "levels"), ("minecraft:enchanted_book", 6, 1, 1, "treasure"),
+                                  ("mimod:refining_crystal", 4, 1, 2), ("minecraft:bread", 20, 4, 10)])
+    loot("castle_throne", (10, 14), [("minecraft:netherite_ingot", 6, 1, 3), ("minecraft:diamond_block", 6, 1, 3),
+                                    ("minecraft:enchanted_golden_apple", 4, 1, 2), ("minecraft:totem_of_undying", 4, 1, 2),
+                                    ("minecraft:nether_star", 3, 1, 1), ("mimod:refining_crystal", 10, 3, 6),
+                                    ("minecraft:netherite_sword", 3, 1, 1, "levels"), ("minecraft:enchanted_book", 8, 1, 2, "treasure"),
+                                    ("minecraft:elytra", 2, 1, 1), ("minecraft:emerald_block", 8, 2, 5)])
     loot("piglin_throne", (6, 10), [("minecraft:netherite_ingot", 3, 1, 1), ("minecraft:netherite_scrap", 8, 1, 3), ("minecraft:gold_block", 12, 2, 4),
                                     ("minecraft:enchanted_golden_apple", 2, 1, 1), ("minecraft:golden_axe", 6, 1, 1, "levels"),
                                     ("mimod:refining_crystal", 8, 1, 3), ("mimod:flame_totem", 3, 1, 1), ("minecraft:totem_of_undying", 3, 1, 1),
@@ -1585,10 +1665,13 @@ if __name__ == "__main__":
     wishing_well()
     crystal_geode()
     piglin_fortress()
+    grand_castle()
     register("wind_temple", "none", 24, 8, 73045161, [("roc", 100, 1, 2)], ["mimod:sky_islands", "mimod:sky_gardens", "mimod:frost_spires"], height=140)
     register("dwarf_city", "beard_box", 40, 16, 73045162, [], ["#minecraft:is_overworld"], height=-24, step="underground_structures")
     register("wishing_well", "beard_thin", 28, 10, 73045163, [], OVERWORLD_BIOMES + ["minecraft:desert"])
     register("crystal_geode", "none", 32, 12, 73045164, [], ["#minecraft:is_overworld"], height=-40, step="underground_structures")
+    register("grand_castle", "beard_box", 80, 30, 73045166, [], ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow",
+             "minecraft:savanna"])
     register("piglin_fortress", "beard_box", 30, 12, 73045165, [("minecraft:piglin", 60, 2, 4), ("magma_hound", 40, 1, 2)],
              ["#minecraft:is_nether"], height=40)
     # torres de jefe por bioma

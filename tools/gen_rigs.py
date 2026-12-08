@@ -279,6 +279,23 @@ def dragon_knight():
                  [VOID_GLOW], {"E": VOID_GLOW}, scale=1.2, held_items=True, seed=11)
 
 
+def castle_emperor():
+    gold, dark = (240, 190, 50), (30, 22, 14)
+    visor = ["........", "........", "........", ".EEEEEE.", "........", "........"]
+    spike = part("spike_r", (-3, -8, 0), [box(-0.5, -3, -0.5, 1, 3, 1, "crown")])
+    crown = part("crown", (0, 0, 0), [box(-4.5, -10, -4.5, 9, 2, 9, "crown")], [spike, mirror(spike),
+                 part("spike_c", (0, -8, -4), [box(-0.5, -4, -0.5, 1, 4, 1, "gem")])])
+    head = part("head", (0, 0, 0), [box(-4, -8, -4, 8, 8, 8, "metal", face=visor)], [crown], anim="head")
+    body = part("body", (0, 0, 0), [box(-4, 0, -2, 8, 12, 4, "metal"), box(-3, 1, -3, 6, 6, 1, "crown"),
+                                     box(-4.5, 10, -2.5, 9, 2, 5, "crown"), box(-4.5, 12, -2.5, 9, 3, 5, "metal")])
+    cape = part("cape", (0, 0, 2.5), [box(-5, 0, 0, 10, 20, 1, "cape")], anim="cape")
+    pauldron = box(-4, -3.5, -3, 5, 4, 6, "crown")
+    return build("castle_emperor", [head, body, cape] + arms(5, 2, 12, "metal", extra_r=[pauldron]) + legs(12, 12, mat="metal"),
+                 {"metal": plates(dark, 4, 3, (255, 200, 60, 255), 0.15), "crown": solid(gold, 14), "gem": solid((220, 30, 40), 6),
+                  "cape": gradient((150, 20, 30), (60, 8, 16), (240, 190, 50, 255))},
+                 [(255, 200, 60, 255)], {"E": (255, 200, 60, 255)}, scale=1.2, held_items=True, seed=71)
+
+
 def void_sorcerer(name="void_sorcerer", scale=1.0, robe=(34, 16, 52), trim=(200, 160, 255)):
     skin = (120, 100, 140)
     face = ["........", "........", "........", "........", ".EE..EE.", "........", "........"]
@@ -1160,6 +1177,7 @@ def frost_queen():
 
 def main():
     dragon_knight()
+    castle_emperor()
     void_sorcerer()
     void_wyvern()
     void_titan()

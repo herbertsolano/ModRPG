@@ -162,6 +162,9 @@ public final class ModEntities {
     /** Jefes que salen debilitados en las mazmorras y en el eclipse. */
     public static final EntityType<VoidGuardianEntity> VOID_GUARDIAN = register("void_guardian",
             EntityType.Builder.create(VoidGuardianEntity::new, SpawnGroup.MONSTER).dimensions(0.85F, 0.85F).maxTrackingRange(8), 0x2A1048, 0x6EEBFA);
+    public static final EntityType<CastleEmperorEntity> CASTLE_EMPEROR = register("castle_emperor",
+            EntityType.Builder.create(CastleEmperorEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.7F, 2.4F).eyeHeight(2.1F).makeFireImmune().maxTrackingRange(16), 0x1A1208, 0xF2C230);
     public static final List<EntityType<? extends net.minecraft.entity.mob.MobEntity>> BOSSES = List.of(VOID_TITAN, CYCLOPS_KING, SCULK_QUEEN, VOID_LORD, ARCHMAGE,
             com.mimod.nether.NetherMobs.PIGLIN_KING);
     // ---------------------------------------------------------------- mascota (sin huevo de aparición: sale del huevo de dragón)
@@ -295,6 +298,7 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(DRAGON_PET, DragonPetEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SCULK_QUEEN, SculkMonsterEntity.createAttributes(675.0, 15.0, 0.27, 10.0, 1.0));
         FabricDefaultAttributeRegistry.register(VOID_LORD, VoidLordEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(CASTLE_EMPEROR, CastleEmperorEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ARCHMAGE, ArchmageEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_GUARDIAN, VoidGuardianEntity.createAttributes());
         net.minecraft.entity.SpawnRestriction.register(VOID_GUARDIAN, net.minecraft.entity.SpawnLocationTypes.IN_WATER,

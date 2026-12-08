@@ -1436,7 +1436,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 30, "La etiqueta mimod:explorable no tiene las 30 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 31, "La etiqueta mimod:explorable no tiene las 31 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -1857,6 +1857,22 @@ public class ModGameTests implements FabricGameTest {
             ctx.assertTrue(factory.getStack(factory.output(0)).isOf(net.minecraft.item.Items.IRON_INGOT), "El dracónico no funde sin combustible");
             ctx.complete();
         });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void grandCastleHasEveryMonsterAndTheEmperor(TestContext ctx) {
+        var mobs = com.mimod.world.GrandCastle.mobs();
+        ctx.assertTrue(mobs.size() >= 40 && mobs.contains(EntityType.ZOMBIE) && mobs.contains(EntityType.ENDERMAN)
+                && mobs.contains(ModEntities.VOID_WATCHER), "Faltan monstruos en el castillo: " + mobs.size());
+        ctx.assertTrue(mobs.stream().noneMatch(ModEntities.BOSSES::contains) && !mobs.contains(ModEntities.CASTLE_EMPEROR)
+                && !mobs.contains(EntityType.WITHER), "Un jefe se coló en las oleadas");
+        var throne = (com.mimod.world.Dungeons.CoreBlock) com.mimod.world.Dungeons.CASTLE_THRONE;
+        ctx.assertTrue(throne.totalWaves() == com.mimod.world.GrandCastle.waveCount() + 1 && throne.totalWaves() >= 5, "Oleadas del castillo mal");
+        var emperor = ModEntities.CASTLE_EMPEROR.create(ctx.getWorld());
+        ctx.assertTrue(emperor.getMaxHealth() >= 1024, "El emperador es débil");
+        var template = ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", "grand_castle"));
+        ctx.assertTrue(template.isPresent() && template.get().getSize().getX() == 63, "Falta la plantilla del castillo");
+        ctx.complete();
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
@@ -2884,7 +2900,7 @@ public class ModGameTests implements FabricGameTest {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 31, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 32, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);
