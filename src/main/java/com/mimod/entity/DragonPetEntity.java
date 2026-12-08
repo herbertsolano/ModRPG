@@ -45,6 +45,10 @@ public class DragonPetEntity extends TameableEntity {
     public static final int MAX_LEVEL = 10;
     private static final TrackedData<Integer> LEVEL = DataTracker.registerData(DragonPetEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private int xp;
+    /** Hambre 0..100: baja 2 cada 30 s; con más de 30 crece solo con la edad (+4 de experiencia por minuto). */
+    private int hunger = 100;
+    private net.minecraft.util.math.BlockPos home;
+    private int hoard, breathTicks, breathCooldown;
 
     public DragonPetEntity(EntityType<? extends TameableEntity> type, World world) {
         super(type, world);
@@ -123,11 +127,20 @@ public class DragonPetEntity extends TameableEntity {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack stack = player.getStackInHand(hand);
         if (!isOwner(player)) return super.interactMob(player, hand);
+        if (stack.isOf(net.minecraft.item.Items.GOLD_INGOT)) {
+            if (!getWorld().isClient) {
+                home = getBlockPos();
+                hoard = countHoard();
+                player.sendMessage(Text.translatable("message.mimod.pet_home", hoard).formatted(Formatting.GOLD), true);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
         if (stack.isIn(net.minecraft.registry.tag.ItemTags.MEAT)) {
             if (!getWorld().isClient) {
                 stack.decrementUnlessCreative(1, player);
                 heal(6);
                 addXp(15);
+                hunger = Math.min(100, hunger + 25);
                 playSound(SoundEvents.ENTITY_GENERIC_EAT, 1.0F, 0.8F);
             }
             return ActionResult.success(getWorld().isClient);
@@ -149,6 +162,60 @@ public class DragonPetEntity extends TameableEntity {
             return ActionResult.success(getWorld().isClient);
         }
         return super.interactMob(player, hand);
+    }
+
+    // ------------------------------------------------------------ vida de dragón: hambre, edad, guarida, sueño y aliento
+
+    public int hunger() { return hunger; }
+    public net.minecraft.util.math.BlockPos home() { return home; }
+    public int hoard() { return hoard; }
+
+    /** Bloques de oro a 3 bloques de la guarida (el tesoro). */
+    public int countHoard() {
+        if (home == null) return 0;
+        int n = 0;
+        for (var p : net.minecraft.util.math.BlockPos.iterate(home.add(-3, -1, -3), home.add(3, 2, 3)))
+            if (getWorld().getBlockState(p).isOf(net.minecraft.block.Blocks.GOLD_BLOCK)) n++;
+        return n;
+    }
+
+    public boolean sleeping() {
+        return isInSittingPose() && !isSitting();
+    }
+
+    @Override
+    protected void mobTick() {
+        super.mobTick();
+        if (!(getWorld() instanceof ServerWorld world)) return;
+        if (age % 600 == 0) hunger = Math.max(0, hunger - 2);
+        if (age % 1200 == 0 && hunger > 30) addXp(4);
+        if (hunger == 0 && age % 100 == 0) addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.WEAKNESS, 120));
+        boolean free = !hasPassengers() && getTarget() == null && !isSitting();
+        // De noche vuelve a su guarida y duerme; con tesoro (4+ bloques de oro) cerca se cura y se hace más fuerte.
+        if (home != null) {
+            if (age % 200 == 0) hoard = countHoard();
+            double d = home.getSquaredDistance(getPos());
+            if (world.isNight() && free && d > 5 * 5) getNavigation().startMovingTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 1.0);
+            boolean sleep = world.isNight() && free && d <= 5 * 5 && isOnGround();
+            if (sleep != sleeping()) setInSittingPose(sleep || isSitting());
+            if (hoard >= 4 && d < 8 * 8 && age % 100 == 0) {
+                addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.REGENERATION, 120, 0));
+                addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.STRENGTH, 120, 0));
+            }
+        }
+        if (sleeping() && age % 100 == 0) heal(1);
+        // Desde nivel 5: chorro de fuego contra su objetivo cercano.
+        if (breathCooldown > 0) breathCooldown--;
+        LivingEntity target = getTarget();
+        if (getLevel() < 5 || target == null || !target.isAlive()) { breathTicks = 0; return; }
+        Vec3d mouth = getPos().add(getRotationVector().multiply(getWidth())).add(0, getHeight() * 0.6, 0);
+        if (breathTicks > 0) {
+            if (--breathTicks % 2 == 0) BigCreatures.breathe(world, this, mouth, target.getEyePos().subtract(mouth), 6 + getLevel() * 0.4, 1.5F + getLevel() * 0.3F, BigCreatures.Breath.FIRE);
+        } else if (breathCooldown == 0 && squaredDistanceTo(target) < 8 * 8 && canSee(target)) {
+            breathTicks = 20;
+            breathCooldown = 120;
+            world.playSound(null, getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.NEUTRAL, 1F, 1.4F);
+        }
     }
 
     // ------------------------------------------------------------ montura voladora
@@ -209,6 +276,8 @@ public class DragonPetEntity extends TameableEntity {
         super.writeCustomDataToNbt(nbt);
         nbt.putInt("PetLevel", getLevel());
         nbt.putInt("PetXp", xp);
+        nbt.putInt("PetHunger", hunger);
+        if (home != null) nbt.putLong("PetHome", home.asLong());
     }
 
     @Override
@@ -216,6 +285,8 @@ public class DragonPetEntity extends TameableEntity {
         super.readCustomDataFromNbt(nbt);
         setLevel(nbt.getInt("PetLevel"));
         xp = nbt.getInt("PetXp");
+        hunger = nbt.contains("PetHunger") ? nbt.getInt("PetHunger") : 100;
+        home = nbt.contains("PetHome") ? net.minecraft.util.math.BlockPos.fromLong(nbt.getLong("PetHome")) : null;
     }
 
     @Override

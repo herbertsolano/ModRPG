@@ -105,11 +105,17 @@ public class AbyssalDragonModel<T extends net.minecraft.entity.Entity> extends S
         neck.yaw = yaw;
         head.yaw = yaw;
         head.pitch = 0.4F + headPitch * MathHelper.RADIANS_PER_DEGREE * 0.5F;
-        jaw.pitch = 0.15F + 0.15F * MathHelper.sin(age * 0.1F);
+        // Mordisco: la mandíbula se abre y la cabeza se lanza adelante.
+        float bite = MathHelper.sin(handSwingProgress * MathHelper.PI);
+        jaw.pitch = 0.15F + 0.15F * MathHelper.sin(age * 0.1F) + bite * 0.6F;
+        head.pitch -= bite * 0.4F;
+        neck.pitch = -bite * 0.25F;
 
-        tail1.yaw = MathHelper.sin(age * 0.12F) * 0.15F;
-        tail2.yaw = MathHelper.sin(age * 0.12F - 0.8F) * 0.2F;
-        tail3.yaw = MathHelper.sin(age * 0.12F - 1.6F) * 0.25F;
+        // La cola se arrastra al girar (cada segmento con un tick más de retraso).
+        tail1.yaw = MathHelper.sin(age * 0.12F) * 0.15F + ChainBuffer.sway(entity, 0);
+        tail2.yaw = MathHelper.sin(age * 0.12F - 0.8F) * 0.2F + ChainBuffer.sway(entity, 1);
+        tail3.yaw = MathHelper.sin(age * 0.12F - 1.6F) * 0.25F + ChainBuffer.sway(entity, 2);
+        neck.yaw -= ChainBuffer.sway(entity, 0) * 0.3F;
         tail2.pitch = -0.08F;
         tail3.pitch = -0.08F;
     }

@@ -266,6 +266,16 @@ jugador). Úsalo en el suelo: nace una **cría que es tuya**. Te sigue, defiende
 - Clic derecho con la mano vacía: sentarse / levantarse.
 - **Nivel 10: montura voladora.** Clic derecho (sin agacharte) para subir; vuela hacia donde miras (mira arriba para
   subir y abajo para bajar). Mayúsculas para bajarte. No recibe daño por caída ni por fuego.
+- **Hambre y edad**: el hambre baja con el tiempo (la carne la llena); bien comido, **crece solo** con la edad
+  (+4 de experiencia por minuto). Con hambre a 0 se debilita.
+- **Guarida y tesoro**: clic derecho con un **lingote de oro** marca su guarida. De noche vuelve allí y **duerme**
+  (se cura). Con **4 o más bloques de oro** a 3 bloques de la guarida, cerca de ella tiene Regeneración y Fuerza.
+- **Aliento de fuego** desde el nivel 5: chorro en cono contra su objetivo cercano (no daña a su dueño ni a sus mascotas).
+
+**Criaturas grandes** (dragón abisal y jefes): el dragón abisal tiene **hitbox por partes** (cabeza ×1,5 de daño,
+alas ×0,8, cola ×0,6) y un **chorro de fuego** de cerca (bolas de fuego de lejos). Aldeanos y animales **huyen** de
+dragones y jefes, y los jefes enormes **rompen bloques blandos** al chocar (si `mobGriefing` está activo). Las colas se
+**arrastran al girar** y las mandíbulas y cabezas se lanzan al morder.
 
 ### Progresión abierta (7 líneas)
 No hay nivel único, clases ni talentos: siete **líneas** suben por separado según lo que hagas, **sin nivel máximo**
@@ -782,7 +792,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-175 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+176 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador

@@ -107,6 +107,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:abyssal_egg", 1, "minecraft:cooked_beef", 32, 300);
 
         c = Chapter.DRAGON_REALM;
+        add(c, Type.OBTAIN, "minecraft:gold_block", 4, "minecraft:cooked_beef", 16, 80);
         add(c, Type.VISIT, "mimod:dragon_realm", 1, "minecraft:golden_apple", 3, 100);
         add(c, Type.KILL, "mimod:dragon_knight", 1, "mimod:refining_crystal", 2, 250);
         add(c, Type.OBTAIN, "mimod:dragon_heart", 1, "minecraft:enchanted_golden_apple", 1, 300);

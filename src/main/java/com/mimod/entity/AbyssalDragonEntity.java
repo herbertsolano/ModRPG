@@ -74,24 +74,57 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
         return navigation;
     }
 
+    /** Hitbox por partes: la cabeza recibe ×1.5, las alas ×0.8 y la cola ×0.6. */
+    public static final java.util.List<BigCreatures.PartSpec> PARTS = java.util.List.of(
+            new BigCreatures.PartSpec("head", 2.2, 0.8, 0, 1.2F, 1.5F),
+            new BigCreatures.PartSpec("wing_r", 0, 0.9, 2.6, 1.4F, 0.8F),
+            new BigCreatures.PartSpec("wing_l", 0, 0.9, -2.6, 1.4F, 0.8F),
+            new BigCreatures.PartSpec("tail", -2.6, 0.4, 0, 1.0F, 0.6F),
+            new BigCreatures.PartSpec("tail_tip", -4.2, 0.3, 0, 0.8F, 0.6F));
+    private java.util.List<BigCreatures.Part> parts;
+    private int breathTicks;
+
+    public java.util.List<BigCreatures.Part> parts() {
+        return parts == null ? java.util.List.of() : parts;
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        BigCreatures.discardParts(parts);
+        super.remove(reason);
+    }
+
     @Override
     protected void mobTick() {
         super.mobTick();
+        parts = BigCreatures.tickParts(this, parts, PARTS);
+        if (age % 20 == 0) BigCreatures.scare(this, 16);
+        BigCreatures.smash(this);
         if (breathCooldown > 0) breathCooldown--;
         LivingEntity target = getTarget();
-        if (breathCooldown > 0 || target == null || !target.isAlive() || !(getWorld() instanceof ServerWorld world)) return;
+        if (target == null || !target.isAlive() || !(getWorld() instanceof ServerWorld world)) return;
         double dist = squaredDistanceTo(target);
-        if (dist < 9.0 || dist > 24 * 24 || !canSee(target)) return;
-
         Vec3d mouth = getPos().add(getRotationVector().multiply(getWidth())).add(0, getHeight() * 0.6, 0);
-        Vec3d aim = target.getEyePos().subtract(mouth).normalize();
-        for (int i = 0; i < 5; i++) {
-            Vec3d dir = aim.add(random.nextGaussian() * 0.08, random.nextGaussian() * 0.05, random.nextGaussian() * 0.08);
-            SmallFireballEntity flame = new SmallFireballEntity(world, this, dir.normalize());
-            flame.setPosition(mouth);
-            world.spawnEntity(flame);
+        // Cerca: chorro de fuego continuo (2 s). Lejos: ráfaga de bolas de fuego.
+        if (breathTicks > 0) {
+            breathTicks--;
+            if (breathTicks % 2 == 0) BigCreatures.breathe(world, this, mouth, target.getEyePos().subtract(mouth), 10, 3F, BigCreatures.Breath.FIRE);
+            return;
         }
-        world.playSound(null, getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.HOSTILE, 1.5F, 0.6F);
+        if (breathCooldown > 0 || dist < 9.0 || dist > 24 * 24 || !canSee(target)) return;
+        if (dist < 10 * 10) {
+            breathTicks = 40;
+            world.playSound(null, getBlockPos(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, SoundCategory.HOSTILE, 1.5F, 1.2F);
+        } else {
+            Vec3d aim = target.getEyePos().subtract(mouth).normalize();
+            for (int i = 0; i < 5; i++) {
+                Vec3d dir = aim.add(random.nextGaussian() * 0.08, random.nextGaussian() * 0.05, random.nextGaussian() * 0.08);
+                SmallFireballEntity flame = new SmallFireballEntity(world, this, dir.normalize());
+                flame.setPosition(mouth);
+                world.spawnEntity(flame);
+            }
+            world.playSound(null, getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.HOSTILE, 1.5F, 0.6F);
+        }
         breathCooldown = BREATH_COOLDOWN + random.nextInt(40);
     }
 

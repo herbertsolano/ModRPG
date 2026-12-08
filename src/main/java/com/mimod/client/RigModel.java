@@ -60,6 +60,7 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
                 case "head" -> {
                     p.yaw += headYaw * MathHelper.RADIANS_PER_DEGREE;
                     p.pitch += headPitch * MathHelper.RADIANS_PER_DEGREE;
+                    if (armChains.isEmpty()) p.pitch += MathHelper.sin(handSwingProgress * MathHelper.PI) * 0.5F; // embestida sin brazos
                 }
                 case "leg" -> p.pitch += MathHelper.cos(walk + ph) * 1.2F * limbDistance;
                 case "arm_r", "arm_l" -> {
@@ -68,16 +69,17 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
                     if (raised) p.pitch -= 1.35F;
                     if (a.anim().equals("arm_r") && handSwingProgress > 0) p.pitch -= MathHelper.sin(handSwingProgress * MathHelper.PI) * 1.4F;
                 }
-                case "wing" -> p.roll += side * (MathHelper.sin(age * 0.35F) * 0.55F + 0.1F);
+                case "wing" -> p.roll += side * (MathHelper.sin(age * (raised ? 0.55F : 0.35F)) * 0.55F + 0.1F);
                 case "tail" -> {
-                    p.yaw += MathHelper.sin(age * 0.12F + ph) * 0.25F;
+                    p.yaw += MathHelper.sin(age * 0.12F + ph) * 0.25F + ChainBuffer.sway(entity, (int) (a.phase() * 2));
                     p.pitch += MathHelper.cos(walk) * 0.15F * limbDistance;
                 }
                 case "cape" -> p.pitch += 0.08F + limbDistance * 0.7F + MathHelper.sin(age * 0.08F) * 0.04F;
                 case "tendril" -> p.roll += MathHelper.sin(age * 0.18F + ph) * 0.3F;
                 case "bob" -> p.pivotY += MathHelper.sin(age * 0.1F + ph) * 1.2F;
                 case "spin" -> p.yaw += age * 0.08F + ph;
-                case "jaw" -> p.pitch += (MathHelper.sin(age * 0.15F) + 1.0F) * 0.08F + (raised ? 0.35F : 0.0F);
+                case "jaw" -> p.pitch += (MathHelper.sin(age * 0.15F) + 1.0F) * 0.08F + (raised ? 0.35F : 0.0F)
+                        + MathHelper.sin(handSwingProgress * MathHelper.PI) * 0.6F;
                 case "crawl" -> {
                     p.yaw += MathHelper.sin(walk * 2.0F + ph) * 0.45F * limbDistance;
                     p.roll += Math.abs(MathHelper.cos(walk * 2.0F + ph)) * 0.35F * limbDistance * side;

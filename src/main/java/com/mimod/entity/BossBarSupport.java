@@ -20,6 +20,11 @@ public class BossBarSupport {
     /** Actualiza la barra; true una sola vez (queda guardado con la entidad) cuando la vida baja de la mitad. */
     public boolean tick(LivingEntity entity) {
         update(entity);
+        // Todos los jefes asustan a aldeanos y animales; los muy grandes (≥ 2 de ancho) rompen bloques blandos al chocar.
+        if (entity instanceof net.minecraft.entity.mob.MobEntity mob && !mob.getWorld().isClient) {
+            if (mob.age % 20 == 0) BigCreatures.scare(mob, 16);
+            if (mob.getWidth() >= 2.0F) BigCreatures.smash(mob);
+        }
         if (entity.getHealth() > entity.getMaxHealth() / 2 || !entity.addCommandTag(PHASE_TWO)) return false;
         bar.setStyle(BossBar.Style.NOTCHED_20);
         return true;

@@ -1860,6 +1860,48 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void bigCreatureTechniquesWork(TestContext ctx) {
+        for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        var world = ctx.getWorld();
+        // Aliento: daña lo que está delante y no lo de detrás.
+        var caster = ctx.spawnEntity(EntityType.COW, 1, 2, 4);
+        var front = ctx.spawnEntity(EntityType.PIG, 4, 2, 4);
+        var back = ctx.spawnEntity(EntityType.SHEEP, 0, 2, 4);
+        net.minecraft.util.math.Vec3d mouth = caster.getEyePos();
+        com.mimod.entity.BigCreatures.breathe(world, caster, mouth, new net.minecraft.util.math.Vec3d(1, 0, 0), 6, 3F, com.mimod.entity.BigCreatures.Breath.FIRE);
+        ctx.assertTrue(front.isOnFire() && !back.isOnFire(), "El aliento no va en cono hacia delante");
+        // Partes: se crean, siguen al cuerpo y le pasan el daño multiplicado.
+        var specs = List.of(new com.mimod.entity.BigCreatures.PartSpec("head", 2, 0.5, 0, 1F, 1.5F));
+        var parts = com.mimod.entity.BigCreatures.tickParts(caster, null, specs);
+        float before = caster.getHealth();
+        parts.get(0).damage(world.getDamageSources().generic(), 2F);
+        ctx.assertTrue(parts.size() == 1 && Math.abs(before - caster.getHealth() - 3F) < 0.01F, "La cabeza no pasa ×1.5 de daño");
+        var calf = ctx.spawnEntity(EntityType.CHICKEN, 3, 2, 5);
+        // Destrucción: rompe un bloque blando delante al chocar.
+        BlockPos dirt = new BlockPos(6, 2, 2);
+        ctx.setBlockState(dirt, Blocks.DIRT);
+        var smasher = ctx.spawnEntity(EntityType.COW, 6, 2, 1);
+        smasher.setYaw(0F);
+        smasher.horizontalCollision = true;
+        ctx.assertTrue(com.mimod.entity.BigCreatures.smash(smasher) > 0 && ctx.getBlockState(dirt).isAir(), "No rompe bloques al chocar");
+        // Cría de dragón: guarida con tesoro.
+        var player = survivalPlayer(ctx, 2);
+        var pet = ctx.spawnEntity(ModEntities.DRAGON_PET, 3, 2, 6);
+        pet.setOwner(player);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(net.minecraft.item.Items.GOLD_INGOT));
+        pet.interactMob(player, net.minecraft.util.Hand.MAIN_HAND);
+        for (int i = 0; i < 4; i++) ctx.setBlockState(new BlockPos(1 + i, 2, 7), Blocks.GOLD_BLOCK);
+        ctx.assertTrue(pet.home() != null && pet.countHoard() == 4 && pet.hunger() == 100, "La guarida o el tesoro no funcionan");
+        parts.forEach(net.minecraft.entity.Entity::discard);
+        removePlayer(ctx, player);
+        // Miedo (cuando ya están en el suelo; recién aparecidos no pueden buscar camino).
+        ctx.runAtTick(10, () -> {
+            ctx.assertTrue(com.mimod.entity.BigCreatures.scare(caster, 3) > 0 && calf.getNavigation().isFollowingPath(), "Los animales no huyen");
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void structuresHaveVariantsAndWeathering(TestContext ctx) {
         var templates = ctx.getWorld().getStructureTemplateManager();
         for (String name : List.of("dungeon", "stone_ruin", "bandit_camp")) {
@@ -3043,7 +3085,7 @@ public class ModGameTests implements FabricGameTest {
             if (!id.getNamespace().equals(DragonRealmMod.MOD_ID)) continue;
             translated.accept(type.getTranslationKey());
             String name = id.getPath();
-            if (name.startsWith("mini_") || name.equals("abyssal_dragon") || name.equals("dragon_pet") || name.equals("void_guardian") || name.equals("seat")) continue; // renderizadores propios o vanilla
+            if (name.startsWith("mini_") || name.equals("abyssal_dragon") || name.equals("dragon_pet") || name.equals("void_guardian") || name.equals("seat") || name.equals("creature_part")) continue; // renderizadores propios o vanilla
             java.nio.file.Path rig = res(a + "rigs/" + name + ".json");
             if (rig == null) {
                 errors.add("criatura sin modelo (rig): " + id);

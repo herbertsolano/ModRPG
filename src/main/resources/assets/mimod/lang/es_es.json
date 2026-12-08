@@ -666,6 +666,8 @@
   "block.mimod.basket": "Cesto",
   "block.mimod.fireplace": "Chimenea",
   "entity.mimod.seat": "Asiento",
+  "entity.mimod.creature_part": "Parte de criatura",
+  "message.mimod.pet_home": "Guarida marcada aquí (tesoro: %s bloques de oro)",
   "block.mimod.crystal_heart": "Corazón de cristal",
   "block.mimod.sky_portal": "Portal del cielo",
   "item.mimod.roc_feather": "Pluma de roc",
