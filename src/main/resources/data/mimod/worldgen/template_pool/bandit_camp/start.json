@@ -7,7 +7,25 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mimod:bandit_camp",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mimod:weathering"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mimod:bandit_camp_2",
+        "projection": "rigid",
+        "processors": "mimod:weathering"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mimod:bandit_camp_3",
+        "projection": "rigid",
+        "processors": "mimod:weathering"
       }
     }
   ]

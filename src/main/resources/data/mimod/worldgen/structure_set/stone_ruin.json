@@ -9,6 +9,11 @@
     "type": "minecraft:random_spread",
     "spacing": 30,
     "separation": 11,
-    "salt": 51023848
+    "salt": 51023848,
+    "frequency": 0.85,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 8
+    }
   }
 }

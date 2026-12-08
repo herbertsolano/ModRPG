@@ -111,6 +111,9 @@ la ciudadela y la draconita ya no aparecen en el End vanilla.
 Cofres: armadura de cuero > cota de malla > hierro > oro > diamante > vacío > netherita (cuanto más rara, menos probable;
 30 % encantada), además de fragmentos, lingotes, diamantes, etc. Se regeneran con `python3 tools/gen_structures.py`.
 
+Las estructuras **envejecen** al generarse (musgo y grietas al azar), las de superficie **no salen pegadas a las aldeas**
+y la mazmorra, la ruina de piedra y el campamento bandido tienen **3 variantes** cada una (otra paleta u otra disposición).
+
 ### Minas abandonadas (mundo normal)
 Solo aparecen dentro de las minas abandonadas, bajo tierra y a oscuras.
 

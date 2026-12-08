@@ -256,10 +256,10 @@ def traveler_camp():
     t.save("traveler_camp")
 
 
-def bandit_camp():
+def bandit_camp(variant=0):
     """Campamento de bandidos: empalizada rota, 3 tiendas oscuras, fogata, botín robado y el jefe con sus bandidos."""
     S = 17
-    rng = random.Random(55)
+    rng = random.Random(55 + 1000 * variant)
     t = Template((S, 7, S))
     c = S // 2
     for x in range(S):
@@ -292,12 +292,12 @@ def bandit_camp():
     t.entity((c, 1, c - 2), "mimod:bandit_chief")
     for x, z in ((c - 3, c + 1), (c + 3, c + 1), (4, 13)):
         t.entity((x, 1, z), "mimod:bandit")
-    t.save("bandit_camp")
+    t.save(variant_name("bandit_camp", variant))
 
 
-def stone_ruin():
+def stone_ruin(variant=0):
     """Ruina de piedra: muros rotos con musgo, columnas, cofre bajo los escombros y piedra de viaje."""
-    rng = random.Random(21)
+    rng = random.Random(21 + 1000 * variant)
     t = Template((13, 7, 13))
     stones = ["minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:cracked_stone_bricks", "minecraft:cobblestone",
               "minecraft:mossy_cobblestone"]
@@ -317,7 +317,7 @@ def stone_ruin():
     put(t, (6, 1, 10), chest("mimod:chests/stone_ruin", "north"))
     t.set((5, 1, 10), "minecraft:cobweb")
     t.set((2, 1, 2), "minecraft:mossy_cobblestone")
-    t.save("stone_ruin")
+    t.save(variant_name("stone_ruin", variant))
 
 
 def abandoned_cabin():
@@ -552,7 +552,24 @@ def sculk_cathedral():
     t.save("sculk_cathedral")
 
 
-def dungeon():
+DUNGEON_PALETTES = [{}, {"minecraft:stone_bricks": "minecraft:deepslate_bricks", "minecraft:mossy_stone_bricks": "minecraft:deepslate_tiles",
+                          "minecraft:cracked_stone_bricks": "minecraft:cracked_deepslate_bricks", "minecraft:chiseled_stone_bricks": "minecraft:chiseled_deepslate"},
+                     {"minecraft:stone_bricks": "minecraft:polished_blackstone_bricks", "minecraft:mossy_stone_bricks": "minecraft:blackstone",
+                      "minecraft:cracked_stone_bricks": "minecraft:cracked_polished_blackstone_bricks", "minecraft:chiseled_stone_bricks": "minecraft:chiseled_polished_blackstone"}]
+
+
+def variant_name(name, variant):
+    return name if variant == 0 else f"{name}_{variant + 1}"
+
+
+def repaint(t, mapping):
+    """Cambia la paleta de una plantilla (para variantes de la misma estructura)."""
+    for pos, (block, props, be) in list(t.blocks.items()):
+        if block in mapping:
+            t.blocks[pos] = (mapping[block], props, be)
+
+
+def dungeon(variant=0):
     """Mazmorra: sala de ladrillo con columnas y el núcleo en el centro (oleadas de monstruos y cofre final)."""
     rng = random.Random(77)
     H = 9  # 7 bloques libres: caben los jefes grandes (el Rey Cíclope mide 5,2)
@@ -572,7 +589,8 @@ def dungeon():
         t.set((x, 3, z + (1 if z < 7 else -1)), "minecraft:wall_torch", {"facing": "south" if z < 7 else "north"})
     t.fill((6, 0, 6), (8, 0, 8), "minecraft:polished_blackstone_bricks")
     t.set((7, 1, 7), "mimod:dungeon_core")
-    t.save("dungeon")
+    repaint(t, DUNGEON_PALETTES[variant])
+    t.save(variant_name("dungeon", variant))
 
 
 def wizard_tower():
@@ -1424,13 +1442,39 @@ OVERWORLD_BIOMES = ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:i
                     "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:snowy_plains"]
 
 
+def placement(spacing, separation, salt, frequency, avoid_villages):
+    p = {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation, "salt": salt}
+    if frequency < 1.0:
+        p["frequency"] = frequency
+    if avoid_villages:
+        p["exclusion_zone"] = {"other_set": "minecraft:villages", "chunk_count": 8}
+    return p
+
+
+def write_weathering():
+    """Envejecido al colocar: musgo y grietas al azar en ladrillos y piedra (no toca cofres ni bloques del mod)."""
+    def rule(block, out, chance):
+        return {"location_predicate": {"predicate_type": "minecraft:always_true"},
+                "input_predicate": {"predicate_type": "minecraft:random_block_match", "block": block, "probability": chance},
+                "output_state": {"Name": out}}
+    write_json("worldgen/processor_list/weathering.json", {"processors": [{"processor_type": "minecraft:rule", "rules": [
+        rule("minecraft:stone_bricks", "minecraft:mossy_stone_bricks", 0.12),
+        rule("minecraft:stone_bricks", "minecraft:cracked_stone_bricks", 0.08),
+        rule("minecraft:cobblestone", "minecraft:mossy_cobblestone", 0.15),
+        rule("minecraft:deepslate_bricks", "minecraft:cracked_deepslate_bricks", 0.1),
+        rule("minecraft:polished_blackstone_bricks", "minecraft:cracked_polished_blackstone_bricks", 0.1),
+        rule("minecraft:oak_planks", "minecraft:stripped_oak_wood", 0.04)]}]})
+
+
 def register(name, adaptation, spacing, separation, salt, spawns, biomes=VOID_BIOMES, height=None, step="surface_structures",
-             heightmap="WORLD_SURFACE_WG"):
-    """height=None: sobre la superficie; un número: altura fija (flotante o enterrada)."""
+             heightmap="WORLD_SURFACE_WG", variants=1, frequency=1.0, avoid_villages=None):
+    """height=None: sobre la superficie; un número: altura fija (flotante o enterrada).
+    variants: plantillas name, name_2, ... elegidas al azar. Todas pasan por el procesador mimod:weathering (musgo y grietas).
+    avoid_villages: por defecto, las de superficie del mundo normal no salen a menos de 8 chunks de una aldea."""
     write_json(f"worldgen/template_pool/{name}/start.json", {
         "fallback": "minecraft:empty",
-        "elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": f"mimod:{name}",
-                                               "projection": "rigid", "processors": "minecraft:empty"}}]})
+        "elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": f"mimod:{variant_name(name, v)}",
+                                               "projection": "rigid", "processors": "mimod:weathering"}} for v in range(variants)]})
     structure = {
         "type": "minecraft:jigsaw",
         "biomes": f"#mimod:has_structure/{name}",
@@ -1448,7 +1492,8 @@ def register(name, adaptation, spacing, separation, salt, spawns, biomes=VOID_BI
     write_json(f"worldgen/structure/{name}.json", structure)
     write_json(f"worldgen/structure_set/{name}.json", {
         "structures": [{"structure": f"mimod:{name}", "weight": 1}],
-        "placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation, "salt": salt}})
+        "placement": placement(spacing, separation, salt, frequency,
+                               height is None and biomes is not VOID_BIOMES if avoid_villages is None else avoid_villages)})
     write_json(f"tags/worldgen/biome/has_structure/{name}.json", {"replace": False, "values": biomes})
 
 
@@ -1626,6 +1671,7 @@ def write_loot():
 
 
 if __name__ == "__main__":
+    write_weathering()
     void_ruins()
     void_watchtower()
     register("void_ruins", "beard_thin", 16, 6, 74621503,
@@ -1634,14 +1680,16 @@ if __name__ == "__main__":
              [("void_crossbowman", 60, 2, 4), ("crystal_stalker", 40, 1, 3)])
     # mundo normal
     traveler_camp()
-    stone_ruin()
+    for v in range(3):
+        stone_ruin(v)
     abandoned_cabin()
     register("traveler_camp", "beard_thin", 26, 9, 51023847, [], OVERWORLD_BIOMES)
-    register("stone_ruin", "beard_thin", 30, 11, 51023848, [], OVERWORLD_BIOMES)
+    register("stone_ruin", "beard_thin", 30, 11, 51023848, [], OVERWORLD_BIOMES, variants=3, frequency=0.85)
     register("abandoned_cabin", "beard_box", 34, 12, 51023849, [("minecraft:zombie", 60, 1, 2), ("minecraft:skeleton", 40, 1, 2)],
              ["#minecraft:is_forest", "#minecraft:is_taiga"])
-    dungeon()
-    register("dungeon", "beard_box", 32, 12, 51023850, [], OVERWORLD_BIOMES + ["minecraft:desert", "#minecraft:is_jungle"])
+    for v in range(3):
+        dungeon(v)
+    register("dungeon", "beard_box", 32, 12, 51023850, [], OVERWORLD_BIOMES + ["minecraft:desert", "#minecraft:is_jungle"], variants=3)
     wizard_tower()
     void_shipwreck()
     sunken_temple()
@@ -1688,11 +1736,12 @@ if __name__ == "__main__":
     ice_fortress()
     register("biome_tower_sky_gardens", "none", 26, 10, 84056190, [], ["mimod:sky_gardens"])
     register("biome_tower_frost_spires", "none", 26, 10, 84056191, [], ["mimod:frost_spires"])
-    bandit_camp()
+    for v in range(3):
+        bandit_camp(v)
     register("bandit_camp", "beard_thin", 32, 12, 95067199, [], ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow",
-                                                                  "#minecraft:is_forest", "#minecraft:is_savanna"])
+                                                                  "#minecraft:is_forest", "#minecraft:is_savanna"], variants=3)
     medieval_village()
-    register("medieval_village", "beard_box", 44, 16, 95067181, [], OVERWORLD_BIOMES + ["#minecraft:is_savanna"])
+    register("medieval_village", "beard_box", 44, 16, 95067181, [], OVERWORLD_BIOMES + ["#minecraft:is_savanna"], avoid_villages=False)
     # subterráneo
     underground_ruins()
     buried_temple()

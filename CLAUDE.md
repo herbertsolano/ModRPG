@@ -75,7 +75,8 @@
 - Técnicas de estructuras (aprendidas de Explorify; licencia ARR, no copiar sus archivos): piezas jigsaw con varias variantes
   por pool (`size` > 1, `use_expansion_hack`), `processor_list` con reglas `random_block_match` (envejecer: musgo, grietas,
   caminos) o `minecraft:mossify_10_percent`, y en `structure_set` `frequency` + `exclusion_zone` (p. ej. lejos de `minecraft:villages`).
-  Nuestro `register()` hoy hace estructuras de una sola pieza sin procesadores.
+  Ya aplicado en `register()`: `variants=N` (plantillas `name`, `name_2`…; ver `variant_name`, `repaint`), procesador
+  `mimod:weathering` (`write_weathering`) en todas, `frequency` y `exclusion_zone` de aldeas en las de superficie (`avoid_villages`).
 - `gen_structures.py`: después revierte los `.nbt` que salgan modificados (` M`) en `data/mimod/structure/`, conservando los nuevos.
 
 ## Trampas de los GameTests

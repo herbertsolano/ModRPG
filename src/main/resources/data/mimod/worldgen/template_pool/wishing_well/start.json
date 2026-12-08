@@ -7,7 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mimod:wishing_well",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mimod:weathering"
       }
     }
   ]

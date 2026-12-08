@@ -1860,6 +1860,23 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void structuresHaveVariantsAndWeathering(TestContext ctx) {
+        var templates = ctx.getWorld().getStructureTemplateManager();
+        for (String name : List.of("dungeon", "stone_ruin", "bandit_camp")) {
+            for (String v : List.of("", "_2", "_3")) {
+                ctx.assertTrue(templates.getTemplate(Identifier.of("mimod", name + v)).isPresent(), "Falta la variante " + name + v);
+            }
+            var pool = ctx.getWorld().getRegistryManager().get(RegistryKeys.TEMPLATE_POOL).get(Identifier.of("mimod", name + "/start"));
+            ctx.assertTrue(pool != null && pool.getElementCount() == 3, "El pool de " + name + " no tiene 3 variantes");
+        }
+        ctx.assertTrue(ctx.getWorld().getRegistryManager().get(RegistryKeys.PROCESSOR_LIST).containsId(Identifier.of("mimod", "weathering")),
+                "Falta el procesador de envejecido");
+        var set = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE_SET).get(Identifier.of("mimod", "stone_ruin"));
+        ctx.assertTrue(set != null && set.placement() instanceof net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement, "Colocación mal");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void creeperVariantsLeaveTheirMark(TestContext ctx) {
         for (int x = 0; x < 7; x++) for (int z = 0; z < 7; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
         var player = survivalPlayer(ctx, 3);

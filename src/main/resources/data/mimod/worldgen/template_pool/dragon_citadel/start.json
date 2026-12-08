@@ -7,7 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mimod:dragon_citadel",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mimod:weathering"
       }
     }
   ]

@@ -7,7 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mimod:wind_temple",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mimod:weathering"
       }
     }
   ]

@@ -7,7 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "mimod:biome_tower_ocean",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "mimod:weathering"
       }
     }
   ]
