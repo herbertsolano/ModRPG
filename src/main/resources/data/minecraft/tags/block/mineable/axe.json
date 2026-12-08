@@ -9,6 +9,9 @@
     "mimod:tailor_table",
     "mimod:tavern_counter",
     "mimod:maple_log",
-    "mimod:maple_planks"
+    "mimod:maple_planks",
+    "mimod:oak_chair",
+    "mimod:standing_lamp",
+    "mimod:basket"
   ]
 }

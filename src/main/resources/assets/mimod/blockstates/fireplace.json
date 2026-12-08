@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mimod:block/fireplace"
+    },
+    "facing=east": {
+      "model": "mimod:block/fireplace",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mimod:block/fireplace",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mimod:block/fireplace",
+      "y": 270
+    }
+  }
+}

@@ -58,7 +58,7 @@
   Artefactos (ranuras extra): `artifact/Artifacts`. Mochilas: `backpack/Backpacks`. Bloques sueltos: `ModBlocks`.
 - Máquinas y almacenamiento: `machine/Machines` (horno fábrica, `FactoryTier`; un nivel nuevo = enum + `Machines.factory` +
   `FACTORY_TIERS` en `gen_textures.py` + copiar JSON de `elite_factory_furnace` + tag `mineable/pickaxe`), `storage/Storage` (red y terminal inalámbrica),
-  encantador rúnico y gemas: `gem/Gems`. Piedras de viaje: `waystone/Waystones`.
+  encantador rúnico y gemas: `gem/Gems`. Muebles/decoraciones: `decor/Decorations` (modelos con texturas vanilla). Piedras de viaje: `waystone/Waystones`.
 - Dimensiones: portales en `portal/ModPortals`, estado del reino `realm/RealmDirector`; Nether: `nether/NetherMobs`;
   gólems de mena: `ore/OreGolems`; criaturas de aventura: `adventure/AdventureMobs`.
 - Mundo extra: `world/Dungeons` (oleadas `CoreEntity.startWave/scaled`, premio `finish`), `world/Underground`, `world/CrystalForest`, dificultad por avance `world/MobProgression`.

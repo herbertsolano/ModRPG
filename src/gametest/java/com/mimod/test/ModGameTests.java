@@ -1859,6 +1859,34 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 40)
+    public void decorationsWork(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        var player = survivalPlayer(ctx, 2);
+        BlockPos chair = ctx.getAbsolutePos(new BlockPos(1, 2, 1));
+        ctx.setBlockState(new BlockPos(1, 2, 1), com.mimod.decor.Decorations.CHAIR);
+        ctx.assertTrue(com.mimod.decor.Decorations.sit(ctx.getWorld(), chair, player) && player.getVehicle() instanceof com.mimod.decor.Decorations.SeatEntity,
+                "No se puede sentar en la silla");
+        player.stopRiding();
+        BlockPos lamp = new BlockPos(3, 2, 1);
+        ctx.setBlockState(lamp, com.mimod.decor.Decorations.LAMP);
+        ctx.useBlock(lamp, player);
+        ctx.assertTrue(!ctx.getBlockState(lamp).get(com.mimod.decor.Decorations.LampBlock.LIT), "La lámpara no se apaga");
+        BlockPos basket = new BlockPos(1, 2, 3);
+        ctx.setBlockState(basket, com.mimod.decor.Decorations.BASKET);
+        ctx.assertTrue(ctx.getBlockEntity(basket) instanceof com.mimod.decor.Decorations.BasketEntity b && b.size() == 9, "El cesto no guarda 9");
+        BlockPos fire = new BlockPos(3, 2, 3);
+        ctx.setBlockState(fire, com.mimod.decor.Decorations.FIREPLACE);
+        com.mimod.decor.Decorations.FireplaceBlock.warm(ctx.getWorld(), ctx.getAbsolutePos(fire));
+        ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.REGENERATION), "La chimenea no regenera");
+        ctx.runAtTick(5, () -> {
+            ctx.assertTrue(ctx.getWorld().getEntitiesByClass(com.mimod.decor.Decorations.SeatEntity.class, new net.minecraft.util.math.Box(chair), e -> true).isEmpty(),
+                    "El asiento no desaparece al levantarse");
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void grandCastleHasEveryMonsterAndTheEmperor(TestContext ctx) {
         var mobs = com.mimod.world.GrandCastle.mobs();
@@ -2977,7 +3005,7 @@ public class ModGameTests implements FabricGameTest {
             if (!id.getNamespace().equals(DragonRealmMod.MOD_ID)) continue;
             translated.accept(type.getTranslationKey());
             String name = id.getPath();
-            if (name.startsWith("mini_") || name.equals("abyssal_dragon") || name.equals("dragon_pet") || name.equals("void_guardian")) continue; // renderizadores propios o vanilla
+            if (name.startsWith("mini_") || name.equals("abyssal_dragon") || name.equals("dragon_pet") || name.equals("void_guardian") || name.equals("seat")) continue; // renderizadores propios o vanilla
             java.nio.file.Path rig = res(a + "rigs/" + name + ".json");
             if (rig == null) {
                 errors.add("criatura sin modelo (rig): " + id);

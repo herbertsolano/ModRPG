@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "C C",
+    "C C",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:sugar_cane"
+    }
+  },
+  "result": {
+    "id": "mimod:basket",
+    "count": 1
+  }
+}

@@ -31,6 +31,7 @@
     "mimod:garnet_ore",
     "mimod:deepslate_garnet_ore",
     "mimod:garnet_block",
-    "mimod:draconic_factory_furnace"
+    "mimod:draconic_factory_furnace",
+    "mimod:fireplace"
   ]
 }

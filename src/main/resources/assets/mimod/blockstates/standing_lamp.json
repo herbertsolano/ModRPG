@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "mimod:block/standing_lamp"
+    },
+    "lit=true": {
+      "model": "mimod:block/standing_lamp_on"
+    }
+  }
+}

@@ -176,6 +176,8 @@ public final class Quests {
         add(c, Type.EXPLORE, "mimod:lost_city", 1, "minecraft:diamond", 2, 200);
         
         c = Chapter.INVENTIONS;
+        add(c, Type.OBTAIN, "mimod:oak_chair", 2, "minecraft:oak_log", 16, 20);
+        add(c, Type.OBTAIN, "mimod:fireplace", 1, "minecraft:bread", 8, 40);
         add(c, Type.OBTAIN, "mimod:experience_flask", 1, "minecraft:experience_bottle", 8, 40);
         add(c, Type.OBTAIN, "mimod:basic_factory_furnace", 1, "minecraft:coal_block", 4, 60);
         add(c, Type.OBTAIN, "mimod:elite_factory_furnace", 1, "mimod:refining_crystal", 2, 250);

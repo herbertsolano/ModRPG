@@ -694,6 +694,15 @@ Funde **varios objetos a la vez** y más rápido que un horno, con un solo combu
 Tolvas: por arriba entran los objetos (se reparten entre ranuras), por los lados el combustible y por abajo salen los
 resultados. Al sacar resultados se suelta la experiencia acumulada.
 
+### Decoraciones con función
+
+| Decoración | Receta | Qué hace |
+|---|---|---|
+| Silla de roble (×2) | `P__ / PPP / S_S` (tablones de roble, palos) | clic derecho para **sentarte**; mira hacia donde la pones |
+| Lámpara de pie | `_G_ / _S_ / LLL` (piedra luminosa, palo, losas de madera) | luz 15; clic derecho la **enciende o apaga** |
+| Cesto | `C_C / C_C / CCC` (caña de azúcar) | **guarda 9 objetos** (se sueltan al romperlo) |
+| Chimenea | `BBB / B_B / BCB` (ladrillos, fogata) | luz 15 y **Regeneración I** a los jugadores a 6 bloques |
+
 ### Almacenamiento
 El **terminal de almacenamiento** ve todos los cofres, barriles, cajas de shulker y demás contenedores conectados
 a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador y deja sacar (clic: un stack; clic
@@ -759,7 +768,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-168 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+170 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
