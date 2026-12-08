@@ -649,8 +649,8 @@ En la **ciudad enana**. Clic derecho con un arma: la mejora (como la forja) pero
 
 ### Mapas del tesoro
 **Mapa del tesoro** (mapa, lingote de oro y esmeralda; también en cofres de campamentos, barcos, bastiones, ciudad enana y
-templo del viento). Clic derecho: entierra un **cofre** a 120-300 bloques y te da un mapa con una **X roja**. El botín depende de
-la **dimensión** donde lo uses (mundo normal, Nether, End, Tierras del Vacío, Reino del Dragón, Abismo de Sculk, Islas del Cielo).
+templo del viento). Clic derecho: entierra un **cofre** a 120-300 bloques y te da un mapa con una **X roja** (se gasta: un mapa por clic, también en creativo; el terreno se dibuja al llevarlo en la mano). El botín depende de
+la **dimensión** donde lo uses (mundo normal, Nether, End, Tierras del Vacío, Reino del Dragón, Abismo de Sculk, Islas del Cielo, Abismo Marino).
 
 ### Pozo de los deseos
 Bloque (ladrillos de piedra, esmeralda y cubo de agua) que también aparece en su estructura. Clic derecho con **3 esmeraldas**:

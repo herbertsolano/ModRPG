@@ -1352,6 +1352,17 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void treasureMapGivesOneMapPerClickAndSculkAbyssIsBrighter(TestContext ctx) {
+        var player = ctx.createMockCreativeServerPlayerInWorld();
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.adventure.Adventures.TREASURE_MAP, 2));
+        com.mimod.adventure.Adventures.TREASURE_MAP.use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(player.getItemCooldownManager().isCoolingDown(com.mimod.adventure.Adventures.TREASURE_MAP), "El mapa del tesoro no espera entre clics");
+        var sculk = ctx.getWorld().getServer().getWorld(net.minecraft.registry.RegistryKey.of(RegistryKeys.WORLD, Identifier.of("mimod", "sculk_abyss")));
+        ctx.assertTrue(sculk != null && sculk.getDimension().ambientLight() >= 0.2F, "El Abismo de Sculk sigue muy oscuro");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void corruptedGolemGlowsAndWaveMobsStayNearTheCore(TestContext ctx) {
         var golem = ctx.spawnEntity(com.mimod.ore.OreGolems.CORRUPTED, 2, 2, 2);
         ctx.runAtTick(2, () -> {

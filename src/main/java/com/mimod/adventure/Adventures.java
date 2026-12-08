@@ -216,18 +216,22 @@ public final class Adventures {
         public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
             ItemStack stack = player.getStackInHand(hand);
             if (!(world instanceof ServerWorld server)) return TypedActionResult.success(stack, true);
+            player.getItemCooldownManager().set(this, 20); // un clic = un mapa, aunque se mantenga pulsado
             Optional<BlockPos> chest = bury(server, player.getBlockPos(), world.random);
             if (chest.isEmpty()) {
                 player.sendMessage(Text.translatable("item.mimod.treasure_map.none").formatted(Formatting.GRAY), true);
                 return TypedActionResult.fail(stack);
             }
             ItemStack map = FilledMapItem.createMap(server, chest.get().getX(), chest.get().getZ(), (byte) 2, true, true);
-            FilledMapItem.fillExplorationMap(server, map);
+            // Sin fillExplorationMap: pintaba el terreno adivinado por biomas (parecía de otro mundo). Se dibuja el real al
+            // llevarlo en la mano, y se marca para que se guarde.
+            MapState state = FilledMapItem.getMapState(map, server);
+            if (state != null) state.markDirty();
             MapState.addDecorationsNbt(map, chest.get(), "+", MapDecorationTypes.RED_X);
             map.set(DataComponentTypes.ITEM_NAME, Text.translatable("item.mimod.treasure_map.filled"));
             player.sendMessage(Text.translatable("item.mimod.treasure_map.used").formatted(Formatting.GOLD), true);
             world.playSound(null, player.getBlockPos(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundCategory.PLAYERS, 1F, 1F);
-            stack.decrementUnlessCreative(1, player);
+            stack.decrement(1); // también en creativo: si no, cada clic daba otro mapa
             player.getInventory().offerOrDrop(map);
             return TypedActionResult.success(stack, false);
         }
