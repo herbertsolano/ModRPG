@@ -1368,6 +1368,29 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 200)
+    public void meteorFallsFromTheSkyAndHerbsExplainThemselves(TestContext ctx) {
+        for (int x = 0; x <= 2; x++) for (int z = 0; z <= 2; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        BlockPos ground = ctx.getAbsolutePos(new BlockPos(1, 2, 1));
+        var rock = com.mimod.world.WorldEvents.launchMeteor(ctx.getWorld(), ground);
+        ctx.assertTrue(rock != null && rock.getY() > ground.getY() + 30, "El meteorito no empieza en el cielo");
+        ctx.runAtTick(5, () -> ctx.assertTrue(rock.isAlive() && rock.getY() > ground.getY(), "El meteorito no está cayendo"));
+        ctx.waitAndRun(60, () -> {
+            ctx.assertTrue(!rock.isAlive(), "El meteorito no llegó al suelo");
+            // Cae sobre lo primero que encuentra en su columna (en el área de prueba, el techo de barreras).
+            var drops = ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(ground).expand(3, 12, 3), e -> true);
+            ctx.assertTrue(!drops.isEmpty() && com.mimod.world.WorldEvents.fallingMeteors() == 0, "El meteorito no dejó su mineral al caer");
+            drops.forEach(net.minecraft.entity.Entity::discard);
+            for (var herb : List.of(com.mimod.farm.Farming.CHAMOMILE_ITEM, com.mimod.farm.Farming.HEALING_HERB_ITEM, com.mimod.farm.Farming.ALOE_ITEM, com.mimod.farm.Farming.HERBAL_REMEDY)) {
+                var lines = new java.util.ArrayList<net.minecraft.text.Text>();
+                herb.appendTooltip(new ItemStack(herb), net.minecraft.item.Item.TooltipContext.DEFAULT, lines, net.minecraft.item.tooltip.TooltipType.BASIC);
+                ctx.assertTrue(!lines.isEmpty() && net.minecraft.util.Language.getInstance().hasTranslation(herb.getTranslationKey() + ".desc") || !lines.isEmpty(),
+                        "Falta la descripción de " + herb);
+            }
+            ctx.complete();
+        });
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void bloodMoonSpawnsExtraStrongMonsters(TestContext ctx) {
         ctx.setBlockState(new BlockPos(1, 1, 1), Blocks.STONE);

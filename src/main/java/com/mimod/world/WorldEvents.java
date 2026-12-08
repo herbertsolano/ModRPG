@@ -119,6 +119,7 @@ public final class WorldEvents {
                 Type type = active == null ? roll(world.random) : null;
                 if (type != null) start(world.getServer(), type);
             }
+            tickMeteors(world);
             if (active == null || world.getTime() % 20 != 0) return;
             if (world.getTime() >= until) {
                 stop(world.getServer());
@@ -126,7 +127,7 @@ public final class WorldEvents {
             }
             for (ServerPlayerEntity player : world.getPlayers()) {
                 if (player.isSpectator()) continue;
-                if (active == Type.METEOR_SHOWER && world.random.nextInt(5) == 0) meteor(world, around(world, player.getBlockPos(), 10, 28));
+                if (active == Type.METEOR_SHOWER && world.random.nextInt(5) == 0) launchMeteor(world, around(world, player.getBlockPos(), 10, 28));
                 if (active == Type.VOID_INVASION && world.random.nextInt(8) == 0) invade(world, player);
                 if (active == Type.BLOOD_MOON && world.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL && world.random.nextInt(4) == 0
                         && world.getEntitiesByClass(HostileEntity.class, player.getBoundingBox().expand(48), e -> true).size() < BLOOD_MOON_CAP) {
@@ -189,12 +190,56 @@ public final class WorldEvents {
         return new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
     }
 
+    /** Meteoritos en el aire: bloque de magma que cae envuelto en llamas y explota al tocar el suelo. */
+    private static final java.util.List<net.minecraft.entity.FallingBlockEntity> FALLING = new java.util.ArrayList<>();
+    public static final int METEOR_HEIGHT = 40;
+
+    public static int fallingMeteors() {
+        return FALLING.size();
+    }
+
+    /** Lanza un meteorito desde {@value #METEOR_HEIGHT} bloques sobre {@code ground}. */
+    public static net.minecraft.entity.FallingBlockEntity launchMeteor(ServerWorld world, BlockPos ground) {
+        BlockPos sky = ground.up(METEOR_HEIGHT);
+        if (!world.getBlockState(sky).isAir()) {
+            meteor(world, ground);
+            return null;
+        }
+        var rock = net.minecraft.entity.FallingBlockEntity.spawnFromBlock(world, sky, Blocks.MAGMA_BLOCK.getDefaultState());
+        rock.dropItem = false;
+        rock.setVelocity(0, -1.6, 0);
+        rock.setFireTicks(200);
+        world.playSound(null, sky, net.minecraft.sound.SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, net.minecraft.sound.SoundCategory.WEATHER, 4F, 0.5F);
+        FALLING.add(rock);
+        return rock;
+    }
+
+    private static void tickMeteors(ServerWorld world) {
+        for (var it = FALLING.iterator(); it.hasNext(); ) {
+            var rock = it.next();
+            if (rock.getWorld() != world) continue;
+            if (rock.isRemoved() || rock.isOnGround()) {
+                it.remove();
+                BlockPos at = rock.getBlockPos();
+                if (world.getBlockState(at).isOf(Blocks.MAGMA_BLOCK)) world.setBlockState(at, Blocks.AIR.getDefaultState());
+                rock.discard();
+                meteor(world, at);
+                continue;
+            }
+            // Estela de fuego y humo.
+            world.spawnParticles(net.minecraft.particle.ParticleTypes.FLAME, rock.getX(), rock.getY() + 0.5, rock.getZ(), 12, 0.4, 0.4, 0.4, 0.02);
+            world.spawnParticles(net.minecraft.particle.ParticleTypes.LARGE_SMOKE, rock.getX(), rock.getY() + 1.2, rock.getZ(), 6, 0.3, 0.6, 0.3, 0.01);
+            world.spawnParticles(net.minecraft.particle.ParticleTypes.LAVA, rock.getX(), rock.getY() + 0.5, rock.getZ(), 2, 0.2, 0.2, 0.2, 0);
+        }
+    }
+
     /** Cae un meteorito en {@code ground}: explosión sin romper bloques, magma y un mineral de premio. */
     public static ItemEntity meteor(ServerWorld world, BlockPos ground) {
         world.createExplosion(null, ground.getX() + 0.5, ground.getY() + 0.5, ground.getZ() + 0.5, 2F, true, World.ExplosionSourceType.NONE);
         if (!world.getBlockState(ground.down()).isAir()) world.setBlockState(ground.down(), Blocks.MAGMA_BLOCK.getDefaultState());
         ItemEntity drop = new ItemEntity(world, ground.getX() + 0.5, ground.getY() + 0.5, ground.getZ() + 0.5,
                 new ItemStack(METEOR_DROPS.get(world.random.nextInt(METEOR_DROPS.size()))));
+        drop.setInvulnerable(true); // la explosión deja fuego: que el premio no se queme
         world.spawnEntity(drop);
         return drop;
     }

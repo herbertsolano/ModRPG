@@ -168,6 +168,11 @@ public final class Farming {
             }
             return super.finishUsing(stack, world, user);
         }
+
+        @Override
+        public void appendTooltip(ItemStack stack, TooltipContext context, List<net.minecraft.text.Text> tooltip, net.minecraft.item.tooltip.TooltipType type) {
+            tooltip.add(net.minecraft.text.Text.translatable(getTranslationKey() + ".desc").formatted(net.minecraft.util.Formatting.GRAY));
+        }
     }
 
     static void cure(LivingEntity user, Predicate<StatusEffectInstance> which) {
@@ -199,6 +204,11 @@ public final class Farming {
     public static class RemedyItem extends Item {
         public RemedyItem(Settings settings) {
             super(settings);
+        }
+
+        @Override
+        public void appendTooltip(ItemStack stack, TooltipContext context, List<net.minecraft.text.Text> tooltip, net.minecraft.item.tooltip.TooltipType type) {
+            tooltip.add(net.minecraft.text.Text.translatable(getTranslationKey() + ".desc").formatted(net.minecraft.util.Formatting.GRAY));
         }
 
         @Override

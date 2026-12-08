@@ -95,7 +95,7 @@ En los cofres del mod lo común (comida, antorchas, lingotes…) sale el doble d
 que aún no hayas buscado (cada uso busca una nueva) y dice a cuántos bloques está.
 
 **Eventos al azar** (cada noche en el mundo normal): **luna de sangre** (10 %, los monstruos salen con Fuerza y Velocidad y **aparecen muchos más** cerca de cada jugador, hasta 30 alrededor),
-**lluvia de meteoritos** (10 %, caen cerca con explosión, magma y un mineral de premio) e **invasión del vacío** (8 %, llegan
+**lluvia de meteoritos** (10 %, caen del cielo envueltos en llamas con estela de humo y, al tocar el suelo, explotan dejando magma y un mineral de premio que no se quema) e **invasión del vacío** (8 %, llegan
 ballesteros y vigías del vacío). Duran la noche. Los op pueden forzarlos con `/evento sangre|meteoros|invasion|asedio|eclipse|fin`.
 
 **Eclipse** (2 % por noche, o `/evento eclipse`): aparecen **todos los jefes a la vez** cerca de un jugador, **debilitados**
@@ -626,7 +626,7 @@ cuenco: 10 + absorción) y pan de ajo (pan + ajo: resistencia 20 s).
 
 **Plantas medicinales** (se recogen y se comen crudas): **hierba curativa** (bosques, llanuras y taigas; regeneración),
 **manzanilla** (llanuras y bosque de flores; quita veneno y náusea) y **sábila** (desierto, sabana y mesetas; apaga el fuego y da
-resistencia al fuego). Las tres + una botella = **remedio de hierbas**: cura 8 de vida, quita todos los efectos malos y da regeneración II.
+resistencia al fuego); su descripción en el juego dice qué hace cada una. Las tres + una botella = **remedio de hierbas**: cura 8 de vida, quita todos los efectos malos y da regeneración II.
 
 **Árboles nuevos**: el **arce** de hojas rojas (bosques, abedules, bosque de flores y taiga; tronco, tablones, hojas y brote) y el
 **roble gigante** de tronco 2×2 en bosques y bosque oscuro.
