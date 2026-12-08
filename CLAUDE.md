@@ -44,6 +44,7 @@
   Jefes del cielo: `adventure/SkyBosses`. Torres de jefe: `world/BiomeTowers`. Jefes: `BossBarSupport` (barra, fase 2, `weaken`,
   `summon`; su `tick` también asusta y rompe bloques) y `BossAbilities` (onda, bolas de fuego). Criaturas grandes:
   `entity/BigCreatures` (`breathe` cono, `scare`, `smash`, partes con `tickParts`/`PartSpec`); cola con retraso: `client/ChainBuffer`.
+  Huevo que hace nacer una mascota domada: `entity/PetEggItem(tipo)` (cría de leviatán: `MountEntity.blessOwner`). Equipo de un material nuevo: `gemMaterial`/`gemArmor` en `ModItems` + `ModToolMaterials` + `OreWeapons.MATERIALS` + `WEAPON_COLORS` (ver leviatán).
   Cría de dragón (`DragonPetEntity`): hambre, guarida (lingote de oro), tesoro, sueño y aliento en `mobTick`. Castillo gigante y su lista de «todos los monstruos»: `world/GrandCastle`.
 - Estructura nueva: función en `gen_structures.py` + llamarla y `register(...)` en `__main__` + `loot(...)`; a mano: núcleo/trono en
   `Dungeons` (y en `CORE_ENTITY`), etiqueta `tags/worldgen/structure/explorable.json` (test cuenta 31), lang `structure.mimod.<id>`

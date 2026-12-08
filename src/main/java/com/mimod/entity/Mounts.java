@@ -33,9 +33,16 @@ public final class Mounts {
             SpawnGroup.CREATURE).dimensions(0.5F, 0.8F).eyeHeight(0.65F).maxTrackingRange(10), 0x6E5034, 0xE8D8B0);
     public static final EntityType<AbyssalMantaEntity> ABYSSAL_MANTA = ModEntities.register("abyssal_manta", EntityType.Builder.create(AbyssalMantaEntity::new,
             SpawnGroup.WATER_CREATURE).dimensions(2.2F, 0.7F).eyeHeight(0.4F).passengerAttachments(0.7F).maxTrackingRange(10), 0x14306B, 0x2BC4B8);
+    public static final EntityType<MountEntity> LEVIATHAN_HATCHLING = ModEntities.register("leviathan_hatchling", EntityType.Builder.create(MountEntity::new,
+            SpawnGroup.CREATURE).dimensions(0.8F, 0.7F).eyeHeight(0.5F).maxTrackingRange(10), 0x0E3A44, 0x30C8B8);
+    /** Huevo que suelta a veces el leviatán: al ponerlo nace una cría ya domada. */
+    public static final net.minecraft.item.Item LEVIATHAN_EGG = net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.ITEM,
+            Identifier.of("mimod", "leviathan_egg"), new PetEggItem(LEVIATHAN_HATCHLING, new net.minecraft.item.Item.Settings().maxCount(1)
+                    .rarity(net.minecraft.util.Rarity.EPIC)));
     public static final Map<EntityType<?>, MountEntity.Kind> KIND_OF = Map.of(
             GIANT_WOLF, MountEntity.Kind.GIANT_WOLF, VOID_BEETLE, MountEntity.Kind.VOID_BEETLE, GRIFFIN, MountEntity.Kind.GRIFFIN,
-            FIRE_FOX, MountEntity.Kind.FIRE_FOX, OWL, MountEntity.Kind.OWL, ABYSSAL_MANTA, MountEntity.Kind.ABYSSAL_MANTA);
+            FIRE_FOX, MountEntity.Kind.FIRE_FOX, OWL, MountEntity.Kind.OWL, ABYSSAL_MANTA, MountEntity.Kind.ABYSSAL_MANTA,
+            LEVIATHAN_HATCHLING, MountEntity.Kind.LEVIATHAN_HATCHLING);
 
     public static void init() {
         KIND_OF.forEach((type, kind) -> {

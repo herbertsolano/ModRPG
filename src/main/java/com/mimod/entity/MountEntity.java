@@ -50,7 +50,10 @@ public class MountEntity extends TameableEntity implements JumpingMount {
                 SoundEvents.ENTITY_PARROT_AMBIENT, SoundEvents.ENTITY_PARROT_HURT),
         // Montura submarina del Abismo Marino (ver AbyssalMantaEntity).
         ABYSSAL_MANTA(stack -> stack.isOf(Items.COD) || stack.isOf(Items.SALMON) || stack.isOf(Items.TROPICAL_FISH), 40, 1.0, 4, 4, 0,
-                SoundEvents.ENTITY_DOLPHIN_AMBIENT_WATER, SoundEvents.ENTITY_DOLPHIN_HURT);
+                SoundEvents.ENTITY_DOLPHIN_AMBIENT_WATER, SoundEvents.ENTITY_DOLPHIN_HURT),
+        // Cría de leviatán (sale del huevo que suelta el leviatán): pegada a su dueño le da respiración y fuerza.
+        LEVIATHAN_HATCHLING(stack -> stack.isOf(Items.COD) || stack.isOf(Items.SALMON) || stack.isOf(Items.TROPICAL_FISH), 36, 0.3, 5, 4, 0,
+                SoundEvents.ENTITY_GUARDIAN_AMBIENT, SoundEvents.ENTITY_GUARDIAN_HURT);
 
         public final Predicate<ItemStack> food;
         final double health, speed, damage, armor, jump;
@@ -253,6 +256,19 @@ public class MountEntity extends TameableEntity implements JumpingMount {
             int seen = warn(owner);
             if (seen > 0) playSound(SoundEvents.ENTITY_PARROT_AMBIENT, 1F, 0.6F);
         }
+        if (age % 20 == 0) blessOwner();
+    }
+
+    /** Distancia (bloques) a la que la cría de leviatán bendice a su dueño. */
+    public static final double BLESS_RANGE = 4;
+
+    /** Cría de leviatán: si su dueño está a su lado le da respiración acuática y fuerza (se renuevan mientras sigan juntos). */
+    public boolean blessOwner() {
+        if (kind() != Kind.LEVIATHAN_HATCHLING || !isTamed() || !(getOwner() instanceof PlayerEntity owner)
+                || owner.squaredDistanceTo(this) > BLESS_RANGE * BLESS_RANGE) return false;
+        owner.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.WATER_BREATHING, 60, 0, true, false, true));
+        owner.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.STRENGTH, 60, 0, true, false, true));
+        return true;
     }
 
     /** Búho: marca (brillo) los monstruos a 16 bloques y avisa al dueño. Devuelve cuántos. */

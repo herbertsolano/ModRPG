@@ -948,6 +948,30 @@ def leviathan():
           glow_colors=[eye_color], legend={"F": (240, 240, 230, 255), "N": (5, 20, 30, 255)}, scale=1.0, shadow=0.0, seed=74, lighting=True)
 
 
+def leviathan_hatchling():
+    """Cría de leviatán: serpiente marina pequeña con cuernitos, aletas para andar y cola que ondula."""
+    eye_color = (90, 255, 230)
+    horn = box(-2, -5, -2, 1, 2, 1, "bone")
+    head = part("head", (0, -1, -3), [box(-2, -3, -5, 4, 4, 5, "scales", face=["......", ".E..E.", "......"]),
+                                      box(-1, -1, -7, 2, 2, 2, "scales"), box(-2.5, -2, -4, 1, 1, 1, "eye"), box(1.5, -2, -4, 1, 1, 1, "eye"),
+                                      horn, mirror_box(horn), box(0, -4, -4, 0, 2, 4, "fin")], anim="head")
+    fin = lambda n, z, ph: part(n, (-2, 2, z), [box(-3, 0, -1, 3, 1, 3, "fin")], anim="leg", phase=ph)
+    segs = None
+    for i in reversed(range(4)):
+        w = 4 - i
+        boxes = [box(-w / 2, -w / 2, 0, w, w, 4, "scales"), box(0, -w / 2 - 1, 1, 0, 1, 2, "bone")]
+        if i == 3:
+            boxes.append(box(0, -3, 3, 0, 6, 4, "fin"))
+        segs = part(f"seg{i}", (0, 0, 4), boxes, [segs] if segs else [], anim="tail", phase=0.25 * (i + 1))
+    front, back = fin("fin_fr", -1, 0), fin("fin_br", 2, 1)
+    body = part("body", (0, 20, -2), [box(-2.5, -2, -3, 5, 4, 7, "scales"), box(-1.5, 1, -2, 3, 1, 5, "belly")],
+                [head, front, mirror(front), back, mirror(back), segs], anim="breathe")
+    build("leviathan_hatchling", [body], {"scales": scales((30, 110, 130), (12, 52, 70)), "belly": solid((150, 210, 190)),
+                                          "bone": solid((230, 220, 190), 6), "fin": gradient((60, 190, 190), (20, 80, 100)),
+                                          "eye": glow(eye_color)},
+          glow_colors=[eye_color], legend={"E": (5, 20, 30, 255)}, scale=1.0, shadow=0.5, seed=75, lighting=True)
+
+
 def abyssal_manta():
     """Manta abisal: montura submarina plana con alas que ondulan y cola larga."""
     body = part("body", (0, 21, 0), [box(-5, -2, -7, 10, 3, 13, "skin"), box(-3, -1, -9, 6, 2, 2, "skin")], anim="bob")
@@ -1261,6 +1285,7 @@ def main():
     griffin()
     abyssal_manta()
     leviathan()
+    leviathan_hatchling()
     void_sorcerer("archmage", 1.3, robe=(26, 42, 110), trim=(240, 208, 96))
     corrupted_golem()
     fire_fox()

@@ -139,7 +139,8 @@ public class DragonRealmClient implements ClientModInitializer {
         com.mimod.entity.OverworldMonsters.ALL.forEach(DragonRealmClient::registerRig);
         com.mimod.entity.CreeperVariants.ALL.forEach(DragonRealmClient::registerRig);
         List.of(com.mimod.entity.Mounts.GIANT_WOLF, com.mimod.entity.Mounts.VOID_BEETLE, com.mimod.entity.Mounts.GRIFFIN,
-                com.mimod.entity.Mounts.FIRE_FOX, com.mimod.entity.Mounts.OWL, com.mimod.entity.Mounts.ABYSSAL_MANTA).forEach(DragonRealmClient::registerRig);
+                com.mimod.entity.Mounts.FIRE_FOX, com.mimod.entity.Mounts.OWL, com.mimod.entity.Mounts.ABYSSAL_MANTA,
+                com.mimod.entity.Mounts.LEVIATHAN_HATCHLING).forEach(DragonRealmClient::registerRig);
         registerRig(com.mimod.ore.OreGolems.CORRUPTED, com.mimod.ore.CorruptedGolemEntity::texture);
         List.<EntityType<? extends MobEntity>>of(com.mimod.nether.NetherMobs.MAGMA_HOUND, com.mimod.nether.NetherMobs.SOUL_WISP,
                 com.mimod.nether.NetherMobs.CRIMSON_SPIDER, com.mimod.nether.NetherMobs.PIGLIN_KING, com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM,

@@ -1521,8 +1521,28 @@ WEAPON_COLORS = {"iron": ((60, 60, 64), (200, 200, 205), (250, 250, 255)), "gold
                  "diamond": ((14, 70, 70), (80, 220, 210), (210, 255, 250)), "netherite": ((24, 18, 20), (80, 70, 74), (140, 125, 128)),
                  "umbrite": ((34, 12, 54), (140, 80, 210), (220, 180, 255)), "draconite": ((60, 10, 6), (200, 50, 30), (255, 200, 70)),
                  "resonite": ((4, 30, 36), (30, 140, 150), (90, 250, 235)),
+                 "leviathan": ((6, 34, 44), (30, 130, 150), (140, 240, 225)),
                  "jade": ((8, 50, 30), (50, 170, 100), (170, 245, 200)), "opal": ((60, 70, 90), (200, 215, 235), (255, 220, 250)),
                  "garnet": ((50, 8, 10), (150, 25, 30), (240, 120, 90))}
+
+
+def gen_leviathan_gear():
+    """Escama de leviatán, su armadura (objetos y capas), espada y herramientas, y el huevo de la cría."""
+    rgba = lambda c: tuple(c) + (255,)
+    pal = {"O": (6, 34, 44, 255), "L": (40, 150, 165, 255), "A": (160, 245, 230, 255), "D": (18, 80, 100, 255)}
+    out("item/leviathan_scale.png", item_from_art(SHARD, dict(pal, G=pal["A"], P=pal["A"], H=pal["D"])))
+    armor = dict(pal, H=shade(pal["O"], 1.4), G=pal["A"], P=pal["A"])
+    out("item/leviathan_helmet.png", item_from_art(shift(HELMET, 2), armor))
+    out("item/leviathan_chestplate.png", item_from_art(shift(CHESTPLATE, 3), armor))
+    out("item/leviathan_leggings.png", item_from_art(shift(LEGGINGS, 3), armor))
+    out("item/leviathan_boots.png", item_from_art(shift(BOOTS, 2), armor))
+    o, l, a = WEAPON_COLORS["leviathan"]
+    tools = {"H": rgba((110, 75, 40)), "G": rgba((70, 60, 70)), "P": rgba((90, 80, 90)), "O": rgba(o), "L": rgba(l), "A": rgba(a)}
+    for kind, art in (("sword", SWORD), ("pickaxe", PICKAXE), ("axe", AXE), ("shovel", SHOVEL), ("hoe", HOE)):
+        out(f"item/leviathan_{kind}.png", item_from_art(art, tools))
+    out("item/leviathan_egg.png", item_from_art(SOCKET_GEM, {"O": rgba((6, 30, 40)), "L": rgba((30, 120, 140)), "A": rgba((140, 250, 230)),
+                                                             "D": rgba((14, 60, 76))}))
+    gen_armor("leviathan", 1050, metal=(24, 100, 120), trim=(150, 240, 225), gem=(200, 255, 245, 255), slit=(4, 26, 34, 255))
 
 
 def gen_weapons_tools():
@@ -1876,6 +1896,7 @@ if __name__ == "__main__":
     gen_weapons_tools()
     gen_armor("umbrite", 960, metal=(110, 30, 100), trim=(240, 150, 230), gem=(255, 190, 250, 255), slit=(30, 6, 28, 255))
     gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
+    gen_leviathan_gear()
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))
     gen_overworld_gems()
     gen_abyssal_dragon()

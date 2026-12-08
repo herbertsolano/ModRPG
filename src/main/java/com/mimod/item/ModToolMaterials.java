@@ -32,6 +32,7 @@ public enum ModToolMaterials implements ToolMaterial {
     UMBRITE(2000, 9.0F, 4.0F, 18, () -> ModItems.UMBRITE),
     DRACONITE(2300, 9.5F, 4.5F, 15, () -> ModItems.DRACONITE),
     RESONITE(2600, 10.0F, 5.0F, 15, () -> ModItems.RESONITE),
+    LEVIATHAN(2400, 9.5F, 4.5F, 18, () -> ModItems.LEVIATHAN_SCALE),
     JADE(1700, 8.5F, 3.0F, 20, () -> OverworldGems.Gem.JADE.gem),
     OPAL(1800, 8.0F, 3.5F, 16, () -> OverworldGems.Gem.OPAL.gem),
     GARNET(1650, 8.0F, 4.0F, 14, () -> OverworldGems.Gem.GARNET.gem);

@@ -159,6 +159,8 @@ public final class Quests {
         add(c, Type.VISIT, "mimod:coral_depths", 1, "minecraft:tropical_fish", 4, 100);
         add(c, Type.OBTAIN, "minecraft:prismarine_crystals", 16, "minecraft:cod", 8, 80);
         add(c, Type.KILL, "mimod:leviathan", 1, "minecraft:trident", 1, 600);
+        add(c, Type.OBTAIN, "mimod:leviathan_scale", 8, "mimod:refining_crystal", 3, 400);
+        add(c, Type.OBTAIN, "mimod:leviathan_egg", 1, "minecraft:heart_of_the_sea", 1, 500);
         add(c, Type.KILL, "mimod:roc", 3, "minecraft:phantom_membrane", 4, 120);
         add(c, Type.EXPLORE, "mimod:wind_temple", 1, "mimod:wind_totem", 1, 200);
         add(c, Type.VISIT, "mimod:sky_gardens", 1, "minecraft:cherry_sapling", 4, 100);

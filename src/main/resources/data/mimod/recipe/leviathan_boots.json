@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "M M",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "mimod:leviathan_scale"
+    }
+  },
+  "result": {
+    "id": "mimod:leviathan_boots",
+    "count": 1
+  }
+}

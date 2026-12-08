@@ -936,7 +936,7 @@ public class ModGameTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void oreWeaponsHaveTheirPerks(TestContext ctx) {
-        for (var list : com.mimod.item.OreWeapons.ITEMS.values()) ctx.assertTrue(list.size() == com.mimod.item.OreWeapons.MATERIALS.size() && list.size() == 10, "Faltan armas de algún material");
+        for (var list : com.mimod.item.OreWeapons.ITEMS.values()) ctx.assertTrue(list.size() == com.mimod.item.OreWeapons.MATERIALS.size() && list.size() == 11, "Faltan armas de algún material");
         var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 2, 2, 2);
         zombie.setAiDisabled(true);
         zombie.setBodyYaw(0); // mira hacia +Z
@@ -2021,6 +2021,31 @@ public class ModGameTests implements FabricGameTest {
             ctx.assertTrue(factory.getStack(factory.output(0)).isOf(net.minecraft.item.Items.IRON_INGOT), "El dracónico no funde sin combustible");
             ctx.complete();
         });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void leviathanGearAndHatchlingBlessesItsOwner(TestContext ctx) {
+        String loot;
+        try (var in = ctx.getWorld().getServer().getResourceManager().getResourceOrThrow(
+                Identifier.of("mimod", "loot_table/entities/leviathan.json")).getInputStream()) {
+            loot = new String(in.readAllBytes());
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+        ctx.assertTrue(loot.contains("mimod:leviathan_scale") && loot.contains("mimod:leviathan_egg"), "El leviatán no suelta escamas ni huevo");
+        ctx.assertTrue(ModItems.LEVIATHAN_ARMOR.size() == 4 && ModItems.LEVIATHAN_TOOLS.size() == 5, "Falta equipo de leviatán");
+        ctx.assertTrue(com.mimod.item.OreWeapons.MATERIALS.containsKey("leviathan"), "Faltan armas de leviatán");
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(x, 1, z, Blocks.STONE);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var pet = ctx.spawnEntity(com.mimod.entity.Mounts.LEVIATHAN_HATCHLING, new BlockPos(2, 2, 2));
+        ctx.assertFalse(pet.blessOwner(), "Bendice sin estar domada");
+        pet.setOwner(player);
+        ctx.assertTrue(pet.blessOwner(), "La cría no bendice a su dueño cercano");
+        ctx.assertTrue(player.hasStatusEffect(StatusEffects.WATER_BREATHING) && player.hasStatusEffect(StatusEffects.STRENGTH), "Faltan respiración y fuerza");
+        pet.refreshPositionAndAngles(pet.getX() + 20, pet.getY(), pet.getZ(), 0, 0);
+        ctx.assertFalse(pet.blessOwner(), "Bendice estando lejos");
+        removePlayer(ctx, player);
+        ctx.complete();
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)

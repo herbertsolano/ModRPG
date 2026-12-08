@@ -16,6 +16,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.AxeItem;
+import net.minecraft.item.HoeItem;
+import net.minecraft.item.ShovelItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
@@ -138,6 +140,22 @@ public final class ModItems {
     public static final List<Item> DRACONITE_ARMOR = gemArmor("draconite", DRACONITE_ARMOR_MATERIAL, 40, Rarity.RARE, true);
     public static final List<Item> RESONITE_ARMOR = gemArmor("resonite", RESONITE_ARMOR_MATERIAL, 44, Rarity.EPIC, true);
 
+    /** Escamas del leviatán (las suelta al morir): armadura que deja respirar bajo el agua, herramientas y armas. */
+    public static final Item LEVIATHAN_SCALE = register("leviathan_scale", new Item(new Item.Settings().rarity(Rarity.EPIC)));
+    public static final RegistryEntry<ArmorMaterial> LEVIATHAN_ARMOR_MATERIAL = gemMaterial("leviathan", LEVIATHAN_SCALE, 20, 3.5F, 0.15F);
+    public static final List<Item> LEVIATHAN_ARMOR = gemArmor("leviathan", LEVIATHAN_ARMOR_MATERIAL, 42, Rarity.EPIC, false);
+    public static final Item LEVIATHAN_SWORD = register("leviathan_sword", new SwordItem(ModToolMaterials.LEVIATHAN, new Item.Settings().rarity(Rarity.EPIC)
+            .attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.LEVIATHAN, 3, -2.4F))));
+    public static final Item LEVIATHAN_PICKAXE = register("leviathan_pickaxe", new PickaxeItem(ModToolMaterials.LEVIATHAN, new Item.Settings().rarity(Rarity.EPIC)
+            .attributeModifiers(PickaxeItem.createAttributeModifiers(ModToolMaterials.LEVIATHAN, 1.0F, -2.8F))));
+    public static final Item LEVIATHAN_AXE = register("leviathan_axe", new AxeItem(ModToolMaterials.LEVIATHAN, new Item.Settings().rarity(Rarity.EPIC)
+            .attributeModifiers(AxeItem.createAttributeModifiers(ModToolMaterials.LEVIATHAN, 5.0F, -3.0F))));
+    public static final Item LEVIATHAN_SHOVEL = register("leviathan_shovel", new ShovelItem(ModToolMaterials.LEVIATHAN, new Item.Settings().rarity(Rarity.EPIC)
+            .attributeModifiers(ShovelItem.createAttributeModifiers(ModToolMaterials.LEVIATHAN, 1.5F, -3.0F))));
+    public static final Item LEVIATHAN_HOE = register("leviathan_hoe", new HoeItem(ModToolMaterials.LEVIATHAN, new Item.Settings().rarity(Rarity.EPIC)
+            .attributeModifiers(HoeItem.createAttributeModifiers(ModToolMaterials.LEVIATHAN, -4.0F, 0.0F))));
+    public static final List<Item> LEVIATHAN_TOOLS = List.of(LEVIATHAN_SWORD, LEVIATHAN_PICKAXE, LEVIATHAN_AXE, LEVIATHAN_SHOVEL, LEVIATHAN_HOE);
+
     static RegistryEntry<ArmorMaterial> gemMaterial(String name, Item gem, int enchantability, float toughness, float knockback) {
         return Registry.registerReference(Registries.ARMOR_MATERIAL, Identifier.of(DragonRealmMod.MOD_ID, name),
                 new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), enchantability, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
@@ -232,6 +250,10 @@ public final class ModItems {
                         UMBRITE_ARMOR.forEach(entries::add);
                         DRACONITE_ARMOR.forEach(entries::add);
                         RESONITE_ARMOR.forEach(entries::add);
+                        entries.add(LEVIATHAN_SCALE);
+                        LEVIATHAN_ARMOR.forEach(entries::add);
+                        LEVIATHAN_TOOLS.forEach(entries::add);
+                        entries.add(com.mimod.entity.Mounts.LEVIATHAN_EGG);
                         OverworldGems.items().forEach(entries::add);
                         entries.add(CYCLOPS_EYE);
                         entries.add(com.mimod.item.totem.Totems.CORE);
