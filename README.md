@@ -863,7 +863,7 @@ seguir. Cada arco se abre al terminar el anterior y cada paso da su recompensa; 
 | Islas del Cielo | viajar → explorar el templo del viento → derrotar a la Reina de Escarcha (estrella del Nether) |
 | Abismo Marino | viajar → llegar a la fosa abisal → derrotar al **Leviatán** (serpiente marina mítica de 12 bloques con cuernos, colmillos y ojos que brillan; muy raro en la fosa abisal; 900 de vida; muerde, lanza un **chorro de agua** que empuja, crea **remolinos** que te arrastran y dan fatiga; en la 2.ª fase invoca guardianes y ahogados; hitbox por partes) → **Colgante de la marea** |
 
-**Equipo de leviatán:** el Leviatán suelta 8-14 **escamas de leviatán** (armadura con bonus de set *respiración acuática + poder del conducto*, espada, pico, hacha, pala, azada, daga, lanza y guadaña) y, con un 35 % de probabilidad, un **huevo de leviatán**: nace una **cría de leviatán** domada (come pescado) que, a 4 bloques o menos de ti, te da **respiración acuática y fuerza** sin límite de tiempo.
+**Equipo de leviatán:** el Leviatán suelta 8-14 **escamas de leviatán** (armadura con bonus de set *respiración acuática + poder del conducto*, espada, pico, hacha, pala, azada, daga, lanza y guadaña) y, con un 35 % de probabilidad, un **huevo de leviatán**: nace una **cría de leviatán** domada (come pescado) que, a 20 bloques o menos de ti, te da **respiración acuática y fuerza**, que duran 30 s más después de alejarte.
 
 
 ### Modelos de las criaturas

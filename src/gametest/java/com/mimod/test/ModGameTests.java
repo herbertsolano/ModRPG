@@ -2089,7 +2089,10 @@ public class ModGameTests implements FabricGameTest {
         pet.setOwner(player);
         ctx.assertTrue(pet.blessOwner(), "La cría no bendice a su dueño cercano");
         ctx.assertTrue(player.hasStatusEffect(StatusEffects.WATER_BREATHING) && player.hasStatusEffect(StatusEffects.STRENGTH), "Faltan respiración y fuerza");
-        pet.refreshPositionAndAngles(pet.getX() + 20, pet.getY(), pet.getZ(), 0, 0);
+        ctx.assertTrue(player.getStatusEffect(StatusEffects.STRENGTH).getDuration() > 500, "La fuerza debería durar 30 s");
+        pet.refreshPositionAndAngles(pet.getX() + 15, pet.getY(), pet.getZ(), 0, 0);
+        ctx.assertTrue(pet.blessOwner(), "A 15 bloques debería seguir bendiciendo");
+        pet.refreshPositionAndAngles(pet.getX() + 15, pet.getY(), pet.getZ(), 0, 0);
         ctx.assertFalse(pet.blessOwner(), "Bendice estando lejos");
         removePlayer(ctx, player);
         ctx.complete();

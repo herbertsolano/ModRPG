@@ -1081,7 +1081,7 @@
   "item.mimod.leviathan_scythe": "Guadaña de leviatán",
   "set.mimod.leviathan": "Respiración acuática y Poder del conducto",
   "item.mimod.leviathan_egg": "Huevo de leviatán",
-  "item.mimod.leviathan_egg.desc": "Úsalo en el suelo: nace una cría de leviatán que es tuya. Si está a tu lado te da respiración acuática y fuerza",
+  "item.mimod.leviathan_egg.desc": "Úsalo en el suelo: nace una cría de leviatán que es tuya. A 20 bloques o menos te da respiración acuática y fuerza (duran 30 s)",
   "entity.mimod.leviathan_hatchling": "Cría de leviatán",
   "item.mimod.leviathan_hatchling_spawn_egg": "Huevo de cría de leviatán",
   "key.mimod.recipes": "Recetas (lista o del objeto señalado)",

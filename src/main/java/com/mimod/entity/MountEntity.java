@@ -260,14 +260,16 @@ public class MountEntity extends TameableEntity implements JumpingMount {
     }
 
     /** Distancia (bloques) a la que la cría de leviatán bendice a su dueño. */
-    public static final double BLESS_RANGE = 4;
+    public static final double BLESS_RANGE = 20;
+    /** Duración de la bendición: 30 s (se renueva cada segundo mientras siga cerca). */
+    public static final int BLESS_TICKS = 600;
 
     /** Cría de leviatán: si su dueño está a su lado le da respiración acuática y fuerza (se renuevan mientras sigan juntos). */
     public boolean blessOwner() {
         if (kind() != Kind.LEVIATHAN_HATCHLING || !isTamed() || !(getOwner() instanceof PlayerEntity owner)
                 || owner.squaredDistanceTo(this) > BLESS_RANGE * BLESS_RANGE) return false;
-        owner.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.WATER_BREATHING, 60, 0, true, false, true));
-        owner.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.STRENGTH, 60, 0, true, false, true));
+        owner.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.WATER_BREATHING, BLESS_TICKS, 0, true, false, true));
+        owner.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.STRENGTH, BLESS_TICKS, 0, true, false, true));
         return true;
     }
 
