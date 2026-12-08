@@ -678,7 +678,9 @@ daño por caída. **Pluma de roc** (la sueltan los rocs): clic derecho para **pl
 
 ### Bolsa de minerales
 **Bolsa de minerales** (hilo, cofre y 5 cueros). Mientras esté en el inventario, guarda **sola** las menas, minerales en
-bruto, gemas y piedras que recoges (hasta 2048). La descripción muestra lo que lleva; **clic derecho** la vacía.
+bruto, gemas y piedras que recoges. La descripción muestra lo que lleva; **clic derecho** la vacía.
+**Niveles**: cuero (1024) → hierro (2048) → oro (4096) → diamante (8192) → netherita (16384) → resonita (32768). Se mejora en la
+**mesa de herrería**: cofre + bolsa + bloque del material (lingote en la de netherita), sin perder lo que lleva. En los cofres de la ciudad enana sale poco.
 
 ### Logros
 En el menú de **Progresos** (Esc → Progresos) hay una pestaña **Reino del Dragón** con 22 logros: entrar en cada dimensión, matar

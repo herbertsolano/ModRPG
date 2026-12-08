@@ -1585,7 +1585,7 @@ def write_loot():
                                  ("minecraft:feather", 14, 3, 9), ("mimod:refining_crystal", 4, 1, 2), ("minecraft:book", 5, 1, 1, True)])
     loot("dwarf_city", (4, 8), [("minecraft:iron_ingot", 18, 3, 9), ("minecraft:gold_ingot", 12, 2, 6), ("minecraft:diamond", 6, 1, 3),
                                 ("minecraft:netherite_scrap", 2, 1, 1), ("mimod:refining_crystal", 6, 1, 2), ("minecraft:iron_pickaxe", 5, 1, 1, True),
-                                ("minecraft:diamond_pickaxe", 2, 1, 1, True), ("mimod:ore_bag", 2, 1, 1), ("mimod:treasure_map", 5, 1, 1),
+                                ("minecraft:diamond_pickaxe", 2, 1, 1, True), ("mimod:ore_bag", 1, 1, 1), ("mimod:treasure_map", 5, 1, 1),
                                 ("minecraft:coal", 14, 4, 12)])
     loot("crystal_geode", (6, 9), [("mimod:glow_crystal", 16, 2, 6), ("minecraft:amethyst_shard", 16, 4, 12), ("minecraft:diamond", 10, 2, 5),
                                    ("mimod:refining_crystal", 8, 1, 3), ("minecraft:emerald", 10, 2, 6), ("mimod:totem_core", 4, 1, 2),

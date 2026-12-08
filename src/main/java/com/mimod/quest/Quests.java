@@ -214,6 +214,8 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:diamond_scythe", 1, "minecraft:diamond", 3, 120);
         add(c, Type.OBTAIN, "mimod:resonite_pickaxe", 1, "mimod:resonite_magnet", 1, 300);
         add(c, Type.OBTAIN, "mimod:ore_bag", 1, "minecraft:iron_ingot", 16, 60);
+        add(c, Type.OBTAIN, "mimod:diamond_ore_bag", 1, "minecraft:diamond", 4, 200);
+        add(c, Type.OBTAIN, "mimod:resonite_ore_bag", 1, "mimod:resonite", 4, 600);
         add(c, Type.OBTAIN, "mimod:explorer_journal", 1, "minecraft:book", 4, 40);
         add(c, Type.OBTAIN, "mimod:upgrade_forge", 1, "mimod:refining_crystal", 2, 150);
     }

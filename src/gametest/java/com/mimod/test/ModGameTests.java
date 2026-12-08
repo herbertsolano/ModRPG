@@ -1532,6 +1532,16 @@ public class ModGameTests implements FabricGameTest {
         bag.use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
         ctx.assertTrue(com.mimod.item.OreBagItem.total(bag) == 0 && player.getInventory().count(net.minecraft.item.Items.COBBLESTONE) == 40,
                 "La bolsa no se vació");
+        // Niveles: cada uno guarda el doble y se mejora en la herrería conservando lo que lleva.
+        var bags = com.mimod.item.ModItems.ORE_BAGS;
+        ctx.assertTrue(bags.size() == 6 && com.mimod.item.OreBagItem.capacity(new ItemStack(bags.get(5))) == 32 * com.mimod.item.OreBagItem.capacity(new ItemStack(bags.get(0))),
+                "Los niveles de la bolsa no duplican la capacidad");
+        player.getInventory().insertStack(new ItemStack(net.minecraft.item.Items.COBBLESTONE, 10));
+        var upgrade = new net.minecraft.recipe.input.SmithingRecipeInput(new ItemStack(net.minecraft.item.Items.CHEST), bag, new ItemStack(net.minecraft.item.Items.IRON_BLOCK));
+        var recipe = ctx.getWorld().getRecipeManager().getFirstMatch(net.minecraft.recipe.RecipeType.SMITHING, upgrade, ctx.getWorld());
+        ctx.assertTrue(recipe.isPresent(), "No hay mejora de la bolsa en la herrería");
+        ItemStack iron = recipe.get().value().craft(upgrade, ctx.getWorld().getRegistryManager());
+        ctx.assertTrue(iron.isOf(bags.get(1)) && com.mimod.item.OreBagItem.total(iron) == 10, "La mejora perdió el contenido");
         removePlayer(ctx, player);
         ctx.complete();
     }

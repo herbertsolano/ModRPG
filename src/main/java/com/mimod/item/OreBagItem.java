@@ -23,18 +23,30 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
-/** Bolsa de minerales: mientras está en el inventario guarda sola las menas y las piedras que recoges; clic derecho la vacía. */
+/**
+ * Bolsa de minerales: mientras está en el inventario guarda sola las menas y las piedras que recoges; clic derecho la vacía.
+ * Niveles (cuero → hierro → oro → diamante → netherita → resonita): cada uno guarda el doble; se mejora en la mesa de herrería
+ * (cofre + bolsa + bloque del material) sin perder lo que lleva.
+ */
 public class OreBagItem extends Item {
-    public static final int CAPACITY = 2048;
+    /** Capacidad de la bolsa de cuero; cada nivel la duplica. */
+    public static final int CAPACITY = 1024;
     public static final TagKey<Item> ITEMS = TagKey.of(RegistryKeys.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "ore_bag_items"));
     public static final ComponentType<Map<Item, Integer>> CONTENTS = Registry.register(Registries.DATA_COMPONENT_TYPE,
             Identifier.of(DragonRealmMod.MOD_ID, "ore_bag_contents"),
-            ComponentType.<Map<Item, Integer>>builder().codec(Codec.unboundedMap(Registries.ITEM.getCodec(), Codec.intRange(1, CAPACITY)))
+            ComponentType.<Map<Item, Integer>>builder().codec(Codec.unboundedMap(Registries.ITEM.getCodec(), Codec.intRange(1, Integer.MAX_VALUE)))
                     .packetCodec(PacketCodecs.registryCodec(Codec.unboundedMap(Registries.ITEM.getCodec(), Codec.INT))).build());
     private static boolean emptying;
 
-    public OreBagItem(Settings settings) {
+    private final int capacity;
+
+    public OreBagItem(Settings settings, int tier) {
         super(settings);
+        this.capacity = CAPACITY << tier;
+    }
+
+    public static int capacity(ItemStack bag) {
+        return bag.getItem() instanceof OreBagItem ore ? ore.capacity : 0;
     }
 
     public static Map<Item, Integer> contents(ItemStack bag) {
@@ -52,7 +64,7 @@ public class OreBagItem extends Item {
         for (int i = 0; i < inventory.size() && !stack.isEmpty(); i++) {
             ItemStack bag = inventory.getStack(i);
             if (!(bag.getItem() instanceof OreBagItem)) continue;
-            int room = CAPACITY - total(bag);
+            int room = capacity(bag) - total(bag);
             if (room <= 0) continue;
             int moved = Math.min(room, stack.getCount());
             Map<Item, Integer> map = new LinkedHashMap<>(contents(bag));
@@ -86,8 +98,9 @@ public class OreBagItem extends Item {
 
     @Override
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.translatable("item.mimod.ore_bag.fill", total(stack), CAPACITY).formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("item.mimod.ore_bag.fill", total(stack), capacity(stack)).formatted(Formatting.GRAY));
         contents(stack).forEach((item, count) -> tooltip.add(Text.literal(count + "× ").append(item.getName()).formatted(Formatting.DARK_GRAY)));
         tooltip.add(Text.translatable("item.mimod.ore_bag.tip").formatted(Formatting.DARK_AQUA));
+        if (capacity < CAPACITY << 5) tooltip.add(Text.translatable("item.mimod.ore_bag.upgrade").formatted(Formatting.DARK_GRAY));
     }
 }

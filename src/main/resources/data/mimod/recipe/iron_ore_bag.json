@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "minecraft:chest"
+  },
+  "base": {
+    "item": "mimod:ore_bag"
+  },
+  "addition": {
+    "item": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "mimod:iron_ore_bag",
+    "count": 1
+  }
+}

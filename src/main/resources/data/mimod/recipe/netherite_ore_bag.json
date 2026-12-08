@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "minecraft:chest"
+  },
+  "base": {
+    "item": "mimod:diamond_ore_bag"
+  },
+  "addition": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "mimod:netherite_ore_bag",
+    "count": 1
+  }
+}
