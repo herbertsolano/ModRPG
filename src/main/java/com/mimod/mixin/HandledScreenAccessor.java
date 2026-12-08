@@ -13,6 +13,9 @@ public interface HandledScreenAccessor {
     @Accessor("y")
     int mimod$getY();
 
+    @Accessor("backgroundWidth")
+    int mimod$getBackgroundWidth();
+
     @Accessor("focusedSlot")
     net.minecraft.screen.slot.Slot mimod$getFocusedSlot();
 }

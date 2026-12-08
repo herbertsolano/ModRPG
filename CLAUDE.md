@@ -72,7 +72,7 @@
 - RPG extra: `rpg/Bestiary`, `rpg/Champions` (mobs élite), `rpg/HealthBars`, `rpg/Titles`, `rpg/WeaponUpgrade`.
 - Gremios: `guild/Guilds` (tareas por gremio, rangos `RANKS`, ventajas `applyPerks`, tablones `BoardBlock`); las tareas entran en
   `QuestManager.tracked` y al completarse llaman a `Guilds.onComplete`. Tablones en la plaza de `medieval_village()`.
-- Panel de lo que miras: datos `info/LookInfo` (servidor/test) + `client/LookHud`; visor de recetas: `info/RecipeLookup` + `client/RecipeViewerScreen` (R/U en inventarios vía `HandledScreenAccessor.mimod$getFocusedSlot`); opciones del cliente: `client/ClientConfig`.
+- Panel de lo que miras: datos `info/LookInfo` (servidor/test) + `client/LookHud`; visor de recetas: `info/RecipeLookup` + `client/RecipeViewerScreen` (R/U en inventarios vía `HandledScreenAccessor.mimod$getFocusedSlot`); opciones del cliente: `client/ClientConfig`. Lista de objetos junto a los inventarios: `client/ItemPanel` (eventos de pantalla de Fabric, sitio en `ItemPanelLayout`).
 - Mapa: datos `client/MapData` (colores por chunk), pantalla `client/WorldMapScreen` (M), minimapa `client/MiniMapHud` (N, `HudRenderCallback`; posición en `MiniMapLayout`).
 - Aldeanos: oficios en `village/ModVillagers`, `village/Townsfolk`. Jornaleros: `Townsfolk.HirelingEntity` (`act` FOLLOW/WORK_HERE/EXTEND/FIRE, panel `menu`/`openMenu` + `client/HirelingScreen`). Pantallas cliente en `client/*Screen`; ganchos en `mixin/` (yunque sin límite: `AnvilNoLimitMixin` + `AnvilScreenNoLimitMixin`).
 

@@ -304,6 +304,7 @@ public class DragonRealmClient implements ClientModInitializer {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?> handled)
                     || screen instanceof net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen) return;
+            ItemPanel.attach(client, handled);
             net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents.afterKeyPress(screen).register((s, key, scancode, modifiers) -> {
                 var slot = ((com.mimod.mixin.HandledScreenAccessor) handled).mimod$getFocusedSlot();
                 if (slot == null || !slot.hasStack() || client.player == null) return;

@@ -2061,6 +2061,11 @@ public class ModGameTests implements FabricGameTest {
         var registries = ctx.getWorld().getRegistryManager();
         ctx.assertTrue(com.mimod.info.RecipeLookup.recipesFor(manager, ModItems.LEVIATHAN_SWORD, registries).size() == 1, "No encuentra la receta de la espada");
         ctx.assertTrue(com.mimod.info.RecipeLookup.usesOf(manager, ModItems.LEVIATHAN_SCALE).size() >= 12, "No encuentra los usos de la escama");
+        // Lista de objetos junto al inventario: a la derecha del panel y sin pisarlo; si no cabe, no se muestra.
+        int[] grid = com.mimod.client.ItemPanelLayout.grid(640, 360, 408);
+        ctx.assertTrue(grid[1] == 9 && grid[0] >= 408 && grid[0] + grid[1] * 18 <= 640 && grid[2] >= 10, "La lista de objetos no cabe junto al inventario");
+        ctx.assertTrue(com.mimod.client.ItemPanelLayout.grid(320, 240, 248)[1] == 3, "Con poco sitio debería estrecharse");
+        ctx.assertTrue(com.mimod.client.ItemPanelLayout.grid(200, 240, 188)[1] == 0, "Sin sitio no debería mostrarse");
         removePlayer(ctx, player);
         ctx.complete();
     }

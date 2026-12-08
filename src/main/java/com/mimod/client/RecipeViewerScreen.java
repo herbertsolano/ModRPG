@@ -24,11 +24,12 @@ import java.util.Locale;
  */
 public class RecipeViewerScreen extends Screen {
     private static final int COLS = 9, CELL = 18, GRID_Y = 28;
-    private static String lastSearch = "";
+    /** Búsqueda compartida con el panel de objetos del inventario ({@link ItemPanel}). */
+    static String lastSearch = "";
+    private static List<ItemStack> all;
 
     private record Spot(int x, int y, ItemStack stack) {}
 
-    private final List<ItemStack> all = Registries.ITEM.stream().filter(i -> i != Items.AIR).map(ItemStack::new).toList();
     private final List<Spot> spots = new ArrayList<>();
     private List<ItemStack> shown = List.of();
     private TextFieldWidget search;
@@ -79,11 +80,17 @@ public class RecipeViewerScreen extends Screen {
     }
 
     private void filter() {
-        String q = search.getText().toLowerCase(Locale.ROOT).trim();
-        shown = all.stream().filter(stack -> q.isEmpty() || (q.startsWith("@")
+        shown = matching(search.getText());
+        page = 0;
+    }
+
+    /** Todos los objetos cuyo nombre contiene {@code query} ({@code @mod} filtra por mod). */
+    static List<ItemStack> matching(String query) {
+        if (all == null) all = Registries.ITEM.stream().filter(i -> i != Items.AIR).map(ItemStack::new).toList();
+        String q = query.toLowerCase(Locale.ROOT).trim();
+        return all.stream().filter(stack -> q.isEmpty() || (q.startsWith("@")
                 ? Registries.ITEM.getId(stack.getItem()).getNamespace().contains(q.substring(1))
                 : stack.getName().getString().toLowerCase(Locale.ROOT).contains(q))).toList();
-        page = 0;
     }
 
     private void select(Item item, boolean uses) {

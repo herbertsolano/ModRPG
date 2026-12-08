@@ -826,6 +826,8 @@ ese nombre; si no, recibe uno inventado.
 
 **Visor de recetas** (tecla **R**): todos los objetos con buscador (`@mimod` = solo Dragon Realm); clic izquierdo = cómo se fabrica, clic derecho = en qué se usa, rueda para pasar recetas. En cualquier inventario, **R** o **U** sobre un objeto abre su receta o sus usos.
 
+**Lista de objetos en el inventario**: al abrir el inventario o cualquier cofre, a la derecha aparece la lista de todos los objetos con buscador y páginas (rueda o < >). Clic izquierdo = cómo se fabrica, clic derecho = para qué sirve. Se quita con `itemPanel=false` en `config/mimod-client.properties`.
+
 **Opciones del cliente**: `config/mimod-client.properties` guarda si se ven el panel y el minimapa.
 
 **Mapa del mundo** (tecla **M**): muestra el terreno que has explorado (se guarda en `.minecraft/mimod_map/` por mundo y
