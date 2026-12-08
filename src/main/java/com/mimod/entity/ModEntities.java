@@ -162,6 +162,8 @@ public final class ModEntities {
     /** Jefes que salen debilitados en las mazmorras y en el eclipse. */
     public static final EntityType<VoidGuardianEntity> VOID_GUARDIAN = register("void_guardian",
             EntityType.Builder.create(VoidGuardianEntity::new, SpawnGroup.MONSTER).dimensions(0.85F, 0.85F).maxTrackingRange(8), 0x2A1048, 0x6EEBFA);
+    public static final EntityType<LeviathanEntity> LEVIATHAN = register("leviathan",
+            EntityType.Builder.create(LeviathanEntity::new, SpawnGroup.MONSTER).dimensions(0.85F, 0.85F).maxTrackingRange(10), 0x0B3550, 0x2BC4B8);
     public static final EntityType<CastleEmperorEntity> CASTLE_EMPEROR = register("castle_emperor",
             EntityType.Builder.create(CastleEmperorEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.7F, 2.4F).eyeHeight(2.1F).makeFireImmune().maxTrackingRange(16), 0x1A1208, 0xF2C230);
@@ -302,6 +304,9 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(ARCHMAGE, ArchmageEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_GUARDIAN, VoidGuardianEntity.createAttributes());
         net.minecraft.entity.SpawnRestriction.register(VOID_GUARDIAN, net.minecraft.entity.SpawnLocationTypes.IN_WATER,
+                net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, net.minecraft.entity.mob.GuardianEntity::canSpawn);
+        FabricDefaultAttributeRegistry.register(LEVIATHAN, LeviathanEntity.createAttributes());
+        net.minecraft.entity.SpawnRestriction.register(LEVIATHAN, net.minecraft.entity.SpawnLocationTypes.IN_WATER,
                 net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, net.minecraft.entity.mob.GuardianEntity::canSpawn);
         monsterSpawn(CYCLOPS);
         BiomeModifications.addSpawn(everyDimension, SpawnGroup.MONSTER, CYCLOPS, 3, 1, 1);

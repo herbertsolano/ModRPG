@@ -49,6 +49,10 @@ public final class Story {
                 step(Type.VISIT, "mimod:sky_realm", 1, "mimod:roc_feather", 2, 150),
                 step(Type.EXPLORE, "mimod:wind_temple", 1, "mimod:refining_crystal", 2, 250),
                 step(Type.KILL, "mimod:frost_queen", 1, "mimod:frost_talisman", 1, 800));
+        arc("sea_abyss",
+                step(Type.VISIT, "mimod:sea_abyss", 1, "minecraft:heart_of_the_sea", 1, 150),
+                step(Type.VISIT, "mimod:abyssal_trench", 1, "mimod:refining_crystal", 2, 250),
+                step(Type.KILL, "mimod:leviathan", 1, "mimod:tide_pendant", 1, 800));
     }
 
     private static Quest step(Type type, String target, int count, String reward, int rewardCount, int xp) {

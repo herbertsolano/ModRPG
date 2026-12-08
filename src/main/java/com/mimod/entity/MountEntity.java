@@ -47,7 +47,10 @@ public class MountEntity extends TameableEntity implements JumpingMount {
         FIRE_FOX(stack -> stack.isOf(Items.SWEET_BERRIES) || stack.isOf(Items.GLOW_BERRIES), 24, 0.33, 5, 2, 0,
                 SoundEvents.ENTITY_FOX_AMBIENT, SoundEvents.ENTITY_FOX_HURT),
         OWL(stack -> stack.isOf(Items.SPIDER_EYE) || stack.isOf(Items.RABBIT), 16, 0.3, 3, 0, 0,
-                SoundEvents.ENTITY_PARROT_AMBIENT, SoundEvents.ENTITY_PARROT_HURT);
+                SoundEvents.ENTITY_PARROT_AMBIENT, SoundEvents.ENTITY_PARROT_HURT),
+        // Montura submarina del Abismo Marino (ver AbyssalMantaEntity).
+        ABYSSAL_MANTA(stack -> stack.isOf(Items.COD) || stack.isOf(Items.SALMON) || stack.isOf(Items.TROPICAL_FISH), 40, 1.0, 4, 4, 0,
+                SoundEvents.ENTITY_DOLPHIN_AMBIENT_WATER, SoundEvents.ENTITY_DOLPHIN_HURT);
 
         public final Predicate<ItemStack> food;
         final double health, speed, damage, armor, jump;
@@ -65,7 +68,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
         }
 
         public boolean rideable() {
-            return this == GIANT_WOLF || this == VOID_BEETLE || this == GRIFFIN;
+            return this == GIANT_WOLF || this == VOID_BEETLE || this == GRIFFIN || this == ABYSSAL_MANTA;
         }
 
         public DefaultAttributeContainer.Builder attributes() {
@@ -269,7 +272,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
 
     @Override
     public boolean canJump() {
-        return kind().rideable() && kind() != Kind.GRIFFIN;
+        return kind().rideable() && kind() != Kind.GRIFFIN && kind() != Kind.ABYSSAL_MANTA;
     }
 
     @Override

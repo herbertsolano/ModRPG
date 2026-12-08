@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mimod:block/sea_portal_ns"
+    },
+    "axis=z": {
+      "model": "mimod:block/sea_portal_ew"
+    }
+  }
+}

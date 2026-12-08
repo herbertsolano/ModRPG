@@ -34,7 +34,12 @@ public final class ModPortals {
             frameTag("sky_portal_frame"), Items.FEATHER,
             () -> ModBlocks.SKY_PORTAL, () -> com.mimod.adventure.Adventures.CLOUD, () -> Blocks.QUARTZ_BLOCK);
 
-    public static final List<PortalLink> ALL = List.of(DRAGON_REALM, VOID_LANDS, SCULK_ABYSS, SKY_REALM);
+    /** Marco de prismarina + concha de nautilo: el Abismo Marino. */
+    public static final PortalLink SEA_ABYSS = new PortalLink(DragonRealmMod.SEA_ABYSS,
+            frameTag("sea_portal_frame"), Items.NAUTILUS_SHELL,
+            () -> ModBlocks.SEA_PORTAL, () -> Blocks.PRISMARINE_BRICKS, () -> Blocks.DARK_PRISMARINE);
+
+    public static final List<PortalLink> ALL = List.of(DRAGON_REALM, VOID_LANDS, SCULK_ABYSS, SKY_REALM, SEA_ABYSS);
 
     private static TagKey<Block> frameTag(String name) {
         return TagKey.of(RegistryKeys.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, name));

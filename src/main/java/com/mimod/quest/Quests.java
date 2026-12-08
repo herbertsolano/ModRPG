@@ -155,6 +155,10 @@ public final class Quests {
         add(c, Type.KILL, "mimod:void_guardian", 3, "minecraft:heart_of_the_sea", 1, 200);
         add(c, Type.KILL, "mimod:corrupted_golem", 1, "minecraft:diamond", 4, 250);
         add(c, Type.VISIT, "mimod:sky_realm", 1, "mimod:roc_feather", 2, 120);
+        add(c, Type.VISIT, "mimod:sea_abyss", 1, "minecraft:nautilus_shell", 3, 120);
+        add(c, Type.VISIT, "mimod:coral_depths", 1, "minecraft:tropical_fish", 4, 100);
+        add(c, Type.OBTAIN, "minecraft:prismarine_crystals", 16, "minecraft:cod", 8, 80);
+        add(c, Type.KILL, "mimod:leviathan", 1, "minecraft:trident", 1, 600);
         add(c, Type.KILL, "mimod:roc", 3, "minecraft:phantom_membrane", 4, 120);
         add(c, Type.EXPLORE, "mimod:wind_temple", 1, "mimod:wind_totem", 1, 200);
         add(c, Type.VISIT, "mimod:sky_gardens", 1, "minecraft:cherry_sapling", 4, 100);

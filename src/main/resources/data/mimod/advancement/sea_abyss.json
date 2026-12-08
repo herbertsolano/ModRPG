@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:heart_of_the_sea"
+    },
+    "title": {
+      "translate": "advancements.mimod.sea_abyss.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.sea_abyss.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "k": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "mimod:sea_abyss"
+      }
+    }
+  },
+  "parent": "mimod:root",
+  "rewards": {
+    "experience": 100,
+    "loot": [
+      "mimod:advancement/sea_abyss"
+    ]
+  }
+}

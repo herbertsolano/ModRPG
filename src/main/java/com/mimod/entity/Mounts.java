@@ -31,14 +31,21 @@ public final class Mounts {
             SpawnGroup.CREATURE).dimensions(0.6F, 0.7F).eyeHeight(0.5F).makeFireImmune().maxTrackingRange(10), 0xE0601A, 0xFFD040);
     public static final EntityType<MountEntity> OWL = ModEntities.register("owl", EntityType.Builder.create(MountEntity::new,
             SpawnGroup.CREATURE).dimensions(0.5F, 0.8F).eyeHeight(0.65F).maxTrackingRange(10), 0x6E5034, 0xE8D8B0);
+    public static final EntityType<AbyssalMantaEntity> ABYSSAL_MANTA = ModEntities.register("abyssal_manta", EntityType.Builder.create(AbyssalMantaEntity::new,
+            SpawnGroup.WATER_CREATURE).dimensions(2.2F, 0.7F).eyeHeight(0.4F).passengerAttachments(0.7F).maxTrackingRange(10), 0x14306B, 0x2BC4B8);
     public static final Map<EntityType<?>, MountEntity.Kind> KIND_OF = Map.of(
             GIANT_WOLF, MountEntity.Kind.GIANT_WOLF, VOID_BEETLE, MountEntity.Kind.VOID_BEETLE, GRIFFIN, MountEntity.Kind.GRIFFIN,
-            FIRE_FOX, MountEntity.Kind.FIRE_FOX, OWL, MountEntity.Kind.OWL);
+            FIRE_FOX, MountEntity.Kind.FIRE_FOX, OWL, MountEntity.Kind.OWL, ABYSSAL_MANTA, MountEntity.Kind.ABYSSAL_MANTA);
 
     public static void init() {
         KIND_OF.forEach((type, kind) -> {
             @SuppressWarnings("unchecked") EntityType<MountEntity> mount = (EntityType<MountEntity>) type;
             FabricDefaultAttributeRegistry.register(mount, kind.attributes());
+            if (kind == MountEntity.Kind.ABYSSAL_MANTA) {
+                SpawnRestriction.register(mount, SpawnLocationTypes.IN_WATER, Heightmap.Type.OCEAN_FLOOR,
+                        (t, world, reason, pos, random) -> world.getFluidState(pos).isIn(net.minecraft.registry.tag.FluidTags.WATER));
+                return;
+            }
             SpawnRestriction.register(mount, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
                     (t, world, reason, pos, random) -> world.getBlockState(pos.down()).isIn(BlockTags.ANIMALS_SPAWNABLE_ON)
                             || world.getBlockState(pos.down()).isIn(BlockTags.SAND)

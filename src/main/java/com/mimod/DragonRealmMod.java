@@ -55,6 +55,9 @@ public class DragonRealmMod implements ModInitializer {
     /** Isla del Cielo: islas flotantes y nubes: data/mimod/dimension/sky_realm.json */
     public static final RegistryKey<World> SKY_REALM =
             RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "sky_realm"));
+    /** Abismo Marino: océano casi sin tierra, corales y fosas: data/mimod/dimension/sea_abyss.json */
+    public static final RegistryKey<World> SEA_ABYSS =
+            RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "sea_abyss"));
 
     /** Máximo de corazones extra que se pueden ganar (cada corazón = 2 de vida). */
     private static final int MAX_EXTRA_HEARTS = 10;

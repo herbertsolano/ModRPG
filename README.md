@@ -24,6 +24,7 @@ Todo el texto está en español: `lang/es_es.json` se copia al compilar a `en_us
 | **Tierras del Vacío** (`mimod:void_lands`) | **Obsidiana dracónica** + **fragmento de amatista** | Terreno propio, 3 biomas, fauna, jefes |
 | **Abismo de Sculk** (`mimod:sculk_abyss`) | **Obsidiana de sculk** + **fragmento de eco** | Cavernas de pizarra profunda y sculk con techo, 3 biomas, 6 enemigos, chilladores que invocan al Warden |
 | **Islas del Cielo** (`mimod:sky_realm`) | **Bloque de cuarzo** (o cuarzo liso) + **pluma** | Islas flotantes con 3 biomas: **Islas flotantes** (hierba y árboles), **Jardines del Cielo** (cerezos, flores, abejas, conejos y ciervos) y **Agujas Heladas** (nieve, pinchos de hielo, osos polares y esqueletos glaciales); **nubes sólidas** (no hay daño por caída sobre ellas), **rocs** (pájaros gigantes) y el **templo del viento** |
+| **Abismo Marino** (`mimod:sea_abyss`) | **Ladrillos de prismarina** o **prismarina oscura** + **concha de nautilo** | Océano casi sin tierra (solo asoman las montañas) con 2 biomas: **Profundidades de coral** (agua turquesa) y **Fosa abisal** (oscura, guardianes y el jefe **Leviatán**); **mantas abisales** como montura submarina |
 
 Marco vertical como el del Nether (interior de 2×3 a 21×21). Llegas a una plataforma en (0, 0) con portal de vuelta;
 al volver apareces en el portal del overworld por el que entraste. Marcos válidos: `data/mimod/tags/block/*_portal_frame.json`.
@@ -246,6 +247,7 @@ se curan con su comida y se montan con **clic derecho** (agachado: sentarse). No
 | **Lobo gigante** | taigas y nieve | carne | muy rápido, gran salto (barra de salto como el caballo), poco daño por caída |
 | **Escarabajo del vacío** | Tierras del Vacío | flor del vacío o fruta coral | lento, mucha armadura, **trepa paredes**, sin daño por caída |
 | **Grifo** | bosque de cristal, prados y colinas | conejo, pollo o bacalao | **vuela** hacia donde miras (como el dragón) |
+| **Manta abisal** | Abismo Marino (en el agua) | bacalao, salmón o pez tropical | **nada** hacia donde miras (también arriba y abajo); el jinete respira bajo el agua y tiene visión nocturna y gracia del delfín |
 
 **Niveles**: monturas y mascotas domadas ganan experiencia cabalgando (1 por segundo en movimiento) y al rematar
 enemigos (5). Suben hasta el **nivel 5** (30, 120, 270, 480 y 750 de experiencia): cada nivel da +10 % de vida, +4 % de
@@ -809,7 +811,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-177 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+181 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -834,6 +836,7 @@ seguir. Cada arco se abre al terminar el anterior y cada paso da su recompensa; 
 | Reino del Dragón | viajar → explorar la ciudadela dragón → derrotar al caballero dragón |
 | Abismo de Sculk | viajar → explorar la catedral de sculk → derrotar a la Reina Sculk |
 | Islas del Cielo | viajar → explorar el templo del viento → derrotar a la Reina de Escarcha (estrella del Nether) |
+| Abismo Marino | viajar → llegar a la fosa abisal → derrotar al **Leviatán** (900 de vida; remolino que te arrastra y da fatiga; en la 2.ª fase invoca guardianes y ahogados) → **Colgante de la marea** |
 
 ### Modelos de las criaturas
 Todas las criaturas del mod tienen modelo propio (no de vanilla): cuernos, capas, hombreras, alas articuladas, colas,
@@ -860,7 +863,7 @@ Para probar en desarrollo: `./gradlew runClient`.
 `./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 127 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, progresión abierta en 7 líneas, reputación con aldeas, mejora de armas, títulos, diario del explorador, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, torres de jefe por bioma y campeones, aldea medieval, herrero del pueblo, jornaleros contratables, aldeanos con vida propia (relaciones, regalos, matrimonio e hijos), Islas del Cielo y su portal, monstruos del Nether, Rey Piglin, gólem de cristal, herrero enano, pozo de los deseos, mapas del tesoro, corazón del dragón, menas de jade, ópalo y granate, jefes del cielo, bandidos y caravanas, monturas salvajes y capibara mascota, cocina de caza, ventiscas y sequías, historia principal, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, progresión abierta en 7 líneas, reputación con aldeas, mejora de armas, títulos, diario del explorador, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, torres de jefe por bioma y campeones, aldea medieval, herrero del pueblo, jornaleros contratables, aldeanos con vida propia (relaciones, regalos, matrimonio e hijos), Islas del Cielo y su portal, Abismo Marino (Leviatán y manta abisal), monstruos del Nether, Rey Piglin, gólem de cristal, herrero enano, pozo de los deseos, mapas del tesoro, corazón del dragón, menas de jade, ópalo y granate, jefes del cielo, bandidos y caravanas, monturas salvajes y capibara mascota, cocina de caza, ventiscas y sequías, historia principal, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

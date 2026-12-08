@@ -1391,7 +1391,7 @@ public class ModGameTests implements FabricGameTest {
     public void modAdvancementsAreLoaded(TestContext ctx) {
         var loader = ctx.getWorld().getServer().getAdvancementLoader();
         for (String name : List.of("root", "void_lands", "boss_hunter", "archmage", "sunken_temple", "tamer", "ore_golem", "corrupted_golem", "ore_bag",
-                "enchanted_apple", "sky_realm", "piglin_king", "crystal_golem", "champion", "married")) {
+                "enchanted_apple", "sky_realm", "sea_abyss", "piglin_king", "crystal_golem", "champion", "married")) {
             ctx.assertTrue(loader.get(Identifier.of("mimod", name)) != null, "Falta el logro " + name);
         }
         var boss = loader.get(Identifier.of("mimod", "boss_hunter")).value();
@@ -1870,6 +1870,36 @@ public class ModGameTests implements FabricGameTest {
         // Sin combustible y a ×6: 200 / 6 ≈ 34 ticks.
         ctx.runAtTick(40, () -> {
             ctx.assertTrue(factory.getStack(factory.output(0)).isOf(net.minecraft.item.Items.IRON_INGOT), "El dracónico no funde sin combustible");
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void seaAbyssHasPortalBossMountAndStory(TestContext ctx) {
+        // Portal: marco de prismarina oscura + concha de nautilo.
+        BlockPos bottom = buildFrame(ctx, net.minecraft.block.Blocks.DARK_PRISMARINE);
+        ignite(ctx, ModPortals.SEA_ABYSS, bottom, true);
+        assertInteriorIs(ctx, ModBlocks.SEA_PORTAL);
+        ctx.assertTrue(ctx.getWorld().getServer().getWorld(com.mimod.DragonRealmMod.SEA_ABYSS) != null, "No existe la dimensión Abismo Marino");
+        // Leviatán: jefe enorme con remolino que arrastra y da fatiga.
+        var player = survivalPlayer(ctx, 2);
+        var boss = ctx.spawnEntity(ModEntities.LEVIATHAN, new BlockPos(6, 2, 1));
+        ctx.assertTrue(boss.getMaxHealth() >= 900 && boss.getScale() >= 3, "El leviatán no es un jefe: " + boss.getMaxHealth() + " / " + boss.getScale());
+        ctx.assertTrue(boss.whirlpool(ctx.getWorld()) == 1 && player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.MINING_FATIGUE)
+                && player.getVelocity().x > 0, "El remolino no arrastra al jugador");
+        boss.discard();
+        // Manta: se doma con pescado y montada da respiración acuática.
+        var manta = ctx.spawnEntity(com.mimod.entity.Mounts.ABYSSAL_MANTA, new BlockPos(1, 2, 3));
+        manta.setOwner(player);
+        manta.setTamed(true, true);
+        ctx.assertTrue(manta.kind().rideable() && manta.canBreatheInWater(), "La manta no es montura acuática");
+        player.startRiding(manta, true);
+        ctx.runAtTick(25, () -> {
+            ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.WATER_BREATHING), "La manta no da respiración acuática");
+            var arc = com.mimod.quest.Story.all().stream().filter(q -> q.target().getPath().equals("leviathan")).findFirst();
+            ctx.assertTrue(arc.isPresent() && arc.get().reward().getPath().equals("tide_pendant"), "Falta el arco de historia del Abismo Marino");
+            removePlayer(ctx, player);
+            manta.discard();
             ctx.complete();
         });
     }
@@ -2685,12 +2715,13 @@ public class ModGameTests implements FabricGameTest {
             boolean exists = switch (step.type()) {
                 case KILL -> net.minecraft.registry.Registries.ENTITY_TYPE.containsId(step.target());
                 case EXPLORE -> structures.containsId(step.target());
-                case VISIT -> world.getServer().getWorld(net.minecraft.registry.RegistryKey.of(RegistryKeys.WORLD, step.target())) != null;
+                case VISIT -> world.getServer().getWorld(net.minecraft.registry.RegistryKey.of(RegistryKeys.WORLD, step.target())) != null
+                        || world.getRegistryManager().get(RegistryKeys.BIOME).containsId(step.target()); // dimensión o bioma
                 case OBTAIN -> net.minecraft.registry.Registries.ITEM.containsId(step.target());
             };
             ctx.assertTrue(exists && net.minecraft.registry.Registries.ITEM.containsId(step.reward()), "paso roto: " + step.id());
         }
-        ctx.assertTrue(com.mimod.quest.Story.ARCS.size() == 7, "faltan arcos por dimensión");
+        ctx.assertTrue(com.mimod.quest.Story.ARCS.size() == 8, "faltan arcos por dimensión");
         var player = survivalPlayer(ctx, 2);
         var first = com.mimod.quest.Story.current(com.mimod.quest.QuestManager.progress(player));
         ctx.assertTrue(first.id().equals("story_overworld_0"), "la historia no empieza con los bandidos");
@@ -3142,7 +3173,7 @@ public class ModGameTests implements FabricGameTest {
             if (!id.getNamespace().equals(DragonRealmMod.MOD_ID)) continue;
             translated.accept(type.getTranslationKey());
             String name = id.getPath();
-            if (name.startsWith("mini_") || name.equals("abyssal_dragon") || name.equals("dragon_pet") || name.equals("void_guardian") || name.equals("seat") || name.equals("creature_part")) continue; // renderizadores propios o vanilla
+            if (name.startsWith("mini_") || name.equals("abyssal_dragon") || name.equals("dragon_pet") || name.equals("void_guardian") || name.equals("leviathan") || name.equals("seat") || name.equals("creature_part")) continue; // renderizadores propios o vanilla
             java.nio.file.Path rig = res(a + "rigs/" + name + ".json");
             if (rig == null) {
                 errors.add("criatura sin modelo (rig): " + id);

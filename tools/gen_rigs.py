@@ -918,6 +918,17 @@ def void_beetle():
           glow_colors=[VOID_GLOW], legend={"E": CYAN_GLOW}, scale=1.4, shadow=1.0, seed=71)
 
 
+def abyssal_manta():
+    """Manta abisal: montura submarina plana con alas que ondulan y cola larga."""
+    body = part("body", (0, 21, 0), [box(-5, -2, -7, 10, 3, 13, "skin"), box(-3, -1, -9, 6, 2, 2, "skin")], anim="bob")
+    horn = part("horn_r", (-2, 21, -9), [box(-1, -1, -3, 1, 1, 3, "belly")])
+    wing = part("wing_r", (-5, 21, -1), [box(-11, -1, -5, 11, 1, 10, "skin"), box(-16, -1, -2, 5, 1, 5, "skin")], anim="wing")
+    tail = part("tail", (0, 21, 6), [box(-0.5, -0.5, 0, 1, 1, 14, "belly")], anim="tail")
+    build("abyssal_manta", [body, horn, mirror(horn), wing, mirror(wing), tail],
+          {"skin": spotted((20, 48, 107), (43, 196, 184), 0.05), "belly": solid((200, 230, 235))},
+          glow_colors=[(43, 196, 184)], scale=1.6, shadow=0.6, seed=73)
+
+
 def griffin():
     """Grifo: cabeza y alas de águila, cuerpo de león; montura voladora."""
     face = ["......", ".E..E.", "......", "......", "......"]
@@ -1218,6 +1229,7 @@ def main():
     giant_wolf()
     void_beetle()
     griffin()
+    abyssal_manta()
     void_sorcerer("archmage", 1.3, robe=(26, 42, 110), trim=(240, 208, 96))
     corrupted_golem()
     fire_fox()

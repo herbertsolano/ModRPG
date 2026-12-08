@@ -74,6 +74,7 @@ public final class ModItems {
     public static final Item VOID_LORD_RING = register("void_lord_ring", new ArtifactItem(ArtifactSlot.RING, 6, new Item.Settings().rarity(Rarity.RARE)));
     public static final Item DRAGON_KNIGHT_BELT = register("dragon_knight_belt", new ArtifactItem(ArtifactSlot.BELT, 8, new Item.Settings().rarity(Rarity.EPIC)));
     public static final Item SCULK_AMULET = register("sculk_amulet", new ArtifactItem(ArtifactSlot.NECKLACE, 8, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item TIDE_PENDANT = register("tide_pendant", new ArtifactItem(ArtifactSlot.NECKLACE, 8, new Item.Settings().rarity(Rarity.EPIC)));
     public static final Item FROST_TALISMAN = register("frost_talisman", new ArtifactItem(ArtifactSlot.CHARM, 10, new Item.Settings().rarity(Rarity.EPIC)));
 
     // ---------------------------------------------------------------- armadura del vacío
@@ -272,6 +273,7 @@ public final class ModItems {
                         entries.add(DRAGON_KNIGHT_BELT);
                         entries.add(SCULK_AMULET);
                         entries.add(FROST_TALISMAN);
+                        entries.add(TIDE_PENDANT);
                         entries.add(VOID_SWORD);
                         entries.add(VOID_AXE);
                         entries.add(VOID_PICKAXE);

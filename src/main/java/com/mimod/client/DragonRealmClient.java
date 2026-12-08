@@ -109,7 +109,7 @@ public class DragonRealmClient implements ClientModInitializer {
                     return tracker == null ? null : tracker.target().orElse(null);
                 }));
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(),
-                ModBlocks.DRAGON_PORTAL, ModBlocks.VOID_PORTAL, ModBlocks.SCULK_PORTAL, ModBlocks.SKY_PORTAL, ModBlocks.DRAGON_CRYSTAL_BLOCK);
+                ModBlocks.DRAGON_PORTAL, ModBlocks.VOID_PORTAL, ModBlocks.SCULK_PORTAL, ModBlocks.SKY_PORTAL, ModBlocks.SEA_PORTAL, ModBlocks.DRAGON_CRYSTAL_BLOCK);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(),
                 ModBlocks.VOID_SAPLING, ModBlocks.VOID_BLOOM, ModBlocks.DRAGON_CRYSTAL_CLUSTER);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.VOID_LEAVES, RenderLayer.getCutoutMipped());
@@ -135,7 +135,7 @@ public class DragonRealmClient implements ClientModInitializer {
         com.mimod.entity.OverworldMonsters.ALL.forEach(DragonRealmClient::registerRig);
         com.mimod.entity.CreeperVariants.ALL.forEach(DragonRealmClient::registerRig);
         List.of(com.mimod.entity.Mounts.GIANT_WOLF, com.mimod.entity.Mounts.VOID_BEETLE, com.mimod.entity.Mounts.GRIFFIN,
-                com.mimod.entity.Mounts.FIRE_FOX, com.mimod.entity.Mounts.OWL).forEach(DragonRealmClient::registerRig);
+                com.mimod.entity.Mounts.FIRE_FOX, com.mimod.entity.Mounts.OWL, com.mimod.entity.Mounts.ABYSSAL_MANTA).forEach(DragonRealmClient::registerRig);
         registerRig(com.mimod.ore.OreGolems.CORRUPTED, com.mimod.ore.CorruptedGolemEntity::texture);
         List.<EntityType<? extends MobEntity>>of(com.mimod.nether.NetherMobs.MAGMA_HOUND, com.mimod.nether.NetherMobs.SOUL_WISP,
                 com.mimod.nether.NetherMobs.CRIMSON_SPIDER, com.mimod.nether.NetherMobs.PIGLIN_KING, com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM,
@@ -147,6 +147,9 @@ public class DragonRealmClient implements ClientModInitializer {
         registerRig(ModEntities.CYCLOPS, com.mimod.entity.DimensionalMonster::texture);
         EntityRendererRegistry.register(ModEntities.VOID_GUARDIAN, ctx -> new net.minecraft.client.render.entity.GuardianEntityRenderer(ctx) {
             @Override public Identifier getTexture(net.minecraft.entity.mob.GuardianEntity e) { return texture("void_guardian"); }
+        });
+        EntityRendererRegistry.register(ModEntities.LEVIATHAN, ctx -> new net.minecraft.client.render.entity.GuardianEntityRenderer(ctx) {
+            @Override public Identifier getTexture(net.minecraft.entity.mob.GuardianEntity e) { return texture("leviathan"); }
         });
         EntityRendererRegistry.register(ModEntities.MINI_SKELETON, net.minecraft.client.render.entity.SkeletonEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.MINI_CREEPER, net.minecraft.client.render.entity.CreeperEntityRenderer::new);
