@@ -2092,7 +2092,10 @@ public class ModGameTests implements FabricGameTest {
         var manager = ctx.getWorld().getStructureTemplateManager();
         java.util.Map<String, List<String>> expected = java.util.Map.of(
                 "lighthouse", List.of("minecraft:sea_lantern", "mimod:chests/lighthouse", "minecraft:ladder"),
-                "abandoned_mine", List.of("minecraft:rail", "minecraft:chest_minecart", "mimod:iron_golem", "minecraft:diamond_ore"),
+                "abandoned_mine", List.of("minecraft:rail", "minecraft:chest_minecart", "mimod:iron_golem", "minecraft:diamond_ore", "minecraft:ladder",
+                        "minecraft:blast_furnace", "minecraft:cave_spider", "minecraft:campfire"),
+                "abandoned_mine_2", List.of("minecraft:deepslate_diamond_ore", "minecraft:dark_oak_fence", "mimod:gold_golem"),
+                "abandoned_mine_3", List.of("minecraft:spruce_log", "minecraft:chest_minecart", "minecraft:lava"),
                 "witch_tower", List.of("mimod:mandrake", "minecraft:water_cauldron", "minecraft:brewing_stand"),
                 "mountain_monastery", List.of("minecraft:bookshelf", "minecraft:enchanting_table", "mimod:chests/mountain_monastery"),
                 "pirate_ship", List.of("mimod:chests/pirate_ship", "minecraft:white_wool", "minecraft:dispenser"),

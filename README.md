@@ -878,8 +878,9 @@ Lingote de oro: marca su guarida. **Armadura de escamas** (casco, peto, grebas, 
 fuerza; hielo = resistencia y regeneración; rayo = velocidad y prisa.
 
 **Más estructuras del mundo normal**: **faro** en la costa (escalera hasta la linterna y cofre en el balcón); **mina enana
-abandonada** bajo tierra (galerías en cruz con raíles, vagonetas con cofre, vetas en las paredes, forja y gólems de mena de hierro,
-oro y cobre); **torre de la bruja** en el pantano (sobre pilotes, calderos, soporte de pociones y un huerto con mandrágoras y otras
+abandonada** bajo tierra (3 variantes: piedra, pizarra profunda y granito; dos pisos de galerías al azar con raíles, soportes y
+vagonetas con cofre, unidos por un pozo con escaleras; salas de forja, veta rica con diamantes y gólems de mena, almacén con TNT,
+derrumbe con telarañas y arañas, lago o caída de lava y campamento de mineros); **torre de la bruja** en el pantano (sobre pilotes, calderos, soporte de pociones y un huerto con mandrágoras y otras
 hierbas raras); **monasterio de montaña** (claustro, fuente, capilla con campana, biblioteca con mesa de encantar y libros encantados,
 monjes); **barco pirata varado** en la playa (velas, cañones, bodega y el camarote del capitán con mapas del tesoro); **arena de
 gladiadores** (gradas y ruedo de arena: pisa cerca del núcleo y empiezan **5 oleadas**; al vencerlas, cofre de premio con diamantes,

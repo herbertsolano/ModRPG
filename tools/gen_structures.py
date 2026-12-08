@@ -1631,67 +1631,172 @@ def lighthouse():
     t.save("lighthouse")
 
 
-def abandoned_mine():
-    """Mina enana abandonada: galerías en cruz con raíles, vagonetas con cofre, vetas en las paredes, soportes y gólems de mena."""
-    S, H = 33, 7
-    c = S // 2
-    rng = random.Random(610)
-    t = Template((S, H, S))
-    ores = ["minecraft:iron_ore"] * 6 + ["minecraft:coal_ore"] * 6 + ["minecraft:copper_ore"] * 4 + ["minecraft:gold_ore"] * 3 \
-        + ["minecraft:redstone_ore", "minecraft:lapis_ore", "minecraft:diamond_ore", "minecraft:emerald_ore"]
-    rock = ("minecraft:stone", "minecraft:andesite", "minecraft:tuff", "minecraft:stone")
+MINE_PALETTES = [
+    # roca, mineral común (pesos), suelo de los túneles, madera de los soportes
+    (("minecraft:stone", "minecraft:andesite", "minecraft:tuff", "minecraft:stone", "minecraft:cobblestone"),
+     {"iron": 6, "coal": 6, "copper": 4, "gold": 3, "redstone": 1, "lapis": 1, "diamond": 1, "emerald": 1}, "", ("oak_log", "oak_fence", "oak_planks")),
+    (("minecraft:deepslate", "minecraft:cobbled_deepslate", "minecraft:tuff", "minecraft:deepslate"),
+     {"iron": 5, "coal": 2, "copper": 2, "gold": 4, "redstone": 3, "lapis": 2, "diamond": 2, "emerald": 1}, "deepslate_", ("dark_oak_log", "dark_oak_fence", "dark_oak_planks")),
+    (("minecraft:granite", "minecraft:stone", "minecraft:diorite", "minecraft:mossy_cobblestone"),
+     {"iron": 6, "coal": 4, "copper": 6, "gold": 2, "redstone": 1, "lapis": 2, "diamond": 1, "emerald": 2}, "", ("spruce_log", "spruce_fence", "spruce_planks")),
+]
 
-    def tunnel(a, b):
+
+def abandoned_mine(variant=0):
+    """Mina enana abandonada de dos pisos: red de galerías al azar con raíles y soportes, pozo con escaleras entre pisos y salas
+    (forja enana, veta rica con gólems de mena, almacén, derrumbe con telarañas, lago subterráneo, caída de lava y campamento)."""
+    S, H, STEP = 41, 14, 8
+    rng = random.Random(610 + variant * 97)
+    rock, weights, pre, (log, fence, planks) = MINE_PALETTES[variant]
+    ores = [f"minecraft:{pre}{o}_ore" if o not in ("coal",) or pre == "" else f"minecraft:deepslate_{o}_ore" for o, w in weights.items() for _ in range(w)]
+    t = Template((S, H, S))
+    for x in range(S):  # roca maciza con vetas; luego se excava
+        for z in range(S):
+            for y in range(H):
+                t.set((x, y, z), rng.choice(ores) if rng.random() < 0.07 else rng.choice(rock))
+    floors = (1, 8)
+    nodes = [4 + STEP * i for i in range(5)]
+    fence_props = {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"}
+
+    def carve(x0, x1, y0, y1, z0, z1, block=AIR, props=None):
+        for x in range(max(0, x0), min(S, x1 + 1)):
+            for y in range(max(0, y0), min(H, y1 + 1)):
+                for z in range(max(0, z0), min(S, z1 + 1)):
+                    t.set((x, y, z), block, props)
+
+    def corridor(fy, a, b):
         (x0, z0), (x1, z1) = a, b
-        for x in range(min(x0, x1) - 2, max(x0, x1) + 3):
-            for z in range(min(z0, z1) - 2, max(z0, z1) + 3):
-                for y in range(0, H):
-                    inside = min(x0, x1) - 1 <= x <= max(x0, x1) + 1 and min(z0, z1) - 1 <= z <= max(z0, z1) + 1 and 1 <= y <= 4
-                    if inside:
-                        t.set((x, y, z), AIR)
-                    elif (x, y, z) not in t.blocks or t.blocks[(x, y, z)][0] != AIR:
-                        t.set((x, y, z), rng.choice(ores) if rng.random() < 0.12 and 1 <= y <= 4 else rng.choice(rock))
-    tunnel((c, 2), (c, S - 3))
-    tunnel((2, c), (S - 3, c))
-    # sala central
-    for x in range(c - 5, c + 6):
-        for z in range(c - 5, c + 6):
-            for y in range(1, 6):
-                t.set((x, y, z), AIR)
-    # raíles por el centro de las galerías
-    for z in range(2, S - 2):
-        t.set((c, 1, z), "minecraft:rail", {"shape": "north_south", "waterlogged": "false"})
-    for x in range(2, S - 2):
-        if abs(x - c) > 0:
-            t.set((x, 1, c), "minecraft:rail", {"shape": "east_west", "waterlogged": "false"})
-    # soportes de madera cada 4 bloques
-    for i in range(3, S - 3, 4):
-        for (x, z, ax) in ((c - 1, i, "z"), (c + 1, i, "z"), (i, c - 1, "x"), (i, c + 1, "x")):
-            if abs(i - c) > 5:
-                t.set((x, 1, z), "minecraft:oak_fence", {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"})
-                t.set((x, 2, z), "minecraft:oak_fence", {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"})
-        for (x, z, ax) in ((c, i, "x"), (i, c, "z")):
-            if abs(i - c) > 5:
-                t.set((x, 3, z), "minecraft:oak_log", {"axis": ax})
-                t.set((x + (1 if ax == "x" else 0), 3, z + (1 if ax == "z" else 0)), "minecraft:oak_log", {"axis": ax})
-                t.set((x - (1 if ax == "x" else 0), 3, z - (1 if ax == "z" else 0)), "minecraft:oak_log", {"axis": ax})
-    for z in (6, S - 7):
-        t.set((c - 1, 3, z), "minecraft:lantern", {"hanging": "false", "waterlogged": "false"})
-    # sala: forja enana, yunque, cofres y vagonetas
-    t.set((c - 4, 1, c - 4), "minecraft:blast_furnace", {"facing": "south", "lit": "false"})
-    t.set((c - 3, 1, c - 4), "minecraft:anvil", {"facing": "east"})
-    t.set((c + 4, 1, c - 4), "minecraft:smithing_table")
-    put(t, (c + 4, 1, c + 4), chest("mimod:chests/abandoned_mine", "west"))
-    put(t, (c - 4, 1, c + 4), chest("mimod:chests/abandoned_mine", "east"))
-    for x, z in ((c, 4), (c, S - 5), (4, c), (S - 5, c)):
-        t.entity((x, 1, z), "minecraft:chest_minecart", {"LootTable": "mimod:chests/abandoned_mine"})
-    for x, z in ((c - 3, c), (c + 3, c)):
-        put(t, (x, 4, z), lantern(hanging=True))
-    put(t, (c, 1, c + 3), spawner("minecraft:cave_spider"))
-    t.entity((c - 2, 1, c - 2), "mimod:iron_golem")
-    t.entity((c + 2, 1, c + 2), "mimod:gold_golem")
-    t.entity((c + 2, 1, c - 2), "mimod:copper_golem")
-    t.save("abandoned_mine")
+        along_x = z0 == z1
+        carve(min(x0, x1) - 1, max(x0, x1) + 1, fy, fy + 3, min(z0, z1) - 1, max(z0, z1) + 1)
+        length = abs(x1 - x0) + abs(z1 - z0)
+        for i in range(length + 1):
+            x, z = (min(x0, x1) + i, z0) if along_x else (x0, min(z0, z1) + i)
+            if rng.random() < 0.85:  # raíles rotos aquí y allá
+                t.set((x, fy, z), "minecraft:rail", {"shape": "east_west" if along_x else "north_south", "waterlogged": "false"})
+            if rng.random() < 0.2:
+                t.set((x, fy - 1, z), f"minecraft:{planks}")
+            if i % 4 == 2:  # soporte: dos postes y una viga
+                for side in (-1, 1):
+                    sx, sz = (x, z + side) if along_x else (x + side, z)
+                    for y in (fy, fy + 1, fy + 2):
+                        t.set((sx, y, sz), f"minecraft:{fence}", fence_props)
+                for side in (-1, 0, 1):
+                    bx, bz = (x, z + side) if along_x else (x + side, z)
+                    t.set((bx, fy + 3, bz), f"minecraft:{log}", {"axis": "z" if along_x else "x"})
+                if rng.random() < 0.3:
+                    t.set((x, fy + 2, z), "minecraft:lantern", {"hanging": "true", "waterlogged": "false"})
+                elif rng.random() < 0.25:
+                    t.set((x, fy + 2, z), "minecraft:cobweb")
+
+    def tree():
+        """Árbol al azar sobre la rejilla de nodos (todas las salas conectadas) + 2 atajos."""
+        cells = [(x, z) for x in nodes for z in nodes]
+        seen, edges, frontier = {cells[12]}, [], [cells[12]]
+        while len(seen) < len(cells):
+            n = rng.choice(frontier)
+            nxt = [(n[0] + dx, n[1] + dz) for dx, dz in ((STEP, 0), (-STEP, 0), (0, STEP), (0, -STEP)) if (n[0] + dx, n[1] + dz) in cells
+                   and (n[0] + dx, n[1] + dz) not in seen]
+            if not nxt:
+                frontier.remove(n)
+                continue
+            m = rng.choice(nxt)
+            seen.add(m); frontier.append(m); edges.append((n, m))
+        for _ in range(2):
+            n = rng.choice(cells)
+            m = (n[0] + STEP, n[1]) if n[0] + STEP <= nodes[-1] else (n[0] - STEP, n[1])
+            edges.append((n, m))
+        return cells, edges
+
+    c = nodes[2]
+    for level, fy in enumerate(floors):
+        cells, edges = tree()
+        for e in edges:
+            corridor(fy, *e)
+        rooms = ["vein", "forge", "storage", "collapse", "lake" if level == 0 else "lava", "camp"]
+        spots = [n for n in cells if n != (c, c)]
+        rng.shuffle(spots)
+        for kind, (x, z) in zip(rooms, spots):
+            carve(x - 3, x + 3, fy, fy + 4, z - 3, z + 3)
+            if kind == "vein":  # paredes llenas de mena, con diamante seguro, y gólems de mena
+                for wx in range(x - 4, x + 5):
+                    for wz in range(z - 4, z + 5):
+                        for y in range(fy, fy + 5):
+                            if (abs(wx - x) == 4 or abs(wz - z) == 4) and rng.random() < 0.45:
+                                t.set((wx, y, wz), rng.choice(ores))
+                t.set((x - 4, fy + 1, z), f"minecraft:{pre}diamond_ore")
+                t.set((x + 4, fy + 2, z), "minecraft:diamond_ore" if pre == "" else f"minecraft:{pre}diamond_ore")
+                t.set((x, fy + 4, z - 4), "minecraft:amethyst_block")
+                t.entity((x - 1, fy, z), "mimod:iron_golem" if level == 0 else "mimod:gold_golem")
+                t.entity((x + 1, fy, z), "mimod:copper_golem" if level == 0 else "mimod:iron_golem")
+            elif kind == "forge":
+                t.set((x - 2, fy, z - 3), "minecraft:blast_furnace", {"facing": "south", "lit": "false"})
+                t.set((x - 1, fy, z - 3), "minecraft:anvil", {"facing": "east"})
+                t.set((x + 1, fy, z - 3), "minecraft:smithing_table")
+                t.set((x + 2, fy, z - 3), "minecraft:grindstone", {"face": "floor", "facing": "south"})
+                for dx in (-1, 0, 1):
+                    t.set((x + dx, fy - 1, z), "minecraft:magma_block")
+                put(t, (x + 3, fy, z + 2), chest("mimod:chests/abandoned_mine", "west"))
+                t.set((x, fy + 4, z), "minecraft:chain", {"axis": "y", "waterlogged": "false"})
+                t.set((x, fy + 3, z), "minecraft:lantern", {"hanging": "true", "waterlogged": "false"})
+            elif kind == "storage":
+                for dx, dz in ((-3, -3), (-3, 3), (3, -3), (3, 3), (-2, -3), (2, 3)):
+                    t.set((x + dx, fy, z + dz), "minecraft:barrel", {"facing": "up", "open": "false"})
+                put(t, (x - 3, fy, z), chest("mimod:chests/abandoned_mine", "east"))
+                t.set((x + 3, fy, z), "minecraft:tnt", {"unstable": "false"})
+                t.set((x + 3, fy + 1, z), "minecraft:tnt", {"unstable": "false"})
+                t.entity((x, fy, z), "minecraft:chest_minecart", {"LootTable": "mimod:chests/abandoned_mine"})
+                t.set((x, fy, z), "minecraft:rail", {"shape": "north_south", "waterlogged": "false"})
+            elif kind == "collapse":
+                for _ in range(26):
+                    gx, gz = x + rng.randint(-3, 3), z + rng.randint(-3, 3)
+                    for y in range(fy, fy + rng.randint(1, 4)):
+                        t.set((gx, y, gz), rng.choice(("minecraft:gravel", "minecraft:cobblestone", rock[0])))
+                for _ in range(8):
+                    t.set((x + rng.randint(-3, 3), fy + rng.randint(2, 4), z + rng.randint(-3, 3)), "minecraft:cobweb")
+                put(t, (x, fy, z + 3), spawner("minecraft:cave_spider"))
+            elif kind == "lake":
+                carve(x - 3, x + 3, fy - 1, fy, z - 3, z + 3, "minecraft:water")
+                for dx in (-3, 3):
+                    t.set((x + dx, fy + 4, z), "minecraft:glow_lichen", {"down": "false", "east": "false", "north": "false", "south": "false",
+                                                                       "up": "true", "west": "false", "waterlogged": "false"})
+                t.set((x, fy - 1, z), "minecraft:clay")
+            elif kind == "lava":  # caída de lava a un foso protegido por una barandilla
+                carve(x - 1, x + 1, fy - 1, fy - 1, z - 1, z + 1, "minecraft:lava", {"level": "0"})
+                t.set((x, fy + 4, z), "minecraft:lava", {"level": "0"})
+                for dx in (-2, 2):
+                    for dz in range(-2, 3):
+                        t.set((x + dx, fy, z + dz), f"minecraft:{fence}", fence_props)
+                        t.set((x + dz, fy, z + dx), f"minecraft:{fence}", fence_props)
+                t.set((x + 3, fy, z + 3), "minecraft:obsidian")
+            elif kind == "camp":  # campamento de los mineros
+                t.set((x, fy, z), "minecraft:campfire", {"facing": "north", "lit": "false", "signal_fire": "false", "waterlogged": "false"})
+                bed(t, (x - 2, fy, z - 2), "south", "brown")
+                bed(t, (x + 2, fy, z - 2), "south", "gray")
+                t.set((x, fy, z + 3), "minecraft:crafting_table")
+                put(t, (x + 3, fy, z + 1), chest("mimod:chests/abandoned_mine", "west"))
+                for dx in (-1, 1):
+                    t.set((x + dx, fy, z + 2), "minecraft:oak_log", {"axis": "x"})
+        for (x, z) in rng.sample([n for n in cells if n != (c, c)], 3):
+            t.entity((x, fy, z), "minecraft:chest_minecart", {"LootTable": "mimod:chests/abandoned_mine"})
+            t.set((x, fy, z), "minecraft:rail", {"shape": "north_south", "waterlogged": "false"})
+    # pozo central con escaleras que une los dos pisos, y un ascensor de cadenas
+    carve(c - 3, c + 3, floors[0], floors[1] + 4, c - 3, c + 3)
+    for x in range(c - 3, c + 4):  # pasarela del piso de arriba alrededor del hueco
+        for z in range(c - 3, c + 4):
+            if abs(x - c) >= 2 or abs(z - c) >= 2:
+                t.set((x, floors[1] - 1, z), f"minecraft:{planks}")
+    for y in range(floors[0], floors[1]):
+        t.set((c - 1, y, c - 2), "minecraft:ladder", {"facing": "south", "waterlogged": "false"})
+        t.set((c - 1, y, c - 3), f"minecraft:{planks}")
+    for y in range(floors[0] + 1, floors[1] + 5):
+        t.set((c + 1, y, c + 1), "minecraft:chain", {"axis": "y", "waterlogged": "false"})
+    for x in (c - 3, c + 3):
+        for z in (c - 3, c + 3):
+            for y in range(floors[0], floors[1] + 5):
+                t.set((x, y, z), f"minecraft:{log}", {"axis": "y"})
+    for y in (floors[0] + 3, floors[1] + 3):
+        put(t, (c, y, c), lantern(hanging=True))
+    t.save(variant_name("abandoned_mine", variant))
 
 
 def witch_tower():
@@ -2404,7 +2509,8 @@ if __name__ == "__main__":
     register("dragon_hunter_camp", "beard_thin", 36, 14, 96078205, [], OVERWORLD_BIOMES + ["#minecraft:is_badlands", "#minecraft:is_jungle"],
              safe=True)
     lighthouse()
-    abandoned_mine()
+    for v in range(len(MINE_PALETTES)):
+        abandoned_mine(v)
     witch_tower()
     mountain_monastery()
     pirate_ship()
@@ -2418,7 +2524,8 @@ if __name__ == "__main__":
              ["mimod:abyssal_trench", "mimod:coral_depths"], heightmap="OCEAN_FLOOR_WG", avoid_villages=False)
     register("lighthouse", "beard_thin", 34, 12, 96078206, [], ["minecraft:beach", "minecraft:stony_shore", "minecraft:snowy_beach"],
              avoid_villages=False, safe=True)
-    register("abandoned_mine", "beard_box", 36, 14, 96078207, [], ["#minecraft:is_overworld"], height=-6, step="underground_structures")
+    register("abandoned_mine", "beard_box", 36, 14, 96078207, [("minecraft:cave_spider", 60, 1, 2), ("minecraft:zombie", 40, 1, 2)],
+             ["#minecraft:is_overworld"], height=-14, step="underground_structures", variants=len(MINE_PALETTES))
     register("witch_tower", "beard_thin", 28, 10, 96078208, [("minecraft:witch", 100, 1, 1)], ["minecraft:swamp", "minecraft:mangrove_swamp"])
     register("mountain_monastery", "beard_box", 40, 16, 96078209, [], ["minecraft:meadow", "minecraft:grove", "minecraft:cherry_grove",
                                                                         "minecraft:windswept_hills"], safe=True)

@@ -9,6 +9,24 @@
         "projection": "rigid",
         "processors": "mimod:weathering"
       }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mimod:abandoned_mine_2",
+        "projection": "rigid",
+        "processors": "mimod:weathering"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mimod:abandoned_mine_3",
+        "projection": "rigid",
+        "processors": "mimod:weathering"
+      }
     }
   ]
 }
