@@ -4,7 +4,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.Flutterer;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.control.FlightMoveControl;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -40,7 +39,7 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
 
     public AbyssalDragonEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
-        this.moveControl = new FlightMoveControl(this, 20, true);
+        this.moveControl = new SteeringMoveControl();
         this.experiencePoints = 30;
         setNoGravity(true);
     }
@@ -128,10 +127,36 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
         breathCooldown = BREATH_COOLDOWN + random.nextInt(40);
     }
 
-    /** En el aire los mobs aceleran solo 0,02 (≈0,2 bloques/tick): muy lento para dar vueltas; usa su velocidad de vuelo. */
-    @Override
-    protected float getOffGroundSpeed() {
-        return getControllingPassenger() == null ? getMovementSpeed() * 0.08F : super.getOffGroundSpeed();
+    /**
+     * Vuelo dirigido: la velocidad se mezcla con la dirección al destino (sin inercia que lo haga orbitar) y frena al llegar.
+     * Con FlightMoveControl se pasaba del punto y daba vueltas alrededor de él.
+     */
+    private class SteeringMoveControl extends net.minecraft.entity.ai.control.MoveControl {
+        SteeringMoveControl() {
+            super(AbyssalDragonEntity.this);
+        }
+
+        @Override
+        public void tick() {
+            if (state != State.MOVE_TO) {
+                setVelocity(getVelocity().multiply(0.8));
+                return;
+            }
+            Vec3d to = new Vec3d(targetX - getX(), targetY - getY(), targetZ - getZ());
+            double dist = to.length();
+            if (dist < 1.0) {
+                state = State.WAIT;
+                return;
+            }
+            double max = speed * getAttributeValue(EntityAttributes.GENERIC_FLYING_SPEED);
+            Vec3d wanted = to.multiply(Math.min(max, dist * 0.25) / dist); // frena al acercarse
+            setVelocity(getVelocity().multiply(0.85).add(wanted.multiply(0.15)));
+            float yaw = (float) (net.minecraft.util.math.MathHelper.atan2(to.z, to.x) * 180.0 / Math.PI) - 90.0F;
+            setYaw(wrapDegrees(getYaw(), yaw, 12.0F));
+            bodyYaw = getYaw();
+            setForwardSpeed(0);
+            setUpwardSpeed(0);
+        }
     }
 
     @Override
@@ -207,7 +232,7 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
         @Override
         public void start() {
             diving = false;
-            phaseTicks = 80 + random.nextInt(60);
+            phaseTicks = 60 + random.nextInt(40);
             angle = random.nextFloat() * 6.28F;
         }
 
@@ -223,7 +248,7 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
             getLookControl().lookAt(target, 30, 30);
             if (biteCooldown > 0) biteCooldown--;
             if (diving) {
-                getMoveControl().moveTo(target.getX(), target.getBodyY(0.5), target.getZ(), 1.6);
+                getMoveControl().moveTo(target.getX(), target.getBodyY(0.5), target.getZ(), 1.8);
                 double reach = getWidth() * 0.8 + target.getWidth() + 1.5;
                 if (biteCooldown == 0 && squaredDistanceTo(target) < reach * reach) {
                     tryAttack(target);
@@ -232,14 +257,18 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
                 }
                 if (--phaseTicks <= 0) {
                     diving = false;
-                    phaseTicks = 100 + random.nextInt(60);
+                    phaseTicks = 60 + random.nextInt(40);
                 }
             } else {
-                angle += 0.05F;
-                double x = target.getX() + Math.cos(angle) * 10;
-                double z = target.getZ() + Math.sin(angle) * 10;
-                double y = Math.min(Math.max(target.getY(), groundY(x, z)) + 10, getWorld().getTopY() - 4);
-                getMoveControl().moveTo(x, y, z, 1.1);
+                // Cambia de lado cada tanto (a izquierda o derecha del objetivo), no da vueltas sin parar.
+                if (phaseTicks % 30 == 0 || !getMoveControl().isMoving()) {
+                    angle += (random.nextBoolean() ? 1 : -1) * (1.0F + random.nextFloat() * 1.5F);
+                    double r = 8 + random.nextInt(6);
+                    double x = target.getX() + Math.cos(angle) * r;
+                    double z = target.getZ() + Math.sin(angle) * r;
+                    double y = Math.min(Math.max(target.getY(), groundY(x, z)) + 6 + random.nextInt(6), getWorld().getTopY() - 4);
+                    getMoveControl().moveTo(x, y, z, 1.1);
+                }
                 if (--phaseTicks <= 0) {
                     diving = true;
                     phaseTicks = 60;

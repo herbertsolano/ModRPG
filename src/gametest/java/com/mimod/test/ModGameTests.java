@@ -573,15 +573,20 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
-    public void abyssalDragonFliesFastEnoughToCircle(TestContext ctx) {
-        // Antes volaba a ~0,2 bloques/tick y el punto de su círculo (0,5/tick) se le escapaba: solo giraba en el sitio.
+    public void abyssalDragonFliesStraightAndStops(TestContext ctx) {
+        // Antes iba lento y, con la inercia, orbitaba su destino: «solo pasa girando». Ahora llega rápido y se para.
         var dragon = ctx.spawnEntity(ModEntities.ABYSSAL_DRAGON, new BlockPos(1, 30, 1));
-        dragon.setAiDisabled(false);
         Vec3d start = dragon.getPos();
-        for (int t = 1; t <= 40; t++) ctx.runAtTick(t, () -> dragon.getMoveControl().moveTo(start.x + 60, start.y, start.z, 1.1));
-        ctx.runAtTick(41, () -> {
-            double moved = Math.abs(dragon.getX() - start.x);
-            ctx.assertTrue(moved > 12, "El dragón vuela demasiado lento: " + moved + " bloques en 2 s");
+        Vec3d goal = start.add(16, 0, 0);
+        double[] at40 = new double[1];
+        for (int t = 1; t <= 80; t++) ctx.runAtTick(t, () -> {
+            dragon.setTarget(null);
+            if (dragon.getMoveControl().isMoving() || dragon.getPos().distanceTo(goal) > 2) dragon.getMoveControl().moveTo(goal.x, goal.y, goal.z, 1.1);
+        });
+        ctx.runAtTick(40, () -> at40[0] = dragon.getPos().distanceTo(goal));
+        ctx.runAtTick(81, () -> {
+            ctx.assertTrue(at40[0] < 6, "El dragón vuela demasiado lento: le faltan " + at40[0] + " bloques a los 2 s");
+            ctx.assertTrue(dragon.getPos().distanceTo(goal) < 2.5, "El dragón no se para en su destino: está a " + dragon.getPos().distanceTo(goal));
             dragon.discard();
             ctx.complete();
         });
