@@ -39,22 +39,25 @@
   botín `data/mimod/loot_table/entities/<id>.json`, lang `entity.mimod.<id>` e `item.mimod.<id>_spawn_egg` ("Huevo de …"),
   y `registerRig(tipo)` en `client/DragonRealmClient`.
 - Fauna: `entity/Wildlife` (WildAnimal: hambre, manadas, silla para avestruz/alce, capibara mascota). Monturas/mascotas
-  domables: `entity/Mounts` + `MountEntity`. Monstruos del mundo normal y bandidos: `entity/OverworldMonsters`.
+  domables: `entity/Mounts` + `MountEntity` (niveles: `addMountXp`, `applyLevel`, guardado en NBT `MountXp`). Monstruos del mundo normal y bandidos: `entity/OverworldMonsters`.
   Jefes del cielo: `adventure/SkyBosses`. Torres de jefe: `world/BiomeTowers`.
 - Mundo: `world/WorldEvents` (eventos al azar, `/evento`, `around()`), `world/Waves.spawn` (oleadas), `world/Caravans`,
-  `world/Weather` (ventisca/sequía), `world/VillageSiege`.
+  `world/Weather` (ventisca/sequía; `affect` = efectos y protecciones), `world/VillageSiege`.
 - Comida y cultivos: `farm/Farming` (`meal(...)` crea platos). Gemas/menas del mundo normal: `item/OverworldGems`.
 - Misiones: `quest/Quests` (tipos KILL, OBTAIN, VISIT dimensión o bioma, EXPLORE estructura; el test
   `newChaptersHaveQuests` cuenta las EXPLORE), `quest/Story` (historia encadenada por dimensión, botón «Historia»
-  del menú del aldeano en `village/VillagerLife` + `client/VillagerMenuScreen`), `quest/QuestManager` (progreso y premios).
+  del menú del aldeano en `village/VillagerLife` + `client/VillagerMenuScreen`), `quest/QuestManager` (progreso y premios). Premios de la historia: el último `step` de cada `arc` da un artefacto.
+- Artefactos: `ModItems` con `new ArtifactItem(ArtifactSlot.X, vida, …)` + `entries.add` + textura en `gen_artifacts()` de `gen_textures.py`.
+- Dificultad del mundo por días: `world/MobProgression.tier(world)` (0..5).
 - Progresión RPG: `rpg/Skills`, `rpg/Reputation`. Rarezas de cofres y botines: `tools/gen_structures.py` (`loot(...)`).
 - Objetos: `item/ModItems` (registro), `ArmorSets`, `GemTools`, `OreWeapons`, `SwordAbilities`, `ModPotions`, tótems en `item/totem/Totems`.
   Artefactos (ranuras extra): `artifact/Artifacts`. Mochilas: `backpack/Backpacks`. Bloques sueltos: `ModBlocks`.
-- Máquinas y almacenamiento: `machine/Machines` (horno fábrica, `FactoryTier`), `storage/Storage` (red y terminal inalámbrica),
+- Máquinas y almacenamiento: `machine/Machines` (horno fábrica, `FactoryTier`; un nivel nuevo = enum + `Machines.factory` +
+  `FACTORY_TIERS` en `gen_textures.py` + copiar JSON de `elite_factory_furnace` + tag `mineable/pickaxe`), `storage/Storage` (red y terminal inalámbrica),
   encantador rúnico y gemas: `gem/Gems`. Piedras de viaje: `waystone/Waystones`.
 - Dimensiones: portales en `portal/ModPortals`, estado del reino `realm/RealmDirector`; Nether: `nether/NetherMobs`;
   gólems de mena: `ore/OreGolems`; criaturas de aventura: `adventure/AdventureMobs`.
-- Mundo extra: `world/Dungeons`, `world/Underground`, `world/CrystalForest`, dificultad por avance `world/MobProgression`.
+- Mundo extra: `world/Dungeons` (oleadas `CoreEntity.startWave/scaled`, premio `finish`), `world/Underground`, `world/CrystalForest`, dificultad por avance `world/MobProgression`.
 - RPG extra: `rpg/Bestiary`, `rpg/Champions` (mobs élite), `rpg/HealthBars`, `rpg/Titles`, `rpg/WeaponUpgrade`.
 - Aldeanos: oficios en `village/ModVillagers`, `village/Townsfolk`. Pantallas cliente en `client/*Screen`; ganchos en `mixin/`.
 

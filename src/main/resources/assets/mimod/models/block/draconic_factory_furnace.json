@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "mimod:block/draconic_factory_top",
+    "front": "mimod:block/draconic_factory_front",
+    "side": "mimod:block/draconic_factory_side"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OHO",
+    "OEO",
+    "OOO"
+  ],
+  "key": {
+    "O": {
+      "item": "mimod:draconic_obsidian"
+    },
+    "H": {
+      "item": "mimod:dragon_heart"
+    },
+    "E": {
+      "item": "mimod:elite_factory_furnace"
+    }
+  },
+  "result": {
+    "id": "mimod:draconic_factory_furnace",
+    "count": 1
+  }
+}

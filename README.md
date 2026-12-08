@@ -79,7 +79,7 @@ En los cofres del mod lo común (comida, antorchas, lingotes…) sale el doble d
 | Campamento de viajeros | mundo normal | tienda, cama, fogata, cofre y piedra de viaje |
 | Ruina de piedra | mundo normal | muros rotos con musgo, cofre (puede traer un tótem de inmortalidad) y piedra de viaje |
 | Cabaña abandonada | bosques y taigas | cabaña de abeto con mesa, horno, estanterías y cofre; zombis y esqueletos alrededor |
-| **Mazmorra** | mundo normal | sala de ladrillo con el **núcleo de mazmorra**: al acercarte lanza **6 oleadas** (zombis y esqueletos → arañas y mini monstruos → cíclope, zombis y bruja → vindicadores, esqueletos y mini enderman → cíclope, esqueletos wither, blaze y evocador → **un jefe al azar debilitado**); al vencer la última se vuelve un **cofre** con diamantes, manzanas doradas, cristales, etc. Si te alejas, se reinicia. Los jefes de mazmorras y altares aparecen donde quepan (si no hay hueco, rompen el techo) y no se asfixian |
+| **Mazmorra** | mundo normal | sala de ladrillo con el **núcleo de mazmorra**: al acercarte lanza **6 oleadas** (zombis y esqueletos → arañas y mini monstruos → cíclope, zombis y bruja → vindicadores, esqueletos y mini enderman → cíclope, esqueletos wither, blaze y evocador → **un jefe al azar debilitado**); al vencer la última se vuelve un **cofre** con diamantes, manzanas doradas, cristales, etc. Con la dificultad del mundo (días) cada 2 niveles sale un monstruo más por oleada, y al terminar da +30 de experiencia por nivel y, desde el nivel 2, cristales de refinado extra. Si te alejas, se reinicia. Los jefes de mazmorras y altares aparecen donde quepan (si no hay hueco, rompen el techo) y no se asfixian |
 | **Torre del mago** | llanuras, bosques, taigas y montañas | torre de 5 pisos con bibliotecas, cofres de **libros encantados raros** (nivel 30-39 y de tesoro) y brujas; arriba, el **altar del mago** invoca al **Archimago** (jefe, 300 de vida) y al vencerlo se vuelve un cofre aún mejor |
 | **Barco hundido del vacío** | océanos | casco roto de madera del vacío en el fondo con 3 cofres anegados y ahogados |
 | **Templo del viento** | Islas del Cielo (altura 140) | plataforma de nubes con 8 columnas de cuarzo, faro, 3 cofres (plumas de roc, élitros, tótem del viento) y generador de rocs |
@@ -242,6 +242,10 @@ se curan con su comida y se montan con **clic derecho** (agachado: sentarse). No
 | **Lobo gigante** | taigas y nieve | carne | muy rápido, gran salto (barra de salto como el caballo), poco daño por caída |
 | **Escarabajo del vacío** | Tierras del Vacío | flor del vacío o fruta coral | lento, mucha armadura, **trepa paredes**, sin daño por caída |
 | **Grifo** | bosque de cristal, prados y colinas | conejo, pollo o bacalao | **vuela** hacia donde miras (como el dragón) |
+
+**Niveles**: monturas y mascotas domadas ganan experiencia cabalgando (1 por segundo en movimiento) y al rematar
+enemigos (5). Suben hasta el **nivel 5** (30, 120, 270, 480 y 750 de experiencia): cada nivel da +10 % de vida, +4 % de
+velocidad y +10 % de daño, y al subir se curan del todo.
 
 **Mascotas que pelean** (no se montan; clic derecho con la mano vacía: sentarse/seguir):
 
@@ -677,13 +681,14 @@ Clic derecho guarda **toda** tu experiencia en el frasco; Mayúsculas + clic der
 experiencia y la descripción muestra cuánta. Receta: `_E_ / LBL / _L_` (esmeralda, lapislázuli, botella de vidrio).
 
 ### Horno factoría
-Funde **varios objetos a la vez** y más rápido que un horno, con un solo combustible. Tres niveles:
+Funde **varios objetos a la vez** y más rápido que un horno, con un solo combustible. Cuatro niveles:
 
 | Horno | Ranuras | Velocidad | Receta |
 |---|---|---|---|
 | Básico | 3 | ×2 | `III / FRF / III` (hierro, horno, bloque de redstone) |
 | Avanzado | 5 | ×3 | `DGD / GBG / DGD` (diamante, lingote de oro, horno básico) |
 | Élite | 7 | ×4 | `DUD / UAU / DUD` (diamante, umbrita, horno avanzado) |
+| Dracónico | 7 | ×6, sin combustible | `OHO / OEO / OOO` (obsidiana dracónica, corazón del dragón, horno de élite) |
 
 Tolvas: por arriba entran los objetos (se reparten entre ranuras), por los lados el combustible y por abajo salen los
 resultados. Al sacar resultados se suelta la experiencia acumulada.
@@ -753,7 +758,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-165 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+166 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador

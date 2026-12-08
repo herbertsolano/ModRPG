@@ -1846,6 +1846,44 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 100)
+    public void draconicFactoryNeedsNoFuel(TestContext ctx) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        ctx.setBlockState(pos, com.mimod.machine.Machines.DRACONIC_FACTORY);
+        var factory = (com.mimod.machine.FactoryFurnaceBlockEntity) ctx.getBlockEntity(pos);
+        factory.setStack(factory.input(0), new ItemStack(net.minecraft.item.Items.RAW_IRON));
+        // Sin combustible y a ×6: 200 / 6 ≈ 34 ticks.
+        ctx.runAtTick(40, () -> {
+            ctx.assertTrue(factory.getStack(factory.output(0)).isOf(net.minecraft.item.Items.IRON_INGOT), "El dracónico no funde sin combustible");
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void dungeonWavesGrowWithWorldDifficulty(TestContext ctx) {
+        var wave = com.mimod.world.Dungeons.WAVES.get(0);
+        ctx.assertTrue(com.mimod.world.Dungeons.CoreEntity.scaled(wave, 0).size() == wave.size(), "Al principio la oleada no debe crecer");
+        ctx.assertTrue(com.mimod.world.Dungeons.CoreEntity.scaled(wave, 5).size() == wave.size() + 2, "Con nivel 5 deben salir 2 monstruos más");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void mountsLevelUpAndGetStronger(TestContext ctx) {
+        ctx.setBlockState(new BlockPos(1, 1, 1), Blocks.STONE);
+        var wolf = ctx.spawnEntity(com.mimod.entity.Mounts.GIANT_WOLF, 1, 2, 1);
+        double health = wolf.getMaxHealth(), speed = wolf.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED);
+        ctx.assertTrue(com.mimod.entity.MountEntity.levelFor(29) == 0 && com.mimod.entity.MountEntity.levelFor(30) == 1
+                && com.mimod.entity.MountEntity.levelFor(100000) == com.mimod.entity.MountEntity.MAX_LEVEL, "Umbrales de nivel mal");
+        wolf.addMountXp(750);
+        ctx.assertTrue(wolf.level() == 5 && wolf.getMaxHealth() > health * 1.4
+                && wolf.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED) > speed, "La montura no mejora al subir de nivel");
+        var nbt = new net.minecraft.nbt.NbtCompound();
+        wolf.writeCustomDataToNbt(nbt);
+        ctx.assertTrue(nbt.getInt("MountXp") == 750, "El nivel no se guarda");
+        wolf.discard();
+        ctx.complete();
+    }
+
     // ------------------------------------------------------------------ gusano de mina
 
     @GameTest(templateName = EMPTY_STRUCTURE)

@@ -110,6 +110,7 @@ public class FactoryFurnaceBlockEntity extends BlockEntity implements SidedInven
             }
         }
 
+        if (!be.tier.needsFuel() && be.burnTime == 0 && any) be.fuelTime = be.burnTime = 200;
         ItemStack fuel = be.items.get(FUEL);
         if (be.burnTime == 0 && any && isFuel(fuel)) {
             be.fuelTime = be.burnTime = FuelRegistry.INSTANCE.get(fuel.getItem());

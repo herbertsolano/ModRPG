@@ -232,7 +232,7 @@ public final class Dungeons {
             markDirty();
             CoreBlock block = block();
             boolean boss = number > block.waves.size();
-            var types = boss ? List.<EntityType<? extends MobEntity>>of(block.boss(world, pos)) : block.wave(world, pos, number);
+            var types = boss ? List.<EntityType<? extends MobEntity>>of(block.boss(world, pos)) : scaled(block.wave(world, pos, number), MobProgression.tier(world));
             var spawned = Waves.spawn(world, types, i -> pos.add(SPOTS[i % SPOTS.length][0], 0, SPOTS[i % SPOTS.length][1]), tag());
             if (boss) spawned.forEach(mob -> {
                 block.prepareBoss(world, pos, mob);
@@ -241,6 +241,14 @@ public final class Dungeons {
             world.playSound(null, pos, SoundEvents.EVENT_RAID_HORN.value(), SoundCategory.HOSTILE, 1.5F, 1F);
             tell(world, boss ? Text.translatable("dungeon.mimod.boss", spawned.isEmpty() ? types.get(0).getName() : spawned.get(0).getDisplayName()).formatted(Formatting.DARK_RED, Formatting.BOLD)
                     : Text.translatable("dungeon.mimod.wave", number, block.totalWaves()).formatted(Formatting.RED));
+        }
+
+        /** Por cada 2 niveles de dificultad del mundo, la oleada trae un monstruo más (repite los primeros). */
+        public static List<EntityType<? extends MobEntity>> scaled(List<EntityType<? extends MobEntity>> wave, int tier) {
+            if (wave.isEmpty() || tier < 2) return wave;
+            var list = new java.util.ArrayList<>(wave);
+            for (int i = 0; i < tier / 2; i++) list.add(wave.get(i % wave.size()));
+            return list;
         }
 
         CoreBlock block() {
@@ -253,7 +261,11 @@ public final class Dungeons {
             tell(world, Text.translatable("dungeon.mimod.cleared").formatted(Formatting.GOLD));
             world.setBlockState(at, Blocks.CHEST.getDefaultState());
             LootableInventory.setLootTable(world, world.random, at, loot);
-            ExperienceOrbEntity.spawn(world, at.up().toCenterPos(), 60);
+            // Más premio con la dificultad del mundo: experiencia extra y cristales de refinado desde el nivel 2.
+            int tier = MobProgression.tier(world);
+            ExperienceOrbEntity.spawn(world, at.up().toCenterPos(), 60 + 30 * tier);
+            if (tier >= 2) net.minecraft.util.ItemScatterer.spawn(world, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5,
+                    new ItemStack(com.mimod.item.ModItems.REFINING_CRYSTAL, tier / 2));
             world.playSound(null, at, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1F, 1F);
         }
 

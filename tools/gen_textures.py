@@ -969,7 +969,7 @@ def gen_portals():
 
 # ------------------------------------------------------------------------------------------- horno factoría
 
-FACTORY_TIERS = {"basic": (150, 150, 158), "advanced": (220, 170, 60), "elite": (80, 210, 220)}
+FACTORY_TIERS = {"basic": (150, 150, 158), "advanced": (220, 170, 60), "elite": (80, 210, 220), "draconic": (220, 50, 60)}
 
 
 def factory_casing(seed, accent):

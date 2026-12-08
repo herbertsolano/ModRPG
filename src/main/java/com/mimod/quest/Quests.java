@@ -177,6 +177,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:experience_flask", 1, "minecraft:experience_bottle", 8, 40);
         add(c, Type.OBTAIN, "mimod:basic_factory_furnace", 1, "minecraft:coal_block", 4, 60);
         add(c, Type.OBTAIN, "mimod:elite_factory_furnace", 1, "mimod:refining_crystal", 2, 250);
+        add(c, Type.OBTAIN, "mimod:draconic_factory_furnace", 1, "mimod:refining_crystal", 4, 400);
         add(c, Type.OBTAIN, "mimod:storage_terminal", 1, "minecraft:chest", 8, 60);
         add(c, Type.OBTAIN, "mimod:wireless_terminal", 1, "minecraft:ender_pearl", 4, 100);
         add(c, Type.OBTAIN, "mimod:backpack", 1, "minecraft:leather", 12, 40);

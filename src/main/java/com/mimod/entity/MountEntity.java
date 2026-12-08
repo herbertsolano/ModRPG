@@ -76,6 +76,58 @@ public class MountEntity extends TameableEntity implements JumpingMount {
     }
 
     private float jumpStrength;
+    /** Experiencia de la montura: se gana cabalgando (1/s) y matando (5). Nivel 0..MAX_LEVEL. */
+    private int mountXp;
+    public static final int MAX_LEVEL = 5;
+    private static final net.minecraft.util.Identifier LEVEL_BONUS = net.minecraft.util.Identifier.of("mimod", "mount_level");
+
+    public static int levelFor(int xp) {
+        return Math.min(MAX_LEVEL, (int) Math.sqrt(xp / 30.0));
+    }
+
+    public int level() {
+        return levelFor(mountXp);
+    }
+
+    /** Suma experiencia; al subir de nivel aplica las mejoras, cura y avisa al dueño. */
+    public void addMountXp(int amount) {
+        int before = level();
+        mountXp += amount;
+        if (level() == before) return;
+        applyLevel();
+        setHealth(getMaxHealth());
+        if (getOwner() instanceof PlayerEntity owner) owner.sendMessage(net.minecraft.text.Text.translatable("message.mimod.mount_level",
+                getDisplayName(), level()).formatted(net.minecraft.util.Formatting.GREEN), true);
+    }
+
+    /** Por nivel: +10 % vida, +4 % velocidad, +10 % daño. */
+    private void applyLevel() {
+        int lvl = level();
+        bonus(EntityAttributes.GENERIC_MAX_HEALTH, 0.10 * lvl);
+        bonus(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.04 * lvl);
+        bonus(EntityAttributes.GENERIC_ATTACK_DAMAGE, 0.10 * lvl);
+    }
+
+    private void bonus(net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.attribute.EntityAttribute> attribute, double amount) {
+        var instance = getAttributeInstance(attribute);
+        if (instance == null) return;
+        instance.removeModifier(LEVEL_BONUS);
+        if (amount > 0) instance.addTemporaryModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(LEVEL_BONUS, amount,
+                net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+    }
+
+    @Override
+    public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putInt("MountXp", mountXp);
+    }
+
+    @Override
+    public void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        mountXp = nbt.getInt("MountXp");
+        applyLevel();
+    }
 
     public MountEntity(EntityType<? extends TameableEntity> type, World world) {
         super(type, world);
@@ -145,6 +197,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
     protected void tickControlled(PlayerEntity rider, Vec3d input) {
         super.tickControlled(rider, input);
         setRotation(rider.getYaw(), rider.getPitch() * 0.5F);
+        if (!getWorld().isClient && age % 20 == 0 && getVelocity().horizontalLengthSquared() > 0.0025) addMountXp(1);
         prevYaw = bodyYaw = headYaw = getYaw();
         if (jumpStrength > 0 && isOnGround()) {
             Vec3d v = getVelocity();
@@ -185,6 +238,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
     public boolean tryAttack(net.minecraft.entity.Entity target) {
         boolean hit = super.tryAttack(target);
         if (hit && kind() == Kind.FIRE_FOX) target.setOnFireFor(5);
+        if (hit && isTamed() && target instanceof LivingEntity living && !living.isAlive()) addMountXp(5);
         return hit;
     }
 
