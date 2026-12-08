@@ -37,8 +37,10 @@ public final class Reputation {
     private Reputation() {}
 
     public enum Standing {
-        HATED(-1000, -0.25F, Formatting.DARK_RED), NEUTRAL(-99, 0F, Formatting.GRAY), FRIEND(100, 0.10F, Formatting.GREEN),
-        ALLY(300, 0.20F, Formatting.AQUA), HERO(600, 0.30F, Formatting.GOLD);
+        // Odiado: no comercian contigo y los gólems te atacan. Mal visto: todo un 50 % más caro.
+        HATED(-1000, 0F, Formatting.DARK_RED), DISLIKED(-299, -0.5F, Formatting.RED), NEUTRAL(-99, 0F, Formatting.GRAY),
+        FRIEND(100, 0.10F, Formatting.GREEN), ALLY(300, 0.20F, Formatting.AQUA), HERO(600, 0.30F, Formatting.GOLD),
+        LEGEND(900, 0.35F, Formatting.LIGHT_PURPLE);
 
         public final int min;
         /** Rebaja de precio (negativa = más caro). */
@@ -53,6 +55,11 @@ public final class Reputation {
 
         public Text label() {
             return Text.translatable("reputation.mimod." + name().toLowerCase()).formatted(color);
+        }
+
+        /** Siguiente nivel, o null si ya es el último. */
+        public Standing next() {
+            return ordinal() + 1 < values().length ? values()[ordinal() + 1] : null;
         }
 
         public static Standing of(int points) {
@@ -76,13 +83,40 @@ public final class Reputation {
         return Standing.of(get(player));
     }
 
+    /** Con «Odiado» los aldeanos no comercian contigo. */
+    public static boolean canTrade(PlayerEntity player) {
+        return standing(player) != Standing.HATED;
+    }
+
+    /** Puntos que faltan para el siguiente nivel (0 en el último). */
+    public static int toNext(PlayerEntity player) {
+        Standing next = standing(player).next();
+        return next == null ? 0 : next.min - get(player);
+    }
+
+    /** Perdón diario: la reputación negativa sube 10 puntos por día. */
+    public static final int DAILY_FORGIVENESS = 10;
+
+    public static void forgive(ServerPlayerEntity player) {
+        if (get(player) < 0) add(player, Math.min(DAILY_FORGIVENESS, -get(player)));
+    }
+
+    /** Si eres odiado, los gólems de hierro a 16 bloques te atacan. Devuelve cuántos. */
+    public static int angerGolems(ServerPlayerEntity player) {
+        if (standing(player) != Standing.HATED || player.isCreative() || player.isSpectator()) return 0;
+        var golems = player.getWorld().getEntitiesByClass(IronGolemEntity.class, player.getBoundingBox().expand(16),
+                g -> g.isAlive() && g.getTarget() == null);
+        golems.forEach(g -> g.setTarget(player));
+        return golems.size();
+    }
+
     public static void add(ServerPlayerEntity player, int amount) {
         Standing before = standing(player);
         player.setAttached(POINTS, Math.max(-MAX, Math.min(MAX, get(player) + amount)));
         Standing after = standing(player);
         if (after != before) {
             player.sendMessage(Text.translatable("message.mimod.reputation", after.label()).formatted(Formatting.YELLOW), false);
-            if (after == Standing.HERO) Titles.unlock(player, Titles.Title.VILLAGE_HERO);
+            if (after.ordinal() >= Standing.HERO.ordinal()) Titles.unlock(player, Titles.Title.VILLAGE_HERO);
         }
     }
 
@@ -94,7 +128,8 @@ public final class Reputation {
             offers.add(new TradeOffer(new TradedItem(Items.EMERALD, 20), new ItemStack(com.mimod.item.ModItems.REFINING_CRYSTAL), 3, 10, 0.05F));
             offers.add(new TradeOffer(new TradedItem(Items.EMERALD, 12), new ItemStack(com.mimod.item.totem.Totems.CORE), 3, 10, 0.05F));
         }
-        if (s == Standing.HERO) {
+        if (s == Standing.LEGEND) offers.add(new TradeOffer(new TradedItem(Items.EMERALD, 40), new ItemStack(Items.TOTEM_OF_UNDYING), 1, 30, 0.05F));
+        if (s.ordinal() >= Standing.HERO.ordinal()) {
             offers.add(new TradeOffer(new TradedItem(Items.EMERALD, 32), Optional.of(new TradedItem(Items.DIAMOND, 1)),
                     new ItemStack(Items.ENCHANTED_GOLDEN_APPLE), 2, 20, 0.05F));
             player.getWorld().getRegistryManager().get(RegistryKeys.ENCHANTMENT).getEntry(Enchantments.MENDING).ifPresent(mending ->
@@ -136,6 +171,11 @@ public final class Reputation {
             if (killed instanceof RaiderEntity) add(player, 3);
             else if (killed instanceof VillagerEntity) add(player, -50);
             else if (killed instanceof IronGolemEntity) add(player, -25);
+        });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            long time = server.getOverworld().getTime();
+            if (time % 40 == 0) server.getPlayerManager().getPlayerList().forEach(Reputation::angerGolems);
+            if (time % 24000 == 0) server.getPlayerManager().getPlayerList().forEach(Reputation::forgive);
         });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
             if (entity instanceof VillagerEntity && entity.isAlive() && source.getAttacker() instanceof ServerPlayerEntity player) add(player, -5);

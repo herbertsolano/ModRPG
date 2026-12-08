@@ -31,8 +31,10 @@ public class SkillsScreen extends Screen {
         super.render(ctx, mouseX, mouseY, delta);
         Skills.Progress p = Skills.progress(client.player);
         ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, top + 6, 0xFFD24A);
+        int toNext = Reputation.toNext(client.player);
         ctx.drawTextWithShadow(textRenderer, Text.translatable("screen.mimod.reputation", Reputation.standing(client.player).label(),
-                Reputation.get(client.player)), left + 8, top + 18, 0xFFFFFF);
+                Reputation.get(client.player)).append(toNext > 0 ? Text.translatable("screen.mimod.reputation.next", toNext) : Text.empty()),
+                left + 8, top + 18, 0xFFFFFF);
         Titles.Title current = Titles.current(client.player);
         ctx.drawTextWithShadow(textRenderer, Text.translatable("screen.mimod.title", current == null ? Text.translatable("title.mimod.none") : current.label()),
                 left + 8, top + 30, 0xFFFFFF);

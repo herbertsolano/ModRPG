@@ -56,7 +56,7 @@
   del menú del aldeano en `village/VillagerLife` + `client/VillagerMenuScreen`), `quest/QuestManager` (progreso y premios). Premios de la historia: el último `step` de cada `arc` da un artefacto.
 - Artefactos: `ModItems` con `new ArtifactItem(ArtifactSlot.X, vida, …)` + `entries.add` + textura en `gen_artifacts()` de `gen_textures.py`.
 - Dificultad del mundo por días: `world/MobProgression.tier(world)` (0..5).
-- Progresión RPG: `rpg/Skills`, `rpg/Reputation`. Rarezas de cofres y botines: `tools/gen_structures.py` (`loot(...)`).
+- Progresión RPG: `rpg/Skills`, `rpg/Reputation` (niveles `Standing`, `canTrade` lo usa `VillagerLife` TRADE, `angerGolems`, `forgive`). Rarezas de cofres y botines: `tools/gen_structures.py` (`loot(...)`).
 - Objetos: `item/ModItems` (registro), `ArmorSets`, `GemTools`, `OreWeapons`, `SwordAbilities`, `ModPotions`, tótems en `item/totem/Totems`.
   Artefactos (ranuras extra): `artifact/Artifacts`. Mochilas: `backpack/Backpacks`. Bloques sueltos: `ModBlocks`.
 - Máquinas y almacenamiento: `machine/Machines` (horno fábrica, `FactoryTier`; un nivel nuevo = enum + `Machines.factory` +

@@ -1157,6 +1157,23 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(com.mimod.rpg.Reputation.get(player) == 345, "Herir a un aldeano debía bajar 5: " + com.mimod.rpg.Reputation.get(player));
         com.mimod.rpg.Reputation.add(player, 300);
         ctx.assertTrue(com.mimod.rpg.Titles.has(player, com.mimod.rpg.Titles.Title.VILLAGE_HERO), "Héroe debía dar su título");
+        // Leyenda (900): -35 % y tótem de la inmortalidad.
+        com.mimod.rpg.Reputation.add(player, 300);
+        ctx.assertTrue(com.mimod.rpg.Reputation.standing(player) == com.mimod.rpg.Reputation.Standing.LEGEND, "900 puntos = leyenda");
+        ctx.assertTrue(com.mimod.rpg.Reputation.rareOffers(player).stream().anyMatch(o -> o.getSellItem().isOf(net.minecraft.item.Items.TOTEM_OF_UNDYING)), "Leyenda: falta el tótem");
+        // Mal visto (-150): +50 % y aún comercia; odiado (-400): no comercia y los gólems atacan.
+        com.mimod.rpg.Reputation.add(player, -com.mimod.rpg.Reputation.get(player) - 150);
+        offers.get(0).clearSpecialPrice();
+        com.mimod.rpg.Reputation.prepare(offers, player);
+        ctx.assertTrue(com.mimod.rpg.Reputation.canTrade(player) && offers.get(0).getDisplayedFirstBuyItem().getCount() == 15,
+                "Mal visto: +50 % (15); cuesta " + offers.get(0).getDisplayedFirstBuyItem().getCount());
+        com.mimod.rpg.Reputation.add(player, -250);
+        ctx.assertTrue(!com.mimod.rpg.Reputation.canTrade(player), "Odiado: no debería poder comerciar");
+        var golem = ctx.spawnEntity(EntityType.IRON_GOLEM, 4, 2, 2);
+        ctx.assertTrue(com.mimod.rpg.Reputation.angerGolems(player) >= 1 && golem.getTarget() == player, "Odiado: el gólem debía atacarte");
+        golem.discard();
+        com.mimod.rpg.Reputation.forgive(player);
+        ctx.assertTrue(com.mimod.rpg.Reputation.get(player) == -390, "El perdón diario debía subir 10: " + com.mimod.rpg.Reputation.get(player));
         villager.discard();
         removePlayer(ctx, player);
         ctx.complete();

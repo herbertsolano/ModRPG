@@ -246,6 +246,10 @@ public final class VillagerLife {
                 return line(amount >= 8 ? "gift.love" : amount < 0 ? "gift.hate" : "gift.ok", stack.getName());
             }
             case TRADE -> {
+                if (!Reputation.canTrade(player)) {
+                    villager.playSound(SoundEvents.ENTITY_VILLAGER_NO, 1F, 1F);
+                    return line("hated");
+                }
                 if (relation < Tier.STRANGER.min) return line("refuse");
                 BYPASS.set(true);
                 try {

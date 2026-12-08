@@ -300,11 +300,15 @@ matar saqueadores (+3). **Baja**: herir aldeanos (−5), matar aldeanos (−50) 
 
 | Nivel | Puntos | Efecto al comerciar |
 |---|---|---|
-| Odiado | menos de −100 | precios +25 % |
+| Odiado | −300 o menos | **no comercian contigo** y los **gólems de hierro te atacan** |
+| Mal visto | −299 a −100 | precios **+50 %** |
 | Neutral | −99 a 99 | — |
 | Amigo | 100 | precios −10 % |
 | Aliado | 300 | −20 % y **tratos raros**: cristal de refinamiento (20 esmeraldas) y núcleo de tótem (12) |
 | Héroe | 600 | −30 %, además manzana de oro encantada (32 esmeraldas + diamante) y libro de Reparación (24); título **Héroe de las Aldeas** |
+| Leyenda | 900 | −35 % y **tótem de la inmortalidad** (40 esmeraldas) |
+
+Cada día la reputación negativa sube **+10** (te van perdonando). La pantalla de progresión muestra cuántos puntos faltan para subir.
 
 ### Mejora de armas (+1 a +10)
 **Forja de mejora** (cristal de refinamiento, yunque y 5 lingotes de hierro): clic derecho con un arma (espadas, hachas,
