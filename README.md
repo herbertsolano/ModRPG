@@ -94,7 +94,7 @@ En los cofres del mod lo común (comida, antorchas, lingotes…) sale el doble d
 **Brújula del explorador** (brújula, 4 mapas y 4 esmeraldas): clic derecho y apunta a la estructura del mod más cercana
 que aún no hayas buscado (cada uso busca una nueva) y dice a cuántos bloques está.
 
-**Eventos al azar** (cada noche en el mundo normal): **luna de sangre** (10 %, los monstruos salen con Fuerza y Velocidad),
+**Eventos al azar** (cada noche en el mundo normal): **luna de sangre** (10 %, los monstruos salen con Fuerza y Velocidad y **aparecen muchos más** cerca de cada jugador, hasta 30 alrededor),
 **lluvia de meteoritos** (10 %, caen cerca con explosión, magma y un mineral de premio) e **invasión del vacío** (8 %, llegan
 ballesteros y vigías del vacío). Duran la noche. Los op pueden forzarlos con `/evento sangre|meteoros|invasion|asedio|eclipse|fin`.
 

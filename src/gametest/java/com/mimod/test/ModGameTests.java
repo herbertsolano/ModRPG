@@ -1369,6 +1369,16 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void bloodMoonSpawnsExtraStrongMonsters(TestContext ctx) {
+        ctx.setBlockState(new BlockPos(1, 1, 1), Blocks.STONE);
+        var mob = com.mimod.world.WorldEvents.bloodMoonSpawn(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(1, 2, 1)));
+        ctx.assertTrue(mob != null && mob.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.STRENGTH), "La luna de sangre no hizo aparecer un monstruo fuerte");
+        ctx.assertTrue(com.mimod.world.WorldEvents.bloodMoonSpawn(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(5, 2, 5))) == null, "Apareció sin suelo");
+        mob.discard();
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void hirelingPanelFollowsExtendsAndFires(TestContext ctx) {
         for (int x = 0; x <= 9; x++) for (int z = 0; z <= 9; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
         ServerPlayerEntity player = survivalPlayer(ctx, 2);

@@ -128,6 +128,10 @@ public final class WorldEvents {
                 if (player.isSpectator()) continue;
                 if (active == Type.METEOR_SHOWER && world.random.nextInt(5) == 0) meteor(world, around(world, player.getBlockPos(), 10, 28));
                 if (active == Type.VOID_INVASION && world.random.nextInt(8) == 0) invade(world, player);
+                if (active == Type.BLOOD_MOON && world.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL && world.random.nextInt(4) == 0
+                        && world.getEntitiesByClass(HostileEntity.class, player.getBoundingBox().expand(48), e -> true).size() < BLOOD_MOON_CAP) {
+                    for (int i = 1 + world.random.nextInt(2); i > 0; i--) bloodMoonSpawn(world, around(world, player.getBlockPos(), 16, 32));
+                }
             }
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
@@ -153,6 +157,26 @@ public final class WorldEvents {
     }
 
     /** Luna de sangre: el monstruo sale con Fuerza y Velocidad. */
+    /** Luna de sangre: tope de monstruos a 48 bloques de cada jugador para las apariciones extra. */
+    public static final int BLOOD_MOON_CAP = 30;
+    private static final java.util.List<net.minecraft.entity.EntityType<? extends HostileEntity>> BLOOD_MOON_MOBS = java.util.List.of(
+            net.minecraft.entity.EntityType.ZOMBIE, net.minecraft.entity.EntityType.ZOMBIE, net.minecraft.entity.EntityType.SKELETON,
+            net.minecraft.entity.EntityType.SPIDER, net.minecraft.entity.EntityType.CREEPER, net.minecraft.entity.EntityType.HUSK,
+            net.minecraft.entity.EntityType.WITCH);
+
+    /** Monstruo extra de la luna de sangre en {@code ground} (si hay suelo firme y hueco). Ya sale con Fuerza y Velocidad. */
+    public static HostileEntity bloodMoonSpawn(ServerWorld world, BlockPos ground) {
+        if (!world.getBlockState(ground.down()).isSolidBlock(world, ground.down()) || !world.getBlockState(ground).isAir()
+                || !world.getBlockState(ground.up()).isAir()) return null;
+        HostileEntity mob = BLOOD_MOON_MOBS.get(world.random.nextInt(BLOOD_MOON_MOBS.size())).create(world);
+        if (mob == null) return null;
+        mob.refreshPositionAndAngles(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, world.random.nextFloat() * 360F, 0F);
+        mob.initialize(world, world.getLocalDifficulty(ground), net.minecraft.entity.SpawnReason.EVENT, null);
+        bloodMoon(mob);
+        world.spawnEntity(mob);
+        return mob;
+    }
+
     public static void bloodMoon(HostileEntity hostile) {
         hostile.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, DURATION, 0));
         hostile.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, DURATION, 0));
