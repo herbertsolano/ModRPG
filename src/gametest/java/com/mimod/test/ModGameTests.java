@@ -2199,6 +2199,42 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
+    public void randomDungeonsChangeHaveKeyTrapsAndBoss(TestContext ctx) {
+        // plano: cambia con cada semilla, siempre con entrada, llave y jefe tras la reja, todas las salas unidas
+        var a = com.mimod.world.RandomDungeons.plan(net.minecraft.util.math.random.Random.create(1));
+        var b = com.mimod.world.RandomDungeons.plan(net.minecraft.util.math.random.Random.create(2));
+        ctx.assertTrue(!java.util.Arrays.equals(a.rooms(), b.rooms()) || a.boss() != b.boss(), "Dos mazmorras salieron iguales");
+        for (var plan : List.of(a, b)) {
+            var rooms = java.util.Arrays.asList(plan.rooms());
+            ctx.assertTrue(rooms.stream().filter(r -> r == com.mimod.world.RandomDungeons.Room.BOSS).count() == 1
+                    && rooms.stream().filter(r -> r == com.mimod.world.RandomDungeons.Room.KEY).count() == 1
+                    && plan.rooms()[0] == com.mimod.world.RandomDungeons.Room.START && plan.links().size() >= 15 && plan.gate() >= 0, "Plano de mazmorra incompleto");
+        }
+        // construcción en la dimensión de mazmorras
+        ServerWorld dungeon = com.mimod.world.RandomDungeons.dungeonWorld(ctx.getWorld().getServer());
+        ctx.assertTrue(dungeon != null, "Falta la dimensión mimod:dungeon");
+        var built = com.mimod.world.RandomDungeons.build(dungeon, new BlockPos(4096, 40, 4096), net.minecraft.util.math.random.Random.create(3));
+        ctx.assertTrue(dungeon.getBlockState(built.gate().up(2)).isOf(com.mimod.world.RandomDungeons.LOCK), "La sala del jefe no está cerrada");
+        ctx.assertTrue(dungeon.getBlockEntity(built.keyChest()) instanceof net.minecraft.block.entity.ChestBlockEntity chest
+                && chest.getStack(13).isOf(com.mimod.world.RandomDungeons.BOSS_KEY), "Falta la llave del jefe en su sala");
+        ctx.assertTrue(built.boss() != null && built.boss().getCommandTags().contains(com.mimod.world.RandomDungeons.BOSS_TAG), "Falta el jefe");
+        ctx.assertTrue(com.mimod.world.RandomDungeons.unlock(dungeon, built.gate().up(2)) == 12, "La llave no abrió la reja entera");
+        BlockPos exit = com.mimod.world.RandomDungeons.onBossDeath(dungeon, built.boss());
+        ctx.assertTrue(dungeon.getBlockState(exit).isOf(com.mimod.world.RandomDungeons.EXIT), "Al morir el jefe no apareció la salida");
+        built.boss().discard();
+        // entrar y salir con la llave
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var from = player.getServerWorld().getRegistryKey();
+        var run = com.mimod.world.RandomDungeons.enter(player);
+        ctx.assertTrue(run != null && player.getServerWorld() == dungeon, "La llave no llevó a la mazmorra");
+        com.mimod.world.RandomDungeons.leave(player);
+        ctx.assertTrue(player.getServerWorld().getRegistryKey() == from, "La salida no devolvió al jugador");
+        if (run.boss() != null) run.boss().discard();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void townsfolkHaveWomenSkins(TestContext ctx) {
         for (String name : List.of("village_blacksmith", "hired_farmer", "hired_miner", "hired_guard", "hired_lumberjack", "hired_merchant"))

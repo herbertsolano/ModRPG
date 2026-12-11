@@ -913,6 +913,10 @@ carnero de nube, duendecillo de escarcha) y Abismo Marino (rape abisal, bruto de
   carpa de brasa, pez del Vacío, pez del eco y pez de Ender en sus dimensiones). **Cañas mejorables** en la mesa de herrería (hilo +
   caña + hierro, diamante o netherita): pican antes y sacan más peces locales; desde diamante, **peces legendarios** (koi dorado, rey
   anguila del abismo, pez estelar y salmón de fuego) que al comerlos dan efectos fuertes.
+- **Mazmorras al azar**: con la **llave de mazmorra** (oro, perla de Ender y hierro; también en cofres) entras en una mazmorra
+  **nueva cada vez**: 16 salas unidas por pasillos al azar, salas de combate, **trampas** de flechas y de lava, un tesoro, la sala de
+  la **llave del jefe** y la sala del **jefe final** (rey liche, gólem de cristal, trol o horror de sculk) tras una reja cerrada.
+  Al vencerlo aparecen la **salida** y un cofre de premio con más llaves.
 - **Rey liche**: en las noches de **luna llena** se levanta en el cementerio maldito (con barra de jefe). Lanza calaveras de wither,
   congela con una nova de escarcha, levanta esqueletos (y fantasmas en su segunda fase, cuando además se teletransporta a tu espalda).
   Suelta **huesos del liche** y una pieza del **set de hueso** (corona, peto, grebas y botas; set completo: fuerza y visión nocturna).

@@ -53,6 +53,7 @@
   y misión EXPLORE (test `newChaptersHaveQuests` cuenta 47). Sin monstruos dentro: `register(..., safe=True)` (`spawn_overrides` vacío). Bloque-núcleo: textura en la lista de `boss_altar` de `gen_textures.py`.
 - Aldeanos vanilla con aspecto de persona: rig `village_person` (`VILLAGE_PEOPLE` en `gen_rigs.py`, una textura por oficio/tono/sexo) y `villagePersonTexture` en `DragonRealmClient`.
   Piezas nuevas en aldeas vanilla: `world/VillagePieces` (añade a `minecraft:village/<bioma>/houses` vía `mixin/StructurePoolAccessor`; plantillas `village_piece` en `gen_structures.py`, entrada = jigsaw `building_entrance` en z=0).
+- Mazmorras al azar: `world/RandomDungeons` (dimensión vacía `mimod:dungeon`; `plan` = rejilla 4×4 y árbol al azar, `build`, `enter`/`leave` con el adjunto `RETURN`, reja `LOCK` + `BOSS_KEY`, `onBossDeath` pone `EXIT`).
 - Pesca: `farm/Fishing` (peces por `Water` = dimensión/bioma, `LEGENDARY`, función de botín `LocalFish` añadida a `gameplay/fishing/fish`;
   nivel de caña = componente `mimod:rod_tier` en la caña vanilla, recetas `smithing_transform`, modelo en `assets/minecraft/models/item/fishing_rod.json`; espera vía `mixin/FishingBobberAccessor`).
 - Noches con evento en estructuras (cementerio, faro): `world/StructureNights` (luna llena = `start(..., fullMoon)` saca al rey liche `adventure/LichKing`, set de hueso `BONE_ARMOR`, bonus en `ArmorSets.BONUSES`). Reliquias (artefacto + efecto): `artifact/RelicItem`, lista `ModItems.RELICS`, en botines a mano.
@@ -117,4 +118,5 @@
 - `FlightMoveControl` es lento (0,02 en el aire) y con inercia orbita su destino: el dragón abisal usa `SteeringMoveControl` (mezcla la velocidad hacia el destino y frena al llegar). Los proyectiles ignoran las partes de su dueño (`OwnPartsProjectileMixin`).
 - Botines: los libros encantados al azar se ponen como `minecraft:book` + `enchant_randomly` (sobre `enchanted_book` sale vacío).
 - Recién aparecidas, las criaturas no pueden buscar camino (no están en el suelo): espera unos ticks (`runAtTick`).
+- `corruptedGolemGlowsAndWaveMobsStayNearTheCore` falla a veces (inestable): recompila una vez antes de buscar el fallo.
 - `initGoals` corre dentro del constructor padre: guarda los datos por tipo en mapas estáticos (`getType()` sí funciona ahí).

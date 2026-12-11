@@ -425,7 +425,7 @@
   "item.mimod.explorer_compass.found": "Estructura sin explorar a %s bloques",
   "item.mimod.explorer_compass.none": "No hay estructuras sin explorar cerca",
   "dungeon.mimod.wave": "¡Oleada %s de %s!",
-  "dungeon.mimod.cleared": "¡Mazmorra superada! El núcleo se ha convertido en un cofre.",
+  "dungeon.mimod.cleared": "¡Mazmorra superada! Toca la salida para volver.",
   "event.mimod.sangre.start": "¡Sale la luna de sangre! Los monstruos son más fuertes esta noche.",
   "event.mimod.meteoros.start": "¡Lluvia de meteoritos! Busca los minerales que caen del cielo.",
   "event.mimod.invasion.start": "¡Invasión del vacío! Los enemigos del vacío llegan al mundo normal.",
@@ -1274,5 +1274,12 @@
   "item.mimod.lich_bone_chestplate": "Peto de hueso",
   "item.mimod.lich_bone_leggings": "Grebas de hueso",
   "item.mimod.lich_bone_boots": "Botas de hueso",
-  "event.mimod.lich_rises": "¡Luna llena! El rey liche se levanta en el cementerio maldito."
+  "event.mimod.lich_rises": "¡Luna llena! El rey liche se levanta en el cementerio maldito.",
+  "item.mimod.dungeon_key": "Llave de mazmorra",
+  "item.mimod.boss_key": "Llave del jefe",
+  "block.mimod.dungeon_lock": "Reja cerrada",
+  "block.mimod.dungeon_exit": "Salida de la mazmorra",
+  "dungeon.mimod.enter": "Entras en una mazmorra nueva. Busca la llave del jefe, abre su reja y véncelo para salir.",
+  "dungeon.mimod.already_inside": "Ya estás dentro de una mazmorra.",
+  "dungeon.mimod.locked": "Está cerrada: hace falta la llave del jefe."
 }

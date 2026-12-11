@@ -291,6 +291,7 @@ public final class ModItems {
                         com.mimod.farm.Fishing.ALL.forEach(entries::add);
                         entries.add(com.mimod.adventure.LichKing.LICH_BONE);
                         com.mimod.adventure.LichKing.BONE_ARMOR.forEach(entries::add);
+                        com.mimod.world.RandomDungeons.items().forEach(entries::add);
                         entries.add(com.mimod.world.Dungeons.CASTLE_THRONE_ITEM);
                         com.mimod.decor.Decorations.BLOCKS.forEach(entries::add);
                         com.mimod.guild.Guilds.BOARDS.forEach(entries::add);

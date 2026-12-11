@@ -1659,6 +1659,43 @@ def gen_lich_gear():
     gen_armor("lich_bone", 1300, metal=(200, 194, 172), trim=(240, 236, 220), gem=(120, 240, 255, 255), slit=(20, 30, 36, 255))
 
 
+KEY_ART = [
+    "................",
+    "................",
+    "...OOOO.........",
+    "..OLLLLO........",
+    ".OLA..LDO.......",
+    ".OL....LO.......",
+    ".OL....LO.......",
+    ".OLD..DLOOOOOOO.",
+    "..OLLLLLLLLLLLLO",
+    "...OOOODDDODODO.",
+    "........OO.O.O..",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+
+
+def gen_dungeon_gear():
+    """Llave de mazmorra, llave del jefe, reja cerrada y salida (world/RandomDungeons)."""
+    rgba = lambda c: tuple(c) + (255,)
+    out("item/dungeon_key.png", item_from_art(KEY_ART, {"O": rgba((70, 50, 10)), "L": rgba((220, 170, 60)), "A": rgba((255, 240, 160)), "D": rgba((150, 110, 30))}))
+    out("item/boss_key.png", item_from_art(KEY_ART, {"O": rgba((40, 10, 10)), "L": rgba((200, 40, 40)), "A": rgba((255, 160, 140)), "D": rgba((120, 20, 20))}))
+    lock = noise_tex(1401, (60, 60, 66), 10)
+    for x in range(16):
+        for y in range(16):
+            if x % 4 == 1:
+                lock.putpixel((x, y), (40, 40, 44, 255))
+    for x, y in ((7, 6), (8, 6), (7, 7), (8, 7), (7, 8), (7, 9), (8, 9)):
+        lock.putpixel((x, y), (230, 180, 60, 255))
+    out("block/dungeon_lock.png", lock)
+    exit_tex = noise_tex(1402, (90, 40, 150), 30, (220, 180, 255), 0.15)
+    out("block/dungeon_exit.png", exit_tex)
+
+
 def gen_elemental_dragon_gear():
     """Escamas de dragón de fuego, hielo y rayo, su armadura (objetos y capas) y los huevos (bloque)."""
     rgba = lambda c: tuple(c) + (255,)
@@ -2041,6 +2078,7 @@ if __name__ == "__main__":
     gen_elemental_dragon_gear()
     gen_fishing()
     gen_lich_gear()
+    gen_dungeon_gear()
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))
     gen_overworld_gems()
     gen_abyssal_dragon()
