@@ -593,6 +593,22 @@ def mine_worm():
     return build("mine_worm", [body], first_mats, legend=first_legend, shadow=0.35, seed=47, variants=variants)
 
 
+def great_worm():
+    """Gusano colosal (sub-jefe): cabeza con colmillos y ocho anillos que ondulan."""
+    mouth = ["..MMMMMMMM..", ".MFMMMMMMFM.", "MMMMMMMMMMMM", "MFMMMMMMMMFM", ".MMMMMMMMMM.", "..MMMMMMMM.."]
+    sizes = [12, 12, 11, 10, 9, 8, 6, 4]
+    seg = None
+    for i in reversed(range(len(sizes))):
+        w = sizes[i]
+        mat = "ring" if i % 2 == 0 else "skin"
+        seg = part(f"seg{i}", (0, 0, 7 if i else 0), [box(-w / 2, -w / 2, 0, w, w, 7, mat)], [seg] if seg else [], anim="tail", phase=0.25 * (i + 1))
+    fangs = [box(-6, 2, -14, 2, 2, 4, "fang"), box(4, 2, -14, 2, 2, 4, "fang"), box(-6, -5, -14, 2, 2, 4, "fang"), box(4, -5, -14, 2, 2, 4, "fang")]
+    head = part("head", (0, 0, 0), [box(-7, -7, -10, 14, 14, 10, "skin", face=mouth)] + fangs, anim="head")
+    body = part("body", (0, 17, -8), [box(-6.5, -6.5, 0, 13, 13, 7, "ring")], [head, seg], anim="breathe")
+    mats = {"skin": solid((150, 104, 84, 255), 14), "ring": stripes((112, 70, 58, 255), (170, 120, 96, 255), 2), "fang": solid((235, 225, 200, 255), 6)}
+    return build("great_worm", [body], mats, legend={"M": (50, 14, 14, 255), "F": (235, 225, 200, 255)}, shadow=1.2, seed=91, lighting=True)
+
+
 CYCLOPS_VARIANTS = {  # piel, taparrabos, iris
     "overworld": ((150, 118, 88), (100, 70, 40), (60, 120, 50, 255)),
     "nether": ((150, 52, 40), (60, 30, 22), (255, 160, 40, 255)),
@@ -1549,6 +1565,7 @@ def main():
     echo_archer()
     sculk_mite()
     mine_worm()
+    great_worm()
     cyclops()
     cyclops(king=True)
     sculk_brute("sculk_queen", 1.8, crown=True)

@@ -3897,4 +3897,34 @@ public class ModGameTests implements FabricGameTest {
         removePlayer(ctx, player);
         ctx.complete();
     }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void dimensionEventsAndGreatWorm(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(x, 1, z, net.minecraft.block.Blocks.STONE);
+        var player = survivalPlayer(ctx, 2.0);
+        var world = ctx.getWorld();
+        // cada dimensión del mod (y Nether/End) tiene eventos
+        for (String dim : java.util.List.of("overworld", "the_nether", "the_end", "void_lands", "dragon_realm", "sculk_abyss", "sky_realm", "sea_abyss"))
+            ctx.assertFalse(com.mimod.world.DimensionEvents.Event.of(dim).isEmpty(), "sin eventos en " + dim);
+        ctx.assertTrue(com.mimod.world.DimensionEvents.spawnHorde(world, player, com.mimod.world.DimensionEvents.Event.SOUL_HUNT, 3, 6) == 3, "la horda saca criaturas");
+        int drops = 0;
+        for (int i = 0; i < 20; i++) drops += com.mimod.world.DimensionEvents.tickPlayer(world, player, com.mimod.world.DimensionEvents.Event.STARFALL);
+        ctx.assertTrue(drops > 0 && player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOW_FALLING), "la lluvia de estrellas trae objetos");
+        player.getInventory().clear();
+        com.mimod.world.DimensionEvents.start(world, com.mimod.world.DimensionEvents.Event.CRYSTAL_RAIN);
+        ctx.assertTrue(com.mimod.world.DimensionEvents.active(world) == com.mimod.world.DimensionEvents.Event.CRYSTAL_RAIN, "evento activo");
+        com.mimod.world.DimensionEvents.credit(player);
+        com.mimod.world.DimensionEvents.stop(world);
+        ctx.assertTrue(com.mimod.world.DimensionEvents.active(world) == null && !player.getInventory().isEmpty(), "al acabar da botín a quien luchó");
+        // gusano colosal
+        var worm = com.mimod.world.DimensionEvents.spawnWorm(world, player);
+        ctx.assertTrue(worm != null && worm.getMaxHealth() == 260F, "gusano colosal con 260 de vida");
+        worm.burrow();
+        ctx.assertTrue(worm.isBurrowed() && worm.isInvisible() && worm.isInvulnerable(), "se entierra");
+        ctx.assertTrue(worm.emerge(world, player) == 1 && player.getVelocity().y > 0.5 && !worm.isInvisible(), "sale bajo el jugador y lo lanza");
+        ctx.assertTrue(worm.spit(world, player) != null, "escupe ácido");
+        worm.discard();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
 }

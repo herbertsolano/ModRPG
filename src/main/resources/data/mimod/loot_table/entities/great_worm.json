@@ -1,0 +1,101 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:refining_crystal",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.5
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earthquake"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_whirlwind"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_ray"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_barrage"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_aegis"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_tempest"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_onslaught"
+        }
+      ]
+    }
+  ]
+}

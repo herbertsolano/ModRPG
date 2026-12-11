@@ -279,6 +279,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:dragon_staff", 1, "mimod:spell_book_chain_lightning", 1, 500);
         add(c, Type.OBTAIN, "mimod:spell_book_meteor", 1, "mimod:crystal_staff", 1, 400);
         add(c, Type.OBTAIN, "mimod:spell_book_inferno", 1, "minecraft:nether_star", 1, 1000);
+        add(c, Type.KILL, "mimod:great_worm", 1, "mimod:refining_crystal", 6, 400);
         add(c, Type.KILL, "minecraft:evoker", 3, "mimod:spell_book_shadow_wolves", 1, 400);
         add(c, Type.KILL, "minecraft:bogged", 8, "minecraft:experience_bottle", 10, 120);
     }

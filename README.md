@@ -990,3 +990,17 @@ días 0–4 → nivel 1–4 · días 5–14 → 3–7 · 15–29 → 6–10 · 3
 Cada nivel da +6 % de vida y +4 % de daño, y al matarlo sueltan experiencia extra según su nivel.
 Además cada monstruo tiene un 5 % de probabilidad de traer cada efecto (fuerza, velocidad, resistencia, resistencia al fuego, regeneración, salto).
 **Luna de sangre**: 15 % por efecto y todos salen con el nivel máximo de su etapa.
+
+## Eventos de cada dimensión
+Cada minuto, en una dimensión con jugadores, puede empezar un evento propio (3 minutos). Al acabar, quien haya matado criaturas del evento (o aguantado un peligro) recibe un botín del tesoro de esa dimensión. Comando: `/eventodim <nombre>` y `/eventodim fin`.
+- **Mundo normal**: Temblores (sale el **gusano colosal**).
+- **Nether**: Tormenta de ceniza (quema sin resistencia al fuego) · Cacería de almas (horda).
+- **End**: Vientos del vacío (te levantan) · Lluvia de estrellas (caen tesoros).
+- **Tierras del Vacío**: Grieta del vacío (horda) · Lluvia de cristales.
+- **Reino del Dragón**: Vuelo de dragones (horda) · Lluvia de fuego.
+- **Abismo de Sculk**: El Gran Silencio (oscuridad) · Enjambre de ecos (horda).
+- **Reino del Cielo**: Tormenta eléctrica · Vientos dorados (velocidad, salto y regalos).
+- **Abismo Marino**: Marea creciente (horda) · Bioluminiscencia (visión, gracia del delfín y tesoros).
+
+## Gusano colosal (sub-jefe)
+260 de vida, barra de jefe. Se entierra (invisible e invulnerable) y sale bajo ti lanzándote por los aires, escupe nubes de ácido y en la segunda fase llama a gusanos de mina. Suelta cristales, diamantes, esmeraldas y a veces un libro de hechizo de tierra alto.
