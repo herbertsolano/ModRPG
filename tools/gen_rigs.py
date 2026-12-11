@@ -968,6 +968,24 @@ def village_people():
     build("village_person", parts, first, legend=legend, scale=0.95, shadow=0.5, seed=97, variants=variants)
 
 
+def lich_king():
+    """Rey liche: esqueleto alto con corona, capa y túnica rasgadas, ojos que brillan y báculo con una gema helada."""
+    face = ["........", "........", ".EE..EE.", ".EE..EE.", "........", "..TTTT..", "........", "........"]
+    head = part("head", (0, -4, 0), [box(-4, -8, -4, 8, 8, 8, "bone", face=face), box(-3, -1, -4, 6, 2, 1, "bone"),
+                                      box(-4, -11, -4, 8, 3, 8, "gold", grow=0.4), box(-4, -13, -4, 1, 2, 1, "gem"), box(3, -13, -4, 1, 2, 1, "gem"),
+                                      box(-0.5, -14, -4.5, 1, 3, 1, "gem"), box(-4, -8, 2, 8, 9, 2, "hood", grow=0.6)], anim="head")
+    body = part("body", (0, -4, 0), [box(-4, 0, -2, 8, 12, 4, "robe"), box(-1, 1, -2.5, 2, 9, 1, "bone"), box(-5, 0, 1, 10, 22, 1, "cape", grow=0.2),
+                                     box(-4, 12, -2, 8, 14, 4, "robe", grow=0.5), box(-4, 8, -2.5, 8, 1, 5, "gold", grow=0.2)])
+    staff = [box(-1, -12, -5, 1, 26, 1, "wood"), box(-2, -15, -6, 3, 3, 3, "gem"), box(-2.5, -12, -6.5, 4, 1, 4, "gold")]
+    arm_r = part("arm_r", (-5, -2, 0), [box(-2, -2, -1.5, 3, 14, 3, "bone"), box(-2.5, -2.5, -2, 4, 5, 4, "robe", grow=0.2)] + staff, anim="arm_r")
+    arm_l = mirror(part("arm_r", (-5, -2, 0), [box(-2, -2, -1.5, 3, 14, 3, "bone"), box(-2.5, -2.5, -2, 4, 5, 4, "robe", grow=0.2)], anim="arm_r"))
+    leg = lambda n, x, ph: part(n, (x, 10, 0), [box(-1.5, 0, -1.5, 3, 14, 3, "bone")], anim="leg", phase=ph)
+    build("lich_king", [head, body, arm_r, arm_l, leg("leg_r", -2, 0), leg("leg_l", 2, 1)],
+          {"bone": solid((214, 208, 186), 10), "gold": solid((150, 140, 160), 8), "gem": glow((120, 240, 255, 255)), "robe": cloth((30, 40, 52)),
+           "cape": gradient((20, 26, 36), (10, 60, 70)), "hood": cloth((22, 30, 40)), "wood": solid((60, 50, 60))},
+          [(120, 240, 255, 255)], {"E": (120, 255, 240, 255), "T": (40, 34, 30, 255)}, scale=1.3, shadow=0.8, seed=210, lighting=True)
+
+
 def giant_wolf():
     """Lobo gigante: montura rápida de las taigas, con melena clara."""
     face = ["......", ".E..E.", "......"]
@@ -1560,6 +1578,7 @@ def main():
     dwarf_smith()
     villagers()
     village_people()
+    lich_king()
     creeper_variant("frost_creeper", (190, 225, 240), (120, 170, 210), (20, 50, 90, 255), seed=81)
     creeper_variant("magma_creeper", (70, 26, 12), (230, 110, 20), (255, 200, 60, 255), glow_eyes=True, seed=82)
     creeper_variant("toxic_creeper", (80, 110, 30), (160, 220, 40), (30, 40, 10, 255), seed=83)

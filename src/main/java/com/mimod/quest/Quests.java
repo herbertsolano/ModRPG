@@ -210,6 +210,8 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:trout", 5, "minecraft:emerald", 3, 40);
         add(c, Type.OBTAIN, "mimod:abyss_eel", 3, "minecraft:emerald", 6, 80);
         add(c, Type.OBTAIN, "mimod:golden_koi", 1, "minecraft:diamond", 3, 250);
+        add(c, Type.KILL, "mimod:lich_king", 1, "minecraft:diamond_block", 1, 500);
+        add(c, Type.OBTAIN, "mimod:lich_bone_chestplate", 1, "minecraft:experience_bottle", 16, 200);
         add(c, Type.KILL, "mimod:cemetery_ghost", 5, "minecraft:emerald", 5, 80);
         add(c, Type.EXPLORE, "mimod:abyss_shipwreck", 1, "minecraft:nautilus_shell", 2, 150);
         add(c, Type.EXPLORE, "mimod:coral_ruins", 1, "minecraft:prismarine_crystals", 8, 100);

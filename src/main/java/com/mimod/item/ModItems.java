@@ -235,7 +235,7 @@ public final class ModItems {
                 new Item.Settings().rarity(Rarity.EPIC).fireproof().maxDamage(type.getMaxDamage(WITHER_DURABILITY)));
     }
 
-    private static Item register(String name, Item item) {
+    public static Item register(String name, Item item) {
         return Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name), item);
     }
 
@@ -289,6 +289,8 @@ public final class ModItems {
                         entries.add(com.mimod.world.Dungeons.ARENA_CORE_ITEM);
                         entries.add(com.mimod.world.Dungeons.ABYSS_THRONE_ITEM);
                         com.mimod.farm.Fishing.ALL.forEach(entries::add);
+                        entries.add(com.mimod.adventure.LichKing.LICH_BONE);
+                        com.mimod.adventure.LichKing.BONE_ARMOR.forEach(entries::add);
                         entries.add(com.mimod.world.Dungeons.CASTLE_THRONE_ITEM);
                         com.mimod.decor.Decorations.BLOCKS.forEach(entries::add);
                         com.mimod.guild.Guilds.BOARDS.forEach(entries::add);

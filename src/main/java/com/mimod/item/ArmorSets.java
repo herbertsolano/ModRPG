@@ -24,7 +24,7 @@ public final class ArmorSets {
 
     private record Bonus(RegistryEntry<StatusEffect> effect, int amplifier) {}
 
-    private static final Map<RegistryEntry<ArmorMaterial>, List<Bonus>> BONUSES = new java.util.HashMap<>(Map.of(
+    public static final Map<RegistryEntry<ArmorMaterial>, List<Bonus>> BONUSES = new java.util.HashMap<>(Map.of(
             ModItems.VOID_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.SPEED, 0), new Bonus(StatusEffects.JUMP_BOOST, 0)),
             ModItems.WARDEN_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.NIGHT_VISION, 0)),
             ModItems.WITHER_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.STRENGTH, 0)),
@@ -37,6 +37,8 @@ public final class ArmorSets {
             OverworldGems.Gem.GARNET.armorMaterial, List.of(new Bonus(StatusEffects.STRENGTH, 0))));
 
     static {
+        // Huesos del rey liche: fuerza y visión nocturna.
+        BONUSES.put(com.mimod.adventure.LichKing.BONE_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.STRENGTH, 0), new Bonus(StatusEffects.NIGHT_VISION, 0)));
         // Escamas de dragón elemental: el bonus de cada elemento.
         com.mimod.entity.ElementalDragons.SET_BONUS.forEach((element, effects) ->
                 BONUSES.put(element.armorMaterial(), effects.stream().map(effect -> new Bonus(effect, 0)).toList()));

@@ -1266,5 +1266,13 @@
   "item.mimod.diamond_fishing_rod": "Caña de diamante",
   "item.mimod.netherite_fishing_rod": "Caña de netherita",
   "fishing.mimod.rod_tier": "Caña mejorada: nivel %s (pica antes, más peces locales%s)",
-  "fishing.mimod.legendary": " y peces legendarios"
+  "fishing.mimod.legendary": " y peces legendarios",
+  "entity.mimod.lich_king": "Rey liche",
+  "item.mimod.lich_king_spawn_egg": "Huevo de rey liche",
+  "item.mimod.lich_bone": "Hueso del liche",
+  "item.mimod.lich_bone_helmet": "Corona de hueso",
+  "item.mimod.lich_bone_chestplate": "Peto de hueso",
+  "item.mimod.lich_bone_leggings": "Grebas de hueso",
+  "item.mimod.lich_bone_boots": "Botas de hueso",
+  "event.mimod.lich_rises": "¡Luna llena! El rey liche se levanta en el cementerio maldito."
 }

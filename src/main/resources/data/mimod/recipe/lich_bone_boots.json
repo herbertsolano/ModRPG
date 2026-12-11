@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "X X",
+    "X X"
+  ],
+  "key": {
+    "X": {
+      "item": "mimod:lich_bone"
+    }
+  },
+  "result": {
+    "id": "mimod:lich_bone_boots",
+    "count": 1
+  }
+}

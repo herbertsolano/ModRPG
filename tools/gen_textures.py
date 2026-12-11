@@ -1646,6 +1646,19 @@ def gen_fishing():
         out(f"item/{name}_fishing_rod_cast.png", item_from_art(ROD_ART, {k: v for k, v in pal.items() if k not in "SK"}))
 
 
+def gen_lich_gear():
+    """Hueso del rey liche y su set de armadura de hueso (objetos y capas)."""
+    rgba = lambda c: tuple(c) + (255,)
+    pal = {"O": rgba((60, 56, 48)), "L": rgba((214, 208, 186)), "A": rgba((245, 240, 225)), "D": rgba((150, 144, 126))}
+    out("item/lich_bone.png", item_from_art(SHARD, dict(pal, G=rgba((120, 240, 255)), P=rgba((120, 240, 255)), H=pal["D"])))
+    armor = dict(pal, H=rgba((40, 60, 70)), G=rgba((120, 240, 255)), P=rgba((120, 240, 255)))
+    out("item/lich_bone_helmet.png", item_from_art(shift(HELMET, 2), armor))
+    out("item/lich_bone_chestplate.png", item_from_art(shift(CHESTPLATE, 3), armor))
+    out("item/lich_bone_leggings.png", item_from_art(shift(LEGGINGS, 3), armor))
+    out("item/lich_bone_boots.png", item_from_art(shift(BOOTS, 2), armor))
+    gen_armor("lich_bone", 1300, metal=(200, 194, 172), trim=(240, 236, 220), gem=(120, 240, 255, 255), slit=(20, 30, 36, 255))
+
+
 def gen_elemental_dragon_gear():
     """Escamas de dragón de fuego, hielo y rayo, su armadura (objetos y capas) y los huevos (bloque)."""
     rgba = lambda c: tuple(c) + (255,)
@@ -2027,6 +2040,7 @@ if __name__ == "__main__":
     gen_leviathan_gear()
     gen_elemental_dragon_gear()
     gen_fishing()
+    gen_lich_gear()
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))
     gen_overworld_gems()
     gen_abyssal_dragon()

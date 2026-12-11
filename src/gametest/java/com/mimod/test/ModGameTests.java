@@ -2177,6 +2177,29 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void lichKingRisesOnFullMoonWithBoneArmor(TestContext ctx) {
+        var world = ctx.getWorld();
+        BlockPos center = ctx.getAbsolutePos(new BlockPos(1, 2, 1));
+        var normal = com.mimod.world.StructureNights.start(world, center, com.mimod.world.StructureNights.Night.CEMETERY, false);
+        var full = com.mimod.world.StructureNights.start(world, center, com.mimod.world.StructureNights.Night.CEMETERY, true);
+        ctx.assertTrue(normal.stream().noneMatch(m -> m.getType() == com.mimod.adventure.LichKing.LICH_KING)
+                && full.stream().anyMatch(m -> m.getType() == com.mimod.adventure.LichKing.LICH_KING), "El rey liche solo sale con luna llena");
+        normal.forEach(net.minecraft.entity.Entity::discard);
+        var lich = (com.mimod.adventure.LichKing.LichKingEntity) full.stream().filter(m -> m.getType() == com.mimod.adventure.LichKing.LICH_KING).findFirst().orElseThrow();
+        full.stream().filter(m -> m != lich).forEach(net.minecraft.entity.Entity::discard);
+        ctx.assertTrue(lich.getMaxHealth() >= 300 && lich.getType().isIn(net.minecraft.registry.tag.EntityTypeTags.UNDEAD), "El rey liche debe ser un no-muerto fuerte");
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.setPosition(lich.getX() + 2, lich.getY(), lich.getZ());
+        ctx.assertTrue(lich.frostNova(world) == 1 && player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS), "La nova de escarcha no congela");
+        ctx.assertTrue(lich.shootSkull(world, player) != null && lich.raiseDead(world) == 2, "El rey liche no lanza calaveras o no levanta muertos");
+        ctx.assertTrue(com.mimod.adventure.LichKing.BONE_ARMOR.size() == 4
+                && com.mimod.item.ArmorSets.BONUSES.containsKey(com.mimod.adventure.LichKing.BONE_ARMOR_MATERIAL), "El set de hueso no tiene bonus");
+        lich.discard();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void townsfolkHaveWomenSkins(TestContext ctx) {
         for (String name : List.of("village_blacksmith", "hired_farmer", "hired_miner", "hired_guard", "hired_lumberjack", "hired_merchant"))
             for (int i = 0; i < 4; i++)

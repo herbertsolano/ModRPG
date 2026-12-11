@@ -63,6 +63,11 @@ public final class StructureNights {
 
     /** Empieza el evento junto a {@code center}; devuelve los monstruos que salen. */
     public static List<MobEntity> start(ServerWorld world, BlockPos center, Night night) {
+        return start(world, center, night, world.getMoonPhase() == 0);
+    }
+
+    /** {@code fullMoon}: en el cementerio se levanta además el rey liche. */
+    public static List<MobEntity> start(ServerWorld world, BlockPos center, Night night, boolean fullMoon) {
         int tier = MobProgression.tier(world);
         List<EntityType<? extends MobEntity>> types = new ArrayList<>();
         Text message;
@@ -71,7 +76,8 @@ public final class StructureNights {
             types.add(DimensionMobs.BY_DIMENSION.get("overworld").get(0)); // espectro de tumba
             for (int i = 0; i < 2 + tier / 2; i++) types.add(DimensionMobs.GHOST);
             if (tier >= 3) types.add(EntityType.WITHER_SKELETON);
-            message = Text.translatable("event.mimod.cemetery_night").formatted(Formatting.DARK_GREEN);
+            if (fullMoon) types.add(com.mimod.adventure.LichKing.LICH_KING);
+            message = Text.translatable(fullMoon ? "event.mimod.lich_rises" : "event.mimod.cemetery_night").formatted(Formatting.DARK_GREEN);
         } else {
             world.setWeather(0, 6000, true, true);
             for (int i = 0; i < 2 + tier; i++) types.add(i % 2 == 0 ? EntityType.DROWNED : EntityType.PILLAGER);
