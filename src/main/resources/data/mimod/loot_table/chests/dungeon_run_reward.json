@@ -170,7 +170,47 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_whirlwind"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_ray"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_barrage"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_aegis"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_tempest"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_onslaught"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_meteor"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_judgment"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_dominion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_avatar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_deluge"
         },
         {
           "type": "minecraft:item",
@@ -178,7 +218,47 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_whirlwind"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_ray"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_barrage"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_aegis"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_tempest"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_onslaught"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_ice_prison"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_judgment"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_dominion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_avatar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_deluge"
         },
         {
           "type": "minecraft:item",
@@ -186,7 +266,47 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_whirlwind"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_ray"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_barrage"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_aegis"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_tempest"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_onslaught"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_storm"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_judgment"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_dominion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_avatar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_deluge"
         },
         {
           "type": "minecraft:item",
@@ -194,7 +314,47 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_life_whirlwind"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_ray"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_barrage"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_aegis"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_tempest"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_onslaught"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_sanctuary"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_judgment"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_dominion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_avatar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_deluge"
         },
         {
           "type": "minecraft:item",
@@ -202,7 +362,47 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_whirlwind"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_ray"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_barrage"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_aegis"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_tempest"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_onslaught"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_shadow_step"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_judgment"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_dominion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_avatar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_deluge"
         },
         {
           "type": "minecraft:item",
@@ -210,7 +410,47 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_whirlwind"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_ray"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_barrage"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_aegis"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_tempest"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_onslaught"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_stone_skin"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_judgment"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_dominion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_avatar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_deluge"
         }
       ]
     },
@@ -229,7 +469,23 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_apocalypse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_ascension"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_absolute_zero"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_apocalypse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_ascension"
         },
         {
           "type": "minecraft:item",
@@ -237,7 +493,23 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_apocalypse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_ascension"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_rebirth"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_apocalypse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_ascension"
         },
         {
           "type": "minecraft:item",
@@ -245,7 +517,23 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_apocalypse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_ascension"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_cataclysm"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_apocalypse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_ascension"
         }
       ]
     }

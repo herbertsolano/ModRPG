@@ -223,7 +223,95 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_dart"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_touch"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_shard"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_pulse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_strike"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_breath"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_fist"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_sting"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_flash"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_orb"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_mark"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_ward"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_stride"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_blessing"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_fire_rain"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_spear"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_wave"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_burst"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_fan"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_volley"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_rush"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_aura"
         },
         {
           "type": "minecraft:item",
@@ -231,7 +319,95 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_dart"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_touch"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_shard"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_pulse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_strike"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_breath"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_fist"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_sting"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_flash"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_orb"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_mark"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_ward"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_stride"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_blessing"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_frost_nova"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_spear"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_wave"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_burst"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_fan"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_volley"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_rush"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_aura"
         },
         {
           "type": "minecraft:item",
@@ -239,7 +415,95 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_dart"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_touch"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_shard"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_pulse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_strike"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_breath"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_fist"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_sting"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_flash"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_orb"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_mark"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_ward"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_stride"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_blessing"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_lightning"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_spear"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_wave"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_burst"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_fan"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_volley"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_rush"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_aura"
         },
         {
           "type": "minecraft:item",
@@ -247,7 +511,95 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_life_dart"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_touch"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_shard"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_pulse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_strike"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_breath"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_fist"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_sting"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_flash"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_orb"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_mark"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_ward"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_stride"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_blessing"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_regeneration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_spear"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_wave"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_burst"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_fan"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_volley"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_rush"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_aura"
         },
         {
           "type": "minecraft:item",
@@ -255,7 +607,95 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_dart"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_touch"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_shard"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_pulse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_strike"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_breath"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_fist"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_sting"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_flash"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_orb"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_mark"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_ward"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_stride"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_blessing"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_shadow_wolves"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_spear"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_wave"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_burst"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_fan"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_volley"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_rush"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_aura"
         },
         {
           "type": "minecraft:item",
@@ -263,7 +703,95 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_dart"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_touch"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_shard"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_pulse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_strike"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_breath"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_fist"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_sting"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_flash"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_orb"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_mark"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_ward"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_stride"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_blessing"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_stone_wall"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_spear"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_wave"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_burst"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_fan"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_volley"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_rush"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_aura"
         }
       ]
     }

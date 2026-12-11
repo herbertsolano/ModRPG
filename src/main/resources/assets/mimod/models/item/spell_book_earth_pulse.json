@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mimod:item/spell_book_earth_pulse"
+  }
+}

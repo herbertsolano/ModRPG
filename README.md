@@ -981,7 +981,8 @@ La **Forja de Mejora** también acepta picos, hachas, palas, azadas y tijeras: c
   Rayo: chispa, relámpago, rayo en cadena, tormenta, ira del cielo · Vida: curar, regeneración, purificar, santuario, renacer ·
   Sombra: drenar vida, lobos de sombra, maldición, paso sombrío, eclipse (×1,5 con el set de hueso) · Tierra: empujón, muro de piedra, terremoto, piel de piedra, cataclismo.
   Bajos y medios en la torre de bruja y mazmorras; altos y rey en premios de mazmorra y jefes; divinos muy raros (premio de mazmorra, rey liche, leviatán, dragón abisal, rey cíclope).
-- **Grimorio (H)**: 6 espacios para los hechizos que llevas (B pasa entre ellos). Solo un divino; si lo llevas, de los otros elementos solo cabe un alto y el resto tienen que ser bajos. Sin divino: hasta 3 reyes, y si llevas alguno el resto solo puede ser medio o bajo.
+- **Por elemento hay 39 hechizos**: 15 bajos, 9 medios, 7 altos, 5 reyes y 3 divinos (234 en total). Además de los anteriores, cada elemento tiene dardos, toques, esquirlas, pulsos, ondas, lanzas, ráfagas, embestidas, armaduras, auras, torbellinos, haces, bombardeos, juicios, dominios, avatares, diluvios, apocalipsis y ascensiones, con el efecto de su elemento (fuego quema, hielo congela, rayo daño extra, vida cura, sombra marchita, tierra lanza por los aires).
+- **Grimorio (H)**: 6 espacios para los hechizos que llevas (B pasa entre ellos). Solo un divino; si lo llevas, de los otros elementos solo cabe un alto y el resto tienen que ser bajos. Sin divino: hasta 3 reyes (máximo 2 del mismo elemento), y si llevas alguno el resto solo puede ser medio o bajo. El grimorio tiene pestañas por elemento y rango.
 
 ## Niveles de los monstruos
 Cada monstruo normal nace con su nivel (se ve en su barra de vida, «Nv»). El rango sube con los días del mundo:

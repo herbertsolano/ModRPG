@@ -123,7 +123,39 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_judgment"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_dominion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_avatar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_deluge"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_sanctuary"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_judgment"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_dominion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_avatar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_deluge"
         }
       ]
     },
@@ -142,7 +174,23 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_apocalypse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_ascension"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_rebirth"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_apocalypse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_ascension"
         }
       ]
     }

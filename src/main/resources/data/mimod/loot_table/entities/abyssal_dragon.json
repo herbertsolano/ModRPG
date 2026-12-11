@@ -124,7 +124,39 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_judgment"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_dominion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_avatar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_deluge"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_shadow_step"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_judgment"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_dominion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_avatar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_deluge"
         }
       ]
     },
@@ -143,7 +175,23 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_apocalypse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_ascension"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_wrath_of_heaven"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_apocalypse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_ascension"
         }
       ]
     }

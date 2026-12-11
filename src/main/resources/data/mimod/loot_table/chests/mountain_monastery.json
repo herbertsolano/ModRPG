@@ -149,7 +149,95 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_life_dart"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_touch"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_shard"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_pulse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_strike"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_breath"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_fist"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_sting"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_flash"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_orb"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_mark"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_ward"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_stride"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_blessing"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_regeneration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_spear"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_wave"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_burst"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_fan"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_volley"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_rush"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_aura"
         },
         {
           "type": "minecraft:item",
@@ -157,7 +245,87 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_life_whirlwind"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_ray"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_barrage"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_aegis"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_tempest"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_life_onslaught"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_push"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_dart"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_touch"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_shard"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_pulse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_strike"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_breath"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_fist"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_sting"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_flash"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_orb"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_mark"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_ward"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_stride"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_blessing"
         },
         {
           "type": "minecraft:item",
@@ -165,7 +333,63 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_spear"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_wave"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_burst"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_fan"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_volley"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_rush"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_aura"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_earthquake"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_whirlwind"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_ray"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_barrage"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_aegis"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_tempest"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earth_onslaught"
         }
       ]
     }

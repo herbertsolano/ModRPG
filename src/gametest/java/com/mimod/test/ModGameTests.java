@@ -3862,7 +3862,7 @@ public class ModGameTests implements FabricGameTest {
         com.mimod.magic.Magic.perform(player, com.mimod.magic.Magic.Spell.STONE_WALL, 1F);
         ctx.assertTrue(com.mimod.magic.Magic.perform(player, com.mimod.magic.Magic.Spell.SHADOW_WOLVES, 1F) == 2, "invoca dos lobos");
         // grimorio: 5 rangos × 6 escuelas, un divino y con él solo un alto de otros elementos
-        ctx.assertTrue(com.mimod.magic.Magic.Spell.values().length == 30, "30 hechizos");
+        ctx.assertTrue(com.mimod.magic.Magic.Spell.values().length == 234, "234 hechizos");
         java.util.function.Function<com.mimod.magic.Magic.Spell[], String> check = list -> com.mimod.magic.Magic.problem(java.util.List.of(list));
         ctx.assertTrue(check.apply(new com.mimod.magic.Magic.Spell[]{com.mimod.magic.Magic.Spell.INFERNO, com.mimod.magic.Magic.Spell.METEOR,
                 com.mimod.magic.Magic.Spell.BLIZZARD, com.mimod.magic.Magic.Spell.HEAL, com.mimod.magic.Magic.Spell.PUSH}) == null, "divino + 1 alto + bajos vale");
@@ -3882,6 +3882,16 @@ public class ModGameTests implements FabricGameTest {
                 && !com.mimod.magic.Magic.equipped(player).contains(com.mimod.magic.Magic.Spell.ICE_PRISON), "con el eclipse no entra un rey de hielo");
         ctx.assertTrue(com.mimod.magic.Magic.equip(player, com.mimod.magic.Magic.Spell.ECLIPSE, false)
                 && com.mimod.magic.Magic.equip(player, com.mimod.magic.Magic.Spell.ICE_PRISON, true), "quitando el divino sí entra");
+        int[] perTier = new int[5];
+        for (var sp : com.mimod.magic.Magic.Spell.values()) if (sp.school == com.mimod.magic.Magic.School.FIRE) perTier[sp.tier.ordinal()]++;
+        ctx.assertTrue(java.util.Arrays.equals(perTier, new int[]{15, 9, 7, 5, 3}), "por elemento: 15 bajos, 9 medios, 7 altos, 5 reyes, 3 divinos: " + java.util.Arrays.toString(perTier));
+        var storm = com.mimod.magic.Magic.Spell.STORM;
+        var judgment = com.mimod.magic.Magic.Spell.valueOf("LIGHTNING_JUDGMENT");
+        var dominion = com.mimod.magic.Magic.Spell.valueOf("LIGHTNING_DOMINION");
+        ctx.assertTrue(check.apply(new com.mimod.magic.Magic.Spell[]{storm, judgment, dominion}) != null, "3 reyes del mismo elemento no");
+        ctx.assertTrue(check.apply(new com.mimod.magic.Magic.Spell[]{storm, judgment, com.mimod.magic.Magic.Spell.METEOR}) == null, "2 del mismo + 1 de otro sí");
+        com.mimod.magic.Magic.perform(player, com.mimod.magic.Magic.Spell.valueOf("FIRE_AVATAR"), 1F);
+        ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.FIRE_RESISTANCE), "avatar de fuego da resistencia al fuego");
         com.mimod.magic.Magic.perform(player, com.mimod.magic.Magic.Spell.STONE_SKIN, 1F);
         ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.RESISTANCE), "piel de piedra da resistencia");
         removePlayer(ctx, player);

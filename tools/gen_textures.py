@@ -1711,6 +1711,15 @@ for _school, _names in {"fire": ["fireball", "fire_rain", "flame_wave", "meteor"
                         "earth": ["push", "stone_wall", "earthquake", "stone_skin", "cataclysm"]}.items():
     for _tier, _name in enumerate(_names):
         SPELLS[_name] = (_school, _tier)
+# plantillas generadas (id, rango) — igual que Magic.Spell.TEMPLATES
+TEMPLATES = [("dart", 0), ("touch", 0), ("shard", 0), ("pulse", 0), ("strike", 0), ("breath", 0), ("fist", 0), ("sting", 0),
+             ("flash", 0), ("orb", 0), ("mark", 0), ("ward", 0), ("stride", 0), ("blessing", 0),
+             ("spear", 1), ("wave", 1), ("burst", 1), ("fan", 1), ("volley", 1), ("armor", 1), ("rush", 1), ("aura", 1),
+             ("whirlwind", 2), ("ray", 2), ("barrage", 2), ("aegis", 2), ("tempest", 2), ("onslaught", 2),
+             ("judgment", 3), ("dominion", 3), ("avatar", 3), ("deluge", 3), ("apocalypse", 4), ("ascension", 4)]
+for _school in ["fire", "ice", "lightning", "life", "shadow", "earth"]:
+    for _id, _tier in TEMPLATES:
+        SPELLS[f"{_school}_{_id}"] = (_school, _tier)
 # borde del lomo por rango: bajo, medio, alto, rey, divino
 TIER_COLORS = [(120, 100, 70), (190, 190, 200), (240, 200, 60), (170, 80, 230), (120, 250, 255)]
 

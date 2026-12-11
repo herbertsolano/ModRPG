@@ -79,7 +79,47 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_whirlwind"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_ray"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_barrage"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_aegis"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_tempest"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_onslaught"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_shadow_step"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_judgment"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_dominion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_avatar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_deluge"
         }
       ]
     },
@@ -95,6 +135,14 @@
         {
           "type": "minecraft:item",
           "name": "mimod:spell_book_eclipse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_apocalypse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_ascension"
         }
       ]
     }

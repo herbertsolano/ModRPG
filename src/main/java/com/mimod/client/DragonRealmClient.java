@@ -370,8 +370,10 @@ public class DragonRealmClient implements ClientModInitializer {
             ClassScreen.mana = payload.mana();
             ClassScreen.maxMana = payload.max();
             ClassScreen.spell = payload.spell();
+            boolean changed = !payload.known().equals(GrimoireScreen.known) || !payload.equipped().equals(GrimoireScreen.equipped);
             GrimoireScreen.known = payload.known();
             GrimoireScreen.equipped = payload.equipped();
+            if (changed) GrimoireScreen.refresh();
         });
         ClientPlayNetworking.registerGlobalReceiver(Storage.ContentsPayload.ID, (payload, context) -> StorageScreen.contents = payload.entries());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

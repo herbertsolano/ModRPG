@@ -13,46 +13,79 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
-/** Grimorio (tecla H): columnas = escuelas, filas = rangos. Clic en un hechizo aprendido lo pone o lo quita. */
+/** Grimorio (tecla H): pestañas de escuela y de rango; clic en un hechizo aprendido lo pone o lo quita. Abajo, los equipados. */
 public class GrimoireScreen extends Screen {
     public static List<Integer> known = List.of(), equipped = List.of();
-    private static final int W = 54, H = 18;
+    private static School school = School.FIRE;
+    private static Tier tier = Tier.LOW;
 
     public GrimoireScreen() {
         super(Text.translatable("spell.mimod.grimoire"));
     }
 
+    private Text label(String key) {
+        return Text.translatable(key);
+    }
+
     @Override
     protected void init() {
-        clearChildren();
-        int x0 = width / 2 - School.values().length * (W + 2) / 2, y0 = height / 2 - 50;
-        for (Spell spell : Spell.values()) {
-            int x = x0 + spell.school.ordinal() * (W + 2), y = y0 + spell.tier.ordinal() * (H + 2);
-            boolean has = known.contains(spell.ordinal()), on = equipped.contains(spell.ordinal());
-            Text label = !has ? Text.literal("???").formatted(Formatting.DARK_GRAY)
-                    : on ? Text.literal("✔ ").formatted(Formatting.GREEN).append(spell.title()) : spell.title();
-            ButtonWidget b = ButtonWidget.builder(label, btn -> {
-                ClientPlayNetworking.send(new Magic.EquipPayload(spell.ordinal(), !on));
-                close();
-            }).dimensions(x, y, W, H).tooltip(Tooltip.of(has ? Text.empty().append(spell.title()).append(" · ").append(spell.tier.title())
-                    .append("\n").append(Text.translatable("spell.mimod." + spell.key() + ".desc"))
-                    .append("\n").append(Text.translatable("spell.mimod.cost", spell.cost)) : Text.translatable("spell.mimod.unknown"))).build();
-            b.active = has;
+        int cx = width / 2, top = height / 2 - 100;
+        for (School s : School.values()) {
+            ButtonWidget b = ButtonWidget.builder(label("spell.mimod.school." + s.name().toLowerCase()), btn -> {
+                school = s;
+                clearAndInit();
+            }).dimensions(cx - 153 + s.ordinal() * 51, top, 50, 18).build();
+            b.active = s != school;
             addDrawableChild(b);
         }
+        for (Tier t : Tier.values()) {
+            ButtonWidget b = ButtonWidget.builder(t.title(), btn -> {
+                tier = t;
+                clearAndInit();
+            }).dimensions(cx - 128 + t.ordinal() * 51, top + 20, 50, 18).build();
+            b.active = t != tier;
+            addDrawableChild(b);
+        }
+        int i = 0;
+        for (Spell spell : Spell.values()) {
+            if (spell.school != school || spell.tier != tier) continue;
+            int x = cx - 153 + (i % 3) * 103, y = top + 46 + (i / 3) * 20;
+            i++;
+            addDrawableChild(spellButton(spell, x, y, 100));
+        }
+        int j = 0;
+        for (int id : equipped) {
+            Spell spell = Spell.values()[id];
+            addDrawableChild(spellButton(spell, cx - 153 + (j % 3) * 103, top + 166 + (j / 3) * 20, 100));
+            j++;
+        }
+    }
+
+    private ButtonWidget spellButton(Spell spell, int x, int y, int w) {
+        boolean has = known.contains(spell.ordinal()), on = equipped.contains(spell.ordinal());
+        Text text = !has ? Text.literal("???").formatted(Formatting.DARK_GRAY)
+                : on ? Text.literal("✔ ").formatted(Formatting.GREEN).append(spell.title()) : spell.title();
+        ButtonWidget b = ButtonWidget.builder(text, btn -> ClientPlayNetworking.send(new Magic.EquipPayload(spell.ordinal(), !on)))
+                .dimensions(x, y, w, 18)
+                .tooltip(Tooltip.of(has ? Text.empty().append(spell.title()).append(" · ").append(spell.tier.title())
+                        .append("\n").append(Text.translatable("spell.mimod." + spell.key() + ".desc"))
+                        .append("\n").append(Text.translatable("spell.mimod.cost", spell.cost)) : Text.translatable("spell.mimod.unknown"))).build();
+        b.active = has;
+        return b;
+    }
+
+    /** El servidor manda la lista nueva tras equipar: se redibuja la pantalla si está abierta. */
+    public static void refresh() {
+        if (net.minecraft.client.MinecraftClient.getInstance().currentScreen instanceof GrimoireScreen screen) screen.clearAndInit();
     }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
-        int x0 = width / 2 - School.values().length * (W + 2) / 2, y0 = height / 2 - 50;
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("spell.mimod.grimoire_title", equipped.size(), Magic.SLOTS), width / 2, y0 - 34, 0xD0A0FF);
-        for (School school : School.values())
-            ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("spell.mimod.school." + school.name().toLowerCase()),
-                    x0 + school.ordinal() * (W + 2) + W / 2, y0 - 12, 0xFFD700);
-        for (Tier tier : Tier.values())
-            ctx.drawTextWithShadow(textRenderer, tier.title(), x0 - 4 - textRenderer.getWidth(tier.title()), y0 + tier.ordinal() * (H + 2) + 5, 0xAAAAAA);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("spell.mimod.rules"), width / 2, y0 + 5 * (H + 2) + 6, 0xAAAAAA);
+        int cx = width / 2, top = height / 2 - 100;
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("spell.mimod.grimoire_title", equipped.size(), Magic.SLOTS), cx, top - 22, 0xD0A0FF);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("spell.mimod.rules"), cx, top - 11, 0xAAAAAA);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("spell.mimod.equipped"), cx, top + 155, 0xFFD700);
     }
 
     @Override

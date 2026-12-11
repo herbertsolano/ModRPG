@@ -126,7 +126,39 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_judgment"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_dominion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_avatar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_deluge"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_storm"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_judgment"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_dominion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_avatar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning_deluge"
         }
       ]
     },
@@ -142,6 +174,14 @@
         {
           "type": "minecraft:item",
           "name": "mimod:spell_book_absolute_zero"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_apocalypse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_ice_ascension"
         }
       ]
     }
