@@ -1194,6 +1194,11 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(sword.get(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS).modifiers().size() == 3, "Se perdió el daño base");
         ctx.assertTrue(com.mimod.rpg.Titles.has(player, com.mimod.rpg.Titles.Title.MASTER_SMITH), "+10 debía dar el título de maestro herrero");
         ctx.assertTrue(com.mimod.rpg.WeaponUpgrade.upgrade(player, sword, 0F) == com.mimod.rpg.WeaponUpgrade.Result.MAXED, "Pasó de +10");
+        ItemStack pick = new ItemStack(net.minecraft.item.Items.IRON_PICKAXE);
+        for (int i = 0; i < 3; i++) com.mimod.rpg.WeaponUpgrade.upgrade(player, pick, 0F);
+        double speed = pick.get(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS).modifiers().stream()
+                .filter(m -> m.modifier().id().getPath().equals("tool_upgrade")).mapToDouble(m -> m.modifier().value()).sum();
+        ctx.assertTrue(com.mimod.rpg.WeaponUpgrade.level(pick) == 3 && Math.abs(speed - 4.5) < 0.001, "el pico +3 debía picar más rápido: " + speed);
         com.mimod.rpg.WeaponUpgrade.setLevel(sword, 5);
         ctx.assertTrue(com.mimod.rpg.WeaponUpgrade.upgrade(player, sword, 0.99F) == com.mimod.rpg.WeaponUpgrade.Result.DOWNGRADE
                 && com.mimod.rpg.WeaponUpgrade.level(sword) == 4, "Fallar desde +5 debía bajar a +4");

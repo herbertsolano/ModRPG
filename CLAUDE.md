@@ -78,7 +78,7 @@
   gólems de mena: `ore/OreGolems`; criaturas de aventura: `adventure/AdventureMobs`.
 - Mundo extra: `world/Dungeons` (oleadas `CoreEntity.startWave/scaled`, correa `leash`/`LEASH`, premio `finish`), `world/Underground`, `world/CrystalForest`, dificultad por avance `world/MobProgression`.
 - Clases (tecla Y, habilidades Z/G/V): `rpg/Classes` (adjunto `CLASS`, pasivas `passives`, habilidades en `use`, esperas `READY_AT`, paquetes Choose/Use/Sync) + `client/ClassScreen` (pantalla y HUD).
-- RPG extra: `rpg/Bestiary`, `rpg/Champions` (mobs élite), `rpg/HealthBars`, `rpg/Titles`, `rpg/WeaponUpgrade`.
+- RPG extra: `rpg/Bestiary`, `rpg/Champions` (mobs élite), `rpg/HealthBars`, `rpg/Titles`, `rpg/WeaponUpgrade` (forja: armas = daño, herramientas = `PLAYER_MINING_EFFICIENCY` `MINING_PER_LEVEL`).
 - Gremios: `guild/Guilds` (tareas por gremio, rangos `RANKS`, ventajas `applyPerks`, tablones `BoardBlock`); las tareas entran en
   `QuestManager.tracked` y al completarse llaman a `Guilds.onComplete`. Tablones en la plaza de `medieval_village()`.
 - Panel de lo que miras: datos `info/LookInfo` (servidor/test) + `client/LookHud`; visor de recetas: `info/RecipeLookup` + `client/RecipeViewerScreen` (R/U en inventarios vía `HandledScreenAccessor.mimod$getFocusedSlot`); opciones del cliente: `client/ClientConfig`. Lista de objetos junto a los inventarios: `client/ItemPanel` (eventos de pantalla de Fabric, sitio en `ItemPanelLayout`).

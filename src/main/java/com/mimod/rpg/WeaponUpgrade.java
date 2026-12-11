@@ -52,7 +52,10 @@ public final class WeaponUpgrade {
     /** Probabilidad de pasar de +n a +n+1. */
     public static final float[] CHANCE = {1.0F, 1.0F, 0.9F, 0.8F, 0.7F, 0.6F, 0.5F, 0.4F, 0.3F, 0.2F};
     public static final double DAMAGE_PER_LEVEL = 0.6;
+    /** Velocidad de picado por nivel en picos, hachas, palas, azadas y tijeras (como Eficiencia: se suma a la herramienta). */
+    public static final double MINING_PER_LEVEL = 1.5;
     private static final Identifier MODIFIER = Identifier.of(DragonRealmMod.MOD_ID, "weapon_upgrade");
+    private static final Identifier MINING_MODIFIER = Identifier.of(DragonRealmMod.MOD_ID, "tool_upgrade");
 
     public static final ComponentType<Integer> LEVEL = Registry.register(Registries.DATA_COMPONENT_TYPE,
             Identifier.of(DragonRealmMod.MOD_ID, "upgrade_level"),
@@ -72,7 +75,7 @@ public final class WeaponUpgrade {
     public static boolean upgradable(ItemStack stack) {
         Item item = stack.getItem();
         return item instanceof SwordItem || item instanceof AxeItem || item instanceof TridentItem || item instanceof MaceItem
-                || item instanceof RangedWeaponItem;
+                || item instanceof RangedWeaponItem || item instanceof net.minecraft.item.MiningToolItem || item instanceof net.minecraft.item.ShearsItem;
     }
 
     /** Cristales que cuesta pasar de +n al siguiente. */
@@ -88,10 +91,14 @@ public final class WeaponUpgrade {
         AttributeModifiersComponent current = stack.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT);
         AttributeModifiersComponent.Builder builder = AttributeModifiersComponent.builder();
         for (var entry : current.modifiers()) {
-            if (!entry.modifier().id().equals(MODIFIER)) builder.add(entry.attribute(), entry.modifier(), entry.slot());
+            if (!entry.modifier().id().equals(MODIFIER) && !entry.modifier().id().equals(MINING_MODIFIER)) builder.add(entry.attribute(), entry.modifier(), entry.slot());
         }
-        if (level > 0) builder.add(EntityAttributes.GENERIC_ATTACK_DAMAGE,
+        boolean tool = stack.getItem() instanceof net.minecraft.item.MiningToolItem || stack.getItem() instanceof net.minecraft.item.ShearsItem;
+        boolean weapon = !tool || stack.getItem() instanceof AxeItem;
+        if (level > 0 && weapon) builder.add(EntityAttributes.GENERIC_ATTACK_DAMAGE,
                 new EntityAttributeModifier(MODIFIER, DAMAGE_PER_LEVEL * level, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND);
+        if (level > 0 && tool) builder.add(EntityAttributes.PLAYER_MINING_EFFICIENCY,
+                new EntityAttributeModifier(MINING_MODIFIER, MINING_PER_LEVEL * level, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND);
         stack.set(DataComponentTypes.ATTRIBUTE_MODIFIERS, builder.build().withShowInTooltip(current.showInTooltip()));
     }
 

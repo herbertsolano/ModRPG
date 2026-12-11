@@ -273,6 +273,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:resonite_ore_bag", 1, "mimod:resonite", 4, 600);
         add(c, Type.OBTAIN, "mimod:explorer_journal", 1, "minecraft:book", 4, 40);
         add(c, Type.OBTAIN, "mimod:upgrade_forge", 1, "mimod:refining_crystal", 2, 150);
+        add(c, Type.OBTAIN, "minecraft:diamond_shovel", 1, "mimod:refining_crystal", 3, 150);
     }
 
     /** Plantillas de misiones diarias: cada día se eligen {@link #DAILY_COUNT} al azar (igual para todos los jugadores). */

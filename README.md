@@ -969,3 +969,6 @@ Pulsa **Y** para elegir clase cuando quieras (la primera es gratis; cambiarla cu
 - **Mago**: esperas un 30 % más cortas. Bola de fuego, Escudo arcano, Teletransporte.
 - **Arquero**: más velocidad. Disparo triple, Flecha explosiva, Salto atrás.
 - **Pícaro**: ataca y corre más rápido. Sigilo, Puñalada por la espalda, Bomba de humo.
+
+## Herramientas mejoradas
+La **Forja de Mejora** también acepta picos, hachas, palas, azadas y tijeras: cada nivel (hasta +10) suma +1,5 de velocidad de picado (como Eficiencia, y se acumula con ella). Las hachas ganan además daño.
