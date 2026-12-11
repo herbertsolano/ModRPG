@@ -100,9 +100,10 @@ public class DragonRealmClient implements ClientModInitializer {
         });
     }
 
-    /** Gente de la aldea: 4 tonos de piel (la textura base y 3 variantes), fijos para cada aldeano. */
+    /** Gente de la aldea: 4 tonos de piel en hombres y 4 en mujeres (_f0.._f3), fijos para cada aldeano según su UUID. */
     private static <T extends MobEntity> java.util.function.Function<T, Identifier> townsfolkSkin(String name) {
-        Identifier[] skins = {texture(name), texture(name + "_skin1"), texture(name + "_skin2"), texture(name + "_skin3")};
+        Identifier[] skins = {texture(name), texture(name + "_skin1"), texture(name + "_skin2"), texture(name + "_skin3"),
+                texture(name + "_f0"), texture(name + "_f1"), texture(name + "_f2"), texture(name + "_f3")};
         return entity -> skins[Math.floorMod(entity.getUuid().hashCode(), skins.length)];
     }
 

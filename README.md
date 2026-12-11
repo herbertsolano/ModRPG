@@ -498,7 +498,7 @@ Los aldeanos sin oficio pueden tomar estos muebles como cualquier puesto de trab
 **Herrero del pueblo**: clic derecho con un arma, herramienta o armadura gastada y la **repara del todo** cobrando
 **minerales de su material** (hierro, oro, diamante, netherita, cuero o cobre): 1 por cada 25 % de desgaste.
 
-**Jornaleros contratables** (en la aldea, o con su huevo): clic derecho con esmeraldas = **3 días** de contrato (se puede
+**Jornaleros contratables** (hombres y mujeres, con 4 tonos de piel; las mujeres llevan pelo largo y falda) (en la aldea, o con su huevo): clic derecho con esmeraldas = **3 días** de contrato (se puede
 alargar). Trabajan alrededor del sitio donde los contratas (el dueño, agachado + clic, lo cambia) y guardan lo que
 consiguen en el **cofre o barril** a 5 bloques.
 **Panel del jornalero** (clic derecho de su dueño, sin esmeraldas): muestra oficio, **días de contrato que quedan**, estado,

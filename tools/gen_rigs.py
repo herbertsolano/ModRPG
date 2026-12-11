@@ -815,13 +815,20 @@ def held(handle_mat, head_boxes):
     return [box(-1, 1, -5, 2, 10, 2, handle_mat)] + head_boxes
 
 
+CLEAR = lambda rng: (lambda f, x, y, fw, fh: (0, 0, 0, 0))
+
+
 def townsfolk(name, mats, head_extra=(), body_extra=(), tool=(), left_extra=(), arm_mat="shirt", leg_mat="pants",
               face=None, glow_colors=(), legend=None, seed=1, scale=1.0):
     """Gente de la aldea medieval: cabeza alta de aldeano con nariz grande y una silueta propia de cada oficio."""
     face = face or ["........", "........", "........", ".EE..EE.", "........", "........", "........", "........", "........", "........"]
-    head = part("head", (0, 0, 0), [box(-4, -10, -4, 8, 10, 8, "skin", face=face), box(-1, -4, -6, 2, 4, 2, "skin")] + list(head_extra),
+    # pelo y falda: transparentes en ellos, visibles en las variantes de mujer (f0..f3)
+    hair = [box(-4, -10, -4, 8, 3, 8, "hair", grow=0.3), box(-4, -10, 3, 8, 15, 2, "hair", grow=0.45),
+            box(-5, -9, -3, 1, 9, 6, "hair"), box(4, -9, -3, 1, 9, 6, "hair")]
+    head = part("head", (0, 0, 0), [box(-4, -10, -4, 8, 10, 8, "skin", face=face), box(-1, -4, -6, 2, 4, 2, "skin")] + hair + list(head_extra),
                 anim="head")
-    body = part("body", (0, 0, 0), [box(-4, 0, -3, 8, 12, 6, "shirt"), box(-4, 9, -3, 8, 2, 6, "belt", grow=0.1)] + list(body_extra))
+    body = part("body", (0, 0, 0), [box(-4, 0, -3, 8, 12, 6, "shirt"), box(-4, 9, -3, 8, 2, 6, "belt", grow=0.1),
+                                    box(-4, 10, -3, 8, 8, 6, "skirt", grow=0.6)] + list(body_extra))
     arm_r = part("arm_r", (-6, 2, 0), [box(-2, -2, -2, 4, 12, 4, arm_mat)] + list(tool), anim="arm_r")
     arm_l = mirror(part("arm_r", (-6, 2, 0), [box(-2, -2, -2, 4, 12, 4, arm_mat)] + list(left_extra), anim="arm_r"))
     leg = lambda n, x, ph: part(n, (x, 12, 0), [box(-2, 0, -2, 4, 12, 4, leg_mat), box(-2, 10, -2.5, 4, 2, 5, "boot", grow=0.05)],
@@ -829,9 +836,16 @@ def townsfolk(name, mats, head_extra=(), body_extra=(), tool=(), left_extra=(), 
     base = {"skin": solid((200, 150, 120)), "belt": solid((60, 40, 24)), "boot": solid((52, 36, 24)), "wood": solid((110, 75, 40)),
             "iron": solid((190, 190, 200), 6), "beard": fur((110, 70, 40))}
     base.update(mats)
+    skirt = mats.get("skirt", mats.get("coat", mats.get("pants")))
+    base.update(hair=CLEAR, skirt=CLEAR)
     legend = legend or {"E": (40, 60, 40, 255)}
-    # tonos de piel: cada aldeano usa uno según su UUID (TOWNSFOLK_SKINS en el cliente)
-    variants = {f"skin{i}": (dict(base, skin=solid(tone)), legend) for i, tone in enumerate(((150, 100, 70), (96, 62, 44), (232, 196, 160)), 1)}
+    # tonos de piel: cada aldeano usa uno según su UUID (townsfolkSkin en el cliente); f0..f3 = mujeres (pelo largo, falda, sin barba)
+    tones = ((200, 150, 120), (150, 100, 70), (96, 62, 44), (232, 196, 160))
+    variants = {f"skin{i}": (dict(base, skin=solid(tone)), legend) for i, tone in enumerate(tones[1:], 1)}
+    hair_colors = ((70, 44, 26), (30, 22, 18), (180, 120, 50), (150, 50, 30))
+    woman_legend = dict(legend, E=(70, 50, 120, 255))
+    for i, tone in enumerate(tones):
+        variants[f"f{i}"] = (dict(base, skin=solid(tone), hair=fur(hair_colors[(i + seed) % 4]), skirt=skirt, beard=CLEAR), woman_legend)
     build(name, [head, body, arm_r, arm_l, leg("leg_r", -2, 0), leg("leg_l", 2, 1)], base, glow_colors=glow_colors,
           legend=legend, scale=scale, shadow=0.5, seed=seed, variants=variants)
 

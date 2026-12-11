@@ -2112,6 +2112,15 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void townsfolkHaveWomenSkins(TestContext ctx) {
+        for (String name : List.of("village_blacksmith", "hired_farmer", "hired_miner", "hired_guard", "hired_lumberjack", "hired_merchant"))
+            for (int i = 0; i < 4; i++)
+                ctx.assertTrue(ModGameTests.class.getResource("/assets/mimod/textures/entity/" + name + "_f" + i + ".png") != null,
+                        "Falta la aldeana " + name + "_f" + i);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void dimensionMobsCemeteryAndAbyssTemple(TestContext ctx) {
         var dims = com.mimod.entity.DimensionMobs.BY_DIMENSION;
         ctx.assertTrue(dims.size() == 8 && dims.values().stream().allMatch(l -> l.size() == 3)
