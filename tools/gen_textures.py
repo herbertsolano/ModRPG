@@ -1659,6 +1659,66 @@ def gen_lich_gear():
     gen_armor("lich_bone", 1300, metal=(200, 194, 172), trim=(240, 236, 220), gem=(120, 240, 255, 255), slit=(20, 30, 36, 255))
 
 
+STAFF_ART = [
+    "...........GGG..",
+    "..........GPPG..",
+    "..........GPAG..",
+    "...........GGOO.",
+    "..........OHO...",
+    ".........OHO....",
+    "........OHO.....",
+    ".......OHO......",
+    "......OHO.......",
+    ".....OHO........",
+    "....OHO.........",
+    "...OHO..........",
+    "..OHO...........",
+    ".OHO............",
+    ".OO.............",
+    "................",
+]
+BOOK_ART = [
+    "................",
+    "...OOOOOOOOOO...",
+    "..OLLLLLLLLLLO..",
+    "..OLAAAAAAAALO..",
+    "..OLAGGGGGGALO..",
+    "..OLAGPPPPGALO..",
+    "..OLAGPPPPGALO..",
+    "..OLAGPPPPGALO..",
+    "..OLAGGGGGGALO..",
+    "..OLAAAAAAAALO..",
+    "..OLLLLLLLLLLO..",
+    "..ODDDDDDDDDDO..",
+    "..OWWWWWWWWWWO..",
+    "...OOOOOOOOOO...",
+    "................",
+    "................",
+]
+# báculo: (madera, gema)
+STAFFS = {"wooden_staff": ((120, 84, 48), (180, 120, 230)), "crystal_staff": ((90, 170, 200), (200, 250, 255)),
+          "abyss_staff": ((30, 60, 90), (40, 210, 200)), "dragon_staff": ((60, 20, 30), (250, 120, 40))}
+# escuela: (tapa, símbolo)
+SCHOOLS = {"fire": ((150, 40, 20), (255, 170, 40)), "ice": ((50, 90, 150), (200, 240, 255)), "lightning": ((90, 80, 30), (255, 240, 90)),
+           "life": ((40, 120, 50), (240, 110, 130)), "shadow": ((40, 20, 60), (170, 80, 220)), "earth": ((90, 70, 40), (150, 200, 90))}
+SPELLS = {"fireball": "fire", "fire_rain": "fire", "frost_bolt": "ice", "frost_nova": "ice", "lightning": "lightning",
+          "chain_lightning": "lightning", "heal": "life", "regeneration": "life", "drain": "shadow", "shadow_wolves": "shadow",
+          "stone_wall": "earth", "push": "earth"}
+
+
+def gen_magic():
+    """Báculos y libros de hechizo (magic/Magic)."""
+    rgba = lambda c: tuple(c) + (255,)
+    for name, (wood, gem) in STAFFS.items():
+        out(f"item/{name}.png", item_from_art(STAFF_ART, {"O": (30, 22, 16, 255), "H": rgba(wood), "G": rgba(shade(rgba(gem), 0.6)[:3]),
+                                                          "P": rgba(gem), "A": (255, 255, 255, 255)}))
+    for spell, school in SPELLS.items():
+        cover, symbol = SCHOOLS[school]
+        out(f"item/spell_book_{spell}.png", item_from_art(BOOK_ART, {"O": (24, 16, 12, 255), "L": rgba(cover), "A": rgba(shade(rgba(cover), 0.7)[:3]),
+                                                                     "G": rgba(shade(rgba(symbol), 0.7)[:3]), "P": rgba(symbol),
+                                                                     "D": (120, 100, 70, 255), "W": (235, 225, 200, 255)}))
+
+
 KEY_ART = [
     "................",
     "................",
@@ -2077,6 +2137,7 @@ if __name__ == "__main__":
     gen_leviathan_gear()
     gen_elemental_dragon_gear()
     gen_fishing()
+    gen_magic()
     gen_lich_gear()
     gen_dungeon_gear()
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))

@@ -75,7 +75,8 @@ public final class WeaponUpgrade {
     public static boolean upgradable(ItemStack stack) {
         Item item = stack.getItem();
         return item instanceof SwordItem || item instanceof AxeItem || item instanceof TridentItem || item instanceof MaceItem
-                || item instanceof RangedWeaponItem || item instanceof net.minecraft.item.MiningToolItem || item instanceof net.minecraft.item.ShearsItem;
+                || item instanceof RangedWeaponItem || item instanceof net.minecraft.item.MiningToolItem || item instanceof net.minecraft.item.ShearsItem
+                || item instanceof com.mimod.magic.Magic.StaffItem;
     }
 
     /** Cristales que cuesta pasar de +n al siguiente. */

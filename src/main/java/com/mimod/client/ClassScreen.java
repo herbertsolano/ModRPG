@@ -14,6 +14,8 @@ public class ClassScreen extends Screen {
     /** Lo último que mandó el servidor: clase y ticks de espera (se descuentan solos en el cliente). */
     public static int chosen;
     public static final int[] COOLDOWN = new int[3];
+    /** Maná y hechizo elegido (de Magic.SyncPayload). */
+    public static int mana, maxMana, spell = -1;
 
     public ClassScreen() {
         super(Text.translatable("class.mimod.title"));
@@ -64,10 +66,25 @@ public class ClassScreen extends Screen {
         return false;
     }
 
+    /** Barra de maná encima de las casillas de habilidad (solo si eres mago, llevas báculo o te falta maná) y el hechizo elegido. */
+    private static void renderMana(DrawContext ctx, MinecraftClient client) {
+        boolean staff = client.player.getMainHandStack().getItem() instanceof com.mimod.magic.Magic.StaffItem;
+        if (maxMana <= 0 || !(staff || chosen == PlayerClass.MAGE.ordinal() || mana < maxMana)) return;
+        int w = 64, x = ctx.getScaledWindowWidth() / 2 + 96, y = ctx.getScaledWindowHeight() - 26;
+        ctx.fill(x, y, x + w, y + 3, 0xAA000000);
+        ctx.fill(x, y, x + w * Math.min(mana, maxMana) / maxMana, y + 3, 0xFF3070FF);
+        if (staff && spell >= 0) {
+            Text name = com.mimod.magic.Magic.Spell.values()[spell].title();
+            ctx.drawTextWithShadow(client.textRenderer, Text.translatable("spell.mimod.hud", name, mana, maxMana), x, y - 10, 0xB0C8FF);
+        }
+    }
+
     /** Tres casillas abajo a la derecha de la barra: la tecla, oscurecida y con segundos mientras espera. */
     public static void renderHud(DrawContext ctx) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (chosen == 0 || client.player == null || client.options.hudHidden) return;
+        if (client.player == null || client.options.hudHidden) return;
+        renderMana(ctx, client);
+        if (chosen == 0) return;
         String[] keys = {DragonRealmClient.ABILITY_KEYS[0].getBoundKeyLocalizedText().getString(),
                 DragonRealmClient.ABILITY_KEYS[1].getBoundKeyLocalizedText().getString(),
                 DragonRealmClient.ABILITY_KEYS[2].getBoundKeyLocalizedText().getString()};

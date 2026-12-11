@@ -66,6 +66,8 @@ public final class Classes {
     public static final int[] UNLOCK_LEVEL = {0, 10, 20};
     /** Tiempo de espera base de cada habilidad (ticks); el mago espera un 30 % menos. */
     public static final int[] COOLDOWN = {120, 400, 300};
+    /** Maná que gastan las habilidades del mago. */
+    public static final int[] MAGE_MANA = {10, 25, 15};
 
     public static final AttachmentType<String> CLASS = AttachmentRegistry.<String>builder().persistent(Codec.STRING).copyOnDeath()
             .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "player_class"));
@@ -150,6 +152,7 @@ public final class Classes {
             return false;
         }
         if (remaining(player, slot) > 0) return false;
+        if (c == PlayerClass.MAGE && !com.mimod.magic.Magic.spend(player, MAGE_MANA[slot])) return false;
         boolean done = switch (c) {
             case WARRIOR -> slot == 0 ? charge(player) : slot == 1 ? battleCry(player) : whirlwind(player) > 0 || true;
             case MAGE -> slot == 0 ? fireball(player) : slot == 1 ? arcaneShield(player) : blink(player);

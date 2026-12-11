@@ -972,3 +972,9 @@ Pulsa **Y** para elegir clase cuando quieras (la primera es gratis; cambiarla cu
 
 ## Herramientas mejoradas
 La **Forja de Mejora** también acepta picos, hachas, palas, azadas y tijeras: cada nivel (hasta +10) suma +1,5 de velocidad de picado (como Eficiencia, y se acumula con ella). Las hachas ganan además daño.
+
+## Magia
+- **Maná**: barra azul junto a las casillas de habilidad; se recarga sola. Sube con la rama Magia, la clase mago (+50) y los zafiros de la armadura (+10 cada uno). Las habilidades del mago gastan maná.
+- **Báculos** (madera, cristal, abismo, dragón): clic derecho lanza el hechizo elegido; **B** cambia de hechizo. Mejor báculo = más poder y menos coste. Se mejoran en la Forja de Mejora.
+- **Libros de hechizo** (torre de bruja, monasterio, mazmorras al azar, rey liche): al leerlos aprendes el hechizo.
+  Fuego: bola y lluvia de fuego · Hielo: rayo de escarcha y nova · Rayo: relámpago y rayo en cadena · Vida: curar y regeneración · Sombra: drenar vida y lobos de sombra (×1,5 con el set de hueso) · Tierra: muro de piedra y empujón.

@@ -105,6 +105,7 @@ public class DragonRealmMod implements ModInitializer {
         com.mimod.adventure.LichKing.init();
         com.mimod.world.RandomDungeons.init();
         com.mimod.rpg.Classes.init();
+        com.mimod.magic.Magic.init();
         com.mimod.ore.OreApples.init();
     }
 

@@ -3795,4 +3795,44 @@ public class ModGameTests implements FabricGameTest {
         removePlayer(ctx, player);
         ctx.complete();
     }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void magicHasManaStaffsAndSpellBooks(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(x, 1, z, net.minecraft.block.Blocks.STONE);
+        var player = survivalPlayer(ctx, 2.0);
+        ItemStack staff = new ItemStack(com.mimod.magic.Magic.WOODEN_STAFF);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, staff);
+        ctx.assertFalse(com.mimod.magic.Magic.cast(player, staff), "sin hechizos no se lanza nada");
+        ItemStack book = new ItemStack(com.mimod.magic.Magic.BOOKS.get(com.mimod.magic.Magic.Spell.FROST_NOVA));
+        book.use(ctx.getWorld(), player, net.minecraft.util.Hand.OFF_HAND);
+        player.setStackInHand(net.minecraft.util.Hand.OFF_HAND, book);
+        ctx.assertTrue(com.mimod.magic.Magic.learn(player, com.mimod.magic.Magic.Spell.HEAL), "aprende curar");
+        ctx.assertFalse(com.mimod.magic.Magic.learn(player, com.mimod.magic.Magic.Spell.HEAL), "no aprende dos veces");
+        ctx.assertTrue(com.mimod.magic.Magic.known(player).contains(com.mimod.magic.Magic.Spell.FROST_NOVA), "el libro enseña la nova");
+        ctx.assertTrue(com.mimod.magic.Magic.selected(player) == com.mimod.magic.Magic.Spell.FROST_NOVA, "el primero queda elegido");
+        ctx.assertTrue(com.mimod.magic.Magic.cycle(player) == com.mimod.magic.Magic.Spell.HEAL
+                && com.mimod.magic.Magic.cycle(player) == com.mimod.magic.Magic.Spell.FROST_NOVA, "B pasa al siguiente");
+        int max = com.mimod.magic.Magic.maxMana(player);
+        ctx.assertTrue(com.mimod.magic.Magic.mana(player) == max && max >= 50, "empieza con el maná lleno: " + max);
+        var pig = ctx.spawnEntity(EntityType.PIG, 2, 2, 2);
+        ctx.assertTrue(com.mimod.magic.Magic.cast(player, staff), "lanza la nova");
+        ctx.assertTrue(com.mimod.magic.Magic.mana(player) == max - com.mimod.magic.Magic.Spell.FROST_NOVA.cost, "gasta maná");
+        ctx.assertTrue(pig.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS) && pig.getHealth() < pig.getMaxHealth(), "la nova congela al cerdo");
+        ctx.assertFalse(com.mimod.magic.Magic.cast(player, staff), "el báculo está en espera");
+        com.mimod.magic.Magic.setMana(player, 0);
+        player.getItemCooldownManager().remove(com.mimod.magic.Magic.WOODEN_STAFF);
+        ctx.assertFalse(com.mimod.magic.Magic.cast(player, staff), "sin maná no se lanza");
+        // más poder con mejor báculo y con el mago
+        com.mimod.rpg.Classes.choose(player, com.mimod.rpg.Classes.PlayerClass.MAGE);
+        ctx.assertTrue(com.mimod.magic.Magic.maxMana(player) == max + 50, "el mago tiene más maná");
+        ctx.assertTrue(com.mimod.magic.Magic.DRAGON_STAFF.power > com.mimod.magic.Magic.WOODEN_STAFF.power
+                && com.mimod.rpg.WeaponUpgrade.upgradable(new ItemStack(com.mimod.magic.Magic.DRAGON_STAFF)), "el báculo de dragón es mejor y se forja");
+        player.setHealth(10F);
+        com.mimod.magic.Magic.perform(player, com.mimod.magic.Magic.Spell.HEAL, 1F);
+        ctx.assertTrue(player.getHealth() >= 16F, "curar devuelve vida");
+        com.mimod.magic.Magic.perform(player, com.mimod.magic.Magic.Spell.STONE_WALL, 1F);
+        ctx.assertTrue(com.mimod.magic.Magic.perform(player, com.mimod.magic.Magic.Spell.SHADOW_WOLVES, 1F) == 2, "invoca dos lobos");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
 }

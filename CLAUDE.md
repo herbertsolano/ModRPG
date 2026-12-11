@@ -77,6 +77,7 @@
 - Dimensiones: portales en `portal/ModPortals`, estado del reino `realm/RealmDirector`; Nether: `nether/NetherMobs`;
   gólems de mena: `ore/OreGolems`; criaturas de aventura: `adventure/AdventureMobs`.
 - Mundo extra: `world/Dungeons` (oleadas `CoreEntity.startWave/scaled`, correa `leash`/`LEASH`, premio `finish`), `world/Underground`, `world/CrystalForest`, dificultad por avance `world/MobProgression`.
+- Magia (tecla B): `magic/Magic` (adjuntos `MANA`/`KNOWN`/`SELECTED`, `maxMana`, `Spell` + `perform`, `StaffItem`/`SpellBookItem`, muros y lobos temporales; texturas `gen_magic()` en `gen_textures.py`; libros en botines a mano); HUD en `ClassScreen.renderMana`.
 - Clases (tecla Y, habilidades Z/G/V): `rpg/Classes` (adjunto `CLASS`, pasivas `passives`, habilidades en `use`, esperas `READY_AT`, paquetes Choose/Use/Sync) + `client/ClassScreen` (pantalla y HUD).
 - RPG extra: `rpg/Bestiary`, `rpg/Champions` (mobs élite), `rpg/HealthBars`, `rpg/Titles`, `rpg/WeaponUpgrade` (forja: armas = daño, herramientas = `PLAYER_MINING_EFFICIENCY` `MINING_PER_LEVEL`).
 - Gremios: `guild/Guilds` (tareas por gremio, rangos `RANKS`, ventajas `applyPerks`, tablones `BoardBlock`); las tareas entran en

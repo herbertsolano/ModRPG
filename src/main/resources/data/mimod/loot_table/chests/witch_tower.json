@@ -207,6 +207,65 @@
           "weight": 4
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.6
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fireball"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_fire_rain"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_frost_bolt"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_frost_nova"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_lightning"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_chain_lightning"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_heal"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_regeneration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_drain"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_wolves"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_stone_wall"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_push"
+        }
+      ]
     }
   ]
 }

@@ -63,6 +63,25 @@
           "weight": 2
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 1.0
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_drain"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_wolves"
+        }
+      ]
     }
   ]
 }

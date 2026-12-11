@@ -274,6 +274,10 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:explorer_journal", 1, "minecraft:book", 4, 40);
         add(c, Type.OBTAIN, "mimod:upgrade_forge", 1, "mimod:refining_crystal", 2, 150);
         add(c, Type.OBTAIN, "minecraft:diamond_shovel", 1, "mimod:refining_crystal", 3, 150);
+        add(c, Type.OBTAIN, "mimod:wooden_staff", 1, "mimod:spell_book_fireball", 1, 100);
+        add(c, Type.OBTAIN, "mimod:spell_book_heal", 1, "minecraft:experience_bottle", 8, 150);
+        add(c, Type.OBTAIN, "mimod:dragon_staff", 1, "mimod:spell_book_chain_lightning", 1, 500);
+        add(c, Type.KILL, "minecraft:evoker", 3, "mimod:spell_book_shadow_wolves", 1, 400);
     }
 
     /** Plantillas de misiones diarias: cada día se eligen {@link #DAILY_COUNT} al azar (igual para todos los jugadores). */

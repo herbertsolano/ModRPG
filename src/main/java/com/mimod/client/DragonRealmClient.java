@@ -81,6 +81,8 @@ public class DragonRealmClient implements ClientModInitializer {
             KeyBindingHelper.registerKeyBinding(new KeyBinding("key.mimod.ability_1", GLFW.GLFW_KEY_Z, "key.categories.mimod")),
             KeyBindingHelper.registerKeyBinding(new KeyBinding("key.mimod.ability_2", GLFW.GLFW_KEY_G, "key.categories.mimod")),
             KeyBindingHelper.registerKeyBinding(new KeyBinding("key.mimod.ability_3", GLFW.GLFW_KEY_V, "key.categories.mimod"))};
+    public static final KeyBinding SPELL_KEY = KeyBindingHelper.registerKeyBinding(
+            new KeyBinding("key.mimod.spell", GLFW.GLFW_KEY_B, "key.categories.mimod"));
     private static Set<String> lastCompleted = Set.of();
     private static int toastCooldown;
 
@@ -362,6 +364,11 @@ public class DragonRealmClient implements ClientModInitializer {
             if (client.currentScreen == null || client.currentScreen instanceof HirelingScreen) client.setScreen(new HirelingScreen(payload));
         });
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.rpg.Classes.SyncPayload.ID, (payload, context) -> ClassScreen.onSync(payload));
+        ClientPlayNetworking.registerGlobalReceiver(com.mimod.magic.Magic.SyncPayload.ID, (payload, context) -> {
+            ClassScreen.mana = payload.mana();
+            ClassScreen.maxMana = payload.max();
+            ClassScreen.spell = payload.spell();
+        });
         ClientPlayNetworking.registerGlobalReceiver(Storage.ContentsPayload.ID, (payload, context) -> StorageScreen.contents = payload.entries());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (TALENT_KEY.wasPressed()) {
@@ -374,6 +381,9 @@ public class DragonRealmClient implements ClientModInitializer {
                 if (client.currentScreen == null && client.player != null) client.setScreen(new ClassScreen());
             }
             ClassScreen.tickCooldowns();
+            while (SPELL_KEY.wasPressed()) {
+                if (client.currentScreen == null && client.player != null) ClientPlayNetworking.send(new com.mimod.magic.Magic.CyclePayload());
+            }
             for (int i = 0; i < 3; i++) {
                 while (ABILITY_KEYS[i].wasPressed()) {
                     if (client.currentScreen == null && client.player != null && ClassScreen.chosen != 0 && ClassScreen.COOLDOWN[i] == 0)
