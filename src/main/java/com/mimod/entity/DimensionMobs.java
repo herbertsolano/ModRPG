@@ -150,10 +150,22 @@ public final class DimensionMobs {
         });
     }
 
+    /** Mini-jefes: el triple de vida, más grandes, barra de jefe y golpe al suelo más a menudo. */
+    public static final java.util.Set<String> MINI_BOSSES = java.util.Set.of("highland_troll", "sculk_horror");
+
+    public static boolean miniBoss(Spec spec) {
+        return MINI_BOSSES.contains(spec.id());
+    }
+
+    public static double maxHealth(Spec spec) {
+        return spec.health() * (miniBoss(spec) ? 3 : 1);
+    }
+
     private static DefaultAttributeContainer.Builder attributes(Spec spec) {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, spec.health())
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, spec.damage())
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, maxHealth(spec))
+                .add(EntityAttributes.GENERIC_SCALE, miniBoss(spec) ? 1.5 : 1.0)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, spec.damage() * (miniBoss(spec) ? 1.5 : 1))
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, spec.speed())
                 .add(EntityAttributes.GENERIC_ARMOR, spec.armor())
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32)
@@ -169,7 +181,38 @@ public final class DimensionMobs {
 
     public static class Mob extends NetherMobs.Brawler {
         private int cooldown = 40;
+        private int special = 100;
         private boolean summoned;
+        private net.minecraft.entity.boss.ServerBossBar bossBar;
+
+        private net.minecraft.entity.boss.ServerBossBar bossBar() {
+            if (bossBar == null && miniBoss(spec())) bossBar = new net.minecraft.entity.boss.ServerBossBar(getDisplayName(),
+                    net.minecraft.entity.boss.BossBar.Color.RED, net.minecraft.entity.boss.BossBar.Style.NOTCHED_10);
+            return bossBar;
+        }
+
+        @Override
+        public void onStartedTrackingBy(net.minecraft.server.network.ServerPlayerEntity player) {
+            super.onStartedTrackingBy(player);
+            if (bossBar() != null) bossBar().addPlayer(player);
+        }
+
+        @Override
+        public void onStoppedTrackingBy(net.minecraft.server.network.ServerPlayerEntity player) {
+            super.onStoppedTrackingBy(player);
+            if (bossBar() != null) bossBar().removePlayer(player);
+        }
+
+        @Override
+        public boolean damage(DamageSource source, float amount) {
+            boolean hurt = super.damage(source, amount);
+            // Flotantes: paso sombrío, a veces se esfuman y reaparecen a un lado al recibir un golpe.
+            if (hurt && isAlive() && spec().body() == Body.FLOATER && getWorld() instanceof ServerWorld world && random.nextFloat() < 0.3F) {
+                world.spawnParticles(spec().particle(), getX(), getBodyY(0.5), getZ(), 20, 0.3, 0.6, 0.3, 0.05);
+                teleport(getX() + random.nextGaussian() * 4, getY(), getZ() + random.nextGaussian() * 4, true);
+            }
+            return hurt;
+        }
 
         public Mob(EntityType<? extends HostileEntity> type, World world) {
             super(type, world);
@@ -216,6 +259,9 @@ public final class DimensionMobs {
                 setVelocity(getVelocity().add(to));
             }
             if (cooldown > 0) cooldown--;
+            if (special > 0) special--;
+            if (bossBar() != null) bossBar().setPercent(getHealth() / getMaxHealth());
+            if (target != null && target.isAlive() && special <= 0) signature(world, spec, target);
             if (spec.power() == Power.AURA && age % 30 == 0) {
                 world.getEntitiesByClass(PlayerEntity.class, getBoundingBox().expand(4), p -> !p.isCreative() && !p.isSpectator())
                         .forEach(p -> afflict(spec, this, p));
@@ -253,6 +299,49 @@ public final class DimensionMobs {
                 }
                 default -> {}
             }
+        }
+
+        /** Ataque propio de cada cuerpo: golpe al suelo (bruto), aullido de caza (acechador), red pegajosa (reptador),
+         *  lluvia de chispas (flotante). Devuelve true si lo hizo. */
+        public boolean signature(ServerWorld world, Spec spec, LivingEntity target) {
+            double dist = distanceTo(target);
+            boolean done = switch (spec.body()) {
+                case BRUTE -> {
+                    if (dist > 4.5 || !isOnGround()) yield false;
+                    for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(4, 1, 4), e -> e != this && !(e instanceof Mob))) {
+                        e.damage(world.getDamageSources().mobAttack(this), (float) spec.damage());
+                        e.addVelocity(0, 0.6, 0);
+                        e.velocityModified = true;
+                    }
+                    world.spawnParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.2, getZ(), 6, 2, 0.1, 2, 0);
+                    playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 1.2F, 0.8F);
+                    yield true;
+                }
+                case STALKER -> {
+                    for (Mob ally : world.getEntitiesByClass(Mob.class, getBoundingBox().expand(10), m -> m.getType() == getType()))
+                        ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 120, 1));
+                    playSound(SoundEvents.ENTITY_WOLF_HOWL, 1.2F, 1.1F);
+                    yield true;
+                }
+                case CRAWLER -> {
+                    if (dist > 10 || !canSee(target)) yield false;
+                    target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 3), this);
+                    world.spawnParticles(ParticleTypes.ITEM_COBWEB, target.getX(), target.getY() + 0.5, target.getZ(), 30, 0.4, 0.4, 0.4, 0.05);
+                    playSound(SoundEvents.ENTITY_SPIDER_STEP, 1.2F, 0.6F);
+                    yield true;
+                }
+                case FLOATER -> {
+                    if (dist > 14 || !canSee(target)) yield false;
+                    for (int i = 0; i < 3; i++) {
+                        double x = target.getX() + random.nextGaussian(), z = target.getZ() + random.nextGaussian();
+                        world.spawnParticles(spec.particle(), x, target.getY() + 3, z, 15, 0.1, 1.5, 0.1, 0.02);
+                    }
+                    if (target.damage(world.getDamageSources().indirectMagic(this, this), (float) spec.damage() * 0.5F)) afflict(spec, this, target);
+                    yield true;
+                }
+            };
+            if (done) special = miniBoss(spec) ? 80 : 160;
+            return done;
         }
 
         /** Rayo a distancia: línea de partículas y daño mágico + su efecto. */

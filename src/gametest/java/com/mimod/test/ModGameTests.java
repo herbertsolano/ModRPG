@@ -1617,7 +1617,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 44, "La etiqueta mimod:explorable no tiene las 44 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 46, "La etiqueta mimod:explorable no tiene las 46 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -2112,6 +2112,43 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void villagePeopleNightsVillagePiecesRelicsAndSeaRuins(TestContext ctx) {
+        // 1. Aldeanos normales como personas: textura por oficio, tono y hombre/mujer.
+        for (String job : List.of("none", "farmer", "librarian", "cleric", "armorer", "tavern_keeper"))
+            for (String v : List.of("0m", "0f", "1m", "1f"))
+                ctx.assertTrue(ModGameTests.class.getResource("/assets/mimod/textures/entity/village_person_" + job + "_" + v + ".png") != null,
+                        "Falta el aspecto de aldeano " + job + "_" + v);
+        // 3. Noches con evento: el cementerio saca a sus muertos (con un espectro de tumba).
+        BlockPos center = ctx.getAbsolutePos(new BlockPos(1, 2, 1));
+        var dead = com.mimod.world.StructureNights.start(ctx.getWorld(), center, com.mimod.world.StructureNights.Night.CEMETERY);
+        ctx.assertTrue(dead.size() >= 4 && dead.stream().anyMatch(m -> m.getType() == com.mimod.entity.DimensionMobs.BY_DIMENSION.get("overworld").get(0)),
+                "El cementerio no sacó a sus muertos");
+        dead.forEach(net.minecraft.entity.Entity::discard);
+        // 4. Fuente, mercado y taberna en los pools de casas de las 5 aldeas.
+        com.mimod.world.VillagePieces.addAll(ctx.getWorld().getRegistryManager());
+        for (String biome : com.mimod.world.VillagePieces.BIOMES) {
+            ctx.assertTrue(com.mimod.world.VillagePieces.count(ctx.getWorld().getRegistryManager(), biome) == 3L * com.mimod.world.VillagePieces.WEIGHT,
+                    "Faltan las piezas nuevas en la aldea " + biome);
+            for (String piece : com.mimod.world.VillagePieces.PIECES)
+                ctx.assertTrue(ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", "village/" + biome + "/" + piece)).isPresent(),
+                        "Falta la plantilla " + biome + "/" + piece);
+        }
+        // 5. Reliquias: dan su efecto puestas en las ranuras de artefactos.
+        var player = ctx.createMockPlayer(GameMode.SURVIVAL);
+        com.mimod.artifact.Artifacts.inventory(player).setStack(0, new ItemStack(ModItems.LEVIATHAN_CROWN));
+        ctx.assertTrue(com.mimod.artifact.RelicItem.apply(player) == 1 && player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.CONDUIT_POWER),
+                "La corona del leviatán no da su efecto");
+        ctx.assertTrue(ModItems.RELICS.size() == 8, "Debe haber 8 reliquias");
+        // 6. Barco hundido y ruinas de coral, llenos de agua y con pociones de respiración en el botín.
+        var manager = ctx.getWorld().getStructureTemplateManager();
+        for (String name : List.of("abyss_shipwreck", "coral_ruins")) {
+            String nbt = manager.getTemplate(Identifier.of("mimod", name)).orElseThrow().writeNbt(new net.minecraft.nbt.NbtCompound()).toString();
+            ctx.assertTrue(nbt.contains("minecraft:water") && !nbt.contains("minecraft:air\"") && nbt.contains("mimod:chests/" + name), name + " mal hecho");
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void townsfolkHaveWomenSkins(TestContext ctx) {
         for (String name : List.of("village_blacksmith", "hired_farmer", "hired_miner", "hired_guard", "hired_lumberjack", "hired_merchant"))
             for (int i = 0; i < 4; i++)
@@ -2128,9 +2165,13 @@ public class ModGameTests implements FabricGameTest {
         for (var type : com.mimod.entity.DimensionMobs.ALL) {
             var spec = com.mimod.entity.DimensionMobs.spec(type);
             var mob = ctx.spawnEntity(type, 1, 2, 1);
-            ctx.assertTrue(Math.abs(mob.getMaxHealth() - spec.health()) < 0.01, spec.id() + " no tiene su vida");
+            ctx.assertTrue(Math.abs(mob.getMaxHealth() - com.mimod.entity.DimensionMobs.maxHealth(spec)) < 0.01, spec.id() + " no tiene su vida");
+            if (com.mimod.entity.DimensionMobs.miniBoss(spec))
+                ctx.assertTrue(mob.getScale() > 1.4F && mob.getMaxHealth() >= spec.health() * 3, spec.id() + " no es mini-jefe");
             var pig = ctx.spawnEntity(EntityType.PIG, 2, 2, 2);
             com.mimod.entity.DimensionMobs.afflict(spec, mob, pig);
+            if (spec.body() == com.mimod.entity.DimensionMobs.Body.FLOATER)
+                ctx.assertTrue(((com.mimod.entity.DimensionMobs.Mob) mob).signature(ctx.getWorld(), spec, pig), spec.id() + " no usa su ataque propio");
             ctx.assertTrue(!pig.getStatusEffects().isEmpty() || pig.isOnFire(), spec.id() + " no aplica su efecto");
             mob.discard();
             pig.discard();
@@ -3470,7 +3511,7 @@ public class ModGameTests implements FabricGameTest {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 45, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 47, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

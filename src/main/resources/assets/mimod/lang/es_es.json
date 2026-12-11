@@ -1227,5 +1227,18 @@
   "item.mimod.trench_crab_spawn_egg": "Huevo de cangrejo de la fosa",
   "structure.mimod.cursed_cemetery": "Cementerio maldito",
   "structure.mimod.abyss_temple": "Templo del Abismo Marino",
-  "block.mimod.abyss_throne": "Trono del leviatán"
+  "block.mimod.abyss_throne": "Trono del leviatán",
+  "item.mimod.lighthouse_lens": "Lente del farero",
+  "item.mimod.foreman_lamp": "Cinturón del capataz enano",
+  "item.mimod.witch_ring": "Anillo de la bruja",
+  "item.mimod.monk_rosary": "Rosario del monje",
+  "item.mimod.captain_doubloon": "Doblón del capitán",
+  "item.mimod.champion_laurel": "Laurel del campeón",
+  "item.mimod.gravedigger_ring": "Anillo del sepulturero",
+  "item.mimod.leviathan_crown": "Corona del leviatán",
+  "artifact.mimod.relic": "Reliquia: %s mientras la llevas",
+  "event.mimod.cemetery_night": "¡Los muertos del cementerio se levantan de sus tumbas!",
+  "event.mimod.pirate_storm": "¡Una tormenta trae a los piratas al faro!",
+  "structure.mimod.abyss_shipwreck": "Barco hundido del abismo",
+  "structure.mimod.coral_ruins": "Ruinas de coral"
 }

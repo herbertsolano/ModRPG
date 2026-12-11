@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:coral_depths",
+    "mimod:abyssal_trench"
+  ]
+}

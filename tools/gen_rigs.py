@@ -903,6 +903,71 @@ def villagers():
               tool=[box(-0.5, 2, -5, 1, 6, 1, "gold"), box(-1.5, -1, -5.5, 3, 3, 1, "glass")], glow_colors=[(180, 230, 255, 255)], seed=96)
 
 
+# Aldeanos normales con aspecto de gente: un solo rig con todas las prendas; cada oficio pinta las suyas y oculta (CLEAR) el resto.
+# oficio: (camisa, pantalón, {prenda: color})  prendas: brim/crown (sombrero), hood (capucha), apron (delantal), robe (túnica larga)
+VILLAGE_PEOPLE = {
+    "none": ((150, 120, 90), (90, 70, 50), {}),
+    "nitwit": ((60, 130, 60), (70, 90, 60), {"crown": (60, 130, 60)}),
+    "farmer": ((220, 200, 170), (70, 100, 150), {"brim": (220, 190, 100), "crown": (220, 190, 100)}),
+    "fisherman": ((60, 100, 140), (70, 80, 90), {"brim": (230, 200, 60), "crown": (230, 200, 60), "apron": (90, 110, 80)}),
+    "shepherd": ((230, 230, 220), (100, 80, 60), {"brim": (120, 90, 60), "crown": (120, 90, 60)}),
+    "fletcher": ((70, 110, 60), (90, 70, 50), {"crown": (70, 110, 60), "apron": (120, 90, 60)}),
+    "librarian": ((120, 30, 40), (60, 40, 40), {"robe": (120, 30, 40), "crown": (200, 180, 120)}),
+    "cartographer": ((200, 180, 120), (70, 60, 50), {"robe": (90, 110, 70), "crown": (90, 60, 40)}),
+    "cleric": ((110, 50, 140), (60, 40, 70), {"robe": (110, 50, 140), "hood": (110, 50, 140)}),
+    "armorer": ((70, 66, 62), (50, 40, 30), {"apron": (60, 60, 64), "crown": (160, 160, 170)}),
+    "weaponsmith": ((40, 40, 46), (50, 40, 30), {"apron": (110, 70, 40), "hood": (30, 30, 34)}),
+    "toolsmith": ((100, 70, 50), (50, 40, 30), {"apron": (110, 70, 40)}),
+    "butcher": ((230, 230, 225), (80, 60, 50), {"apron": (230, 230, 225), "crown": (180, 40, 40)}),
+    "leatherworker": ((140, 90, 50), (90, 60, 40), {"apron": (120, 80, 40), "hood": (140, 90, 50)}),
+    "mason": ((150, 150, 150), (70, 70, 80), {"apron": (110, 70, 40), "crown": (150, 150, 150)}),
+    "jeweler": ((40, 60, 130), (40, 40, 60), {"robe": (40, 60, 130), "crown": (240, 200, 80)}),
+    "totem_carver": ((60, 120, 90), (80, 60, 40), {"hood": (60, 120, 90), "apron": (120, 90, 60)}),
+    "shopkeeper": ((130, 30, 60), (50, 40, 70), {"apron": (220, 210, 190), "brim": (40, 30, 50), "crown": (40, 30, 50)}),
+    "cobbler": ((110, 80, 60), (60, 50, 40), {"apron": (80, 50, 30)}),
+    "tailor": ((180, 80, 140), (60, 50, 80), {"robe": (180, 80, 140), "crown": (240, 220, 200)}),
+    "tavern_keeper": ((220, 210, 190), (80, 60, 40), {"apron": (230, 225, 210)}),
+}
+
+
+def village_people():
+    face = ["........", "........", "........", ".EE..EE.", "........", "........", "........", "........", "........", "........"]
+    head = part("head", (0, 0, 0), [box(-4, -10, -4, 8, 10, 8, "skin", face=face), box(-1, -4, -6, 2, 4, 2, "skin"),
+                                     box(-4, -10, -4, 8, 3, 8, "hair", grow=0.3), box(-4, -10, 3, 8, 15, 2, "hair", grow=0.45),
+                                     box(-5, -9, -3, 1, 9, 6, "hair"), box(4, -9, -3, 1, 9, 6, "hair"),
+                                     box(-4, -3, -5, 8, 5, 1, "beard"), box(-3, 2, -5, 6, 2, 1, "beard"),
+                                     box(-4, -10, -4, 8, 2, 8, "hood", grow=0.7), box(-4, -10, 3, 8, 10, 2, "hood", grow=0.7),
+                                     box(-5, -9, -4, 1, 9, 8, "hood", grow=0.3), box(4, -9, -4, 1, 9, 8, "hood", grow=0.3),
+                                     box(-7, -9, -7, 14, 1, 14, "brim"), box(-4, -12, -4, 8, 3, 8, "crown", grow=0.5)], anim="head")
+    body = part("body", (0, 0, 0), [box(-4, 0, -3, 8, 12, 6, "shirt"), box(-4, 9, -3, 8, 2, 6, "belt", grow=0.1),
+                                    box(-4, 1, -4, 8, 15, 1, "apron"), box(-4, 10, -3, 8, 8, 6, "skirt", grow=0.6),
+                                    box(-4, 10, -3, 8, 12, 6, "robe", grow=0.8)])
+    arm_r = part("arm_r", (-6, 2, 0), [box(-2, -2, -2, 4, 12, 4, "shirt")], anim="arm_r")
+    leg = lambda n, x, ph: part(n, (x, 12, 0), [box(-2, 0, -2, 4, 12, 4, "pants"), box(-2, 10, -2.5, 4, 2, 5, "boot", grow=0.05)],
+                                anim="leg", phase=ph)
+    parts = [head, body, arm_r, mirror(arm_r), leg("leg_r", -2, 0), leg("leg_l", 2, 1)]
+    legend, woman = {"E": (40, 60, 40, 255)}, {"E": (70, 50, 120, 255)}
+    tones = ((200, 150, 120), (110, 72, 50))
+    hair_colors = ((70, 44, 26), (30, 22, 18), (180, 120, 50), (150, 50, 30))
+    variants, first = {}, None
+    for n, (job, (shirt, pants, extra)) in enumerate(VILLAGE_PEOPLE.items()):
+        for t, tone in enumerate(tones):
+            for female in (False, True):
+                m = {"skin": solid(tone), "shirt": cloth(shirt), "pants": solid(pants), "belt": solid((60, 40, 24)), "boot": solid((52, 36, 24)),
+                     "hair": CLEAR, "beard": CLEAR, "skirt": CLEAR, "hood": CLEAR, "brim": CLEAR, "crown": CLEAR, "apron": CLEAR, "robe": CLEAR}
+                for k, c in extra.items():
+                    m[k] = cloth(c) if k in ("robe", "hood", "apron") else solid(c)
+                if female:
+                    m["hair"] = fur(hair_colors[(n + t) % 4])
+                    m["skirt"] = cloth(pants)
+                elif (n + t) % 3 == 0:
+                    m["beard"] = fur(hair_colors[(n + t + 1) % 4])
+                key = f"{job}_{t}{'f' if female else 'm'}"
+                variants[key] = (m, woman if female else legend)
+                first = first or m
+    build("village_person", parts, first, legend=legend, scale=0.95, shadow=0.5, seed=97, variants=variants)
+
+
 def giant_wolf():
     """Lobo gigante: montura rápida de las taigas, con melena clara."""
     face = ["......", ".E..E.", "......"]
@@ -1493,6 +1558,7 @@ def main():
     roc()
     dwarf_smith()
     villagers()
+    village_people()
     creeper_variant("frost_creeper", (190, 225, 240), (120, 170, 210), (20, 50, 90, 255), seed=81)
     creeper_variant("magma_creeper", (70, 26, 12), (230, 110, 20), (255, 200, 60, 255), glow_eyes=True, seed=82)
     creeper_variant("toxic_creeper", (80, 110, 30), (160, 220, 40), (30, 40, 10, 255), seed=83)

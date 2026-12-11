@@ -88,7 +88,10 @@ public class DragonRealmClient implements ClientModInitializer {
 
     /** {@code texture}: textura según la criatura (variantes); null = la del rig. */
     private static <T extends MobEntity> void registerRig(EntityType<T> type, java.util.function.Function<T, Identifier> texture) {
-        String name = Registries.ENTITY_TYPE.getId(type).getPath();
+        registerRig(type, Registries.ENTITY_TYPE.getId(type).getPath(), texture);
+    }
+
+    private static <T extends MobEntity> void registerRig(EntityType<T> type, String name, java.util.function.Function<T, Identifier> texture) {
         RigDefinition definition = RigDefinition.load(name);
         EntityModelLayer layer = new EntityModelLayer(Identifier.of(DragonRealmMod.MOD_ID, name), "main");
         EntityModelLayerRegistry.registerModelLayer(layer, definition::texturedModelData);
@@ -98,6 +101,17 @@ public class DragonRealmClient implements ClientModInitializer {
                 return texture == null ? super.getTexture(entity) : texture.apply(entity);
             }
         });
+    }
+
+    /** Oficios con ropa propia en el rig village_person (VILLAGE_PEOPLE en gen_rigs.py); el resto viste como «none». */
+    static final java.util.Set<String> VILLAGE_JOBS = java.util.Set.of("none", "nitwit", "farmer", "fisherman", "shepherd", "fletcher", "librarian",
+            "cartographer", "cleric", "armorer", "weaponsmith", "toolsmith", "butcher", "leatherworker", "mason", "jeweler", "totem_carver",
+            "shopkeeper", "cobbler", "tailor", "tavern_keeper");
+
+    /** Aldeano normal como persona: ropa de su oficio, hombre o mujer y tono de piel fijos según su UUID. */
+    static String villagePersonTexture(String profession, int hash) {
+        String job = VILLAGE_JOBS.contains(profession) ? profession : "none";
+        return "village_person_" + job + "_" + Math.floorMod(hash >> 1, 2) + (Math.floorMod(hash, 2) == 0 ? "m" : "f");
     }
 
     /** Gente de la aldea: 4 tonos de piel en hombres y 4 en mujeres (_f0.._f3), fijos para cada aldeano según su UUID. */
@@ -159,6 +173,8 @@ public class DragonRealmClient implements ClientModInitializer {
                 com.mimod.nether.NetherMobs.CRIMSON_SPIDER, com.mimod.nether.NetherMobs.PIGLIN_KING, com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM,
                 com.mimod.adventure.AdventureMobs.ROC, com.mimod.adventure.AdventureMobs.DWARF_SMITH).forEach(DragonRealmClient::registerRig);
         com.mimod.adventure.SkyBosses.ALL.forEach(DragonRealmClient::registerRig);
+        registerRig(net.minecraft.entity.EntityType.VILLAGER, "village_person", (net.minecraft.entity.passive.VillagerEntity v) -> texture(
+                villagePersonTexture(Registries.VILLAGER_PROFESSION.getId(v.getVillagerData().getProfession()).getPath(), v.getUuid().hashCode())));
         registerRig(com.mimod.village.Townsfolk.BLACKSMITH, townsfolkSkin("village_blacksmith"));
         for (var job : com.mimod.village.Townsfolk.Job.values()) registerRig(job.type(), townsfolkSkin("hired_" + job.key()));
         registerRig(ModEntities.MINE_WORM, com.mimod.entity.DimensionalMonster::texture);

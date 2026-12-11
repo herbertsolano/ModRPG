@@ -1963,6 +1963,32 @@ def pirate_ship():
     t.set((c, 4, 0), "minecraft:dark_oak_log", {"axis": "z"})
     t.set((c, 5, 0), "minecraft:dark_oak_fence", {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"})
     t.save("pirate_ship")
+    sink(t, "abyss_shipwreck", 5310)
+
+
+def sink(t, name, seed):
+    """Versión hundida de una plantilla: todo el aire pasa a agua, velas rotas, algas y corales, cofres del naufragio con pociones
+    de respiración y la arena del fondo cubierta de grava."""
+    rng = random.Random(seed)
+    water = {"waterlogged": "true"}
+    for pos, (block, props, be) in list(t.blocks.items()):
+        if block == AIR:
+            t.set(pos, "minecraft:water", {"level": "0"})
+        elif block.endswith("_wool") and rng.random() < 0.5:
+            t.set(pos, "minecraft:water", {"level": "0"})
+        elif block == "minecraft:chest":
+            t.set(pos, block, dict(dict(props or ()), **water), dict(be or {}, LootTable="mimod:chests/abyss_shipwreck"))
+        elif props and "waterlogged" in dict(props):
+            t.set(pos, block, dict(dict(props), **water), be)
+        elif block in ("minecraft:sand", "minecraft:dirt_path"):
+            t.set(pos, "minecraft:gravel")
+    for _ in range(40):
+        pos = (rng.randrange(t.size[0]), rng.randrange(1, t.size[1]), rng.randrange(t.size[2]))
+        below = t.blocks.get((pos[0], pos[1] - 1, pos[2]))
+        if t.blocks.get(pos, (None,))[0] == "minecraft:water" and below and below[0] not in ("minecraft:water",):
+            plant = rng.choice(("minecraft:tube_coral", "minecraft:brain_coral", "minecraft:sea_pickle", "minecraft:seagrass"))
+            t.set(pos, plant, {"pickles": "2", "waterlogged": "true"} if plant == "minecraft:sea_pickle" else (None if plant == "minecraft:seagrass" else water))
+    t.save(name)
 
 
 def cursed_cemetery():
@@ -2081,6 +2107,162 @@ def abyss_temple():
         for y in range(2, 2 + rng.randint(2, 6)):
             t.set((x, y, z), "minecraft:kelp_plant")
     t.save("abyss_temple")
+
+
+# Piezas nuevas para las aldeas de Minecraft (se añaden a minecraft:village/<bioma>/houses desde world/VillagePieces):
+# entrada = bloque jigsaw «building_entrance» en el borde norte (z=0, y=0) mirando a la calle, como las casas vanilla.
+VILLAGE_STYLES = {
+    #        suelo, muro, tronco, tablas, losa, lana del toldo
+    "plains": ("minecraft:cobblestone", "minecraft:oak_planks", "minecraft:oak_log", "oak", "minecraft:oak_slab", "red"),
+    "desert": ("minecraft:smooth_sandstone", "minecraft:cut_sandstone", "minecraft:stripped_jungle_log", "jungle", "minecraft:sandstone_slab", "orange"),
+    "savanna": ("minecraft:packed_mud", "minecraft:acacia_planks", "minecraft:acacia_log", "acacia", "minecraft:acacia_slab", "yellow"),
+    "snowy": ("minecraft:stone_bricks", "minecraft:spruce_planks", "minecraft:stripped_spruce_log", "spruce", "minecraft:spruce_slab", "light_blue"),
+    "taiga": ("minecraft:mossy_cobblestone", "minecraft:spruce_planks", "minecraft:spruce_log", "spruce", "minecraft:spruce_slab", "green"),
+}
+VILLAGE_PIECES = ("fountain", "market", "tavern")
+
+
+def village_entrance(t, x, biome, floor):
+    t.set((x, 0, 0), "minecraft:jigsaw", {"orientation": "north_up"},
+          {"id": "minecraft:jigsaw", "name": "minecraft:building_entrance", "target": "minecraft:building_entrance",
+           "pool": f"minecraft:village/{biome}/streets", "joint": "aligned", "final_state": floor})
+
+
+def village_resident(t, pos, biome, floor):
+    t.set(pos, "minecraft:jigsaw", {"orientation": "up_north"},
+          {"id": "minecraft:jigsaw", "name": "minecraft:bottom", "target": "minecraft:bottom",
+           "pool": f"minecraft:village/{biome}/villagers", "joint": "rollable", "final_state": floor})
+
+
+def village_piece(kind, biome):
+    floor, wall, log, wood, slab, wool = VILLAGE_STYLES[biome]
+    planks = f"minecraft:{wood}_planks"
+    fence = {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"}
+    W, D = (9, 9) if kind != "tavern" else (9, 11)
+    t = Template((W, 7, D))
+    for x in range(W):
+        for z in range(D):
+            t.set((x, 0, z), floor if (x + z) % 4 else "minecraft:gravel" if biome != "snowy" else floor)
+            for y in range(1, 7):
+                t.set((x, y, z), AIR)
+    c = W // 2
+    if kind == "fountain":  # plaza con fuente, farolas, bancos y flores
+        for x in range(c - 2, c + 3):
+            for z in range(c - 2, c + 3):
+                edge = x in (c - 2, c + 2) or z in (c - 2, c + 2)
+                t.set((x, 1, z), "minecraft:stone_bricks" if edge else "minecraft:water", None if edge else {"level": "0"})
+                if not edge:
+                    t.set((x, 0, z), "minecraft:stone_bricks")
+        for y in (1, 2):
+            t.set((c, y, c), "minecraft:chiseled_stone_bricks")
+        t.set((c, 3, c), "minecraft:water", {"level": "0"})
+        for x, z in ((0, 1), (W - 1, 1), (0, D - 1), (W - 1, D - 1)):
+            t.fill((x, 1, z), (x, 2, z), f"minecraft:{wood}_fence", fence)
+            put(t, (x, 3, z), lantern())
+        for x in (1, W - 2):
+            for z in range(c - 1, c + 2):
+                t.set((x, 1, z), f"minecraft:{wood}_stairs", {"facing": "east" if x == 1 else "west", "half": "bottom", "shape": "straight",
+                                                              "waterlogged": "false"})
+        for x in (c - 1, c + 1):
+            t.set((x, 1, D - 1), "minecraft:potted_poppy" if x < c else "minecraft:potted_dandelion")
+        village_resident(t, (c, 0, D - 2), biome, floor)
+    elif kind == "market":  # tres puestos con toldo de lana, barriles y un cofre de mercado
+        for i, x0 in enumerate((0, 3, 6)):
+            for x in (x0, x0 + 2):
+                for z in (D - 3, D - 1):
+                    t.fill((x, 1, z), (x, 2, z), f"minecraft:{wood}_fence", fence)
+            for x in range(x0, x0 + 3):
+                for z in range(D - 4, D):
+                    t.set((x, 3, z), f"minecraft:{wool if (x + i) % 2 else 'white'}_wool")
+            t.set((x0 + 1, 1, D - 3), "minecraft:barrel", {"facing": "up", "open": "false"})
+            t.set((x0 + 1, 1, D - 2), [planks, "minecraft:composter", "minecraft:smoker"][i] if i else "minecraft:hay_block",
+                  {"axis": "y"} if i == 0 else ({"level": "3"} if i == 1 else {"facing": "north", "lit": "false"}))
+        put(t, (c, 1, D - 1), chest("mimod:chests/village_market", "north"))
+        village_resident(t, (1, 0, 3), biome, floor)
+        village_resident(t, (W - 2, 0, 3), biome, floor)
+    else:  # taberna pequeña: barra con el mostrador del tabernero, mesas, barriles y chimenea
+        for x in range(W):
+            for z in range(1, D):
+                edge = x in (0, W - 1) or z in (1, D - 1)
+                corner = x in (0, W - 1) and z in (1, D - 1)
+                t.set((x, 0, z), planks)
+                for y in range(1, 5):
+                    if edge:
+                        t.set((x, y, z), log if corner else ("minecraft:glass_pane" if y == 2 and (x + z) % 3 == 0 and not corner else wall),
+                              {"axis": "y"} if corner else ({"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"}
+                                                            if y == 2 and (x + z) % 3 == 0 else None))
+                t.set((x, 5, z), slab, {"type": "bottom", "waterlogged": "false"})
+        door(t, (c, 1, 1), "north")
+        t.set((c, 3, 1), wall)
+        put(t, (c, 4, 0), lantern())
+        t.set((2, 1, D - 3), "mimod:tavern_counter")
+        for x in (1, 3):
+            t.set((x, 1, D - 3), planks)
+        for x, z in ((W - 3, 3), (W - 3, 6)):
+            t.set((x, 1, z), f"minecraft:{wood}_fence", fence)
+            t.set((x, 2, z), f"minecraft:{wood}_pressure_plate", {"powered": "false"})
+            t.set((x - 1, 1, z), f"minecraft:{wood}_stairs", {"facing": "east", "half": "bottom", "shape": "straight", "waterlogged": "false"})
+        for x in (1, 2, 3):
+            t.set((x, 1, D - 2), "minecraft:barrel", {"facing": "up", "open": "false"})
+        put(t, (1, 2, D - 2), chest("mimod:chests/village_tavern", "east"))
+        t.set((W - 2, 1, D - 2), "minecraft:campfire", {"facing": "north", "lit": "true", "signal_fire": "false", "waterlogged": "false"})
+        put(t, (c, 4, c), lantern(hanging=True))
+        village_resident(t, (c, 0, 4), biome, planks)
+    village_entrance(t, c, biome, floor)
+    t.save(f"village/{biome}/{kind}")
+
+
+def coral_ruins():
+    """Ruinas de coral del Abismo Marino: columnas caídas de prismarina, muros rotos cubiertos de coral, faroles marinos
+    y dos cofres sumergidos (pociones de respiración y tesoros del abismo)."""
+    S, H = 19, 9
+    rng = random.Random(4402)
+    t = Template((S, H, S))
+    corals = ("minecraft:tube_coral_block", "minecraft:brain_coral_block", "minecraft:bubble_coral_block", "minecraft:fire_coral_block",
+              "minecraft:horn_coral_block")
+    fans = ("minecraft:tube_coral_fan", "minecraft:brain_coral_fan", "minecraft:fire_coral_fan", "minecraft:horn_coral_fan")
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), rng.choice(("minecraft:prismarine_bricks", "minecraft:gravel", "minecraft:sand", "minecraft:prismarine")))
+            for y in range(1, H):
+                t.set((x, y, z), "minecraft:water", {"level": "0"})
+    c = S // 2
+    # anillo de columnas, algunas rotas a distinta altura
+    for i in range(8):
+        a = i * math.pi / 4
+        x, z = int(c + math.cos(a) * 7), int(c + math.sin(a) * 7)
+        top = rng.randint(2, 8)
+        for y in range(1, top):
+            t.set((x, y, z), "minecraft:prismarine_bricks" if y % 3 else "minecraft:dark_prismarine")
+        t.set((x, top, z), rng.choice(corals))
+    # sala central de muros rotos con techo hundido
+    for x in range(c - 3, c + 4):
+        for z in range(c - 3, c + 4):
+            if x in (c - 3, c + 3) or z in (c - 3, c + 3):
+                for y in range(1, rng.randint(2, 5)):
+                    t.set((x, y, z), rng.choice(("minecraft:prismarine_bricks", "minecraft:prismarine_bricks", "minecraft:mossy_stone_bricks") + corals[:1]))
+    for z in range(c - 3, c + 4):
+        t.set((c, 1, z), "minecraft:water", {"level": "0"})
+        t.set((c, 2, z), "minecraft:water", {"level": "0"})
+    t.set((c, 1, c), "minecraft:sea_lantern")
+    put(t, (c - 1, 1, c + 1), chest("mimod:chests/coral_ruins", "south", water=True))
+    put(t, (c + 6, 1, c - 5), chest("mimod:chests/coral_ruins", "west", water=True))
+    for _ in range(60):
+        x, z = rng.randrange(S), rng.randrange(S)
+        y = 1
+        while y < H - 1 and t.blocks.get((x, y, z), ("",))[0] != "minecraft:water":
+            y += 1
+        if y < H - 1:
+            choice = rng.random()
+            if choice < 0.5:
+                t.set((x, y, z), rng.choice(fans), {"waterlogged": "true"})
+            elif choice < 0.8:
+                for dy in range(rng.randint(1, 4)):
+                    if y + dy < H:
+                        t.set((x, y + dy, z), "minecraft:kelp_plant")
+            else:
+                t.set((x, y, z), "minecraft:sea_pickle", {"pickles": str(rng.randint(1, 4)), "waterlogged": "true"})
+    t.save("coral_ruins")
 
 
 def gladiator_arena():
@@ -2221,6 +2403,8 @@ def loot(name, rolls, entries):
             functions.append({"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 30, "max": 39}})
         elif len(e) > 4 and e[4] == "treasure":
             functions.append({"function": "minecraft:enchant_randomly", "options": "#minecraft:treasure"})
+        elif len(e) > 4 and e[0] == "minecraft:potion":
+            functions.append({"function": "minecraft:set_potion", "id": "minecraft:" + e[4]})
         elif len(e) > 4 and e[4]:
             functions.append({"function": "minecraft:enchant_randomly"})
         entry = {"type": "minecraft:item", "name": item, "weight": weight}
@@ -2387,6 +2571,15 @@ def write_loot():
                                   ("minecraft:book", 6, 1, 1, True)])
     loot("abyss_temple_vault", (3, 6), basic + [("minecraft:prismarine_shard", 14, 4, 12), ("minecraft:gold_ingot", 10, 2, 6),
                                                 ("minecraft:nautilus_shell", 6, 1, 2)])
+    breathing = [("minecraft:potion", 14, 1, 2, "water_breathing"), ("minecraft:potion", 6, 1, 1, "long_water_breathing")]
+    loot("abyss_shipwreck", (4, 7), basic + breathing + [("minecraft:gold_ingot", 10, 2, 6), ("minecraft:emerald", 8, 2, 6),
+                                                         ("minecraft:heart_of_the_sea", 2, 1, 1), ("mimod:treasure_map", 3, 1, 1)])
+    loot("coral_ruins", (3, 6), breathing + [("minecraft:prismarine_crystals", 14, 2, 8), ("minecraft:nautilus_shell", 8, 1, 2),
+                                             ("minecraft:diamond", 4, 1, 2), ("minecraft:trident", 1, 1, 1), ("minecraft:book", 4, 1, 1, True)])
+    loot("village_market", (3, 6), basic + [("minecraft:emerald", 10, 1, 4), ("minecraft:wheat", 12, 3, 9), ("minecraft:cooked_beef", 8, 2, 5),
+                                            ("minecraft:leather", 8, 1, 4)])
+    loot("village_tavern", (3, 6), [("minecraft:bread", 16, 2, 6), ("minecraft:cooked_porkchop", 12, 1, 4), ("minecraft:honey_bottle", 8, 1, 3),
+                                    ("minecraft:potion", 6, 1, 2), ("minecraft:emerald", 8, 1, 3), ("minecraft:cake", 2, 1, 1)])
     loot("gladiator_arena_stands", (2, 5), basic + [("minecraft:arrow", 14, 4, 12), ("minecraft:iron_ingot", 10, 2, 5)])
     loot("crypt", (4, 7), deep + [("minecraft:bone", 14, 3, 8), ("minecraft:wither_skeleton_skull", 1, 1, 1),
                                    ("minecraft:iron_sword", 4, 1, 1, True), ("mimod:totem_core", 3, 1, 1)])
@@ -2517,6 +2710,14 @@ if __name__ == "__main__":
     gladiator_arena()
     cursed_cemetery()
     abyss_temple()
+    coral_ruins()
+    register("abyss_shipwreck", "none", 30, 12, 96078214, [("mimod:abyss_angler", 60, 1, 2), ("minecraft:drowned", 40, 1, 2)],
+             ["mimod:abyssal_trench", "mimod:coral_depths"], heightmap="OCEAN_FLOOR_WG", avoid_villages=False)
+    register("coral_ruins", "none", 24, 9, 96078215, [("mimod:trench_crab", 60, 1, 3), ("mimod:coral_brute", 40, 1, 1)],
+             ["mimod:coral_depths", "mimod:abyssal_trench"], heightmap="OCEAN_FLOOR_WG", avoid_villages=False)
+    for biome in VILLAGE_STYLES:
+        for kind in VILLAGE_PIECES:
+            village_piece(kind, biome)
     register("cursed_cemetery", "beard_thin", 30, 12, 96078212, [("minecraft:zombie", 50, 1, 3), ("minecraft:skeleton", 30, 1, 2),
                                                                   ("mimod:grave_wraith", 20, 1, 1)],
              ["minecraft:plains", "minecraft:dark_forest", "minecraft:taiga", "minecraft:old_growth_spruce_taiga", "minecraft:swamp"])

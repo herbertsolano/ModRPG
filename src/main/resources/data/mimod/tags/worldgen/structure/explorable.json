@@ -44,6 +44,8 @@
     "mimod:pirate_ship",
     "mimod:gladiator_arena",
     "mimod:cursed_cemetery",
-    "mimod:abyss_temple"
+    "mimod:abyss_temple",
+    "mimod:abyss_shipwreck",
+    "mimod:coral_ruins"
   ]
 }

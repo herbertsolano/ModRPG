@@ -1,0 +1,43 @@
+package com.mimod.artifact;
+
+import java.util.List;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+
+/** Reliquia única de una estructura: artefacto que además da un efecto mientras está puesto en sus ranuras. */
+public class RelicItem extends ArtifactItem {
+    public final RegistryEntry<StatusEffect> effect;
+    public final int amplifier;
+
+    public RelicItem(ArtifactSlot slot, int health, RegistryEntry<StatusEffect> effect, int amplifier, Settings settings) {
+        super(slot, health, settings);
+        this.effect = effect;
+        this.amplifier = amplifier;
+    }
+
+    /** Aplica los efectos de las reliquias que lleva puestas el jugador (cada 10 ticks, dura 11 s para no parpadear). */
+    public static int apply(PlayerEntity player) {
+        if (!player.hasAttached(Artifacts.INVENTORY)) return 0;
+        ArtifactInventory inventory = Artifacts.inventory(player);
+        int applied = 0;
+        for (int i = 0; i < inventory.size(); i++) {
+            if (inventory.getStack(i).getItem() instanceof RelicItem relic) {
+                player.addStatusEffect(new StatusEffectInstance(relic.effect, 220, relic.amplifier, true, false, true));
+                applied++;
+            }
+        }
+        return applied;
+    }
+
+    @Override
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        super.appendTooltip(stack, context, tooltip, type);
+        tooltip.add(Text.translatable("artifact.mimod.relic", Text.translatable(effect.value().getTranslationKey())).formatted(Formatting.GOLD));
+    }
+}

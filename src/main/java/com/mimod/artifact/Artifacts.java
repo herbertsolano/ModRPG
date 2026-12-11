@@ -76,7 +76,10 @@ public final class Artifacts {
         PayloadTypeRegistry.playC2S().register(OpenPayload.ID, OpenPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(OpenPayload.ID, (payload, context) -> open(context.player()));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTicks() % 10 == 0) server.getPlayerManager().getPlayerList().forEach(Artifacts::update);
+            if (server.getTicks() % 10 == 0) server.getPlayerManager().getPlayerList().forEach(p -> {
+                update(p);
+                RelicItem.apply(p);
+            });
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (!(entity instanceof ServerPlayerEntity player) || !player.hasAttached(INVENTORY)

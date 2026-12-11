@@ -894,6 +894,23 @@ Tierras del Vacío (merodeador, bruto de ceniza, fuego fatuo de prisma), Reino D
 que llama refuerzos), Abismo de Sculk (reptador del eco, horror de sculk, fuego fatuo resonante), Reino del Cielo (arpía de tormenta,
 carnero de nube, duendecillo de escarcha) y Abismo Marino (rape abisal, bruto de coral, cangrejo de la fosa).
 
+**Mejoras del mundo**:
+- **Aldeanos con aspecto de persona**: los aldeanos normales se ven como gente (hombres y mujeres, dos tonos de piel) con la ropa
+  de su oficio: sombrero de paja del granjero, túnica del bibliotecario, capucha del clérigo, delantal del herrero, etc.
+- **Ataques propios**: los brutos golpean el suelo, los acechadores aúllan y aceleran a su manada, los reptadores lanzan red
+  pegajosa y los flotantes hacen llover chispas y se esfuman al recibir golpes. **Mini-jefes**: el trol de las montañas y el horror
+  de sculk (más grandes, triple de vida y barra de jefe).
+- **Noches con evento**: de noche, en el **cementerio maldito** se levantan los muertos, y en el **faro** una tormenta trae piratas
+  (ahogados, saqueadores y un vindicador). Una vez por noche.
+- **Aldeas de Minecraft más vivas**: pueden salir una **plaza con fuente**, un **mercado** con puestos y toldos y una **taberna**
+  con su tabernero, en las aldeas de llanura, desierto, sabana, nieve y taiga.
+- **Reliquias únicas** (artefactos con efecto mientras los llevas): lente del farero (visión nocturna, faro), cinturón del capataz
+  enano (prisa, mina), anillo de la bruja (regeneración), rosario del monje (resistencia), doblón del capitán (gracia de delfín,
+  barco pirata), laurel del campeón (fuerza, arena), anillo del sepulturero (velocidad, cementerio) y corona del leviatán (poder
+  del conducto, templo del abismo).
+- **Abismo Marino**: **barcos hundidos** y **ruinas de coral** con cofres que traen pociones de respiración acuática.
+
+
 **Estructuras de dragones**: **nidos de dragón** de fuego (badlands, desierto, colinas), hielo (nieve, picos helados) y rayo
 (junglas, sabanas): cráter quemado, congelado o calcinado con un montón de oro, 2 huevos, 2 cofres y un **adulto dormido**. Duerme
 mientras nadie se acerque: de pie lo despiertas a 8 bloques, **agachado** puedes llegar a 2,5 para robar los huevos (si le pegas, se

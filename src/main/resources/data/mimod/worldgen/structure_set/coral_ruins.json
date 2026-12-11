@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "mimod:coral_ruins",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 24,
+    "separation": 9,
+    "salt": 96078215
+  }
+}

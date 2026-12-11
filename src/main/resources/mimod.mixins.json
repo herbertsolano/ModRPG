@@ -14,7 +14,8 @@
     "PlayerInventoryMixin",
     "SkillHooksMixin",
     "VillagerEntityMixin",
-    "AnvilNoLimitMixin"
+    "AnvilNoLimitMixin",
+    "StructurePoolAccessor"
   ],
   "client": [
     "EntityRendererMixin",

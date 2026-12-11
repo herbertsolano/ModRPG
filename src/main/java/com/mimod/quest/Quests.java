@@ -207,6 +207,11 @@ public final class Quests {
         add(c, Type.EXPLORE, "mimod:gladiator_arena", 1, "minecraft:golden_apple", 2, 200);
         add(c, Type.EXPLORE, "mimod:cursed_cemetery", 1, "minecraft:golden_apple", 1, 120);
         add(c, Type.EXPLORE, "mimod:abyss_temple", 1, "minecraft:heart_of_the_sea", 1, 300);
+        add(c, Type.EXPLORE, "mimod:abyss_shipwreck", 1, "minecraft:nautilus_shell", 2, 150);
+        add(c, Type.EXPLORE, "mimod:coral_ruins", 1, "minecraft:prismarine_crystals", 8, 100);
+        add(c, Type.OBTAIN, "mimod:leviathan_crown", 1, "minecraft:diamond", 4, 300);
+        add(c, Type.OBTAIN, "mimod:champion_laurel", 1, "minecraft:diamond", 2, 200);
+        add(c, Type.OBTAIN, "mimod:gravedigger_ring", 1, "minecraft:emerald", 8, 150);
         add(c, Type.KILL, "mimod:grave_wraith", 4, "minecraft:emerald", 4, 60);
         add(c, Type.KILL, "mimod:highland_troll", 2, "minecraft:emerald", 4, 60);
         add(c, Type.KILL, "mimod:thorn_stalker", 4, "minecraft:emerald", 4, 60);

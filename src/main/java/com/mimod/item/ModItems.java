@@ -84,6 +84,15 @@ public final class ModItems {
     public static final Item DRAGON_KNIGHT_BELT = register("dragon_knight_belt", new ArtifactItem(ArtifactSlot.BELT, 8, new Item.Settings().rarity(Rarity.EPIC)));
     public static final Item SCULK_AMULET = register("sculk_amulet", new ArtifactItem(ArtifactSlot.NECKLACE, 8, new Item.Settings().rarity(Rarity.EPIC)));
     public static final Item TIDE_PENDANT = register("tide_pendant", new ArtifactItem(ArtifactSlot.NECKLACE, 8, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item LIGHTHOUSE_LENS = register("lighthouse_lens", new com.mimod.artifact.RelicItem(ArtifactSlot.CHARM, 6, net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item FOREMAN_LAMP = register("foreman_lamp", new com.mimod.artifact.RelicItem(ArtifactSlot.BELT, 6, net.minecraft.entity.effect.StatusEffects.HASTE, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item WITCH_RING = register("witch_ring", new com.mimod.artifact.RelicItem(ArtifactSlot.RING, 4, net.minecraft.entity.effect.StatusEffects.REGENERATION, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item MONK_ROSARY = register("monk_rosary", new com.mimod.artifact.RelicItem(ArtifactSlot.NECKLACE, 6, net.minecraft.entity.effect.StatusEffects.RESISTANCE, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item CAPTAIN_DOUBLOON = register("captain_doubloon", new com.mimod.artifact.RelicItem(ArtifactSlot.CHARM, 6, net.minecraft.entity.effect.StatusEffects.DOLPHINS_GRACE, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item CHAMPION_LAUREL = register("champion_laurel", new com.mimod.artifact.RelicItem(ArtifactSlot.NECKLACE, 8, net.minecraft.entity.effect.StatusEffects.STRENGTH, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item GRAVEDIGGER_RING = register("gravedigger_ring", new com.mimod.artifact.RelicItem(ArtifactSlot.RING, 4, net.minecraft.entity.effect.StatusEffects.SPEED, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item LEVIATHAN_CROWN = register("leviathan_crown", new com.mimod.artifact.RelicItem(ArtifactSlot.NECKLACE, 10, net.minecraft.entity.effect.StatusEffects.CONDUIT_POWER, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final List<Item> RELICS = List.of(LIGHTHOUSE_LENS, FOREMAN_LAMP, WITCH_RING, MONK_ROSARY, CAPTAIN_DOUBLOON, CHAMPION_LAUREL, GRAVEDIGGER_RING, LEVIATHAN_CROWN);
     public static final Item FROST_TALISMAN = register("frost_talisman", new ArtifactItem(ArtifactSlot.CHARM, 10, new Item.Settings().rarity(Rarity.EPIC)));
 
     // ---------------------------------------------------------------- armadura del vacío
@@ -306,6 +315,14 @@ public final class ModItems {
                         entries.add(SCULK_AMULET);
                         entries.add(FROST_TALISMAN);
                         entries.add(TIDE_PENDANT);
+                        entries.add(LIGHTHOUSE_LENS);
+                        entries.add(FOREMAN_LAMP);
+                        entries.add(WITCH_RING);
+                        entries.add(MONK_ROSARY);
+                        entries.add(CAPTAIN_DOUBLOON);
+                        entries.add(CHAMPION_LAUREL);
+                        entries.add(GRAVEDIGGER_RING);
+                        entries.add(LEVIATHAN_CROWN);
                         entries.add(VOID_SWORD);
                         entries.add(VOID_AXE);
                         entries.add(VOID_PICKAXE);
