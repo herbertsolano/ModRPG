@@ -107,6 +107,44 @@
           "name": "mimod:echo_totem"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.5
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_stone_skin"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_sanctuary"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.1
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_cataclysm"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_rebirth"
+        }
+      ]
     }
   ]
 }

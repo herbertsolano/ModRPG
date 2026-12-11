@@ -81,6 +81,8 @@ public class DragonRealmClient implements ClientModInitializer {
             KeyBindingHelper.registerKeyBinding(new KeyBinding("key.mimod.ability_1", GLFW.GLFW_KEY_Z, "key.categories.mimod")),
             KeyBindingHelper.registerKeyBinding(new KeyBinding("key.mimod.ability_2", GLFW.GLFW_KEY_G, "key.categories.mimod")),
             KeyBindingHelper.registerKeyBinding(new KeyBinding("key.mimod.ability_3", GLFW.GLFW_KEY_V, "key.categories.mimod"))};
+    public static final KeyBinding GRIMOIRE_KEY = KeyBindingHelper.registerKeyBinding(
+            new KeyBinding("key.mimod.grimoire", GLFW.GLFW_KEY_H, "key.categories.mimod"));
     public static final KeyBinding SPELL_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.spell", GLFW.GLFW_KEY_B, "key.categories.mimod"));
     private static Set<String> lastCompleted = Set.of();
@@ -368,6 +370,8 @@ public class DragonRealmClient implements ClientModInitializer {
             ClassScreen.mana = payload.mana();
             ClassScreen.maxMana = payload.max();
             ClassScreen.spell = payload.spell();
+            GrimoireScreen.known = payload.known();
+            GrimoireScreen.equipped = payload.equipped();
         });
         ClientPlayNetworking.registerGlobalReceiver(Storage.ContentsPayload.ID, (payload, context) -> StorageScreen.contents = payload.entries());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -381,6 +385,9 @@ public class DragonRealmClient implements ClientModInitializer {
                 if (client.currentScreen == null && client.player != null) client.setScreen(new ClassScreen());
             }
             ClassScreen.tickCooldowns();
+            while (GRIMOIRE_KEY.wasPressed()) {
+                if (client.currentScreen == null && client.player != null) client.setScreen(new GrimoireScreen());
+            }
             while (SPELL_KEY.wasPressed()) {
                 if (client.currentScreen == null && client.player != null) ClientPlayNetworking.send(new com.mimod.magic.Magic.CyclePayload());
             }

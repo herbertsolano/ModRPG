@@ -1701,9 +1701,18 @@ STAFFS = {"wooden_staff": ((120, 84, 48), (180, 120, 230)), "crystal_staff": ((9
 # escuela: (tapa, símbolo)
 SCHOOLS = {"fire": ((150, 40, 20), (255, 170, 40)), "ice": ((50, 90, 150), (200, 240, 255)), "lightning": ((90, 80, 30), (255, 240, 90)),
            "life": ((40, 120, 50), (240, 110, 130)), "shadow": ((40, 20, 60), (170, 80, 220)), "earth": ((90, 70, 40), (150, 200, 90))}
-SPELLS = {"fireball": "fire", "fire_rain": "fire", "frost_bolt": "ice", "frost_nova": "ice", "lightning": "lightning",
-          "chain_lightning": "lightning", "heal": "life", "regeneration": "life", "drain": "shadow", "shadow_wolves": "shadow",
-          "stone_wall": "earth", "push": "earth"}
+# hechizo: (escuela, rango 0..4)  — de magic/Magic.Spell
+SPELLS = {}
+for _school, _names in {"fire": ["fireball", "fire_rain", "flame_wave", "meteor", "inferno"],
+                        "ice": ["frost_bolt", "frost_nova", "blizzard", "ice_prison", "absolute_zero"],
+                        "lightning": ["spark", "lightning", "chain_lightning", "storm", "wrath_of_heaven"],
+                        "life": ["heal", "regeneration", "purify", "sanctuary", "rebirth"],
+                        "shadow": ["drain", "shadow_wolves", "curse", "shadow_step", "eclipse"],
+                        "earth": ["push", "stone_wall", "earthquake", "stone_skin", "cataclysm"]}.items():
+    for _tier, _name in enumerate(_names):
+        SPELLS[_name] = (_school, _tier)
+# borde del lomo por rango: bajo, medio, alto, rey, divino
+TIER_COLORS = [(120, 100, 70), (190, 190, 200), (240, 200, 60), (170, 80, 230), (120, 250, 255)]
 
 
 def gen_magic():
@@ -1712,11 +1721,12 @@ def gen_magic():
     for name, (wood, gem) in STAFFS.items():
         out(f"item/{name}.png", item_from_art(STAFF_ART, {"O": (30, 22, 16, 255), "H": rgba(wood), "G": rgba(shade(rgba(gem), 0.6)[:3]),
                                                           "P": rgba(gem), "A": (255, 255, 255, 255)}))
-    for spell, school in SPELLS.items():
+    for spell, (school, tier) in SPELLS.items():
         cover, symbol = SCHOOLS[school]
         out(f"item/spell_book_{spell}.png", item_from_art(BOOK_ART, {"O": (24, 16, 12, 255), "L": rgba(cover), "A": rgba(shade(rgba(cover), 0.7)[:3]),
                                                                      "G": rgba(shade(rgba(symbol), 0.7)[:3]), "P": rgba(symbol),
-                                                                     "D": (120, 100, 70, 255), "W": (235, 225, 200, 255)}))
+                                                                     "D": rgba(TIER_COLORS[tier]), "W": (235, 225, 200, 255),
+                                                                     "O": rgba(shade(rgba(TIER_COLORS[tier]), 0.35)[:3]) if tier >= 3 else (24, 16, 12, 255)}))
 
 
 KEY_ART = [

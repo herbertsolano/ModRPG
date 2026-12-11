@@ -75,11 +75,26 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_drain"
+          "name": "mimod:spell_book_curse"
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_shadow_wolves"
+          "name": "mimod:spell_book_shadow_step"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_eclipse"
         }
       ]
     }

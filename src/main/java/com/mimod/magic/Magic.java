@@ -64,19 +64,35 @@ public final class Magic {
 
     public enum School { FIRE, ICE, LIGHTNING, LIFE, SHADOW, EARTH }
 
+    /** Rango del hechizo. */
+    public enum Tier { LOW, MEDIUM, HIGH, KING, DIVINE;
+        public Text title() {
+            return Text.translatable("spell.mimod.tier." + name().toLowerCase());
+        }
+    }
+
+    /** 5 hechizos por escuela (uno por rango). Los nombres no se cambian: se guardan en el jugador. */
     public enum Spell {
-        FIREBALL(School.FIRE, 10, 15), FIRE_RAIN(School.FIRE, 30, 80),
-        FROST_BOLT(School.ICE, 12, 20), FROST_NOVA(School.ICE, 25, 60),
-        LIGHTNING(School.LIGHTNING, 25, 50), CHAIN_LIGHTNING(School.LIGHTNING, 30, 60),
-        HEAL(School.LIFE, 20, 40), REGENERATION(School.LIFE, 30, 200),
-        DRAIN(School.SHADOW, 15, 30), SHADOW_WOLVES(School.SHADOW, 40, 400),
-        STONE_WALL(School.EARTH, 20, 100), PUSH(School.EARTH, 15, 40);
+        FIREBALL(School.FIRE, Tier.LOW, 10, 15), FIRE_RAIN(School.FIRE, Tier.MEDIUM, 30, 80), FLAME_WAVE(School.FIRE, Tier.HIGH, 35, 100),
+        METEOR(School.FIRE, Tier.KING, 50, 300), INFERNO(School.FIRE, Tier.DIVINE, 80, 1200),
+        FROST_BOLT(School.ICE, Tier.LOW, 12, 20), FROST_NOVA(School.ICE, Tier.MEDIUM, 25, 60), BLIZZARD(School.ICE, Tier.HIGH, 35, 100),
+        ICE_PRISON(School.ICE, Tier.KING, 50, 300), ABSOLUTE_ZERO(School.ICE, Tier.DIVINE, 80, 1200),
+        SPARK(School.LIGHTNING, Tier.LOW, 8, 15), LIGHTNING(School.LIGHTNING, Tier.MEDIUM, 25, 50), CHAIN_LIGHTNING(School.LIGHTNING, Tier.HIGH, 30, 60),
+        STORM(School.LIGHTNING, Tier.KING, 50, 300), WRATH_OF_HEAVEN(School.LIGHTNING, Tier.DIVINE, 80, 1200),
+        HEAL(School.LIFE, Tier.LOW, 20, 40), REGENERATION(School.LIFE, Tier.MEDIUM, 30, 200), PURIFY(School.LIFE, Tier.HIGH, 35, 200),
+        SANCTUARY(School.LIFE, Tier.KING, 50, 400), REBIRTH(School.LIFE, Tier.DIVINE, 80, 1200),
+        DRAIN(School.SHADOW, Tier.LOW, 15, 30), SHADOW_WOLVES(School.SHADOW, Tier.MEDIUM, 40, 400), CURSE(School.SHADOW, Tier.HIGH, 35, 120),
+        SHADOW_STEP(School.SHADOW, Tier.KING, 50, 200), ECLIPSE(School.SHADOW, Tier.DIVINE, 80, 1200),
+        PUSH(School.EARTH, Tier.LOW, 15, 40), STONE_WALL(School.EARTH, Tier.MEDIUM, 20, 100), EARTHQUAKE(School.EARTH, Tier.HIGH, 35, 120),
+        STONE_SKIN(School.EARTH, Tier.KING, 50, 400), CATACLYSM(School.EARTH, Tier.DIVINE, 80, 1200);
 
         public final School school;
+        public final Tier tier;
         public final int cost, cooldown;
 
-        Spell(School school, int cost, int cooldown) {
+        Spell(School school, Tier tier, int cost, int cooldown) {
             this.school = school;
+            this.tier = tier;
             this.cost = cost;
             this.cooldown = cooldown;
         }
@@ -94,6 +110,8 @@ public final class Magic {
             .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "mana"));
     public static final AttachmentType<List<String>> KNOWN = AttachmentRegistry.<List<String>>builder().persistent(Codec.STRING.listOf())
             .copyOnDeath().buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "known_spells"));
+    public static final AttachmentType<List<String>> EQUIPPED = AttachmentRegistry.<List<String>>builder().persistent(Codec.STRING.listOf())
+            .copyOnDeath().buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "equipped_spells"));
     public static final AttachmentType<String> SELECTED = AttachmentRegistry.<String>builder().persistent(Codec.STRING).copyOnDeath()
             .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "selected_spell"));
 
@@ -145,6 +163,7 @@ public final class Magic {
         @Override
         public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
             tooltip.add(Text.translatable("spell.mimod." + spell.key() + ".desc").formatted(Formatting.GRAY));
+            tooltip.add(Text.translatable("spell.mimod.tier_line", Text.translatable("spell.mimod.school." + spell.school.name().toLowerCase()), spell.tier.title()).formatted(Formatting.GOLD));
             tooltip.add(Text.translatable("spell.mimod.cost", spell.cost).formatted(Formatting.AQUA));
         }
     }
@@ -201,8 +220,51 @@ public final class Magic {
 
     // ---- hechizos conocidos ----
     public static List<Spell> known(PlayerEntity player) {
+        return parse(player.getAttachedOrElse(KNOWN, List.of()));
+    }
+
+    public static List<Spell> equipped(PlayerEntity player) {
+        return parse(player.getAttachedOrElse(EQUIPPED, List.of()));
+    }
+
+    /** Espacios del grimorio. */
+    public static final int SLOTS = 6;
+
+    /** Reglas del grimorio: como mucho {@link #SLOTS} hechizos y un solo divino; con un divino, de los otros elementos
+     *  solo cabe un hechizo por encima de bajo, y como mucho alto. Devuelve la clave del motivo, o null si vale. */
+    public static String problem(List<Spell> spells) {
+        if (spells.size() > SLOTS) return "spell.mimod.rule.slots";
+        List<Spell> divine = spells.stream().filter(s -> s.tier == Tier.DIVINE).toList();
+        if (divine.size() > 1) return "spell.mimod.rule.one_divine";
+        if (divine.isEmpty()) return null;
+        School own = divine.get(0).school;
+        List<Spell> others = spells.stream().filter(s -> s.school != own && s.tier != Tier.LOW).toList();
+        if (others.size() > 1) return "spell.mimod.rule.basics";
+        if (!others.isEmpty() && others.get(0).tier.ordinal() > Tier.HIGH.ordinal()) return "spell.mimod.rule.high";
+        return null;
+    }
+
+    /** Pone o quita un hechizo del grimorio; false (con aviso) si rompe las reglas o no lo conoce. */
+    public static boolean equip(ServerPlayerEntity player, Spell spell, boolean on) {
+        List<Spell> list = new ArrayList<>(equipped(player));
+        if (on) {
+            if (!known(player).contains(spell) || list.contains(spell)) return false;
+            list.add(spell);
+            String why = problem(list);
+            if (why != null) {
+                player.sendMessage(Text.translatable(why).formatted(Formatting.RED), true);
+                return false;
+            }
+        } else if (!list.remove(spell)) return false;
+        player.setAttached(EQUIPPED, list.stream().map(Spell::name).toList());
+        if (on && selected(player) == null) player.setAttached(SELECTED, spell.name());
+        sync(player);
+        return true;
+    }
+
+    private static List<Spell> parse(List<String> ids) {
         List<Spell> out = new ArrayList<>();
-        for (String s : player.getAttachedOrElse(KNOWN, List.of())) {
+        for (String s : ids) {
             try {
                 out.add(Spell.valueOf(s));
             } catch (IllegalArgumentException ignored) {
@@ -217,11 +279,20 @@ public final class Magic {
         List<String> ids = new ArrayList<>(player.getAttachedOrElse(KNOWN, List.of()));
         ids.add(spell.name());
         player.setAttached(KNOWN, ids);
-        if (selected(player) == null) player.setAttached(SELECTED, spell.name());
+        if (problem(append(equipped(player), spell)) == null) {
+            player.setAttached(EQUIPPED, append(equipped(player), spell).stream().map(Spell::name).toList());
+            if (selected(player) == null) player.setAttached(SELECTED, spell.name());
+        }
         player.sendMessage(Text.translatable("spell.mimod.learned", spell.title()).formatted(Formatting.LIGHT_PURPLE), false);
         sound(player, SoundEvents.ENTITY_PLAYER_LEVELUP);
         sync(player);
         return true;
+    }
+
+    private static List<Spell> append(List<Spell> list, Spell spell) {
+        List<Spell> out = new ArrayList<>(list);
+        out.add(spell);
+        return out;
     }
 
     public static Spell selected(PlayerEntity player) {
@@ -229,7 +300,7 @@ public final class Magic {
         if (s == null) return null;
         try {
             Spell spell = Spell.valueOf(s);
-            return known(player).contains(spell) ? spell : null;
+            return equipped(player).contains(spell) ? spell : null;
         } catch (IllegalArgumentException e) {
             return null;
         }
@@ -237,9 +308,9 @@ public final class Magic {
 
     /** Pasa al siguiente hechizo aprendido (tecla B). */
     public static Spell cycle(ServerPlayerEntity player) {
-        List<Spell> known = known(player);
+        List<Spell> known = equipped(player);
         if (known.isEmpty()) {
-            player.sendMessage(Text.translatable("spell.mimod.none").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable(known(player).isEmpty() ? "spell.mimod.none" : "spell.mimod.equip_some").formatted(Formatting.GRAY), true);
             return null;
         }
         Spell next = known.get((known.indexOf(selected(player)) + 1) % known.size());
@@ -310,19 +381,7 @@ public final class Magic {
             }
             case LIGHTNING -> {
                 LivingEntity t = target(player, 32);
-                Vec3d at = t == null ? aim(player, 32) : t.getPos();
-                LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
-                if (bolt == null) return 0;
-                bolt.refreshPositionAfterTeleport(at);
-                bolt.setChanneler(player);
-                bolt.setCosmetic(true);
-                world.spawnEntity(bolt);
-                int hit = 0;
-                for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(BlockPos.ofFloored(at)).expand(2), e -> foe(player, e))) {
-                    e.damage(magic(player), 8F * power);
-                    hit++;
-                }
-                return hit;
+                return bolt(player, t == null ? aim(player, 32) : t.getPos(), 8F * power);
             }
             case CHAIN_LIGHTNING -> {
                 LivingEntity t = target(player, 24);
@@ -398,6 +457,206 @@ public final class Magic {
                 sound(player, SoundEvents.BLOCK_STONE_PLACE);
                 return 0;
             }
+            case SPARK -> {
+                LivingEntity t = target(player, 20);
+                line(player, t == null ? aim(player, 20) : t.getEyePos(), ParticleTypes.ELECTRIC_SPARK);
+                sound(player, SoundEvents.BLOCK_COPPER_BULB_TURN_ON);
+                if (t == null) return 0;
+                t.damage(magic(player), 3F * power);
+                return 1;
+            }
+            case FLAME_WAVE -> {
+                int hit = 0;
+                for (LivingEntity e : foes(player, 8)) {
+                    if (e.getPos().subtract(player.getPos()).normalize().dotProduct(look) < 0.5) continue;
+                    e.damage(magic(player), 6F * power);
+                    e.setOnFireFor(5);
+                    hit++;
+                }
+                for (int i = 1; i <= 8; i++)
+                    world.spawnParticles(ParticleTypes.FLAME, player.getX() + look.x * i, player.getEyeY() - 0.3, player.getZ() + look.z * i, 6, 0.3 * i / 2, 0.3, 0.3 * i / 2, 0.01);
+                sound(player, SoundEvents.ITEM_FIRECHARGE_USE);
+                return hit;
+            }
+            case METEOR -> {
+                Vec3d at = aim(player, 32);
+                int hit = 0;
+                for (LivingEntity e : around(player, at, 5)) {
+                    e.damage(magic(player), 14F * power);
+                    e.setOnFireFor(6);
+                    hit++;
+                }
+                world.createExplosion(player, at.x, at.y, at.z, 3F, false, World.ExplosionSourceType.NONE);
+                world.spawnParticles(ParticleTypes.LAVA, at.x, at.y + 1, at.z, 30, 2, 1, 2, 0.1);
+                return hit;
+            }
+            case INFERNO -> {
+                int hit = 0;
+                for (LivingEntity e : foes(player, 12)) {
+                    e.damage(magic(player), 12F * power);
+                    e.setOnFireFor(10);
+                    hit++;
+                }
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 300, 0));
+                world.spawnParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 1, player.getZ(), 300, 7, 1, 7, 0.05);
+                sound(player, SoundEvents.ENTITY_BLAZE_AMBIENT);
+                return hit;
+            }
+            case BLIZZARD -> {
+                Vec3d at = aim(player, 24);
+                int hit = 0;
+                for (LivingEntity e : around(player, at, 5)) {
+                    e.damage(magic(player), 6F * power);
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 160, 4), player);
+                    e.setFrozenTicks(e.getMinFreezeDamageTicks() + 160);
+                    hit++;
+                }
+                world.spawnParticles(ParticleTypes.SNOWFLAKE, at.x, at.y + 3, at.z, 200, 4, 2, 4, 0.05);
+                sound(player, SoundEvents.ENTITY_PLAYER_HURT_FREEZE);
+                return hit;
+            }
+            case ICE_PRISON -> {
+                LivingEntity t = target(player, 24);
+                if (t == null) return 0;
+                t.damage(magic(player), 10F * power);
+                t.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 120, 9), player);
+                t.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 120, 2), player);
+                t.setFrozenTicks(t.getMinFreezeDamageTicks() + 200);
+                world.spawnParticles(ParticleTypes.SNOWFLAKE, t.getX(), t.getBodyY(0.5), t.getZ(), 60, 0.6, 1, 0.6, 0);
+                sound(player, SoundEvents.BLOCK_GLASS_PLACE);
+                return 1;
+            }
+            case ABSOLUTE_ZERO -> {
+                int hit = 0;
+                for (LivingEntity e : foes(player, 14)) {
+                    e.damage(magic(player), 12F * power);
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 9), player);
+                    e.setFrozenTicks(e.getMinFreezeDamageTicks() + 300);
+                    hit++;
+                }
+                world.spawnParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 1, player.getZ(), 300, 8, 1, 8, 0.05);
+                sound(player, SoundEvents.ENTITY_PLAYER_HURT_FREEZE);
+                return hit;
+            }
+            case STORM -> {
+                LivingEntity t = target(player, 32);
+                Vec3d at = t == null ? aim(player, 32) : t.getPos();
+                int hit = 0;
+                for (int i = 0; i < 5; i++) hit += bolt(player, i == 0 ? at : at.add(world.random.nextGaussian() * 3, 0, world.random.nextGaussian() * 3), 7F * power);
+                return hit;
+            }
+            case WRATH_OF_HEAVEN -> {
+                int hit = 0;
+                for (LivingEntity e : foes(player, 16)) hit += bolt(player, e.getPos(), 12F * power);
+                return hit;
+            }
+            case PURIFY -> {
+                for (PlayerEntity p : allies(player, 8)) {
+                    for (var effect : new ArrayList<>(p.getStatusEffects()))
+                        if (effect.getEffectType().value().getCategory() == net.minecraft.entity.effect.StatusEffectCategory.HARMFUL) p.removeStatusEffect(effect.getEffectType());
+                    p.extinguish();
+                    p.heal(8F * power);
+                }
+                world.spawnParticles(ParticleTypes.END_ROD, player.getX(), player.getBodyY(0.5), player.getZ(), 40, 2, 1, 2, 0.02);
+                sound(player, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE);
+                return 0;
+            }
+            case SANCTUARY -> {
+                for (PlayerEntity p : allies(player, 10)) {
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 300, 1));
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 300, 1));
+                }
+                int hit = 0;
+                for (LivingEntity e : foes(player, 10)) {
+                    if (!e.getType().isIn(net.minecraft.registry.tag.EntityTypeTags.UNDEAD)) continue;
+                    e.damage(magic(player), 10F * power);
+                    hit++;
+                }
+                world.spawnParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 0.2, player.getZ(), 120, 5, 0.2, 5, 0);
+                sound(player, SoundEvents.BLOCK_BEACON_ACTIVATE);
+                return hit;
+            }
+            case REBIRTH -> {
+                for (PlayerEntity p : allies(player, 16)) {
+                    p.setHealth(p.getMaxHealth());
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 1200, 3));
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 400, 2));
+                }
+                world.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getBodyY(0.5), player.getZ(), 150, 2, 1.5, 2, 0.4);
+                sound(player, SoundEvents.ITEM_TOTEM_USE);
+                return 0;
+            }
+            case CURSE -> {
+                int hit = 0;
+                for (LivingEntity e : foes(player, 8)) {
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 160, 1), player);
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 160, 1), player);
+                    hit++;
+                }
+                world.spawnParticles(ParticleTypes.SOUL, player.getX(), player.getBodyY(0.5), player.getZ(), 60, 4, 1, 4, 0.02);
+                sound(player, SoundEvents.ENTITY_WITHER_AMBIENT);
+                return hit;
+            }
+            case SHADOW_STEP -> {
+                LivingEntity t = target(player, 20);
+                if (t == null) return 0;
+                Vec3d behind = t.getPos().subtract(t.getRotationVector().multiply(1.2));
+                world.spawnParticles(ParticleTypes.LARGE_SMOKE, player.getX(), player.getBodyY(0.5), player.getZ(), 20, 0.3, 0.6, 0.3, 0.02);
+                player.requestTeleport(behind.x, t.getY(), behind.z);
+                t.damage(magic(player), 14F * power);
+                t.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 60, 0), player);
+                sound(player, SoundEvents.ENTITY_ENDERMAN_TELEPORT);
+                return 1;
+            }
+            case ECLIPSE -> {
+                int hit = 0;
+                float total = 0;
+                for (LivingEntity e : foes(player, 14)) {
+                    e.damage(magic(player), 10F * power);
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 200, 0), player);
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 200, 2), player);
+                    total += 10F * power;
+                    hit++;
+                }
+                player.heal(total / 3);
+                world.spawnParticles(ParticleTypes.SQUID_INK, player.getX(), player.getY() + 1, player.getZ(), 250, 7, 1.5, 7, 0.02);
+                sound(player, SoundEvents.ENTITY_WARDEN_SONIC_BOOM);
+                return hit;
+            }
+            case EARTHQUAKE -> {
+                int hit = 0;
+                for (LivingEntity e : foes(player, 7)) {
+                    if (!e.isOnGround()) continue;
+                    e.damage(magic(player), 6F * power);
+                    e.addVelocity(0, 0.8, 0);
+                    e.velocityModified = true;
+                    hit++;
+                }
+                world.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.DIRT.getDefaultState()),
+                        player.getX(), player.getY(), player.getZ(), 120, 4, 0.1, 4, 0.1);
+                sound(player, SoundEvents.ENTITY_RAVAGER_ROAR);
+                return hit;
+            }
+            case STONE_SKIN -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 400, 2));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 400, 2));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 400, 0));
+                sound(player, SoundEvents.BLOCK_DEEPSLATE_PLACE);
+                return 0;
+            }
+            case CATACLYSM -> {
+                int hit = 0;
+                for (LivingEntity e : foes(player, 12)) {
+                    e.damage(magic(player), 16F * power);
+                    e.addVelocity(0, 1.2, 0);
+                    e.velocityModified = true;
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 2), player);
+                    hit++;
+                }
+                world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, player.getX(), player.getY(), player.getZ(), 4, 5, 0.5, 5, 0);
+                sound(player, SoundEvents.ENTITY_GENERIC_EXPLODE.value());
+                return hit;
+            }
             case PUSH -> {
                 int hit = 0;
                 for (LivingEntity e : foes(player, 7)) {
@@ -431,6 +690,27 @@ public final class Magic {
 
     private static List<PlayerEntity> allies(PlayerEntity player, double r) {
         return player.getWorld().getEntitiesByClass(PlayerEntity.class, player.getBoundingBox().expand(r), p -> p.isAlive());
+    }
+
+    private static List<LivingEntity> around(PlayerEntity player, Vec3d at, double r) {
+        return player.getWorld().getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(at, at).expand(r), e -> foe(player, e));
+    }
+
+    /** Rayo (sin quemar nada) en {@code at} que hiere a los enemigos a 2 bloques. */
+    private static int bolt(ServerPlayerEntity player, Vec3d at, float damage) {
+        ServerWorld world = player.getServerWorld();
+        LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
+        if (bolt == null) return 0;
+        bolt.refreshPositionAfterTeleport(at);
+        bolt.setChanneler(player);
+        bolt.setCosmetic(true);
+        world.spawnEntity(bolt);
+        int hit = 0;
+        for (LivingEntity e : around(player, at, 2)) {
+            e.damage(magic(player), damage);
+            hit++;
+        }
+        return hit;
     }
 
     private static Vec3d aim(PlayerEntity player, double range) {
@@ -503,24 +783,40 @@ public final class Magic {
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
+    /** Cliente → servidor: poner ({@code on}) o quitar un hechizo del grimorio. */
+    public record EquipPayload(int spell, boolean on) implements CustomPayload {
+        public static final Id<EquipPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "equip_spell"));
+        public static final PacketCodec<RegistryByteBuf, EquipPayload> CODEC = PacketCodec.tuple(PacketCodecs.VAR_INT, EquipPayload::spell,
+                PacketCodecs.BOOL, EquipPayload::on, EquipPayload::new);
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
     /** Servidor → cliente: maná, maná máximo y hechizo elegido (-1 = ninguno). */
-    public record SyncPayload(int mana, int max, int spell) implements CustomPayload {
+    public record SyncPayload(int mana, int max, int spell, List<Integer> known, List<Integer> equipped) implements CustomPayload {
         public static final Id<SyncPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "mana_sync"));
         public static final PacketCodec<RegistryByteBuf, SyncPayload> CODEC = PacketCodec.tuple(PacketCodecs.VAR_INT, SyncPayload::mana,
-                PacketCodecs.VAR_INT, SyncPayload::max, PacketCodecs.VAR_INT, SyncPayload::spell, SyncPayload::new);
+                PacketCodecs.VAR_INT, SyncPayload::max, PacketCodecs.VAR_INT, SyncPayload::spell,
+                PacketCodecs.VAR_INT.collect(PacketCodecs.toList()), SyncPayload::known,
+                PacketCodecs.VAR_INT.collect(PacketCodecs.toList()), SyncPayload::equipped, SyncPayload::new);
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
     public static void sync(ServerPlayerEntity player) {
         if (player.networkHandler == null || !ServerPlayNetworking.canSend(player, SyncPayload.ID)) return;
         Spell s = selected(player);
-        ServerPlayNetworking.send(player, new SyncPayload(mana(player), maxMana(player), s == null ? -1 : s.ordinal()));
+        ServerPlayNetworking.send(player, new SyncPayload(mana(player), maxMana(player), s == null ? -1 : s.ordinal(),
+                known(player).stream().map(Spell::ordinal).toList(), equipped(player).stream().map(Spell::ordinal).toList()));
     }
 
     public static void init() {
         PayloadTypeRegistry.playC2S().register(CyclePayload.ID, CyclePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncPayload.ID, SyncPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(CyclePayload.ID, (payload, context) -> cycle(context.player()));
+        PayloadTypeRegistry.playC2S().register(EquipPayload.ID, EquipPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(EquipPayload.ID, (payload, context) -> {
+            Spell[] all = Spell.values();
+            if (payload.spell() >= 0 && payload.spell() < all.length) equip(context.player(), all[payload.spell()], payload.on());
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             tickTemporary(server);
             if (server.getTicks() % 20 != 0) return;

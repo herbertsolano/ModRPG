@@ -166,23 +166,19 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_fireball"
+          "name": "mimod:spell_book_flame_wave"
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_fire_rain"
+          "name": "mimod:spell_book_meteor"
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_frost_bolt"
+          "name": "mimod:spell_book_blizzard"
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_frost_nova"
-        },
-        {
-          "type": "minecraft:item",
-          "name": "mimod:spell_book_lightning"
+          "name": "mimod:spell_book_ice_prison"
         },
         {
           "type": "minecraft:item",
@@ -190,27 +186,66 @@
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_heal"
+          "name": "mimod:spell_book_storm"
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_regeneration"
+          "name": "mimod:spell_book_purify"
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_drain"
+          "name": "mimod:spell_book_sanctuary"
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_shadow_wolves"
+          "name": "mimod:spell_book_curse"
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_stone_wall"
+          "name": "mimod:spell_book_shadow_step"
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_push"
+          "name": "mimod:spell_book_earthquake"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_stone_skin"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.08
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_inferno"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_absolute_zero"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_wrath_of_heaven"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_rebirth"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_eclipse"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_cataclysm"
         }
       ]
     }

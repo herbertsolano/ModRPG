@@ -3861,6 +3861,25 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(player.getHealth() >= 16F, "curar devuelve vida");
         com.mimod.magic.Magic.perform(player, com.mimod.magic.Magic.Spell.STONE_WALL, 1F);
         ctx.assertTrue(com.mimod.magic.Magic.perform(player, com.mimod.magic.Magic.Spell.SHADOW_WOLVES, 1F) == 2, "invoca dos lobos");
+        // grimorio: 5 rangos × 6 escuelas, un divino y con él solo un alto de otros elementos
+        ctx.assertTrue(com.mimod.magic.Magic.Spell.values().length == 30, "30 hechizos");
+        java.util.function.Function<com.mimod.magic.Magic.Spell[], String> check = list -> com.mimod.magic.Magic.problem(java.util.List.of(list));
+        ctx.assertTrue(check.apply(new com.mimod.magic.Magic.Spell[]{com.mimod.magic.Magic.Spell.INFERNO, com.mimod.magic.Magic.Spell.METEOR,
+                com.mimod.magic.Magic.Spell.BLIZZARD, com.mimod.magic.Magic.Spell.HEAL, com.mimod.magic.Magic.Spell.PUSH}) == null, "divino + 1 alto + bajos vale");
+        ctx.assertTrue(check.apply(new com.mimod.magic.Magic.Spell[]{com.mimod.magic.Magic.Spell.INFERNO, com.mimod.magic.Magic.Spell.BLIZZARD,
+                com.mimod.magic.Magic.Spell.CURSE}) != null, "dos altos de otros elementos no");
+        ctx.assertTrue(check.apply(new com.mimod.magic.Magic.Spell[]{com.mimod.magic.Magic.Spell.INFERNO, com.mimod.magic.Magic.Spell.STORM}) != null, "rey de otro elemento no");
+        ctx.assertTrue(check.apply(new com.mimod.magic.Magic.Spell[]{com.mimod.magic.Magic.Spell.INFERNO, com.mimod.magic.Magic.Spell.ECLIPSE}) != null, "dos divinos no");
+        ctx.assertTrue(check.apply(new com.mimod.magic.Magic.Spell[]{com.mimod.magic.Magic.Spell.STORM, com.mimod.magic.Magic.Spell.ICE_PRISON,
+                com.mimod.magic.Magic.Spell.BLIZZARD}) == null, "sin divino no hay límite de rangos");
+        com.mimod.magic.Magic.learn(player, com.mimod.magic.Magic.Spell.ECLIPSE);
+        com.mimod.magic.Magic.learn(player, com.mimod.magic.Magic.Spell.ICE_PRISON);
+        ctx.assertTrue(com.mimod.magic.Magic.equipped(player).contains(com.mimod.magic.Magic.Spell.ECLIPSE)
+                && !com.mimod.magic.Magic.equipped(player).contains(com.mimod.magic.Magic.Spell.ICE_PRISON), "con el eclipse no entra un rey de hielo");
+        ctx.assertTrue(com.mimod.magic.Magic.equip(player, com.mimod.magic.Magic.Spell.ECLIPSE, false)
+                && com.mimod.magic.Magic.equip(player, com.mimod.magic.Magic.Spell.ICE_PRISON, true), "quitando el divino sí entra");
+        com.mimod.magic.Magic.perform(player, com.mimod.magic.Magic.Spell.STONE_SKIN, 1F);
+        ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.RESISTANCE), "piel de piedra da resistencia");
         removePlayer(ctx, player);
         ctx.complete();
     }

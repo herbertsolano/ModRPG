@@ -976,8 +976,12 @@ La **Forja de Mejora** también acepta picos, hachas, palas, azadas y tijeras: c
 ## Magia
 - **Maná**: barra azul junto a las casillas de habilidad; se recarga sola. Sube con la rama Magia, la clase mago (+50) y los zafiros de la armadura (+10 cada uno). Las habilidades del mago gastan maná.
 - **Báculos** (madera, cristal, abismo, dragón): clic derecho lanza el hechizo elegido; **B** cambia de hechizo. Mejor báculo = más poder y menos coste. Se mejoran en la Forja de Mejora.
-- **Libros de hechizo** (torre de bruja, monasterio, mazmorras al azar, rey liche): al leerlos aprendes el hechizo.
-  Fuego: bola y lluvia de fuego · Hielo: rayo de escarcha y nova · Rayo: relámpago y rayo en cadena · Vida: curar y regeneración · Sombra: drenar vida y lobos de sombra (×1,5 con el set de hueso) · Tierra: muro de piedra y empujón.
+- **Libros de hechizo**: al leerlos aprendes el hechizo. Cada escuela tiene 5 rangos: **bajo, medio, alto, rey y divino**.
+  Fuego: bola de fuego, lluvia de fuego, ola de llamas, meteoro, infierno · Hielo: rayo de escarcha, nova, ventisca, prisión de hielo, cero absoluto ·
+  Rayo: chispa, relámpago, rayo en cadena, tormenta, ira del cielo · Vida: curar, regeneración, purificar, santuario, renacer ·
+  Sombra: drenar vida, lobos de sombra, maldición, paso sombrío, eclipse (×1,5 con el set de hueso) · Tierra: empujón, muro de piedra, terremoto, piel de piedra, cataclismo.
+  Bajos y medios en la torre de bruja y mazmorras; altos y rey en premios de mazmorra y jefes; divinos muy raros (premio de mazmorra, rey liche, leviatán, dragón abisal, rey cíclope).
+- **Grimorio (H)**: 6 espacios para los hechizos que llevas (B pasa entre ellos). Solo un divino; si lo llevas, de los otros elementos solo cabe un alto y el resto tienen que ser bajos.
 
 ## Niveles de los monstruos
 Cada monstruo normal nace con su nivel (se ve en su barra de vida, «Nv»). El rango sube con los días del mundo:

@@ -126,7 +126,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.35
+          "chance": 0.4
         }
       ],
       "entries": [
@@ -140,11 +140,23 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_flame_wave"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_frost_bolt"
         },
         {
           "type": "minecraft:item",
           "name": "mimod:spell_book_frost_nova"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_blizzard"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_spark"
         },
         {
           "type": "minecraft:item",
@@ -164,6 +176,10 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mimod:spell_book_purify"
+        },
+        {
+          "type": "minecraft:item",
           "name": "mimod:spell_book_drain"
         },
         {
@@ -172,11 +188,19 @@
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_stone_wall"
+          "name": "mimod:spell_book_curse"
         },
         {
           "type": "minecraft:item",
           "name": "mimod:spell_book_push"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_stone_wall"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earthquake"
         }
       ]
     }

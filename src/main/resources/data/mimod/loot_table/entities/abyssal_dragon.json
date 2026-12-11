@@ -108,6 +108,44 @@
           "name": "mimod:abyssal_egg"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.6
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_meteor"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_shadow_step"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_inferno"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_wrath_of_heaven"
+        }
+      ]
     }
   ]
 }

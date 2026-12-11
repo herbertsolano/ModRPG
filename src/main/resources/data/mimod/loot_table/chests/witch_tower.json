@@ -235,11 +235,11 @@
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_lightning"
+          "name": "mimod:spell_book_spark"
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_chain_lightning"
+          "name": "mimod:spell_book_lightning"
         },
         {
           "type": "minecraft:item",
@@ -259,11 +259,11 @@
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_stone_wall"
+          "name": "mimod:spell_book_push"
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_push"
+          "name": "mimod:spell_book_stone_wall"
         }
       ]
     }

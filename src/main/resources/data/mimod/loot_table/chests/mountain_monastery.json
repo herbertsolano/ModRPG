@@ -153,11 +153,19 @@
         },
         {
           "type": "minecraft:item",
-          "name": "mimod:spell_book_stone_wall"
+          "name": "mimod:spell_book_purify"
         },
         {
           "type": "minecraft:item",
           "name": "mimod:spell_book_push"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_stone_wall"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:spell_book_earthquake"
         }
       ]
     }
