@@ -53,6 +53,8 @@
   y misión EXPLORE (test `newChaptersHaveQuests` cuenta 47). Sin monstruos dentro: `register(..., safe=True)` (`spawn_overrides` vacío). Bloque-núcleo: textura en la lista de `boss_altar` de `gen_textures.py`.
 - Aldeanos vanilla con aspecto de persona: rig `village_person` (`VILLAGE_PEOPLE` en `gen_rigs.py`, una textura por oficio/tono/sexo) y `villagePersonTexture` en `DragonRealmClient`.
   Piezas nuevas en aldeas vanilla: `world/VillagePieces` (añade a `minecraft:village/<bioma>/houses` vía `mixin/StructurePoolAccessor`; plantillas `village_piece` en `gen_structures.py`, entrada = jigsaw `building_entrance` en z=0).
+- Pesca: `farm/Fishing` (peces por `Water` = dimensión/bioma, `LEGENDARY`, función de botín `LocalFish` añadida a `gameplay/fishing/fish`;
+  nivel de caña = componente `mimod:rod_tier` en la caña vanilla, recetas `smithing_transform`, modelo en `assets/minecraft/models/item/fishing_rod.json`; espera vía `mixin/FishingBobberAccessor`).
 - Noches con evento en estructuras (cementerio, faro): `world/StructureNights`. Reliquias (artefacto + efecto): `artifact/RelicItem`, lista `ModItems.RELICS`, en botines a mano.
 - Mundo: `world/WorldEvents` (eventos al azar, `/evento`, `around()`), `world/Waves.spawn` (oleadas), `world/Caravans`,
   `world/Weather` (ventisca/sequía; `affect` = efectos y protecciones), `world/VillageSiege`.

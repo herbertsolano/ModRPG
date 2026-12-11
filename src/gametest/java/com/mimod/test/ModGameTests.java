@@ -2151,6 +2151,32 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void fishingHasLocalAndLegendaryFishAndRods(TestContext ctx) {
+        var world = ctx.getWorld();
+        BlockPos pos = ctx.getAbsolutePos(new BlockPos(1, 1, 1));
+        ctx.assertTrue(com.mimod.farm.Fishing.FISH.size() >= 14 && com.mimod.farm.Fishing.ALL.size() == 19, "Faltan peces");
+        // el mundo de prueba está bajo y=30: agua de cueva
+        ctx.assertTrue(com.mimod.farm.Fishing.catchable(world, pos).contains(net.minecraft.registry.Registries.ITEM.get(Identifier.of("mimod", "cave_fish"))),
+                "Bajo tierra se pesca el pez ciego");
+        ctx.assertTrue(com.mimod.farm.Fishing.legendaryChance(1) == 0F && com.mimod.farm.Fishing.legendaryChance(3) > 0F, "Legendarios solo con caña de diamante");
+        var random = net.minecraft.util.math.random.Random.create(7);
+        boolean legendary = false, local = false;
+        for (int i = 0; i < 600; i++) {
+            ItemStack fish = com.mimod.farm.Fishing.catchFish(world, pos, 3, random);
+            legendary |= fish.getRarity() == net.minecraft.util.Rarity.EPIC;
+            local |= !fish.isEmpty() && fish.getRarity() != net.minecraft.util.Rarity.EPIC;
+        }
+        ctx.assertTrue(legendary && local, "La caña de netherita debía sacar peces locales y algún legendario");
+        ItemStack rod = new ItemStack(Items.FISHING_ROD);
+        rod.set(com.mimod.farm.Fishing.ROD_TIER, 2);
+        ctx.assertTrue(com.mimod.farm.Fishing.tier(rod) == 2 && com.mimod.farm.Fishing.waitReduction(0, 2) == 200
+                && com.mimod.farm.Fishing.waitReduction(300, 3) == 400, "Nivel de caña o espera mal");
+        for (String r : List.of("iron", "diamond", "netherite"))
+            ctx.assertTrue(world.getRecipeManager().get(Identifier.of("mimod", r + "_fishing_rod")).isPresent(), "Falta la mejora de caña " + r);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void townsfolkHaveWomenSkins(TestContext ctx) {
         for (String name : List.of("village_blacksmith", "hired_farmer", "hired_miner", "hired_guard", "hired_lumberjack", "hired_merchant"))
             for (int i = 0; i < 4; i++)

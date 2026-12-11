@@ -15,7 +15,8 @@
     "SkillHooksMixin",
     "VillagerEntityMixin",
     "AnvilNoLimitMixin",
-    "StructurePoolAccessor"
+    "StructurePoolAccessor",
+    "FishingBobberAccessor"
   ],
   "client": [
     "EntityRendererMixin",

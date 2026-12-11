@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "minecraft:string"
+  },
+  "base": {
+    "item": "minecraft:fishing_rod"
+  },
+  "addition": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "minecraft:fishing_rod",
+    "count": 1,
+    "components": {
+      "mimod:rod_tier": 3,
+      "minecraft:max_damage": 512,
+      "minecraft:item_name": "{\"translate\": \"item.mimod.netherite_fishing_rod\"}"
+    }
+  }
+}

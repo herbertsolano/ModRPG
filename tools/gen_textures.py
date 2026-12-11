@@ -1573,6 +1573,79 @@ ELEMENTAL_DRAGON_GEAR = {
 }
 
 
+FISH_ART = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "......OOOO......",
+    "....OOLLLLOO...O",
+    "...OLLLLLLLLO.OO",
+    "..OLELLLAAALLOLO",
+    "..OLLLLAAAALLLLO",
+    "..OPLLLLDDDLLOLO",
+    "...OPPDDDDDDO.OO",
+    "....OODDDDOO...O",
+    "......OOOO......",
+    "................",
+    "................",
+    "................",
+]
+ROD_ART = [
+    "................",
+    "............HH..",
+    "...........HHS..",
+    "..........HH.S..",
+    ".........HH..S..",
+    "........HH...S..",
+    ".......HH....S..",
+    "......HH.....S..",
+    ".....HH......S..",
+    "....GG.......S..",
+    "...GG........K..",
+    "..GG..........K.",
+    ".GG.............",
+    "GG..............",
+    "................",
+    "................",
+]
+# pez: (contorno, cuerpo, aleta/vientre, brillo)  — de Fishing.java
+FISHES = {
+    "trout": ((40, 50, 40), (110, 140, 90), (220, 150, 140), (230, 220, 200)),
+    "catfish": ((30, 26, 20), (90, 80, 60), (150, 140, 110), (200, 190, 160)),
+    "piranha": ((40, 30, 30), (110, 120, 120), (220, 60, 40), (250, 200, 190)),
+    "tuna": ((20, 30, 50), (50, 80, 130), (200, 210, 220), (240, 240, 250)),
+    "ice_fish": ((60, 90, 120), (170, 220, 250), (230, 245, 255), (255, 255, 255)),
+    "sunfish": ((70, 50, 20), (230, 170, 60), (250, 220, 120), (255, 250, 200)),
+    "carp": ((60, 40, 20), (170, 120, 60), (220, 180, 110), (250, 230, 180)),
+    "cave_fish": ((80, 70, 80), (230, 210, 220), (250, 230, 240), (255, 255, 255)),
+    "abyss_eel": ((6, 20, 26), (20, 60, 70), (60, 230, 200), (150, 255, 230)),
+    "lantern_fish": ((10, 14, 30), (30, 40, 80), (250, 230, 120), (255, 250, 200)),
+    "cloud_koi": ((150, 160, 190), (250, 250, 255), (240, 160, 120), (255, 255, 255)),
+    "ember_carp": ((60, 14, 6), (200, 60, 20), (255, 170, 40), (255, 230, 140)),
+    "void_fish": ((20, 6, 34), (70, 30, 110), (190, 110, 255), (230, 200, 255)),
+    "echo_fish": ((4, 20, 26), (14, 50, 60), (40, 210, 220), (170, 255, 250)),
+    "ender_fish": ((10, 6, 20), (40, 20, 60), (200, 120, 240), (240, 220, 255)),
+    "golden_koi": ((110, 70, 10), (250, 190, 40), (255, 240, 150), (255, 255, 230)),
+    "abyss_king_eel": ((2, 30, 40), (10, 110, 120), (120, 255, 220), (230, 255, 250)),
+    "star_fish": ((40, 30, 80), (110, 90, 220), (255, 240, 150), (255, 255, 255)),
+    "flame_salmon": ((80, 10, 4), (240, 80, 20), (255, 200, 60), (255, 250, 200)),
+}
+RODS = {"iron": ((90, 90, 96), (200, 200, 210)), "diamond": ((30, 110, 110), (110, 235, 225)), "netherite": ((40, 34, 38), (110, 96, 100))}
+
+
+def gen_fishing():
+    """Peces nuevos (farm/Fishing) y cañas mejoradas (normal y lanzada) para el modelo vanilla de la caña."""
+    rgba = lambda c: tuple(c) + (255,)
+    for name, (o, l, a, d) in FISHES.items():
+        out(f"item/{name}.png", item_from_art(FISH_ART, {"O": rgba(o), "L": rgba(l), "A": rgba(a), "D": rgba(shade(rgba(l), 0.75)[:3]),
+                                                         "P": rgba(a), "E": (10, 10, 10, 255)}))
+    for name, (dark, light) in RODS.items():
+        pal = {"H": rgba(light), "G": rgba(dark), "S": (230, 230, 230, 255), "K": (150, 150, 160, 255)}
+        out(f"item/{name}_fishing_rod.png", item_from_art(ROD_ART, pal))
+        out(f"item/{name}_fishing_rod_cast.png", item_from_art(ROD_ART, {k: v for k, v in pal.items() if k not in "SK"}))
+
+
 def gen_elemental_dragon_gear():
     """Escamas de dragón de fuego, hielo y rayo, su armadura (objetos y capas) y los huevos (bloque)."""
     rgba = lambda c: tuple(c) + (255,)
@@ -1953,6 +2026,7 @@ if __name__ == "__main__":
     gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
     gen_leviathan_gear()
     gen_elemental_dragon_gear()
+    gen_fishing()
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))
     gen_overworld_gems()
     gen_abyssal_dragon()

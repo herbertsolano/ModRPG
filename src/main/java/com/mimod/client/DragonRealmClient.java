@@ -173,6 +173,14 @@ public class DragonRealmClient implements ClientModInitializer {
                 com.mimod.nether.NetherMobs.CRIMSON_SPIDER, com.mimod.nether.NetherMobs.PIGLIN_KING, com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM,
                 com.mimod.adventure.AdventureMobs.ROC, com.mimod.adventure.AdventureMobs.DWARF_SMITH).forEach(DragonRealmClient::registerRig);
         com.mimod.adventure.SkyBosses.ALL.forEach(DragonRealmClient::registerRig);
+        // Cañas mejoradas: modelo según el nivel (assets/minecraft/models/item/fishing_rod.json) y línea en la descripción.
+        net.minecraft.client.item.ModelPredicateProviderRegistry.register(net.minecraft.item.Items.FISHING_ROD, Identifier.of(DragonRealmMod.MOD_ID, "rod_tier"),
+                (stack, world, entity, seed) -> com.mimod.farm.Fishing.tier(stack) / 3.0F);
+        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+            int tier = com.mimod.farm.Fishing.tier(stack);
+            if (tier > 0) lines.add(net.minecraft.text.Text.translatable("fishing.mimod.rod_tier", tier,
+                    net.minecraft.text.Text.translatable(tier >= 2 ? "fishing.mimod.legendary" : "")).formatted(net.minecraft.util.Formatting.AQUA));
+        });
         registerRig(net.minecraft.entity.EntityType.VILLAGER, "village_person", (net.minecraft.entity.passive.VillagerEntity v) -> texture(
                 villagePersonTexture(Registries.VILLAGER_PROFESSION.getId(v.getVillagerData().getProfession()).getPath(), v.getUuid().hashCode())));
         registerRig(com.mimod.village.Townsfolk.BLACKSMITH, townsfolkSkin("village_blacksmith"));

@@ -1,0 +1,53 @@
+{
+  "parent": "minecraft:item/handheld_rod",
+  "textures": {
+    "layer0": "minecraft:item/fishing_rod"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "cast": 1
+      },
+      "model": "minecraft:item/fishing_rod_cast"
+    },
+    {
+      "predicate": {
+        "mimod:rod_tier": 0.32
+      },
+      "model": "mimod:item/iron_fishing_rod"
+    },
+    {
+      "predicate": {
+        "mimod:rod_tier": 0.32,
+        "cast": 1
+      },
+      "model": "mimod:item/iron_fishing_rod_cast"
+    },
+    {
+      "predicate": {
+        "mimod:rod_tier": 0.66
+      },
+      "model": "mimod:item/diamond_fishing_rod"
+    },
+    {
+      "predicate": {
+        "mimod:rod_tier": 0.66,
+        "cast": 1
+      },
+      "model": "mimod:item/diamond_fishing_rod_cast"
+    },
+    {
+      "predicate": {
+        "mimod:rod_tier": 0.99
+      },
+      "model": "mimod:item/netherite_fishing_rod"
+    },
+    {
+      "predicate": {
+        "mimod:rod_tier": 0.99,
+        "cast": 1
+      },
+      "model": "mimod:item/netherite_fishing_rod_cast"
+    }
+  ]
+}

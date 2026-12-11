@@ -908,6 +908,11 @@ carnero de nube, duendecillo de escarcha) y Abismo Marino (rape abisal, bruto de
   enano (prisa, mina), anillo de la bruja (regeneración), rosario del monje (resistencia), doblón del capitán (gracia de delfín,
   barco pirata), laurel del campeón (fuerza, arena), anillo del sepulturero (velocidad, cementerio) y corona del leviatán (poder
   del conducto, templo del abismo).
+- **Pesca de verdad**: cada sitio tiene sus peces (trucha en ríos, bagre en pantanos, piraña en la jungla, atún en el mar, pez de
+  hielo en aguas frías, pez sol en mares cálidos, carpa en lagos, pez ciego en cuevas; y anguila abisal, pez linterna, koi de las nubes,
+  carpa de brasa, pez del Vacío, pez del eco y pez de Ender en sus dimensiones). **Cañas mejorables** en la mesa de herrería (hilo +
+  caña + hierro, diamante o netherita): pican antes y sacan más peces locales; desde diamante, **peces legendarios** (koi dorado, rey
+  anguila del abismo, pez estelar y salmón de fuego) que al comerlos dan efectos fuertes.
 - **Abismo Marino**: **barcos hundidos** y **ruinas de coral** con cofres que traen pociones de respiración acuática.
 
 

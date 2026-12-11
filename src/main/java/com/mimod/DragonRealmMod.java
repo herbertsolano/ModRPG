@@ -101,6 +101,7 @@ public class DragonRealmMod implements ModInitializer {
         com.mimod.world.WorldEvents.init();
         com.mimod.world.StructureNights.init();
         com.mimod.world.VillagePieces.init();
+        com.mimod.farm.Fishing.init();
         com.mimod.ore.OreApples.init();
     }
 
