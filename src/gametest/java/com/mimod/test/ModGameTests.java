@@ -66,6 +66,10 @@ import java.util.UUID;
 import java.util.Set;
 
 public class ModGameTests implements FabricGameTest {
+    static {
+        MobProgression.automatic = false;
+    }
+
 
     // ------------------------------------------------------------------ portales
 
@@ -2731,6 +2735,19 @@ public class ModGameTests implements FabricGameTest {
         MobProgression.setLevel(creeper, 1);
         ctx.assertTrue(MobProgression.level(creeper) == 1 && creeper.getMaxHealth() == 20.0F, "Nivel 1 = vida normal");
         ctx.assertTrue(com.mimod.rpg.HealthBars.level(creeper, 0) == 1, "La barra muestra el nivel");
+        // efectos al azar: ~5 % cada uno; luna de sangre ~15 % y nivel al máximo
+        int normal = 0, blood = 0;
+        for (int i = 0; i < 200; i++) {
+            CreeperEntity a = EntityType.CREEPER.create(ctx.getWorld());
+            MobProgression.apply(a, 1, ctx.getWorld(), false);
+            normal += a.getStatusEffects().size();
+            CreeperEntity b = EntityType.CREEPER.create(ctx.getWorld());
+            MobProgression.apply(b, 1, ctx.getWorld(), true);
+            blood += b.getStatusEffects().size();
+            ctx.assertTrue(MobProgression.level(b) == MobProgression.maxLevel(1), "En luna de sangre el nivel es el máximo");
+        }
+        // esperado: 200 × 6 × 5 % = 60 y 200 × 6 × 15 % = 180
+        ctx.assertTrue(normal > 25 && normal < 100 && blood > 130 && blood < 240, "Efectos normal=" + normal + " sangre=" + blood);
         ctx.complete();
     }
 

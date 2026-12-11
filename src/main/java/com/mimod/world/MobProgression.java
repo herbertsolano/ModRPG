@@ -1,5 +1,9 @@
 package com.mimod.world;
 
+import java.util.List;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+
 import com.mimod.DragonRealmMod;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.entity.EquipmentSlot;
@@ -50,10 +54,14 @@ public final class MobProgression {
             {Items.STONE_SWORD, Items.STONE_AXE}, {Items.IRON_SWORD, Items.IRON_SHOVEL},
             {Items.IRON_SWORD, Items.IRON_AXE}, {Items.DIAMOND_SWORD, Items.DIAMOND_AXE}, {Items.DIAMOND_SWORD, Items.NETHERITE_SWORD}};
 
+    /** Los GameTests lo apagan para que sus criaturas salgan normales (prueban {@code apply} a mano). */
+    public static boolean automatic = true;
+
     public static void init() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-            if (entity instanceof HostileEntity mob && applies(mob) && mob.addCommandTag(TAG)) {
-                apply(mob, tier(world), world);
+            if (automatic && entity instanceof HostileEntity mob && applies(mob) && mob.addCommandTag(TAG)) {
+                boolean blood = WorldEvents.active() == WorldEvents.Type.BLOOD_MOON && world.getRegistryKey() == net.minecraft.world.World.OVERWORLD;
+                apply(mob, tier(world), world, blood);
             }
         });
         // Más experiencia cuanto más nivel tenga.
@@ -141,10 +149,24 @@ public final class MobProgression {
         }
     }
 
+    /** Efectos que puede traer un monstruo (para siempre): cada uno con {@link #EFFECT_CHANCE} (luna de sangre: {@link #BLOOD_EFFECT_CHANCE}). */
+    public static final List<net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.effect.StatusEffect>> EFFECTS = List.of(
+            StatusEffects.STRENGTH, StatusEffects.SPEED, StatusEffects.RESISTANCE, StatusEffects.FIRE_RESISTANCE,
+            StatusEffects.REGENERATION, StatusEffects.JUMP_BOOST);
+    public static final float EFFECT_CHANCE = 0.05F, BLOOD_EFFECT_CHANCE = 0.15F;
+
     public static void apply(HostileEntity mob, int tier, ServerWorld world) {
+        apply(mob, tier, world, false);
+    }
+
+    /** {@code bloodMoon}: nivel al máximo del rango y más probabilidad de efectos. */
+    public static void apply(HostileEntity mob, int tier, ServerWorld world, boolean bloodMoon) {
         Random random = mob.getRandom();
         // Cada monstruo con su nivel (más vida y daño); las armaduras dependen de la etapa.
-        setLevel(mob, rollLevel(tier, random));
+        setLevel(mob, bloodMoon ? maxLevel(tier) : rollLevel(tier, random));
+        float chance = bloodMoon ? BLOOD_EFFECT_CHANCE : EFFECT_CHANCE;
+        for (var effect : EFFECTS)
+            if (random.nextFloat() < chance) mob.addStatusEffect(new StatusEffectInstance(effect, StatusEffectInstance.INFINITE, 0));
         if (tier <= 0) return;
 
         boolean wearsArmor = mob instanceof ZombieEntity || mob instanceof AbstractSkeletonEntity || mob instanceof AbstractPiglinEntity;

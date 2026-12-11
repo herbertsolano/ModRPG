@@ -983,3 +983,5 @@ La **Forja de Mejora** también acepta picos, hachas, palas, azadas y tijeras: c
 Cada monstruo normal nace con su nivel (se ve en su barra de vida, «Nv»). El rango sube con los días del mundo:
 días 0–4 → nivel 1–4 · días 5–14 → 3–7 · 15–29 → 6–10 · 30–49 → 9–13 · 50–79 → 12–16 · 80+ → 15–19.
 Cada nivel da +6 % de vida y +4 % de daño, y al matarlo sueltan experiencia extra según su nivel.
+Además cada monstruo tiene un 5 % de probabilidad de traer cada efecto (fuerza, velocidad, resistencia, resistencia al fuego, regeneración, salto).
+**Luna de sangre**: 15 % por efecto y todos salen con el nivel máximo de su etapa.
