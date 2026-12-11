@@ -885,7 +885,7 @@ hierbas raras); **monasterio de montaña** (claustro, fuente, capilla con campan
 monjes); **barco pirata varado** en la playa (velas, cañones, bodega y el camarote del capitán con mapas del tesoro); **arena de
 gladiadores** (gradas y ruedo de arena: pisa cerca del núcleo y empiezan **5 oleadas**; al vencerlas, cofre de premio con diamantes,
 equipo encantado y tótems). **Cementerio maldito** (tumbas, verjas y un mausoleo con cofre; de noche salen zombis, esqueletos y
-espectros de tumba). En el Abismo Marino, el **Templo del Abismo Marino**: palacio sumergido de prismarina con el **trono del leviatán**
+espectros de tumba, y **fantasmas** que flotan hacia ti, debilitan al acercarse y se desvanecen con el sol). En el Abismo Marino, el **Templo del Abismo Marino**: palacio sumergido de prismarina con el **trono del leviatán**
 (3 oleadas de criaturas del abismo y luego el leviatán).
 
 **Criaturas por dimensión** (3 en cada una, con misiones de caza): mundo normal (espectro de tumba, trol de las montañas, acechador de

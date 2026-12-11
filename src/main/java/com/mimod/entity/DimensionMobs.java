@@ -113,6 +113,9 @@ public final class DimensionMobs {
         add("sky_realm", new Spec("frost_sprite", F, Power.AURA, StatusEffects.SLOWNESS, 2, false, ParticleTypes.SNOWFLAKE, 24, 5, 0.3, 2, 0xD0F0FF, 0x5090D0, keys(List.of(mod("frost_spires"))), false, false, false));
         add("sea_abyss", new Spec("abyss_angler", S, Power.BOLT, StatusEffects.BLINDNESS, 0, false, ParticleTypes.GLOW, 34, 7, 0.3, 4, 0x10202A, 0x60FFD0, keys(List.of(mod("abyssal_trench"))), true, false, false));
         add("sea_abyss", new Spec("coral_brute", B, Power.MELEE, StatusEffects.POISON, 1, false, ParticleTypes.BUBBLE, 70, 10, 0.25, 8, 0xC04060, 0xF0A040, keys(List.of(mod("coral_depths"))), true, false, false));
+        // Fantasma: solo en los cementerios malditos (sin aparición por bioma).
+        add(null, new Spec("cemetery_ghost", F, Power.AURA, StatusEffects.WEAKNESS, 0, false, ParticleTypes.SOUL, 20, 4, 0.25, 0, 0xD8E8F0, 0x80C0D0,
+                ctx -> false, false, false, true));
         add("sea_abyss", new Spec("trench_crab", C, Power.MELEE, StatusEffects.WEAKNESS, 1, false, ParticleTypes.BUBBLE, 40, 8, 0.27, 12, 0x6A2A1A, 0xF07040, keys(List.of(mod("abyssal_trench"), mod("coral_depths"))), true, false, false));
     }
 
@@ -128,7 +131,14 @@ public final class DimensionMobs {
         EntityType<Mob> type = ModEntities.register(spec.id(), builder, spec.egg1(), spec.egg2());
         SPECS.put(type, spec);
         ALL.add(type);
-        BY_DIMENSION.computeIfAbsent(dimension, d -> new ArrayList<>()).add(type);
+        if (ghost(spec)) GHOST = type;
+        if (dimension != null) BY_DIMENSION.computeIfAbsent(dimension, d -> new ArrayList<>()).add(type);
+    }
+
+    public static EntityType<Mob> GHOST;
+
+    public static boolean ghost(Spec spec) {
+        return spec.id().equals("cemetery_ghost");
     }
 
     public static Spec spec(EntityType<?> type) {
@@ -146,7 +156,7 @@ public final class DimensionMobs {
                 SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
                         spec.dark() ? HostileEntity::canSpawnInDark : HostileEntity::canSpawnIgnoreLightLevel);
             }
-            BiomeModifications.addSpawn(spec.biomes(), SpawnGroup.MONSTER, type, spec.dark() ? 25 : 30, 1, 2);
+            if (!ghost(spec)) BiomeModifications.addSpawn(spec.biomes(), SpawnGroup.MONSTER, type, spec.dark() ? 25 : 30, 1, 2);
         });
     }
 
@@ -219,6 +229,7 @@ public final class DimensionMobs {
             experiencePoints = 10;
             Spec spec = DimensionMobs.spec(type);
             if (spec != null && spec.water()) setPathfindingPenalty(PathNodeType.WATER, 0);
+            if (spec != null && ghost(spec)) setNoGravity(true);
         }
 
         public Spec spec() {
@@ -258,6 +269,7 @@ public final class DimensionMobs {
                 Vec3d to = target.getPos().subtract(getPos()).normalize().multiply(0.05);
                 setVelocity(getVelocity().add(to));
             }
+            if (ghost(spec) && haunt(world, target)) return;
             if (cooldown > 0) cooldown--;
             if (special > 0) special--;
             if (bossBar() != null) bossBar().setPercent(getHealth() / getMaxHealth());
@@ -299,6 +311,20 @@ public final class DimensionMobs {
                 }
                 default -> {}
             }
+        }
+
+        /** Fantasma: flota hacia su presa atravesando el aire, sube y baja despacio y se desvanece al sol. true = desapareció. */
+        public boolean haunt(ServerWorld world, LivingEntity target) {
+            if (world.isDay() && world.isSkyVisible(getBlockPos())) {
+                world.spawnParticles(ParticleTypes.SOUL, getX(), getBodyY(0.5), getZ(), 25, 0.3, 0.6, 0.3, 0.03);
+                discard();
+                return true;
+            }
+            Vec3d drift = new Vec3d(0, Math.sin(age * 0.08) * 0.01, 0);
+            if (target != null) drift = drift.add(target.getEyePos().subtract(getPos()).normalize().multiply(0.035));
+            setVelocity(getVelocity().multiply(0.9).add(drift));
+            if (age % 10 == 0) world.spawnParticles(ParticleTypes.SOUL, getX(), getBodyY(0.3), getZ(), 1, 0.2, 0.3, 0.2, 0.01);
+            return false;
         }
 
         /** Ataque propio de cada cuerpo: golpe al suelo (bruto), aullido de caza (acechador), red pegajosa (reptador),

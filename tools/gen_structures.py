@@ -2719,7 +2719,7 @@ if __name__ == "__main__":
         for kind in VILLAGE_PIECES:
             village_piece(kind, biome)
     register("cursed_cemetery", "beard_thin", 30, 12, 96078212, [("minecraft:zombie", 50, 1, 3), ("minecraft:skeleton", 30, 1, 2),
-                                                                  ("mimod:grave_wraith", 20, 1, 1)],
+                                                                  ("mimod:grave_wraith", 20, 1, 1), ("mimod:cemetery_ghost", 35, 1, 2)],
              ["minecraft:plains", "minecraft:dark_forest", "minecraft:taiga", "minecraft:old_growth_spruce_taiga", "minecraft:swamp"])
     register("abyss_temple", "none", 40, 16, 96078213, [("mimod:abyss_angler", 50, 1, 2), ("mimod:trench_crab", 50, 1, 2)],
              ["mimod:abyssal_trench", "mimod:coral_depths"], heightmap="OCEAN_FLOOR_WG", avoid_villages=False)

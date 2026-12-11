@@ -1240,5 +1240,7 @@
   "event.mimod.cemetery_night": "¡Los muertos del cementerio se levantan de sus tumbas!",
   "event.mimod.pirate_storm": "¡Una tormenta trae a los piratas al faro!",
   "structure.mimod.abyss_shipwreck": "Barco hundido del abismo",
-  "structure.mimod.coral_ruins": "Ruinas de coral"
+  "structure.mimod.coral_ruins": "Ruinas de coral",
+  "entity.mimod.cemetery_ghost": "Fantasma",
+  "item.mimod.cemetery_ghost_spawn_egg": "Huevo de fantasma"
 }

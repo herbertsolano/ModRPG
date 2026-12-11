@@ -69,6 +69,7 @@ public final class StructureNights {
         if (night == Night.CEMETERY) {
             for (int i = 0; i < 3 + tier; i++) types.add(i % 3 == 0 ? EntityType.SKELETON : EntityType.ZOMBIE);
             types.add(DimensionMobs.BY_DIMENSION.get("overworld").get(0)); // espectro de tumba
+            for (int i = 0; i < 2 + tier / 2; i++) types.add(DimensionMobs.GHOST);
             if (tier >= 3) types.add(EntityType.WITHER_SKELETON);
             message = Text.translatable("event.mimod.cemetery_night").formatted(Formatting.DARK_GREEN);
         } else {

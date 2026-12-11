@@ -1144,6 +1144,7 @@ DIMENSION_MOBS = {
     "frost_sprite": ("floater", (208, 240, 255), (80, 144, 208), (180, 240, 255), "crystal"),
     "abyss_angler": ("stalker", (16, 32, 42), (10, 20, 26), (96, 255, 208), "lure"),
     "coral_brute": ("brute", (192, 64, 96), (240, 160, 64), (255, 200, 120), "coral"),
+    "cemetery_ghost": ("floater", (216, 232, 240), (150, 190, 205), (200, 255, 250), "tendrils"),
     "trench_crab": ("crawler", (106, 42, 26), (240, 112, 64), (255, 220, 120), "claws"),
 }
 

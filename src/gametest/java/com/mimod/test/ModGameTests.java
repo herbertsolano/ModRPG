@@ -2123,6 +2123,8 @@ public class ModGameTests implements FabricGameTest {
         var dead = com.mimod.world.StructureNights.start(ctx.getWorld(), center, com.mimod.world.StructureNights.Night.CEMETERY);
         ctx.assertTrue(dead.size() >= 4 && dead.stream().anyMatch(m -> m.getType() == com.mimod.entity.DimensionMobs.BY_DIMENSION.get("overworld").get(0)),
                 "El cementerio no sacó a sus muertos");
+        ctx.assertTrue(dead.stream().filter(m -> m.getType() == com.mimod.entity.DimensionMobs.GHOST).count() >= 2 && dead.stream()
+                .filter(m -> m.getType() == com.mimod.entity.DimensionMobs.GHOST).allMatch(m -> m.hasNoGravity()), "El cementerio no sacó fantasmas que flotan");
         dead.forEach(net.minecraft.entity.Entity::discard);
         // 4. Fuente, mercado y taberna en los pools de casas de las 5 aldeas.
         com.mimod.world.VillagePieces.addAll(ctx.getWorld().getRegistryManager());
@@ -2161,7 +2163,7 @@ public class ModGameTests implements FabricGameTest {
     public void dimensionMobsCemeteryAndAbyssTemple(TestContext ctx) {
         var dims = com.mimod.entity.DimensionMobs.BY_DIMENSION;
         ctx.assertTrue(dims.size() == 8 && dims.values().stream().allMatch(l -> l.size() == 3)
-                && com.mimod.entity.DimensionMobs.ALL.size() == 24, "Deben ser 3 criaturas en cada una de las 8 dimensiones");
+                && com.mimod.entity.DimensionMobs.ALL.size() == 25, "Deben ser 3 criaturas en cada una de las 8 dimensiones (y el fantasma)");
         for (var type : com.mimod.entity.DimensionMobs.ALL) {
             var spec = com.mimod.entity.DimensionMobs.spec(type);
             var mob = ctx.spawnEntity(type, 1, 2, 1);
