@@ -64,7 +64,7 @@
   `newChaptersHaveQuests` cuenta las EXPLORE), `quest/Story` (historia encadenada por dimensión, botón «Historia»
   del menú del aldeano en `village/VillagerLife` + `client/VillagerMenuScreen`), `quest/QuestManager` (progreso y premios). Premios de la historia: el último `step` de cada `arc` da un artefacto.
 - Artefactos: `ModItems` con `new ArtifactItem(ArtifactSlot.X, vida, …)` + `entries.add` + textura en `gen_artifacts()` de `gen_textures.py`.
-- Dificultad del mundo por días: `world/MobProgression.tier(world)` (0..5).
+- Dificultad del mundo por días: `world/MobProgression.tier(world)` (0..5); nivel de cada monstruo `rollLevel`/`setLevel`/`level` (modificador `mob_level` en la vida máxima, así llega al cliente; lo muestra `HealthBars.level`).
 - Progresión RPG: `rpg/Skills`, `rpg/Reputation` (niveles `Standing`, `canTrade` lo usa `VillagerLife` TRADE, `angerGolems`, `forgive`). Rarezas de cofres y botines: `tools/gen_structures.py` (`loot(...)`).
 - Objetos: `item/ModItems` (registro), `ArmorSets`, `GemTools`, `OreWeapons`, `SwordAbilities`, `ModPotions`, tótems en `item/totem/Totems`.
   Artefactos (ranuras extra): `artifact/Artifacts`. Mochilas: `backpack/Backpacks`. Bloques sueltos: `ModBlocks`.

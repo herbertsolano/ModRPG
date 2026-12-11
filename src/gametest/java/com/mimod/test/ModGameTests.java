@@ -2711,14 +2711,26 @@ public class ModGameTests implements FabricGameTest {
             zombie.refreshPositionAndAngles(ctx.getAbsolutePos(new BlockPos(1, 2, 1)), 0, 0);
             for (EquipmentSlot slot : EquipmentSlot.values()) zombie.equipStack(slot, ItemStack.EMPTY);
             MobProgression.apply(zombie, 5, ctx.getWorld());
-            ctx.assertTrue(zombie.getMaxHealth() == 30.0F, "Nivel 5 = +50 % de vida, tiene " + zombie.getMaxHealth());
+            int level = MobProgression.level(zombie);
+            ctx.assertTrue(level >= 15 && level <= 19, "Etapa 5 = nivel 15..19, tiene " + level);
+            ctx.assertTrue(Math.abs(zombie.getMaxHealth() - 20F * (1 + MobProgression.HEALTH_PER_LEVEL * (level - 1))) < 0.01F, "Vida según el nivel: " + zombie.getMaxHealth());
             var chest = zombie.getEquippedStack(EquipmentSlot.CHEST);
             strongArmor |= chest.isOf(net.minecraft.item.Items.DIAMOND_CHESTPLATE) || chest.isOf(net.minecraft.item.Items.NETHERITE_CHESTPLATE);
         }
         ctx.assertTrue(strongArmor, "En el nivel 5 algún zombi debía llevar pechera de diamante o netherita");
         CreeperEntity creeper = EntityType.CREEPER.create(ctx.getWorld());
         MobProgression.apply(creeper, 0, ctx.getWorld());
-        ctx.assertTrue(creeper.getMaxHealth() == 20.0F, "El día 0 no cambia nada");
+        int lv = MobProgression.level(creeper);
+        ctx.assertTrue(lv >= 1 && lv <= 4 && creeper.getEquippedStack(EquipmentSlot.HEAD).isEmpty(), "Al principio nivel 1..4 y sin armadura: " + lv);
+        ctx.assertTrue(MobProgression.minLevel(1) == 3 && MobProgression.maxLevel(1) == 7 && MobProgression.maxLevel(0) == 4, "Rangos 1..4 y 3..7");
+        var rnd = net.minecraft.util.math.random.Random.create(3);
+        for (int i = 0; i < 50; i++) {
+            int r = MobProgression.rollLevel(1, rnd);
+            ctx.assertTrue(r >= 3 && r <= 7, "Etapa 1 fuera de rango: " + r);
+        }
+        MobProgression.setLevel(creeper, 1);
+        ctx.assertTrue(MobProgression.level(creeper) == 1 && creeper.getMaxHealth() == 20.0F, "Nivel 1 = vida normal");
+        ctx.assertTrue(com.mimod.rpg.HealthBars.level(creeper, 0) == 1, "La barra muestra el nivel");
         ctx.complete();
     }
 

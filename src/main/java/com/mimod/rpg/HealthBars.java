@@ -33,8 +33,8 @@ public final class HealthBars {
                 .append(Text.literal(" " + (int) Math.ceil(health) + "/" + (int) max).formatted(Formatting.WHITE));
     }
 
-    /** Nivel a mostrar: el de dificultad por días, solo para monstruos. */
+    /** Nivel a mostrar: el de la criatura (sale según los días del mundo). */
     public static int level(LivingEntity entity, long dayTime) {
-        return entity instanceof Monster ? com.mimod.world.MobProgression.tierForDay(dayTime / 24000L) : 0;
+        return com.mimod.world.MobProgression.level(entity);
     }
 }

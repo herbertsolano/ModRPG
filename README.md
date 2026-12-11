@@ -978,3 +978,8 @@ La **Forja de Mejora** también acepta picos, hachas, palas, azadas y tijeras: c
 - **Báculos** (madera, cristal, abismo, dragón): clic derecho lanza el hechizo elegido; **B** cambia de hechizo. Mejor báculo = más poder y menos coste. Se mejoran en la Forja de Mejora.
 - **Libros de hechizo** (torre de bruja, monasterio, mazmorras al azar, rey liche): al leerlos aprendes el hechizo.
   Fuego: bola y lluvia de fuego · Hielo: rayo de escarcha y nova · Rayo: relámpago y rayo en cadena · Vida: curar y regeneración · Sombra: drenar vida y lobos de sombra (×1,5 con el set de hueso) · Tierra: muro de piedra y empujón.
+
+## Niveles de los monstruos
+Cada monstruo normal nace con su nivel (se ve en su barra de vida, «Nv»). El rango sube con los días del mundo:
+días 0–4 → nivel 1–4 · días 5–14 → 3–7 · 15–29 → 6–10 · 30–49 → 9–13 · 50–79 → 12–16 · 80+ → 15–19.
+Cada nivel da +6 % de vida y +4 % de daño, y al matarlo sueltan experiencia extra según su nivel.

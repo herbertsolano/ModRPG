@@ -33,7 +33,6 @@ public final class MobProgression {
     /** Días a partir de los cuales sube el nivel (0 → 5). */
     public static final int[] THRESHOLDS = {5, 15, 30, 50, 80};
     private static final String TAG = "mimod_progressed";
-    private static final Identifier MODIFIER = Identifier.of(DragonRealmMod.MOD_ID, "progression");
 
     private static final Item[][] HELMETS = {
             {Items.LEATHER_HELMET, Items.GOLDEN_HELMET}, {Items.CHAINMAIL_HELMET, Items.IRON_HELMET},
@@ -56,6 +55,12 @@ public final class MobProgression {
             if (entity instanceof HostileEntity mob && applies(mob) && mob.addCommandTag(TAG)) {
                 apply(mob, tier(world), world);
             }
+        });
+        // Más experiencia cuanto más nivel tenga.
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            int level = level(entity);
+            if (level > 1 && source.getAttacker() instanceof net.minecraft.entity.player.PlayerEntity && entity.getWorld() instanceof ServerWorld world)
+                net.minecraft.entity.ExperienceOrbEntity.spawn(world, entity.getPos(), level);
         });
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> lastDay = -1);
         // Aviso en el chat cuando cambia el nivel de dificultad de los monstruos.
@@ -97,19 +102,50 @@ public final class MobProgression {
         return tier;
     }
 
-    public static void apply(HostileEntity mob, int tier, ServerWorld world) {
-        if (tier <= 0) return;
-        Random random = mob.getRandom();
-        // Todos: +10 % de vida y daño por nivel.
+    // ---- nivel de cada monstruo: sale al azar dentro del rango de la etapa (días) ----
+    private static final Identifier LEVEL_MODIFIER = Identifier.of(DragonRealmMod.MOD_ID, "mob_level");
+    public static final double HEALTH_PER_LEVEL = 0.06, DAMAGE_PER_LEVEL = 0.04;
+
+    /** Rango de nivel por etapa: 0 → 1..4, 1 → 3..7, 2 → 6..10 … 5 → 15..19. */
+    public static int minLevel(int tier) {
+        return tier == 0 ? 1 : 3 * tier;
+    }
+
+    public static int maxLevel(int tier) {
+        return 4 + 3 * tier;
+    }
+
+    public static int rollLevel(int tier, Random random) {
+        return minLevel(tier) + random.nextInt(maxLevel(tier) - minLevel(tier) + 1);
+    }
+
+    /** Nivel de la criatura (0 = sin nivel). Se guarda como modificador de vida máxima, que llega también al cliente. */
+    public static int level(net.minecraft.entity.LivingEntity entity) {
+        var health = entity.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
+        var modifier = health == null ? null : health.getModifier(LEVEL_MODIFIER);
+        return modifier == null ? 0 : (int) Math.round(modifier.value() / HEALTH_PER_LEVEL) + 1;
+    }
+
+    /** Pone el nivel: +6 % de vida y +4 % de daño por cada nivel por encima del 1. */
+    public static void setLevel(net.minecraft.entity.mob.MobEntity mob, int level) {
         var health = mob.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
-        if (health != null && health.getModifier(MODIFIER) == null) {
-            health.addPersistentModifier(new EntityAttributeModifier(MODIFIER, 0.1 * tier, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        if (health != null) {
+            health.removeModifier(LEVEL_MODIFIER);
+            health.addPersistentModifier(new EntityAttributeModifier(LEVEL_MODIFIER, HEALTH_PER_LEVEL * (level - 1), EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             mob.setHealth(mob.getMaxHealth());
         }
         var damage = mob.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE);
-        if (damage != null && damage.getModifier(MODIFIER) == null) {
-            damage.addPersistentModifier(new EntityAttributeModifier(MODIFIER, 0.1 * tier, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        if (damage != null) {
+            damage.removeModifier(LEVEL_MODIFIER);
+            damage.addPersistentModifier(new EntityAttributeModifier(LEVEL_MODIFIER, DAMAGE_PER_LEVEL * (level - 1), EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
+    }
+
+    public static void apply(HostileEntity mob, int tier, ServerWorld world) {
+        Random random = mob.getRandom();
+        // Cada monstruo con su nivel (más vida y daño); las armaduras dependen de la etapa.
+        setLevel(mob, rollLevel(tier, random));
+        if (tier <= 0) return;
 
         boolean wearsArmor = mob instanceof ZombieEntity || mob instanceof AbstractSkeletonEntity || mob instanceof AbstractPiglinEntity;
         if (!wearsArmor || random.nextFloat() > Math.min(0.9f, 0.15f + 0.15f * tier)) return;
