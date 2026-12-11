@@ -3871,7 +3871,11 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(check.apply(new com.mimod.magic.Magic.Spell[]{com.mimod.magic.Magic.Spell.INFERNO, com.mimod.magic.Magic.Spell.STORM}) != null, "rey de otro elemento no");
         ctx.assertTrue(check.apply(new com.mimod.magic.Magic.Spell[]{com.mimod.magic.Magic.Spell.INFERNO, com.mimod.magic.Magic.Spell.ECLIPSE}) != null, "dos divinos no");
         ctx.assertTrue(check.apply(new com.mimod.magic.Magic.Spell[]{com.mimod.magic.Magic.Spell.STORM, com.mimod.magic.Magic.Spell.ICE_PRISON,
-                com.mimod.magic.Magic.Spell.BLIZZARD}) == null, "sin divino no hay límite de rangos");
+                com.mimod.magic.Magic.Spell.BLIZZARD}) != null, "con reyes no entra un alto");
+        ctx.assertTrue(check.apply(new com.mimod.magic.Magic.Spell[]{com.mimod.magic.Magic.Spell.STORM, com.mimod.magic.Magic.Spell.ICE_PRISON,
+                com.mimod.magic.Magic.Spell.METEOR, com.mimod.magic.Magic.Spell.FROST_NOVA, com.mimod.magic.Magic.Spell.HEAL}) == null, "3 reyes + medio/bajo vale");
+        ctx.assertTrue(check.apply(new com.mimod.magic.Magic.Spell[]{com.mimod.magic.Magic.Spell.STORM, com.mimod.magic.Magic.Spell.ICE_PRISON,
+                com.mimod.magic.Magic.Spell.METEOR, com.mimod.magic.Magic.Spell.SANCTUARY}) != null, "4 reyes no");
         com.mimod.magic.Magic.learn(player, com.mimod.magic.Magic.Spell.ECLIPSE);
         com.mimod.magic.Magic.learn(player, com.mimod.magic.Magic.Spell.ICE_PRISON);
         ctx.assertTrue(com.mimod.magic.Magic.equipped(player).contains(com.mimod.magic.Magic.Spell.ECLIPSE)

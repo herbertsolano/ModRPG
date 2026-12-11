@@ -231,12 +231,18 @@ public final class Magic {
     public static final int SLOTS = 6;
 
     /** Reglas del grimorio: como mucho {@link #SLOTS} hechizos y un solo divino; con un divino, de los otros elementos
-     *  solo cabe un hechizo por encima de bajo, y como mucho alto. Devuelve la clave del motivo, o null si vale. */
+     *  solo cabe un hechizo por encima de bajo, y como mucho alto. Sin divino: hasta 3 reyes y, con reyes, el resto medio o bajo. Devuelve la clave del motivo, o null si vale. */
     public static String problem(List<Spell> spells) {
         if (spells.size() > SLOTS) return "spell.mimod.rule.slots";
         List<Spell> divine = spells.stream().filter(s -> s.tier == Tier.DIVINE).toList();
         if (divine.size() > 1) return "spell.mimod.rule.one_divine";
-        if (divine.isEmpty()) return null;
+        if (divine.isEmpty()) {
+            // sin divino: hasta 3 reyes, y si llevas alguno el resto solo medio o bajo
+            long kings = spells.stream().filter(s -> s.tier == Tier.KING).count();
+            if (kings > 3) return "spell.mimod.rule.three_kings";
+            if (kings > 0 && spells.stream().anyMatch(s -> s.tier == Tier.HIGH)) return "spell.mimod.rule.kings_medium";
+            return null;
+        }
         School own = divine.get(0).school;
         List<Spell> others = spells.stream().filter(s -> s.school != own && s.tier != Tier.LOW).toList();
         if (others.size() > 1) return "spell.mimod.rule.basics";

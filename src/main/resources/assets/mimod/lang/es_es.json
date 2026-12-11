@@ -1422,11 +1422,13 @@
   "spell.mimod.grimoire": "Grimorio",
   "spell.mimod.grimoire_title": "Grimorio · equipados %s/%s",
   "spell.mimod.unknown": "Aún no conoces este hechizo.",
-  "spell.mimod.rules": "Un solo divino; con él, de otros elementos solo un alto y el resto bajos.",
+  "spell.mimod.rules": "Divino: solo uno, y de otros elementos un alto y el resto bajos. Sin divino: hasta 3 reyes y el resto medio o bajo.",
   "spell.mimod.rule.slots": "El grimorio está lleno (6 hechizos).",
   "spell.mimod.rule.one_divine": "Solo puedes llevar un hechizo divino.",
   "spell.mimod.rule.basics": "Con un divino, de otros elementos solo cabe un hechizo por encima de bajo.",
   "spell.mimod.rule.high": "Con un divino, de otros elementos no puedes llevar nada por encima de alto.",
   "spell.mimod.equip_some": "Equipa hechizos en el grimorio (H).",
-  "key.mimod.grimoire": "Grimorio"
+  "key.mimod.grimoire": "Grimorio",
+  "spell.mimod.rule.three_kings": "Sin divino puedes llevar como mucho 3 hechizos rey.",
+  "spell.mimod.rule.kings_medium": "Si llevas hechizos rey, el resto solo pueden ser de rango medio o bajo."
 }
