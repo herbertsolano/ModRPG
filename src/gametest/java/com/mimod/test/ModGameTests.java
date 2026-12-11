@@ -3758,4 +3758,36 @@ public class ModGameTests implements FabricGameTest {
         if (!errors.isEmpty()) throw new AssertionError(errors.size() + " problemas:\n" + String.join("\n", errors));
         ctx.complete();
     }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void playerClassesHavePassivesCooldownsAndAbilities(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(x, 1, z, net.minecraft.block.Blocks.STONE);
+        var player = survivalPlayer(ctx, 2.0);
+        ctx.assertTrue(com.mimod.rpg.Classes.choose(player, com.mimod.rpg.Classes.PlayerClass.WARRIOR), "la primera clase es gratis");
+        ctx.assertTrue(player.getMaxHealth() == 26F, "el guerrero tiene +3 corazones: " + player.getMaxHealth());
+        ctx.assertFalse(com.mimod.rpg.Classes.use(player, 1), "la 2.ª habilidad está bloqueada a nivel 0");
+        player.setExperienceLevel(30);
+        ctx.assertTrue(com.mimod.rpg.Classes.use(player, 1), "grito de guerra");
+        ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.STRENGTH), "el grito da fuerza");
+        ctx.assertFalse(com.mimod.rpg.Classes.use(player, 1), "en espera no se repite");
+        ctx.assertTrue(com.mimod.rpg.Classes.remaining(player, 1) > 0, "queda tiempo de espera");
+        var pig = ctx.spawnEntity(EntityType.PIG, 2, 2, 2);
+        ctx.assertTrue(com.mimod.rpg.Classes.whirlwind(player) >= 1 && pig.getHealth() < pig.getMaxHealth(), "el torbellino golpea al cerdo");
+
+        ctx.assertTrue(com.mimod.rpg.Classes.choose(player, com.mimod.rpg.Classes.PlayerClass.MAGE), "cambia a mago");
+        ctx.assertTrue(player.experienceLevel == 30 - com.mimod.rpg.Classes.CHANGE_COST, "cambiar cuesta niveles");
+        ctx.assertTrue(player.getMaxHealth() == 20F, "pierde la pasiva del guerrero");
+        ctx.assertTrue(com.mimod.rpg.Classes.cooldown(com.mimod.rpg.Classes.PlayerClass.MAGE, 0) < com.mimod.rpg.Classes.COOLDOWN[0], "el mago espera menos");
+        ctx.assertTrue(com.mimod.rpg.Classes.use(player, 1) && player.getAbsorptionAmount() > 0, "escudo arcano");
+
+        ctx.assertTrue(com.mimod.rpg.Classes.choose(player, com.mimod.rpg.Classes.PlayerClass.ROGUE), "cambia a pícaro");
+        ctx.assertTrue(com.mimod.rpg.Classes.use(player, 0) && player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.INVISIBILITY), "sigilo vuelve invisible");
+        ctx.assertTrue(com.mimod.rpg.Classes.smokeBomb(player) >= 1
+                && pig.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.BLINDNESS), "la bomba de humo ciega");
+        player.setExperienceLevel(2);
+        ctx.assertFalse(com.mimod.rpg.Classes.choose(player, com.mimod.rpg.Classes.PlayerClass.ARCHER), "sin niveles no se cambia");
+        ctx.assertTrue(com.mimod.rpg.Classes.get(player) == com.mimod.rpg.Classes.PlayerClass.ROGUE, "sigue siendo pícaro");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
 }

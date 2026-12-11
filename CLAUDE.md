@@ -77,6 +77,7 @@
 - Dimensiones: portales en `portal/ModPortals`, estado del reino `realm/RealmDirector`; Nether: `nether/NetherMobs`;
   gólems de mena: `ore/OreGolems`; criaturas de aventura: `adventure/AdventureMobs`.
 - Mundo extra: `world/Dungeons` (oleadas `CoreEntity.startWave/scaled`, correa `leash`/`LEASH`, premio `finish`), `world/Underground`, `world/CrystalForest`, dificultad por avance `world/MobProgression`.
+- Clases (tecla Y, habilidades Z/G/V): `rpg/Classes` (adjunto `CLASS`, pasivas `passives`, habilidades en `use`, esperas `READY_AT`, paquetes Choose/Use/Sync) + `client/ClassScreen` (pantalla y HUD).
 - RPG extra: `rpg/Bestiary`, `rpg/Champions` (mobs élite), `rpg/HealthBars`, `rpg/Titles`, `rpg/WeaponUpgrade`.
 - Gremios: `guild/Guilds` (tareas por gremio, rangos `RANKS`, ventajas `applyPerks`, tablones `BoardBlock`); las tareas entran en
   `QuestManager.tracked` y al completarse llaman a `Guilds.onComplete`. Tablones en la plaza de `medieval_village()`.

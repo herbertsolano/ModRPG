@@ -75,6 +75,12 @@ public class DragonRealmClient implements ClientModInitializer {
             new KeyBinding("key.mimod.artifacts", GLFW.GLFW_KEY_K, "key.categories.mimod"));
     public static final KeyBinding TALENT_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.talents", org.lwjgl.glfw.GLFW.GLFW_KEY_I, "key.categories.mimod"));
+    public static final KeyBinding CLASS_KEY = KeyBindingHelper.registerKeyBinding(
+            new KeyBinding("key.mimod.class", GLFW.GLFW_KEY_Y, "key.categories.mimod"));
+    public static final KeyBinding[] ABILITY_KEYS = {
+            KeyBindingHelper.registerKeyBinding(new KeyBinding("key.mimod.ability_1", GLFW.GLFW_KEY_Z, "key.categories.mimod")),
+            KeyBindingHelper.registerKeyBinding(new KeyBinding("key.mimod.ability_2", GLFW.GLFW_KEY_G, "key.categories.mimod")),
+            KeyBindingHelper.registerKeyBinding(new KeyBinding("key.mimod.ability_3", GLFW.GLFW_KEY_V, "key.categories.mimod"))};
     private static Set<String> lastCompleted = Set.of();
     private static int toastCooldown;
 
@@ -328,6 +334,7 @@ public class DragonRealmClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((ctx, tickCounter) -> {
             MiniMapHud.render(ctx);
             LookHud.render(ctx);
+            ClassScreen.renderHud(ctx);
         });
         // R / U sobre un objeto de cualquier inventario abre sus recetas o sus usos (como un visor de recetas).
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
@@ -354,6 +361,7 @@ public class DragonRealmClient implements ClientModInitializer {
             var client = context.client();
             if (client.currentScreen == null || client.currentScreen instanceof HirelingScreen) client.setScreen(new HirelingScreen(payload));
         });
+        ClientPlayNetworking.registerGlobalReceiver(com.mimod.rpg.Classes.SyncPayload.ID, (payload, context) -> ClassScreen.onSync(payload));
         ClientPlayNetworking.registerGlobalReceiver(Storage.ContentsPayload.ID, (payload, context) -> StorageScreen.contents = payload.entries());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (TALENT_KEY.wasPressed()) {
@@ -361,6 +369,16 @@ public class DragonRealmClient implements ClientModInitializer {
             }
             while (ARTIFACT_KEY.wasPressed()) {
                 if (client.currentScreen == null && client.player != null) ClientPlayNetworking.send(new Artifacts.OpenPayload());
+            }
+            while (CLASS_KEY.wasPressed()) {
+                if (client.currentScreen == null && client.player != null) client.setScreen(new ClassScreen());
+            }
+            ClassScreen.tickCooldowns();
+            for (int i = 0; i < 3; i++) {
+                while (ABILITY_KEYS[i].wasPressed()) {
+                    if (client.currentScreen == null && client.player != null && ClassScreen.chosen != 0 && ClassScreen.COOLDOWN[i] == 0)
+                        ClientPlayNetworking.send(new com.mimod.rpg.Classes.UsePayload(i));
+                }
             }
         });
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {

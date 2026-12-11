@@ -962,3 +962,10 @@ rareza de fabricación y enfriamientos, habilidad sónica, categorías de habili
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).
+
+## Clases de personaje
+Pulsa **Y** para elegir clase cuando quieras (la primera es gratis; cambiarla cuesta 5 niveles). Habilidades en **Z**, **G** (nivel 10) y **V** (nivel 20), con su tiempo de espera en el HUD.
+- **Guerrero**: +3 corazones y armadura. Carga, Grito de guerra, Torbellino.
+- **Mago**: esperas un 30 % más cortas. Bola de fuego, Escudo arcano, Teletransporte.
+- **Arquero**: más velocidad. Disparo triple, Flecha explosiva, Salto atrás.
+- **Pícaro**: ataca y corre más rápido. Sigilo, Puñalada por la espalda, Bomba de humo.
