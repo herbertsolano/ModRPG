@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "mimod:crab_meat"
+  },
+  "result": {
+    "id": "mimod:cooked_crab"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

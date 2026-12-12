@@ -80,6 +80,7 @@
 - Opciones: servidor `config/ServerConfig` (`Option` con mín/máx/paso, `set` guarda y sincroniza con `SyncPayload`, `change` solo operadores con `SetPayload`); pantalla `client/ModOptionsScreen` (tecla X); cliente `client/ClientConfig`.
 - Baratijas: `artifact/Trinkets` (`SPECS` id/ranura/`Power`, `apply` cada 10 ticks = atributos `ATTRIBUTES` + efectos, `onHit`/`onHurt`, `returnHome`); texturas `TRINKETS` + `gen_trinkets()`; mímico `artifact/Mimic` (rig `mimic()`, `disguised`).
 - Nether estilo Formations: `FORMATIONS_NETHER` en `gen_structures.py` (altura fija 33); procesador `world/BiomePalette` (`mimod:biome_palette` en `weathering.json`: `wood` por bioma, `swapWood`, `recolorBed`).
+- Ecología: `farm/Ecology` (coco `CoconutBlock`, `ShellBlock`, `ThinIceBlock.crack`, jarabe `tap` sobre `Farming.MAPLE_LOG`, cangrejo `COCONUT_CRAB`, higo chumbo en el botín del cactus, generación `palm_tree`/`seashells`/`thin_ice`); JSON/texturas `tools/gen_ecology.py`; rig `coconut_crab()`. El arce ya existía en `farm/Farming`.
 - Dimensión nueva (ver Abismo Marino `sea_abyss`): clave en `DragonRealmMod`, `ModBlocks.*_PORTAL`, `PortalLink` en `ModPortals` (+`ALL`), corte en
   `DragonRealmClient`, `Adventures.treasureLoot`, JSON de dimensión/tipo/ruido/biomas, tag de marco, logro y su lista en el test, `Story` (test cuenta 9 arcos).
   Criaturas acuáticas: respirar bajo el agua = tag `minecraft:can_breathe_under_water`; `FollowOwnerGoal` no admite `SwimNavigation`.

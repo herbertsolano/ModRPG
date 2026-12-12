@@ -237,6 +237,10 @@ public final class Quests {
         add(c, Type.KILL, "mimod:mimic", 1, "mimod:magnet_charm", 1, 150);
         add(c, Type.OBTAIN, "mimod:return_totem", 1, "minecraft:ender_pearl", 8, 200);
         add(c, Type.OBTAIN, "mimod:leech_ring", 1, "minecraft:golden_apple", 2, 150);
+        add(c, Type.KILL, "mimod:coconut_crab", 3, "mimod:coconut_slice", 6, 60);
+        add(c, Type.OBTAIN, "mimod:maple_syrup", 4, "minecraft:egg", 8, 60);
+        add(c, Type.OBTAIN, "mimod:seashell", 8, "minecraft:prismarine_shard", 6, 50);
+        add(c, Type.OBTAIN, "mimod:prickly_pear", 4, "minecraft:cactus", 8, 40);
         add(c, Type.EXPLORE, "mimod:badlands_pyramid", 1, "minecraft:gold_block", 2, 200);
         add(c, Type.EXPLORE, "mimod:end_shipwreck", 1, "minecraft:shulker_shell", 2, 250);
         add(c, Type.EXPLORE, "mimod:basalt_hut", 1, "minecraft:gold_ingot", 6, 120);

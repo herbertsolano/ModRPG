@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "mimod:crab_meat"
+  },
+  "result": {
+    "id": "mimod:cooked_crab"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

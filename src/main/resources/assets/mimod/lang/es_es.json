@@ -2370,5 +2370,20 @@
   "structure.mimod.giant_ribcage": "Costillar gigante",
   "structure.mimod.quartz_spires": "Agujas de cuarzo",
   "structure.mimod.anchor_altar": "Altar del ancla",
-  "structure.mimod.lava_shrine": "Santuario de lava"
+  "structure.mimod.lava_shrine": "Santuario de lava",
+  "block.mimod.coconut": "Coco",
+  "block.mimod.seashell": "Concha",
+  "block.mimod.thin_ice": "Hielo fino",
+  "block.mimod.red_maple_leaves": "Hojas de arce rojo",
+  "block.mimod.orange_maple_leaves": "Hojas de arce naranja",
+  "item.mimod.coconut_slice": "Trozo de coco",
+  "item.mimod.maple_syrup": "Jarabe de arce",
+  "item.mimod.pancakes": "Tortitas con jarabe",
+  "item.mimod.crab_meat": "Carne de cangrejo",
+  "item.mimod.cooked_crab": "Cangrejo cocinado",
+  "item.mimod.crab_claw": "Pinza de cangrejo",
+  "item.mimod.prickly_pear": "Higo chumbo",
+  "item.mimod.cooked_prickly_pear": "Higo chumbo asado",
+  "entity.mimod.coconut_crab": "Cangrejo cocotero",
+  "item.mimod.coconut_crab_spawn_egg": "Huevo de cangrejo cocotero"
 }

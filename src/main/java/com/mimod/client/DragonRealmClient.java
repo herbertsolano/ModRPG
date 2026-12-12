@@ -212,6 +212,9 @@ public class DragonRealmClient implements ClientModInitializer {
         registerRig(com.mimod.entity.Goblins.GOBLIN_TRADER);
         registerRig(com.mimod.entity.Goblins.NETHER_GOBLIN_TRADER);
         registerRig(com.mimod.artifact.Mimic.MIMIC);
+        registerRig(com.mimod.farm.Ecology.COCONUT_CRAB);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), com.mimod.farm.Ecology.COCONUT, com.mimod.farm.Ecology.SEASHELL);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), com.mimod.farm.Ecology.THIN_ICE);
         registerRig(com.mimod.dusk.DuskFauna.FIREFLY);
         for (var boss : com.mimod.dusk.DuskForest.Boss.values()) registerRig(com.mimod.dusk.DuskBosses.type(boss));
         registerRig(com.mimod.dusk.DuskBosses.ICE_SHIELD);

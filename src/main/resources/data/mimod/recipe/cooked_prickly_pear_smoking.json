@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "mimod:prickly_pear"
+  },
+  "result": {
+    "id": "mimod:cooked_prickly_pear"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

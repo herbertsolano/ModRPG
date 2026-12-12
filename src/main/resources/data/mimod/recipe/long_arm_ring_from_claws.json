@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C C",
+    " G "
+  ],
+  "key": {
+    "C": {
+      "item": "mimod:crab_claw"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "id": "mimod:long_arm_ring"
+  }
+}

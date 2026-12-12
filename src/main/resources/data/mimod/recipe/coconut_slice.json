@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:coconut"
+    }
+  ],
+  "result": {
+    "id": "mimod:coconut_slice",
+    "count": 2
+  }
+}

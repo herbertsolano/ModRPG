@@ -2806,6 +2806,31 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void ecologyCoconutsSyrupThinIceAndCrabs(TestContext ctx) {
+        BlockPos leaves = new BlockPos(1, 3, 1), ice = new BlockPos(3, 1, 3), log = new BlockPos(5, 1, 1);
+        ctx.setBlockState(leaves, Blocks.JUNGLE_LEAVES.getDefaultState().with(net.minecraft.block.LeavesBlock.PERSISTENT, true));
+        ctx.assertTrue(com.mimod.farm.Ecology.COCONUT.getDefaultState().canPlaceAt(ctx.getWorld(), ctx.getAbsolutePos(leaves.down())), "El coco no cuelga de las hojas");
+        ctx.assertTrue(!com.mimod.farm.Ecology.COCONUT.getDefaultState().canPlaceAt(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(1, 1, 4))), "El coco flota");
+        ctx.setBlockState(ice, com.mimod.farm.Ecology.THIN_ICE);
+        com.mimod.farm.Ecology.ThinIceBlock.crack(ctx.getWorld(), ctx.getAbsolutePos(ice));
+        ctx.expectBlock(Blocks.WATER, ice);
+        ctx.setBlockState(log, com.mimod.farm.Farming.MAPLE_LOG);
+        var player = survivalPlayer(ctx, 2);
+        boolean filled = false;
+        for (int i = 0; i < 60 && !filled; i++) {
+            ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+            filled = com.mimod.farm.Ecology.tap(ctx.getWorld(), ctx.getAbsolutePos(log), player, bottle);
+        }
+        ctx.assertTrue(filled && player.getInventory().count(com.mimod.farm.Ecology.MAPLE_SYRUP) == 1, "El arce no dio jarabe");
+        removePlayer(ctx, player);
+        var registry = ctx.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.PLACED_FEATURE);
+        for (String f : List.of("palm_tree", "seashells", "thin_ice"))
+            ctx.assertTrue(registry.containsId(Identifier.of("mimod", f)), "Falta la generación " + f);
+        ctx.assertTrue(com.mimod.farm.Ecology.COCONUT_CRAB.create(ctx.getWorld()) != null, "Falta el cangrejo");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void netherFormationsAndBiomePalette(TestContext ctx) {
         var manager = ctx.getWorld().getStructureTemplateManager();
         for (String name : List.of("basalt_hut", "blackstone_ruin", "nether_camp", "wart_farm", "giant_ribcage", "quartz_spires", "anchor_altar", "lava_shrine"))

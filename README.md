@@ -1091,3 +1091,9 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 ## Estructuras del Nether y madera por bioma (ideas de Formations)
 - Nether: **choza de basalto**, **ruina de piedra negra**, **campamento del Nether**, **huerto de verrugas**, **costillar gigante**, **agujas de cuarzo**, **altar del ancla** y **santuario de lava**.
 - Todas las estructuras del mod cambian la madera de roble por la del bioma (abeto, jungla, acacia, roble oscuro, abedul, cerezo o mangle) y cada cama sale de un color distinto.
+
+## Ecología (ideas de Ecologics)
+- Playas: **cocoteros** con **cocos** (se parten en trozos), **conchas** y el **cangrejo cocotero** (carne y pinzas; dos pinzas + oro = anillo de brazo largo).
+- **Jarabe de arce**: usa un frasco de cristal sobre un tronco de arce; con trigo y huevo salen **tortitas**.
+- **Hielo fino** en ríos y llanuras heladas: se rompe poco después de pisarlo.
+- Los cactus sueltan a veces **higo chumbo** (se puede asar). Ardillas y pingüinos también salen en el mundo normal.

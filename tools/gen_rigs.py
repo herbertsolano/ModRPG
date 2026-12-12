@@ -1568,6 +1568,7 @@ def main():
     great_worm()
     dusk_rigs()
     mimic()
+    coconut_crab()
     goblin_trader("goblin_trader", (90, 150, 60), (120, 80, 50), (150, 110, 70), 320)
     goblin_trader("nether_goblin_trader", (170, 70, 50), (60, 30, 30), (200, 150, 50), 321)
     cyclops()
@@ -1749,6 +1750,19 @@ def goblin_trader(name, skin, coat, pack, seed):
           {"skin": solid(skin, 10), "coat": cloth(coat), "belt": solid((70, 45, 30), 8), "pack": cloth(pack)},
           legend={"E": (250, 210, 60, 255), "N": shade(skin + (255,), 0.7), "M": (50, 30, 20, 255)}, scale=0.8, shadow=0.4,
           seed=seed, lighting=True)
+
+
+def coconut_crab():
+    """Cangrejo cocotero: caparazón ancho, dos pinzas grandes, ojos en pedúnculos y seis patas."""
+    claw = part("arm_r", (-6, 18, -5), [box(-2, -1, -5, 3, 3, 5, "shell"), box(-3, -2, -9, 4, 4, 4, "shell")], anim="arm_r")
+    eye = part("head", (0, 16, -5), [box(-3, -4, -1, 1, 4, 1, "eye"), box(2, -4, -1, 1, 4, 1, "eye")], anim="head")
+    body = part("body", (0, 19, 0), [box(-6, -3, -5, 12, 5, 10, "shell"), box(-5, 2, -4, 10, 1, 8, "belly")], anim="breathe")
+    legs_ = []
+    for i, z in enumerate((-2, 1, 4)):
+        leg = part(f"leg_r{i}", (-6, 20, z), [box(-5, 0, -1, 5, 1, 1, "shell"), box(-5, 0, -1, 1, 4, 1, "shell")], anim="leg", phase=i % 2)
+        legs_ += [leg, mirror(leg)]
+    build("coconut_crab", [body, eye, claw, mirror(claw)] + legs_, {"shell": solid((190, 70, 45), 14), "belly": solid((230, 190, 150), 8),
+                                                                     "eye": solid((20, 20, 20), 4)}, shadow=0.5, seed=331, lighting=True)
 
 
 def mimic():
