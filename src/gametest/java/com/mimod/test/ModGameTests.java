@@ -2958,6 +2958,42 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void foodBagsSkipRepetitionWhenVaried(TestContext ctx) {
+        var player = survivalPlayer(ctx, 1);
+        var bags = com.mimod.farm.FoodBagItem.SMALL;
+        ItemStack bag = new ItemStack(bags);
+        ctx.assertTrue(bags.insert(bag, new ItemStack(Items.BREAD, 10)) == 10 && bags.insert(bag, new ItemStack(Items.APPLE, 10)) == 10
+                && bags.insert(bag, new ItemStack(Items.COOKED_COD, 5)) == 5 && bags.insert(bag, new ItemStack(Items.CARROT, 5)) == 0
+                && bags.insert(bag, new ItemStack(Items.BREAD, 3)) == 3, "La bolsa pequeña no guarda 3 tipos");
+        // Variada: comer pan seguido llena siempre igual.
+        player.getHungerManager().setFoodLevel(0);
+        for (int i = 0; i < 3; i++) {
+            ItemStack only = new ItemStack(bags);
+            bags.insert(only, new ItemStack(Items.BREAD, 5));
+            bags.insert(only, new ItemStack(Items.APPLE, 1));
+            bags.insert(only, new ItemStack(Items.COOKED_COD, 1));
+            com.mimod.farm.Diet.bagKinds = 3;
+            player.eatFood(ctx.getWorld(), new ItemStack(Items.BREAD), Items.BREAD.getComponents().get(net.minecraft.component.DataComponentTypes.FOOD));
+            com.mimod.farm.Diet.bagKinds = 0;
+        }
+        ctx.assertTrue(player.getHungerManager().getFoodLevel() == 15, "Con bolsa variada contó la repetición: " + player.getHungerManager().getFoodLevel());
+        // Un solo tipo: cuenta, pero menos que sin bolsa (5 + 4,5 → 5 + 5 redondeado... usa el factor).
+        var recent = player.getAttachedOrCreate(com.mimod.farm.Diet.RECENT);
+        ctx.assertTrue(com.mimod.farm.Diet.bagFactor(recent, Items.BREAD) > com.mimod.farm.Diet.factor(recent, Items.BREAD), "La bolsa de un tipo no castiga menos");
+        // Comer directamente: elige la menos repetida y la saca de la bolsa.
+        player.getHungerManager().setFoodLevel(0);
+        ItemStack eaten = com.mimod.farm.FoodBagItem.eatFrom(player, bag);
+        ctx.assertTrue(!eaten.isOf(Items.BREAD) && !eaten.isEmpty() && player.getHungerManager().getFoodLevel() > 0, "No comió de la bolsa la comida menos repetida");
+        ItemStack big = new ItemStack(com.mimod.farm.FoodBagItem.LARGE);
+        Item[] six = {Items.BREAD, Items.APPLE, Items.CARROT, Items.COOKED_COD, Items.BAKED_POTATO, Items.COOKIE};
+        for (Item i : six) com.mimod.farm.FoodBagItem.LARGE.insert(big, new ItemStack(i));
+        ctx.assertTrue(com.mimod.farm.FoodBagItem.contents(big).size() == 6 && com.mimod.farm.FoodBagItem.LARGE.insert(big, new ItemStack(Items.BEEF)) == 0,
+                "La bolsa grande no guarda 6 tipos");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         BlockPos home = new BlockPos(100, 70, 100);

@@ -44,12 +44,17 @@ public final class Diet {
 
     /** Copia en el cliente (la rellena el paquete). */
     public static List<String> clientRecent = List.of();
+    /** Con una bolsa de un solo tipo, repetir castiga menos. */
+    private static final float[] BAG_FACTORS = {1.0F, 0.9F, 0.8F, 0.65F};
+    /** Tipos distintos en la bolsa de la que se está comiendo (0 = no es de una bolsa); con 2 o más no hay castigo. */
+    public static int bagKinds;
     /** Evita volver a escalar la comida al reenviar la llamada. */
     public static boolean busy;
 
     private Diet() {}
 
     public static void init() {
+        FoodBagItem.init();
         PayloadTypeRegistry.playS2C().register(SyncPayload.ID, SyncPayload.CODEC);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> sync(handler.player)));
     }
@@ -57,6 +62,11 @@ public final class Diet {
     public static float factor(List<String> recent, Item item) {
         int times = Collections.frequency(recent, Registries.ITEM.getId(item).toString());
         return FACTORS[Math.min(times, FACTORS.length - 1)];
+    }
+
+    public static float bagFactor(List<String> recent, Item item) {
+        int times = Collections.frequency(recent, Registries.ITEM.getId(item).toString());
+        return BAG_FACTORS[Math.min(times, BAG_FACTORS.length - 1)];
     }
 
     public static FoodComponent scaled(FoodComponent food, float factor) {
@@ -68,7 +78,7 @@ public final class Diet {
     /** Comida que de verdad da este plato ahora mismo y lo apunta en la memoria. */
     public static FoodComponent eaten(PlayerEntity player, ItemStack stack, FoodComponent food) {
         List<String> recent = player.getAttachedOrCreate(RECENT);
-        FoodComponent result = scaled(food, factor(recent, stack.getItem()));
+        FoodComponent result = scaled(food, bagKinds >= 2 ? 1F : bagKinds == 1 ? bagFactor(recent, stack.getItem()) : factor(recent, stack.getItem()));
         List<String> next = new ArrayList<>(recent);
         next.add(Registries.ITEM.getId(stack.getItem()).toString());
         while (next.size() > MEMORY) next.remove(0);

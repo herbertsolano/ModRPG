@@ -800,6 +800,10 @@ Suelta un lingote de netherita, diamantes, restos antiguos y bloques de hierro.
 - **Tumba**: al morir, tu inventario y tu armadura quedan en una lápida donde caíste, y el chat te da las coordenadas. Solo tú la abres
   (clic derecho) y lo recuperas todo, con la armadura ya puesta. No se rompe con explosiones. Con `keepInventory` no aparece.
 - **Variedad de comida**: se recuerdan tus últimas 8 comidas. Repetir la misma alimenta un 75 %, 50 % o 25 %, así que conviene variar.
+- **Bolsas de comida**: la bolsa guarda 3 comidas distintas y la grande 6 (hasta 64 de cada una). Clic derecho con comida
+  sobre la bolsa para meterla, o con la mano vacía para sacarla. Se come directamente de ella, empezando por la que menos has
+  repetido. Si lleva 2 tipos o más, **no cuenta la comida repetida**; si lleva uno solo, cuenta pero menos (90 %, 80 %, 65 %).
+  Receta: cuerda, 5 de cuero y un cuenco; la grande, la pequeña con cuero, cuerda y piel de conejo.
 - **Vista previa de comida**: la descripción dice cuánto llena y su saturación (ya con la variedad aplicada), y con comida en la mano
   la barra de hambre parpadea con lo que vas a recuperar.
 

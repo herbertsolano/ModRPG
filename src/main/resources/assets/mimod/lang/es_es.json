@@ -2452,5 +2452,10 @@
   "item.mimod.forge_lord_spawn_egg": "Huevo de Señor de la Forja",
   "item.mimod.forge_ember": "Brasa de la forja",
   "item.mimod.forge_ember.desc": "Úsala sobre un alto horno para despertar al Señor de la Forja.",
-  "boss.mimod.forge_lord.summoned": "¡El Señor de la Forja despierta entre chispas!"
+  "boss.mimod.forge_lord.summoned": "¡El Señor de la Forja despierta entre chispas!",
+  "item.mimod.food_bag": "Bolsa de comida",
+  "item.mimod.large_food_bag": "Bolsa de comida grande",
+  "food_bag.mimod.kinds": "Tipos de comida: %s/%s",
+  "food_bag.mimod.varied": "Variada: no cuenta la comida repetida",
+  "food_bag.mimod.single": "Un solo tipo: repetir cuenta, pero menos"
 }
