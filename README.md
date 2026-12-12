@@ -775,6 +775,10 @@ Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier dist
   mesa de herrería: plantilla de umbrita + mochila + bloque de diamante (conserva el contenido).
 
 No admiten mochilas ni cajas de shulker dentro.
+- **Mejoras** (clic derecho con la mejora sobre la mochila en el inventario, hasta 4): **imán** (atrae objetos a 6 bloques; agachado no),
+  **comida** (comes de la mochila con hambre), **recogida** (guarda lo que no cabe) y **reponer** (rellena lo que tienes en la mano).
+  Receta: cuero en las esquinas, cuerda en el centro y dos materiales (hierro+redstone, pan+zanahoria dorada, tolva+cuerda, cofre+papel).
+
 
 ### Gusano de mina
 Aparece en cuevas y minas oscuras de **todas las dimensiones**, en grupos de 1–3, con una textura distinta en cada una

@@ -2806,6 +2806,24 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void backpackUpgradesFeedAndRestock(TestContext ctx) {
+        var player = survivalPlayer(ctx, 1);
+        var item = (com.mimod.backpack.BackpackItem) com.mimod.backpack.Backpacks.BACKPACK;
+        ItemStack bag = new ItemStack(item);
+        bag.set(net.minecraft.component.DataComponentTypes.CONTAINER, net.minecraft.component.type.ContainerComponent.fromStacks(
+                List.of(new ItemStack(Items.BREAD, 2), new ItemStack(Items.TORCH, 30))));
+        ctx.assertTrue(com.mimod.backpack.BackpackUpgrades.add(bag, com.mimod.backpack.BackpackUpgrades.Upgrade.FEEDING)
+                && !com.mimod.backpack.BackpackUpgrades.add(bag, com.mimod.backpack.BackpackUpgrades.Upgrade.FEEDING), "Mejora repetida");
+        player.getHungerManager().setFoodLevel(6);
+        ctx.assertTrue(com.mimod.backpack.BackpackUpgrades.feed(player, bag, item) && player.getHungerManager().getFoodLevel() > 6, "No comió de la mochila");
+        player.getInventory().selectedSlot = 0;
+        player.getInventory().setStack(0, new ItemStack(Items.TORCH, 2));
+        ctx.assertTrue(com.mimod.backpack.BackpackUpgrades.restock(player, bag, item) && player.getMainHandStack().getCount() == 32, "No repuso la mano");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         BlockPos home = new BlockPos(100, 70, 100);

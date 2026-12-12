@@ -85,8 +85,27 @@ public class BackpackItem extends Item {
         return true;
     }
 
+    /** Clic derecho con una mejora sobre la mochila (en el inventario): se la pone. */
+    @Override
+    public boolean onClicked(ItemStack stack, ItemStack otherStack, net.minecraft.screen.slot.Slot slot, net.minecraft.util.ClickType clickType,
+                             PlayerEntity player, net.minecraft.inventory.StackReference cursorStackReference) {
+        if (clickType != net.minecraft.util.ClickType.RIGHT || !(otherStack.getItem() instanceof BackpackUpgrades.UpgradeItem upgrade)) return false;
+        if (BackpackUpgrades.add(stack, upgrade.upgrade)) {
+            otherStack.decrement(1);
+            player.playSound(SoundEvents.ITEM_ARMOR_EQUIP_LEATHER.value(), 0.8F, 1.3F);
+        }
+        return true;
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, World world, net.minecraft.entity.Entity entity, int slot, boolean selected) {
+        if (entity instanceof PlayerEntity player) BackpackUpgrades.tick(player, stack, this);
+    }
+
     @Override
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        for (String u : BackpackUpgrades.of(stack))
+            tooltip.add(Text.translatable("item.mimod." + u.toLowerCase() + "_backpack_upgrade").formatted(Formatting.AQUA));
         long used = stack.getOrDefault(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT).streamNonEmpty().count();
         tooltip.add(Text.translatable("tooltip.mimod.backpack.slots", used, size()).formatted(Formatting.GRAY));
         if (autoPickup) tooltip.add(Text.translatable("tooltip.mimod.backpack.pickup").formatted(Formatting.GOLD));

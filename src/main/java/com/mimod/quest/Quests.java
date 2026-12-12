@@ -246,6 +246,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:beef_stew", 1, "minecraft:bowl", 4, 60);
         add(c, Type.OBTAIN, "mimod:burger", 2, "minecraft:emerald", 4, 50);
         add(c, Type.OBTAIN, "mimod:sleeping_bag", 1, "minecraft:white_wool", 6, 40);
+        add(c, Type.OBTAIN, "mimod:magnet_backpack_upgrade", 1, "minecraft:leather", 8, 40);
         add(c, Type.EXPLORE, "mimod:badlands_pyramid", 1, "minecraft:gold_block", 2, 200);
         add(c, Type.EXPLORE, "mimod:end_shipwreck", 1, "minecraft:shulker_shell", 2, 250);
         add(c, Type.EXPLORE, "mimod:basalt_hut", 1, "minecraft:gold_ingot", 6, 120);

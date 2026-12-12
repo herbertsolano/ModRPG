@@ -34,12 +34,14 @@ public final class Backpacks {
         boolean any = false;
         for (int i = 0; i < inventory.size() && !stack.isEmpty(); i++) {
             ItemStack candidate = inventory.getStack(i);
-            if (!(candidate.getItem() instanceof BackpackItem item) || !item.autoPickup) continue;
+            if (!(candidate.getItem() instanceof BackpackItem item) || !(item.autoPickup || BackpackUpgrades.has(candidate, BackpackUpgrades.Upgrade.PICKUP))) continue;
             if (player.currentScreenHandler instanceof BackpackScreenHandler open && open.backpack == candidate) continue;
             any |= BackpackItem.insertInto(candidate, stack);
         }
         return any;
     }
 
-    public static void init() {}
+    public static void init() {
+        BackpackUpgrades.ITEMS.size();
+    }
 }

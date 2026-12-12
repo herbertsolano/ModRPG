@@ -304,6 +304,7 @@ public final class ModItems {
                         entries.add(Storage.WIRELESS_TERMINAL);
                         entries.add(Backpacks.BACKPACK);
                         entries.add(Backpacks.EXCELLENT_BACKPACK);
+                        com.mimod.backpack.BackpackUpgrades.ITEMS.forEach(entries::add);
                         entries.add(UMBRITE);
                         entries.add(DRACONITE);
                         entries.add(RESONITE);
