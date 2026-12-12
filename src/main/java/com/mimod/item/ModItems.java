@@ -212,7 +212,11 @@ public final class ModItems {
             hammer("iron", ToolMaterials.IRON, false), hammer("golden", ToolMaterials.GOLD, false),
             hammer("diamond", ToolMaterials.DIAMOND, false), hammer("netherite", ToolMaterials.NETHERITE, true),
             hammer("void", ModToolMaterials.VOID, false), hammer("wither", ModToolMaterials.WITHER, true),
-            hammer("dragon", ModToolMaterials.DRAGON, true));
+            hammer("dragon", ModToolMaterials.DRAGON, true),
+            hammer("umbrite", ModToolMaterials.UMBRITE, false), hammer("draconite", ModToolMaterials.DRACONITE, true),
+            hammer("resonite", ModToolMaterials.RESONITE, true), hammer("leviathan", ModToolMaterials.LEVIATHAN, false),
+            hammer("jade", ModToolMaterials.JADE, false), hammer("opal", ModToolMaterials.OPAL, false),
+            hammer("garnet", ModToolMaterials.GARNET, false));
 
     /** Núcleos para fabricar los mazos grandes: reforzado (5x5), de impacto (3x3x3), de impacto reforzado (5x5x3) y destructor (5x5x5). */
     public static final List<Item> HAMMER_CORES = List.of(core("reinforced_core"), core("impact_core"),
@@ -225,17 +229,20 @@ public final class ModItems {
     public record HammerKind(String prefix, int radius, int depth, int durability) {}
     public static final List<HammerKind> HAMMER_KINDS = List.of(new HammerKind("reinforced", 2, 1, 2),
             new HammerKind("impact", 1, 3, 3), new HammerKind("reinforced_impact", 2, 3, 4), new HammerKind("destructor", 2, 5, 6));
-    /** Mazos grandes por material (piedra, hierro, oro, diamante, netherita) × tipo. */
+    /** Mazos grandes por material (vanilla y menas del mod) × tipo. */
     public static final List<Item> BIG_HAMMERS = bigHammers();
 
     private static List<Item> bigHammers() {
         List<Item> list = new java.util.ArrayList<>();
         Object[][] materials = {{"stone", ToolMaterials.STONE}, {"iron", ToolMaterials.IRON}, {"golden", ToolMaterials.GOLD},
-                {"diamond", ToolMaterials.DIAMOND}, {"netherite", ToolMaterials.NETHERITE}};
+                {"diamond", ToolMaterials.DIAMOND}, {"netherite", ToolMaterials.NETHERITE},
+                {"umbrite", ModToolMaterials.UMBRITE}, {"draconite", ModToolMaterials.DRACONITE}, {"resonite", ModToolMaterials.RESONITE},
+                {"leviathan", ModToolMaterials.LEVIATHAN}, {"jade", ModToolMaterials.JADE}, {"opal", ModToolMaterials.OPAL},
+                {"garnet", ModToolMaterials.GARNET}};
         for (HammerKind kind : HAMMER_KINDS) for (Object[] m : materials) {
             ToolMaterial material = (ToolMaterial) m[1];
             Item.Settings settings = new Item.Settings().maxDamage(material.getDurability() * kind.durability());
-            if (material == ToolMaterials.NETHERITE) settings.fireproof();
+            if (material == ToolMaterials.NETHERITE || material == ModToolMaterials.DRACONITE || material == ModToolMaterials.RESONITE) settings.fireproof();
             list.add(register(kind.prefix() + "_" + m[0] + "_hammer", new HammerItem(material, settings, kind.radius(), kind.depth())));
         }
         return List.copyOf(list);

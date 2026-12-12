@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "mimod:umbrite_hammer"
+    },
+    {
+      "item": "mimod:reinforced_impact_core"
+    },
+    {
+      "item": "mimod:umbrite"
+    },
+    {
+      "item": "mimod:umbrite"
+    }
+  ],
+  "result": {
+    "id": "mimod:reinforced_impact_umbrite_hammer",
+    "count": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "mimod:leviathan_hammer"
+    },
+    {
+      "item": "mimod:reinforced_core"
+    },
+    {
+      "item": "mimod:leviathan_scale"
+    },
+    {
+      "item": "mimod:leviathan_scale"
+    }
+  ],
+  "result": {
+    "id": "mimod:reinforced_leviathan_hammer",
+    "count": 1
+  }
+}

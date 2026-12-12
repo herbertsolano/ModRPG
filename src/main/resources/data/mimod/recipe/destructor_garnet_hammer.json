@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "mimod:garnet_hammer"
+    },
+    {
+      "item": "mimod:destructor_core"
+    },
+    {
+      "item": "mimod:garnet"
+    },
+    {
+      "item": "mimod:garnet"
+    }
+  ],
+  "result": {
+    "id": "mimod:destructor_garnet_hammer",
+    "count": 1
+  }
+}

@@ -1015,7 +1015,8 @@ Máquinas con combustible (como el horno). Los polvos se funden en lingotes.
 Cadena ×4: inyección → purificador → trituradora → enriquecimiento → horno. Las tolvas meten arriba (entrada), por los lados (combustible y gas) y sacan por abajo.
 
 ## Mazos grandes y durabilidad
-- Para cada material (piedra, hierro, oro, diamante y netherita) hay cuatro mazos grandes: **reforzado** (5x5), **de impacto** (3x3x3), **de impacto reforzado** (5x5x3) y **destructor** (5x5x5).
+- Hay mazos normales de umbrita, draconita, resonita, leviatán, jade, ópalo y granate.
+- Para cada material (piedra, hierro, oro, diamante, netherita y las menas del mod) hay cuatro mazos grandes: **reforzado** (5x5), **de impacto** (3x3x3), **de impacto reforzado** (5x5x3) y **destructor** (5x5x5).
 - Cada mazo grande se fabrica con el mazo normal, su núcleo y 2 lingotes del material.
 - Hay cuatro núcleos: reforzado (obsidiana + bloque de hierro), de impacto (TNT + redstone), de impacto reforzado (los dos núcleos anteriores + oro + diamantes) y destructor (TNT, vara de blaze y bloques de diamante).
 - Los mazos más grandes son más duraderos y más lentos.

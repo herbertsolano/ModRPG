@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "mimod:opal_hammer"
+    },
+    {
+      "item": "mimod:destructor_core"
+    },
+    {
+      "item": "mimod:opal"
+    },
+    {
+      "item": "mimod:opal"
+    }
+  ],
+  "result": {
+    "id": "mimod:destructor_opal_hammer",
+    "count": 1
+  }
+}

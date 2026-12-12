@@ -717,8 +717,13 @@ BIG_HAMMER_ACCENTS = {"reinforced": (90, 60, 130, 255), "impact": (220, 50, 40, 
 def gen_big_hammers():
     """Mazos grandes (marcador): el mazo del material con un núcleo de color en la cabeza, y los núcleos sueltos."""
     i = "item/"
+    palettes = dict(HAMMER_PALETTES)
+    for name in ("umbrite", "draconite", "resonite", "leviathan", "jade", "opal", "garnet"):
+        o, l, a = (c + (255,) for c in WEAPON_COLORS[name])
+        palettes[name] = {"O": o, "L": l, "A": a, "D": mix(o, l, 0.5)}
+        out(i + name + "_hammer.png", hammer_sprite(palettes[name]))
     for kind, accent in BIG_HAMMER_ACCENTS.items():
-        for name, pal in HAMMER_PALETTES.items():
+        for name, pal in palettes.items():
             if name == "wooden":
                 continue
             img = hammer_sprite(pal)

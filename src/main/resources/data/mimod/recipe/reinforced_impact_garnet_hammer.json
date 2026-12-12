@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "mimod:garnet_hammer"
+    },
+    {
+      "item": "mimod:reinforced_impact_core"
+    },
+    {
+      "item": "mimod:garnet"
+    },
+    {
+      "item": "mimod:garnet"
+    }
+  ],
+  "result": {
+    "id": "mimod:reinforced_impact_garnet_hammer",
+    "count": 1
+  }
+}

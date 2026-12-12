@@ -365,7 +365,7 @@ public class ModGameTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void bigHammersMineWiderAndDeeperAndShowDurability(TestContext ctx) {
-        ctx.assertTrue(ModItems.BIG_HAMMERS.size() == 20, "Mazos grandes: " + ModItems.BIG_HAMMERS.size());
+        ctx.assertTrue(ModItems.BIG_HAMMERS.size() == 48, "Mazos grandes: " + ModItems.BIG_HAMMERS.size());
         for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) for (int y = 0; y < 2; y++) ctx.setBlockState(new BlockPos(x, y, z), Blocks.STONE);
         var player = survivalPlayer(ctx, 3.0);
         var eye = ctx.getAbsolute(new net.minecraft.util.math.Vec3d(2.5, 3.0, 2.5));
@@ -401,7 +401,7 @@ public class ModGameTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void hammersExistForEveryMaterial(TestContext ctx) {
-        ctx.assertTrue(ModItems.HAMMERS.size() == 9, "Mazos: " + ModItems.HAMMERS.size());
+        ctx.assertTrue(ModItems.HAMMERS.size() == 16, "Mazos: " + ModItems.HAMMERS.size());
         var recipes = ctx.getWorld().getRecipeManager();
         for (Item hammer : com.google.common.collect.Iterables.concat(ModItems.HAMMERS, ModItems.BIG_HAMMERS, ModItems.HAMMER_CORES)) {
             ctx.assertTrue(recipes.get(Registries.ITEM.getId(hammer)).isPresent(), "Falta la receta de " + hammer);

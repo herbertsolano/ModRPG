@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "mimod:draconite_hammer"
+    },
+    {
+      "item": "mimod:reinforced_core"
+    },
+    {
+      "item": "mimod:draconite"
+    },
+    {
+      "item": "mimod:draconite"
+    }
+  ],
+  "result": {
+    "id": "mimod:reinforced_draconite_hammer",
+    "count": 1
+  }
+}

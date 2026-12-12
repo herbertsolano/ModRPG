@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "mimod:jade_hammer"
+    },
+    {
+      "item": "mimod:destructor_core"
+    },
+    {
+      "item": "mimod:jade"
+    },
+    {
+      "item": "mimod:jade"
+    }
+  ],
+  "result": {
+    "id": "mimod:destructor_jade_hammer",
+    "count": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "mimod:resonite_hammer"
+    },
+    {
+      "item": "mimod:destructor_core"
+    },
+    {
+      "item": "mimod:resonite"
+    },
+    {
+      "item": "mimod:resonite"
+    }
+  ],
+  "result": {
+    "id": "mimod:destructor_resonite_hammer",
+    "count": 1
+  }
+}

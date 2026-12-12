@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "mimod:umbrite_hammer"
+    },
+    {
+      "item": "mimod:destructor_core"
+    },
+    {
+      "item": "mimod:umbrite"
+    },
+    {
+      "item": "mimod:umbrite"
+    }
+  ],
+  "result": {
+    "id": "mimod:destructor_umbrite_hammer",
+    "count": 1
+  }
+}
