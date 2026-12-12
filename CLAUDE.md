@@ -105,6 +105,7 @@
   `QuestManager.tracked` y al completarse llaman a `Guilds.onComplete`. Tablones en la plaza de `medieval_village()`.
 - Panel de lo que miras: datos `info/LookInfo` (servidor/test) + `client/LookHud`; visor de recetas: `info/RecipeLookup` + `client/RecipeViewerScreen` (R/U en inventarios vía `HandledScreenAccessor.mimod$getFocusedSlot`); opciones del cliente: `client/ClientConfig`. Lista de objetos junto a los inventarios: `client/ItemPanel` (eventos de pantalla de Fabric, sitio en `ItemPanelLayout`).
 - Mapa: datos `client/MapData` (colores por chunk; `sample` = tinte de bioma, relieve y profundidad del agua con `MapShading`; capa de cuevas `dim#cave` vía `layer`/`underground`), pantalla `client/WorldMapScreen` (M), minimapa `client/MiniMapHud` (N, `HudRenderCallback`; posición en `MiniMapLayout`).
+- Vida del aldeano (estilo MCA, ya hecha): `village/VillagerLife` (`Life` con nombre/personalidad/relaciones/cónyuge, `Action` TALK…DIVORCE en `act`, `SPOUSE`, regalo diario `spouseGift`/`giveSpouseGift`).
 - Aldeanos: oficios en `village/ModVillagers`, `village/Townsfolk`. Jornaleros: `Townsfolk.HirelingEntity` (aspecto: `townsfolk()` en `gen_rigs.py`, variantes `skinN`/`fN` de mujer con material `CLEAR` para ocultar; el cliente elige con `townsfolkSkin`) (`act` FOLLOW/WORK_HERE/EXTEND/FIRE, panel `menu`/`openMenu` + `client/HirelingScreen`). Pantallas cliente en `client/*Screen`; ganchos en `mixin/` (yunque sin límite: `AnvilNoLimitMixin` + `AnvilScreenNoLimitMixin`).
 
 ## Generadores (`tools/`)

@@ -63,7 +63,7 @@ public final class VillagerLife {
         }
     }
 
-    public enum Action { TALK, GREET, JOKE, GIFT, TRADE, HIRE, FLIRT, PROPOSE, CHILD, STORY }
+    public enum Action { TALK, GREET, JOKE, GIFT, TRADE, HIRE, FLIRT, PROPOSE, CHILD, STORY, DIVORCE }
 
     public enum Tier {
         ENEMY(-100), STRANGER(-19), ACQUAINTANCE(10), FRIEND(40), CLOSE(70), SOULMATE(90);
@@ -295,6 +295,14 @@ public final class VillagerLife {
             case STORY -> {
                 return com.mimod.quest.Story.talk(player);
             }
+            case DIVORCE -> {
+                if (!life.marriedTo(player)) return line("divorce.no");
+                villager.setAttached(LIFE, with(life, life.relations(), life.days(), ""));
+                player.setAttached(SPOUSE, "");
+                change(villager, player, -40);
+                Reputation.add(player, -10);
+                return line("divorce.yes");
+            }
             case CHILD -> {
                 if (!life.marriedTo(player) || relation < CHILD_MIN) return line("child.no", CHILD_MIN);
                 if (used(villager, player, "child", day, CHILD_DAYS)) return line("child.wait", CHILD_DAYS);
@@ -361,7 +369,33 @@ public final class VillagerLife {
                 flags(player, villager)));
     }
 
+    /** Regalos que trae el cónyuge por la mañana (idea de MCA). */
+    public static final List<net.minecraft.item.Item> SPOUSE_GIFTS = List.of(net.minecraft.item.Items.BREAD, net.minecraft.item.Items.COOKIE,
+            net.minecraft.item.Items.POPPY, net.minecraft.item.Items.DANDELION, net.minecraft.item.Items.APPLE, net.minecraft.item.Items.EMERALD,
+            net.minecraft.item.Items.PUMPKIN_PIE, net.minecraft.item.Items.CAKE);
+
+    /** Si tu cónyuge está cerca por la mañana, te da un regalo una vez al día. */
+    public static boolean spouseGift(ServerPlayerEntity player) {
+        return player.getServerWorld().getTimeOfDay() % 24000 <= 6000 && giveSpouseGift(player);
+    }
+
+    public static boolean giveSpouseGift(ServerPlayerEntity player) {
+        String id = player.getAttachedOrElse(SPOUSE, "");
+        if (id.isEmpty()) return false;
+        if (!(player.getServerWorld().getEntity(java.util.UUID.fromString(id)) instanceof VillagerEntity spouse)
+                || !life(spouse).marriedTo(player) || spouse.squaredDistanceTo(player) > 24 * 24) return false;
+        if (used(spouse, player, "spouse_gift", day(player.getServerWorld()), 1)) return false;
+        var gift = new net.minecraft.item.ItemStack(SPOUSE_GIFTS.get(spouse.getRandom().nextInt(SPOUSE_GIFTS.size())));
+        player.sendMessage(Text.literal("<" + life(spouse).name() + "> ").append(line("spouse.gift", gift.getName())), false);
+        player.getInventory().offerOrDrop(gift);
+        spouse.playSound(SoundEvents.ENTITY_VILLAGER_CELEBRATE, 1F, 1F);
+        return true;
+    }
+
     public static void init() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTicks() % 200 == 0) server.getPlayerManager().getPlayerList().forEach(VillagerLife::spouseGift);
+        });
         PayloadTypeRegistry.playS2C().register(MenuPayload.ID, MenuPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ActionPayload.ID, ActionPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ActionPayload.ID, (payload, context) -> {

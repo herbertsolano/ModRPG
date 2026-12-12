@@ -2915,6 +2915,24 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void spouseBringsGiftsAndDivorceEndsMarriage(TestContext ctx) {
+        var player = survivalPlayer(ctx, 1);
+        var villager = ctx.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 1, 2));
+        var l = com.mimod.village.VillagerLife.life(villager);
+        villager.setAttached(com.mimod.village.VillagerLife.LIFE, new com.mimod.village.VillagerLife.Life(l.name(), l.female(), l.personality(), l.likes(),
+                l.dislikes(), l.relations(), l.days(), player.getUuidAsString(), l.parent()));
+        player.setAttached(com.mimod.village.VillagerLife.SPOUSE, villager.getUuidAsString());
+        int before = player.getInventory().main.stream().mapToInt(ItemStack::getCount).sum();
+        ctx.assertTrue(com.mimod.village.VillagerLife.giveSpouseGift(player) && !com.mimod.village.VillagerLife.giveSpouseGift(player), "El cónyuge no dio un regalo al día");
+        ctx.assertTrue(player.getInventory().main.stream().mapToInt(ItemStack::getCount).sum() == before + 1, "No llegó el regalo");
+        com.mimod.village.VillagerLife.act(player, villager, com.mimod.village.VillagerLife.Action.DIVORCE, 0);
+        ctx.assertTrue(player.getAttachedOrElse(com.mimod.village.VillagerLife.SPOUSE, "").isEmpty()
+                && com.mimod.village.VillagerLife.life(villager).spouse().isEmpty(), "El divorcio no deshizo la boda");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         BlockPos home = new BlockPos(100, 70, 100);

@@ -2443,5 +2443,9 @@
   "entity.mimod.pangolin": "Pangolín",
   "item.mimod.pangolin_spawn_egg": "Huevo de pangolín",
   "entity.mimod.mole": "Topo",
-  "item.mimod.mole_spawn_egg": "Huevo de topo"
+  "item.mimod.mole_spawn_egg": "Huevo de topo",
+  "villager.mimod.action.divorce": "Divorciarse",
+  "villager.mimod.divorce.no": "No estamos casados.",
+  "villager.mimod.divorce.yes": "Está bien... Que te vaya bonito.",
+  "villager.mimod.spouse.gift": "¡Buenos días, cariño! Te traje esto: %s."
 }

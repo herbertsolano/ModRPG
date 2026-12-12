@@ -530,7 +530,9 @@ mano va como siempre):
 | Cortejar | desde relación 40: +6 o −4 (a los románticos les encanta) |
 | Pedir matrimonio | desde 80, con un **anillo de compromiso** (diamante y 3 lingotes de oro) en la mano; solo una pareja por jugador |
 | Tener un hijo | casados y relación 90, cada 3 días: nace un bebé con nombre que **crece en 3 días** |
+| Divorciarse | si estáis casados: se rompe la boda, la relación baja 40 y pierdes 10 de reputación |
 
+Tu **cónyuge te regala algo cada mañana** (pan, galletas, flores, tarta o una esmeralda) si estás a menos de 24 bloques.
 Con **reputación de amigo** o más, hablar y saludar dan +1 extra; cada subida grande (+4 o más) da +1 de reputación y casarse +20.
 
 ### Subterráneo: criptas, templos enterrados y ciudades perdidas

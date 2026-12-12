@@ -48,6 +48,7 @@ public class VillagerMenuScreen extends Screen {
         button(7, Action.PROPOSE, (f & MenuPayload.CAN_PROPOSE) != 0);
         button(8, Action.CHILD, (f & MenuPayload.CAN_CHILD) != 0);
         button(9, Action.STORY, adult);
+        button(10, Action.DIVORCE, (f & MenuPayload.MARRIED) != 0);
     }
 
     @Override
