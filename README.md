@@ -769,6 +769,14 @@ a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador
 derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
 Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
 
+### Mazmorras y minas vanilla mejoradas
+- La mazmorra pequeña de vanilla ahora es una **sala de 9×9 con tres variantes**:
+  - **Cripta**: ladrillos con musgo, cuatro pilares, velas y calaveras; generador de esqueletos o zombis y 3 cofres.
+  - **Nido**: lleno de telarañas y huesos; arañas o arañas de cueva.
+  - **Osario**: toba y bloques de hueso con farolillos de almas; esqueletos o esqueletos glaciales.
+  Como en vanilla, aparece en cuevas y respeta sus aberturas.
+- Las **minas vanilla** ganan farolillos colgados en algunas vigas, barriles de minero con botín y restos de mineros (calavera y antorcha).
+
 ### Fauna con manías
 - **Mapache** (bosques y pantanos): con hambre roba comida de cofres y barriles cercanos y la lava en el agua antes de comérsela.
 - **Pangolín** (sabanas y selvas): si le pegas se enrolla en una bola acorazada durante 5 s y recibe solo un 20 % del daño.

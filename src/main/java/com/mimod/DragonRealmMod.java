@@ -118,6 +118,7 @@ public class DragonRealmMod implements ModInitializer {
         com.mimod.world.PersonalLoot.init();
         com.mimod.world.Graves.init();
         com.mimod.farm.Diet.init();
+        com.mimod.world.BetterDungeons.init();
         com.mimod.magic.Magic.init();
         com.mimod.ore.OreApples.init();
     }

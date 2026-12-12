@@ -2892,6 +2892,29 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void betterDungeonsAndMineshafts(TestContext ctx) {
+        var world = ctx.getWorld();
+        BlockPos o = ctx.getAbsolutePos(new BlockPos(5, 2, 5));
+        for (BlockPos p : BlockPos.iterate(o.add(-4, -1, -4), o.add(4, 5, 4))) world.setBlockState(p, Blocks.STONE.getDefaultState());
+        for (int y = 0; y < 2; y++) world.setBlockState(o.add(4, y, 0), Blocks.AIR.getDefaultState()); // una abertura
+        ctx.assertTrue(com.mimod.world.BetterDungeons.canPlace(world, o), "La cripta no cabe en una cueva cerrada con una abertura");
+        com.mimod.world.BetterDungeons.build(world, o, world.getRandom(), com.mimod.world.BetterDungeons.Variant.CRYPT);
+        ctx.assertTrue(world.getBlockState(o).isOf(Blocks.SPAWNER), "La cripta no tiene generador");
+        long chests = java.util.stream.StreamSupport.stream(BlockPos.iterate(o.add(-4, 0, -4), o.add(4, 0, 4)).spliterator(), false)
+                .filter(p -> world.getBlockState(p).isOf(Blocks.CHEST)).count();
+        ctx.assertTrue(chests >= 2 && world.isAir(o.add(4, 0, 0)), "La cripta no tiene cofres o tapó la abertura: " + chests);
+        // Soporte de mina: dos postes y una viga de tres tablas.
+        BlockPos m = ctx.getAbsolutePos(new BlockPos(2, 1, 12));
+        for (int y = 0; y < 2; y++) { world.setBlockState(m.add(-1, y, 0), Blocks.OAK_FENCE.getDefaultState()); world.setBlockState(m.add(1, y, 0), Blocks.OAK_FENCE.getDefaultState()); }
+        for (int x = -1; x <= 1; x++) world.setBlockState(m.add(x, 2, 0), Blocks.OAK_PLANKS.getDefaultState());
+        world.setBlockState(m.down(), Blocks.STONE.getDefaultState());
+        world.setBlockState(m, Blocks.RAIL.getDefaultState());
+        com.mimod.world.BetterDungeons.decorateMine(world, m.add(-2, -1, -1), m.add(2, 3, 1), world.getRandom(), 1F);
+        ctx.assertTrue(world.getBlockState(m.up()).isOf(Blocks.LANTERN), "No colgó el farolillo en la viga");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         BlockPos home = new BlockPos(100, 70, 100);
