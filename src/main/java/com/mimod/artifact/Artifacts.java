@@ -73,6 +73,7 @@ public final class Artifacts {
     }
 
     public static void init() {
+        Mimic.init();
         PayloadTypeRegistry.playC2S().register(OpenPayload.ID, OpenPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(OpenPayload.ID, (payload, context) -> open(context.player()));
         ServerTickEvents.END_SERVER_TICK.register(server -> {

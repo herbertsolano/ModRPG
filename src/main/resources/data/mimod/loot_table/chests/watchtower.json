@@ -194,6 +194,21 @@
           ]
         },
         {
+          "type": "minecraft:item",
+          "name": "mimod:swift_anklet",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:owl_monocle",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:long_arm_ring",
+          "weight": 4
+        },
+        {
           "type": "minecraft:empty",
           "weight": 8
         }

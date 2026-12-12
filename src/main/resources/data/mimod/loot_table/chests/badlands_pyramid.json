@@ -214,6 +214,21 @@
           "weight": 8
         },
         {
+          "type": "minecraft:item",
+          "name": "mimod:magma_skull",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:clover_scarf",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:power_gauntlet",
+          "weight": 4
+        },
+        {
           "type": "minecraft:empty",
           "weight": 28
         }

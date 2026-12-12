@@ -1567,6 +1567,7 @@ def main():
     mine_worm()
     great_worm()
     dusk_rigs()
+    mimic()
     goblin_trader("goblin_trader", (90, 150, 60), (120, 80, 50), (150, 110, 70), 320)
     goblin_trader("nether_goblin_trader", (170, 70, 50), (60, 30, 30), (200, 150, 50), 321)
     cyclops()
@@ -1748,6 +1749,17 @@ def goblin_trader(name, skin, coat, pack, seed):
           {"skin": solid(skin, 10), "coat": cloth(coat), "belt": solid((70, 45, 30), 8), "pack": cloth(pack)},
           legend={"E": (250, 210, 60, 255), "N": shade(skin + (255,), 0.7), "M": (50, 30, 20, 255)}, scale=0.8, shadow=0.4,
           seed=seed, lighting=True)
+
+
+def mimic():
+    """Mímico: cofre de madera con tapa que muerde (anim jaw), dientes y lengua."""
+    lid = part("lid", (0, 14, 7), [box(-7, -5, -14, 14, 5, 14, "wood"), box(-1, -2, -15, 2, 4, 1, "metal"),
+                                   box(-6, 0, -13, 12, 1, 1, "tooth"), box(-6, 0, -13, 1, 1, 12, "tooth"), box(5, 0, -13, 1, 1, 12, "tooth")],
+               anim="jaw", rot=(0, 0, 0))
+    base = part("base", (0, 24, 0), [box(-7, -10, -7, 14, 10, 14, "wood"), box(-6, -11, -6, 12, 1, 12, "tongue"),
+                                     box(-6, -11, -6, 12, 1, 1, "tooth")], [lid])
+    build("mimic", [base], {"wood": solid((150, 100, 50), 12), "metal": solid((90, 90, 95), 8), "tooth": solid((240, 235, 220), 4),
+                            "tongue": solid((170, 40, 60), 10)}, shadow=0.6, seed=330, lighting=True)
 
 
 def dusk_rigs():

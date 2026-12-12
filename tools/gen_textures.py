@@ -613,6 +613,26 @@ def gen_artifacts():
     out(i + "frost_talisman.png", item_from_art(TALISMAN, {'O': (20, 40, 70, 255), 'G': (230, 245, 255, 255), 'P': (120, 200, 255, 255), 'A': (240, 250, 255, 255), 'D': (60, 120, 180, 255)}))
 
 
+TRINKETS = [("power_gauntlet", "RING", (200, 60, 40)), ("swift_anklet", "BELT", (90, 200, 230)), ("climber_belt", "BELT", (140, 110, 70)),
+            ("miner_claws", "RING", (150, 150, 160)), ("anchor_belt", "BELT", (70, 80, 100)), ("clover_scarf", "AMULET", (70, 200, 80)),
+            ("pebble_charm", "TALISMAN", (170, 170, 160)), ("long_arm_ring", "RING", (220, 180, 90)), ("owl_monocle", "TALISMAN", (240, 220, 90)),
+            ("diving_mask", "TALISMAN", (60, 150, 220)), ("fin_belt", "BELT", (40, 170, 190)), ("hero_badge", "AMULET", (60, 200, 120)),
+            ("angler_charm", "TALISMAN", (90, 120, 200)), ("feather_charm", "TALISMAN", (240, 240, 250)), ("shadow_scarf", "AMULET", (60, 50, 80)),
+            ("bone_bracelet", "RING", (230, 225, 200)), ("antidote_amulet", "AMULET", (150, 220, 90)), ("leech_ring", "RING", (170, 20, 40)),
+            ("ember_gauntlet", "RING", (255, 120, 30)), ("thorn_amulet", "AMULET", (80, 130, 50)), ("spark_amulet", "AMULET", (250, 240, 110)),
+            ("panic_locket", "AMULET", (240, 120, 160)), ("holy_cross", "AMULET", (250, 230, 140)), ("magma_skull", "TALISMAN", (120, 40, 30)),
+            ("magnet_charm", "TALISMAN", (210, 40, 40)), ("endless_ration", "BELT", (190, 110, 70)), ("return_totem", "TALISMAN", (160, 90, 200))]
+
+
+def gen_trinkets():
+    """Baratijas: la forma del artefacto con una paleta sacada de un color."""
+    shapes = {"RING": RING, "AMULET": AMULET, "BELT": BELT, "TALISMAN": TALISMAN}
+    for name, shape, c in TRINKETS:
+        mix = lambda f: tuple(max(0, min(255, int(v * f))) for v in c) + (255,)
+        pal = {"O": mix(0.25), "L": mix(0.8), "A": mix(1.25), "D": mix(0.5), "G": (240, 200, 80, 255), "P": mix(1.1)}
+        out("item/" + name + ".png", item_from_art(shapes[shape], pal))
+
+
 GEM = [
     "................",
     "................",
@@ -2431,6 +2451,7 @@ if __name__ == "__main__":
     gen_processing()
     gen_dusk()
     gen_drawers()
+    gen_trinkets()
     gen_lich_gear()
     gen_dungeon_gear()
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))

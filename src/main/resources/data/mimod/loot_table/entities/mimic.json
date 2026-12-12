@@ -1,0 +1,137 @@
+{
+ "type": "minecraft:entity",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "mimod:power_gauntlet"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:swift_anklet"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:climber_belt"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:miner_claws"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:anchor_belt"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:clover_scarf"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:pebble_charm"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:long_arm_ring"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:owl_monocle"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:diving_mask"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:fin_belt"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:hero_badge"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:angler_charm"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:feather_charm"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:shadow_scarf"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:bone_bracelet"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:antidote_amulet"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:leech_ring"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:ember_gauntlet"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:thorn_amulet"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:spark_amulet"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:panic_locket"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:holy_cross"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:magma_skull"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:magnet_charm"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:endless_ration"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "mimod:return_totem"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:gold_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 6
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

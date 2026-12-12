@@ -119,8 +119,23 @@
           "weight": 1
         },
         {
+          "type": "minecraft:item",
+          "name": "mimod:feather_charm",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:return_totem",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:pebble_charm",
+          "weight": 4
+        },
+        {
           "type": "minecraft:empty",
-          "weight": 21
+          "weight": 23
         }
       ]
     }

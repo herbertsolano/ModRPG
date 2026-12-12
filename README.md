@@ -1083,3 +1083,7 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 ## Menú de opciones (idea de Framework)
 - Tecla **X**: opciones del cliente (panel de lo que miras, minimapa, lista de objetos, durabilidad) y del servidor.
 - Las del servidor (goblins, eventos del mundo, niveles de monstruos y montones por cajón) se guardan en `config/mimod-server.properties`, solo las cambia un operador y se mandan a todos los jugadores.
+
+## Baratijas y mímico (idea de Artifacts)
+- 27 baratijas nuevas para las ranuras de artefactos (tecla K), cada una con un poder: fuerza, velocidad, subir bloques, minar rápido, no ser empujado, suerte, encogerse, más alcance, visión nocturna, respirar bajo el agua, nadar como delfín, héroe de la aldea, caer despacio, invisible al agacharse, inmune al wither o al veneno, robo de vida, prender fuego, espinas, rayos, correr al recibir daño, más invulnerabilidad, resistencia al fuego, imán, comida infinita y un tótem que te salva del vacío.
+- Salen en los cofres de las estructuras nuevas y del **mímico**: un cofre que muerde si te acercas (mausoleo y pirámide de las badlands).

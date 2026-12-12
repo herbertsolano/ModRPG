@@ -190,6 +190,16 @@
           ]
         },
         {
+          "type": "minecraft:item",
+          "name": "mimod:endless_ration",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:hero_badge",
+          "weight": 4
+        },
+        {
           "type": "minecraft:empty",
           "weight": 20
         }

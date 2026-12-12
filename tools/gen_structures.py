@@ -2487,6 +2487,7 @@ def mausoleum():
     put(t, (8, 2, 3), lantern(False, True))
     put(t, (2, 1, 7), spawner("minecraft:skeleton"))
     put(t, (8, 1, 7), spawner("mimod:grave_wraith"))
+    t.entity((7, 1, 10), "mimod:mimic")
     t.save("mausoleum")
 
 
@@ -2545,6 +2546,7 @@ def badlands_pyramid():
     put(t, (6, 1, 14), spawner("minecraft:husk"))
     put(t, (14, 1, 14), lantern(False))
     put(t, (6, 1, 6), lantern(False))
+    t.entity((13, 1, 13), "mimod:mimic")
     t.save("badlands_pyramid")
 
 
@@ -2831,24 +2833,24 @@ def write_loot():
                                      ("minecraft:enchanted_golden_apple", 2, 1, 1), ("minecraft:totem_of_undying", 3, 1, 1),
                                      ("minecraft:experience_bottle", 12, 4, 10), ("mimod:refining_crystal", 6, 1, 2)])
     loot("inn", (4, 7), basic + [("minecraft:cooked_beef", 12, 2, 6), ("minecraft:cake", 4, 1, 1), ("minecraft:emerald", 8, 2, 6),
-                                 ("minecraft:potion", 6, 1, 1, "healing"), ("minecraft:book", 4, 1, 1, True)])
+                                 ("minecraft:potion", 6, 1, 1, "healing"), ("minecraft:book", 4, 1, 1, True), ("mimod:endless_ration", 2, 1, 1, False), ("mimod:hero_badge", 2, 1, 1, False)])
     loot("campsite", (3, 6), basic + [("minecraft:cooked_porkchop", 12, 2, 5), ("minecraft:compass", 4, 1, 1), ("minecraft:lead", 6, 1, 2),
                                       ("minecraft:iron_ingot", 8, 1, 4)])
     loot("farmstead", (4, 8), basic + [("minecraft:wheat_seeds", 14, 4, 12), ("minecraft:carrot", 12, 2, 8), ("minecraft:pumpkin_seeds", 8, 2, 6),
-                                       ("minecraft:bone_meal", 12, 4, 10), ("minecraft:golden_carrot", 4, 1, 3), ("minecraft:emerald", 6, 1, 4)])
+                                       ("minecraft:bone_meal", 12, 4, 10), ("minecraft:golden_carrot", 4, 1, 3), ("minecraft:emerald", 6, 1, 4), ("mimod:antidote_amulet", 2, 1, 1, False)])
     loot("watchtower", (4, 7), basic + [("minecraft:arrow", 14, 6, 16), ("minecraft:crossbow", 4, 1, 1, True), ("minecraft:spyglass", 5, 1, 1),
-                                        ("minecraft:iron_ingot", 10, 2, 5), ("minecraft:diamond", 2, 1, 2)])
+                                        ("minecraft:iron_ingot", 10, 2, 5), ("minecraft:diamond", 2, 1, 2), ("mimod:swift_anklet", 2, 1, 1, False), ("mimod:owl_monocle", 2, 1, 1, False), ("mimod:long_arm_ring", 2, 1, 1, False)])
     loot("mausoleum", (5, 8), basic + [("minecraft:bone", 14, 2, 8), ("minecraft:gold_ingot", 10, 2, 5), ("minecraft:diamond", 3, 1, 2),
-                                       ("minecraft:golden_apple", 3, 1, 1), ("minecraft:book", 6, 1, 1, True), ("minecraft:totem_of_undying", 1, 1, 1)])
+                                       ("minecraft:golden_apple", 3, 1, 1), ("minecraft:book", 6, 1, 1, True), ("minecraft:totem_of_undying", 1, 1, 1), ("mimod:bone_bracelet", 2, 1, 1, False), ("mimod:holy_cross", 2, 1, 1, False), ("mimod:shadow_scarf", 2, 1, 1, False)])
     loot("supply_cache", (3, 6), basic + [("minecraft:iron_ingot", 10, 1, 4), ("minecraft:arrow", 10, 4, 12), ("minecraft:cooked_cod", 10, 2, 5),
-                                          ("minecraft:leather", 10, 2, 6), ("minecraft:map", 4, 1, 1)])
+                                          ("minecraft:leather", 10, 2, 6), ("minecraft:map", 4, 1, 1), ("mimod:climber_belt", 2, 1, 1, False), ("mimod:miner_claws", 2, 1, 1, False)])
     loot("badlands_pyramid", (6, 9), basic + [("minecraft:gold_ingot", 14, 2, 7), ("minecraft:emerald", 10, 2, 6), ("minecraft:diamond", 5, 1, 3),
                                               ("minecraft:golden_apple", 4, 1, 2), ("minecraft:enchanted_golden_apple", 1, 1, 1),
-                                              ("minecraft:book", 6, 1, 1, True), ("minecraft:golden_horse_armor", 4, 1, 1)])
+                                              ("minecraft:book", 6, 1, 1, True), ("minecraft:golden_horse_armor", 4, 1, 1), ("mimod:magma_skull", 2, 1, 1, False), ("mimod:clover_scarf", 2, 1, 1, False), ("mimod:power_gauntlet", 2, 1, 1, False)])
     loot("end_shipwreck", (5, 8), [("minecraft:ender_pearl", 14, 1, 4), ("minecraft:chorus_fruit", 12, 2, 8), ("minecraft:diamond", 6, 1, 3),
                                    ("minecraft:shulker_shell", 6, 1, 2), ("minecraft:diamond_sword", 3, 1, 1, "levels"),
                                    ("minecraft:diamond_chestplate", 3, 1, 1, "levels"), ("minecraft:experience_bottle", 8, 2, 6),
-                                   ("minecraft:elytra", 1, 1, 1)])
+                                   ("minecraft:elytra", 1, 1, 1), ("mimod:feather_charm", 2, 1, 1, False), ("mimod:return_totem", 2, 1, 1, False), ("mimod:pebble_charm", 2, 1, 1, False)])
     loot("cursed_cemetery", (4, 7), basic + [("minecraft:bone", 14, 2, 8), ("minecraft:rotten_flesh", 12, 2, 6), ("minecraft:gold_ingot", 8, 1, 4),
                                              ("minecraft:diamond", 3, 1, 2), ("minecraft:book", 4, 1, 1, True), ("minecraft:wither_skeleton_skull", 1, 1, 1)])
     loot("abyss_temple", (6, 9), [("minecraft:diamond", 12, 2, 5), ("minecraft:heart_of_the_sea", 6, 1, 1), ("minecraft:trident", 4, 1, 1),

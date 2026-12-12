@@ -2806,6 +2806,38 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void trinketsGrantPowersAndMimicDropsThem(TestContext ctx) {
+        var player = survivalPlayer(ctx, 1);
+        var inv = com.mimod.artifact.Artifacts.inventory(player);
+        ctx.assertTrue(com.mimod.artifact.Trinkets.ITEMS.size() == 27, "Faltan baratijas");
+        Item gauntlet = net.minecraft.registry.Registries.ITEM.get(Identifier.of("mimod", "power_gauntlet"));
+        Item monocle = net.minecraft.registry.Registries.ITEM.get(Identifier.of("mimod", "owl_monocle"));
+        Item leech = net.minecraft.registry.Registries.ITEM.get(Identifier.of("mimod", "leech_ring"));
+        double base = player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE);
+        inv.setStack(0, new ItemStack(gauntlet));
+        inv.setStack(1, new ItemStack(leech));
+        inv.setStack(4, new ItemStack(monocle));
+        com.mimod.artifact.Trinkets.apply(player);
+        ctx.assertTrue(player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE) == base + 3, "El guantelete no da fuerza");
+        ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION), "El monóculo no da visión nocturna");
+        player.setHealth(10);
+        var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 2, 1, 2);
+        com.mimod.artifact.Trinkets.onHit(player, zombie, 10);
+        ctx.assertTrue(player.getHealth() == 12, "La sanguijuela no cura: " + player.getHealth());
+        inv.setStack(0, ItemStack.EMPTY);
+        com.mimod.artifact.Trinkets.apply(player);
+        ctx.assertTrue(player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE) == base, "No se quitó la fuerza");
+        inv.clear();
+        removePlayer(ctx, player);
+        var table = ctx.getWorld().getServer().getReloadableRegistries().getLootTable(net.minecraft.registry.RegistryKey.of(
+                net.minecraft.registry.RegistryKeys.LOOT_TABLE, Identifier.of("mimod", "entities/mimic")));
+        ctx.assertTrue(table != net.minecraft.loot.LootTable.EMPTY, "El mímico no tiene botín");
+        var mimic = com.mimod.artifact.Mimic.MIMIC.create(ctx.getWorld());
+        ctx.assertTrue(mimic != null && mimic.disguised(), "El mímico no está disfrazado");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void serverOptionsAreClampedAndChangeTheGame(TestContext ctx) {
         var stacks = com.mimod.config.ServerConfig.Option.DRAWER_STACKS;
         BlockPos pos = new BlockPos(1, 1, 1);

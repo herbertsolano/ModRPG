@@ -199,6 +199,16 @@
           "weight": 8
         },
         {
+          "type": "minecraft:item",
+          "name": "mimod:climber_belt",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:miner_claws",
+          "weight": 4
+        },
+        {
           "type": "minecraft:empty",
           "weight": 2
         }

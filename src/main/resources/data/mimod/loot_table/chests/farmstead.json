@@ -224,6 +224,11 @@
           ]
         },
         {
+          "type": "minecraft:item",
+          "name": "mimod:antidote_amulet",
+          "weight": 4
+        },
+        {
           "type": "minecraft:empty",
           "weight": 8
         }

@@ -78,6 +78,7 @@
 - Comerciantes goblin: `entity/Goblins` (`GoblinTrader` extiende el comerciante errante; ofertas `CAVE_DEALS`/`NETHER_DEALS`, `kindFor` por dimensión, `spot`, `visit`, aparece cada minuto con 1/25); rig `goblin_trader()` en `gen_rigs.py`.
 - Estructuras estilo Explorify: funciones `inn`…`end_shipwreck` y lista `EXPLORIFY` en `gen_structures.py`; poste indicador `world/Guideposts` (`nearest` con la etiqueta `explorable`, `direction`, `describe`).
 - Opciones: servidor `config/ServerConfig` (`Option` con mín/máx/paso, `set` guarda y sincroniza con `SyncPayload`, `change` solo operadores con `SetPayload`); pantalla `client/ModOptionsScreen` (tecla X); cliente `client/ClientConfig`.
+- Baratijas: `artifact/Trinkets` (`SPECS` id/ranura/`Power`, `apply` cada 10 ticks = atributos `ATTRIBUTES` + efectos, `onHit`/`onHurt`, `returnHome`); texturas `TRINKETS` + `gen_trinkets()`; mímico `artifact/Mimic` (rig `mimic()`, `disguised`).
 - Dimensión nueva (ver Abismo Marino `sea_abyss`): clave en `DragonRealmMod`, `ModBlocks.*_PORTAL`, `PortalLink` en `ModPortals` (+`ALL`), corte en
   `DragonRealmClient`, `Adventures.treasureLoot`, JSON de dimensión/tipo/ruido/biomas, tag de marco, logro y su lista en el test, `Story` (test cuenta 9 arcos).
   Criaturas acuáticas: respirar bajo el agua = tag `minecraft:can_breathe_under_water`; `FollowOwnerGoal` no admite `SwimNavigation`.

@@ -364,6 +364,7 @@ public final class ModItems {
                         entries.add(FROST_TALISMAN);
                         entries.add(TIDE_PENDANT);
                         entries.add(DUSK_CROWN_RING);
+                        com.mimod.artifact.Trinkets.ITEMS.forEach(entries::add);
                         entries.add(LIGHTHOUSE_LENS);
                         entries.add(FOREMAN_LAMP);
                         entries.add(WITCH_RING);
