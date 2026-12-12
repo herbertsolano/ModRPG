@@ -1567,6 +1567,8 @@ def main():
     mine_worm()
     great_worm()
     dusk_rigs()
+    goblin_trader("goblin_trader", (90, 150, 60), (120, 80, 50), (150, 110, 70), 320)
+    goblin_trader("nether_goblin_trader", (170, 70, 50), (60, 30, 30), (200, 150, 50), 321)
     cyclops()
     cyclops(king=True)
     sculk_brute("sculk_queen", 1.8, crown=True)
@@ -1730,6 +1732,22 @@ def minotaur(name="minotaur", scale=1.3, crown=False, seed=309):
           {"fur": fur((110, 70, 40, 255)), "nose": solid((60, 40, 30), 6), "horn": solid((230, 220, 190), 6), "belt": solid((60, 40, 25), 6),
            "wood": solid((90, 60, 35), 6), "metal": solid((170, 170, 180), 8), "gold": solid((230, 190, 60), 8)},
           legend={"E": (255, 60, 40, 255), "N": (30, 20, 15, 255)}, scale=scale, shadow=0.9, seed=seed, lighting=True)
+
+
+def goblin_trader(name, skin, coat, pack, seed):
+    """Comerciante goblin: bajito, cabeza grande, orejas largas, nariz y mochila llena."""
+    face = ["........", ".EE..EE.", ".EE..EE.", "...NN...", "...NN...", "..MMMM..", "........", "........"]
+    head = part("head", (0, 2, 0), [box(-4, -8, -4, 8, 8, 8, "skin", face=face), box(-1, -4, -6, 2, 3, 2, "skin"),
+                                     box(-9, -7, -1, 5, 2, 1, "skin"), box(4, -7, -1, 5, 2, 1, "skin"),
+                                     box(-4, -9, -4, 8, 2, 8, "coat", grow=0.3)], anim="head")
+    body = part("body", (0, 2, 0), [box(-4, 0, -2, 8, 10, 4, "coat"), box(-4, 7, -2.5, 8, 1, 5, "belt", grow=0.2),
+                                     box(-4, 0, 2, 8, 9, 5, "pack"), box(-3, -2, 3, 6, 2, 4, "pack")])
+    arm = part("arm_r", (-5, 4, 0), [box(-2, -2, -1.5, 3, 10, 3, "skin"), box(-2.5, -2.5, -2, 4, 5, 4, "coat", grow=0.2)], anim="arm_r")
+    leg = lambda n, x, ph: part(n, (x, 12, 0), [box(-1.5, 0, -1.5, 3, 12, 3, "belt")], anim="leg", phase=ph)
+    build(name, [head, body, arm, mirror(arm), leg("leg_r", -2, 0), leg("leg_l", 2, 1)],
+          {"skin": solid(skin, 10), "coat": cloth(coat), "belt": solid((70, 45, 30), 8), "pack": cloth(pack)},
+          legend={"E": (250, 210, 60, 255), "N": shade(skin + (255,), 0.7), "M": (50, 30, 20, 255)}, scale=0.8, shadow=0.4,
+          seed=seed, lighting=True)
 
 
 def dusk_rigs():

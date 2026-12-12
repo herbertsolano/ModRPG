@@ -2269,5 +2269,9 @@
   "drawer.mimod.key.quantify.true": "Cantidad oculta",
   "drawer.mimod.key.quantify.false": "Cantidad visible",
   "drawer.mimod.key.personal.true": "Cajón personal",
-  "drawer.mimod.key.personal.false": "Cajón compartido"
+  "drawer.mimod.key.personal.false": "Cajón compartido",
+  "entity.mimod.goblin_trader": "Comerciante goblin",
+  "item.mimod.goblin_trader_spawn_egg": "Huevo de comerciante goblin",
+  "entity.mimod.nether_goblin_trader": "Comerciante goblin del Nether",
+  "item.mimod.nether_goblin_trader_spawn_egg": "Huevo de comerciante goblin del Nether"
 }

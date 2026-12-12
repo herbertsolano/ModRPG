@@ -1069,3 +1069,8 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 - **Mejoras** (máx. 4, agachado con la mano vacía quita la última): capacidad I/II/III, vacío, imán, tolva e indicador de llenado.
 - **Llaves**: bloquear el tipo, ocultar el número y cajón personal.
 - **Controlador**: mete en todos los cajones conectados. Los cajones y el controlador se unen con los **tubos** a la red del terminal (los cajones se llenan antes que los cofres).
+
+## Comerciantes goblin (idea de Goblin Traders)
+- En **cuevas** del mundo normal (bajo y=50, sin cielo) aparece a veces un **comerciante goblin**: vende cosas raras por esmeraldas (diamantes, tótem, manzana encantada, cristal refinador…) y compra cobre en bruto.
+- En el **Nether y las dimensiones del mod** aparece el **goblin del Nether**: cobra en lingotes de oro (chatarra de netherita, plantilla de netherita, fragmentos del vacío…) y compra cuarzo.
+- Solo hay uno cerca a la vez y se va a los 10 minutos.

@@ -268,6 +268,8 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:oak_drawer", 4, "minecraft:oak_log", 16, 60);
         add(c, Type.OBTAIN, "mimod:compacting_drawer_3", 1, "minecraft:iron_ingot", 12, 120);
         add(c, Type.OBTAIN, "mimod:drawer_controller", 1, "mimod:capacity_1_upgrade", 1, 150);
+        add(c, Type.OBTAIN, "minecraft:enchanted_golden_apple", 1, "minecraft:emerald", 24, 200);
+        add(c, Type.OBTAIN, "minecraft:netherite_upgrade_smithing_template", 1, "minecraft:gold_ingot", 16, 200);
         add(c, Type.OBTAIN, "mimod:wireless_terminal", 1, "minecraft:ender_pearl", 4, 100);
         add(c, Type.OBTAIN, "mimod:backpack", 1, "minecraft:leather", 12, 40);
         add(c, Type.OBTAIN, "mimod:excellent_backpack", 1, "minecraft:diamond", 4, 200);

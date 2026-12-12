@@ -2806,6 +2806,25 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void goblinTradersSellRareGoodsAndLeave(TestContext ctx) {
+        var world = ctx.getWorld();
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 0, z), Blocks.STONE);
+        var goblin = com.mimod.entity.Goblins.GOBLIN_TRADER.create(world);
+        var nether = com.mimod.entity.Goblins.NETHER_GOBLIN_TRADER.create(world);
+        ctx.assertTrue(goblin.getOffers().size() >= 5 && goblin.getDespawnDelay() == com.mimod.entity.Goblins.STAY, "El goblin no tiene ofertas o no se va");
+        ctx.assertTrue(goblin.getOffers().stream().anyMatch(o -> o.getOriginalFirstBuyItem().isOf(net.minecraft.item.Items.EMERALD)), "El goblin no cobra en esmeraldas");
+        ctx.assertTrue(nether.getOffers().stream().anyMatch(o -> o.getOriginalFirstBuyItem().isOf(net.minecraft.item.Items.GOLD_INGOT))
+                && nether.isFireImmune(), "El goblin del Nether no cobra en oro");
+        BlockPos spot = com.mimod.entity.Goblins.spot(world, ctx.getAbsolutePos(new BlockPos(2, 1, 2)), world.getRandom());
+        ctx.assertTrue(spot != null && world.getBlockState(spot.down()).isOf(Blocks.STONE), "No encontró sitio para el goblin");
+        ctx.assertTrue(com.mimod.entity.Goblins.kindFor(world, ctx.getAbsolutePos(new BlockPos(2, 1, 2))) != com.mimod.entity.Goblins.NETHER_GOBLIN_TRADER,
+                "En el mundo normal salió el del Nether");
+        goblin.discard();
+        nether.discard();
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void drawersCompactUpgradeAndWorkWithTheNetwork(TestContext ctx) {
         BlockPos terminal = new BlockPos(0, 1, 0), drawerPos = new BlockPos(1, 1, 0), chestPos = new BlockPos(2, 1, 0), ctrlPos = new BlockPos(1, 1, 1);
         ctx.setBlockState(terminal, com.mimod.storage.Storage.TERMINAL);

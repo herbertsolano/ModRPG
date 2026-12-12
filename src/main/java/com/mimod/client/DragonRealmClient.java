@@ -207,6 +207,8 @@ public class DragonRealmClient implements ClientModInitializer {
         registerRig(com.mimod.dusk.DuskFauna.SQUIRREL);
         registerRig(com.mimod.dusk.DuskFauna.PENGUIN);
         registerRig(com.mimod.dusk.DuskFauna.RAVEN);
+        registerRig(com.mimod.entity.Goblins.GOBLIN_TRADER);
+        registerRig(com.mimod.entity.Goblins.NETHER_GOBLIN_TRADER);
         registerRig(com.mimod.dusk.DuskFauna.FIREFLY);
         for (var boss : com.mimod.dusk.DuskForest.Boss.values()) registerRig(com.mimod.dusk.DuskBosses.type(boss));
         registerRig(com.mimod.dusk.DuskBosses.ICE_SHIELD);
