@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mimod:block/storage_exporter"
+    },
+    "facing=east": {
+      "model": "mimod:block/storage_exporter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mimod:block/storage_exporter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mimod:block/storage_exporter",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "mimod:block/storage_exporter",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "mimod:block/storage_exporter",
+      "x": 90
+    }
+  }
+}

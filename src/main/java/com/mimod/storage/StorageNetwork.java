@@ -42,10 +42,11 @@ public final class StorageNetwork {
                 BlockPos next = pos.offset(dir);
                 if (!seen.add(next) || !world.isChunkLoaded(next)) continue;
                 BlockEntity be = world.getBlockEntity(next);
-                if (be instanceof LootableContainerBlockEntity container) {
+                if (be instanceof LootableContainerBlockEntity container && !StoragePortBlock.isTarget(world, next)) {
                     found.add(container);
                     queue.add(next);
-                } else if (world.getBlockState(next).getBlock() instanceof StorageCableBlock) {
+                } else if (world.getBlockState(next).getBlock() instanceof StorageCableBlock
+                        || world.getBlockState(next).getBlock() instanceof StoragePortBlock) {
                     queue.add(next);
                 }
             }

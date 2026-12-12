@@ -721,6 +721,14 @@ def gen_storage_cable():
                 c = (100, 102, 110, 255)
             img.putpixel((x, y), shade(c, 0.7) if edge == 0 else c)
     out("block/storage_cable.png", img)
+    for name, arrow_in in (("storage_importer", True), ("storage_exporter", False)):
+        front = factory_casing(1210 + arrow_in, (150, 92, 232))
+        color = (90, 220, 120, 255) if arrow_in else (240, 150, 60, 255)
+        for y in range(4, 12):  # flecha: hacia dentro (importa) o hacia fuera (exporta)
+            half = (y - 4) // 2 if arrow_in else (11 - y) // 2
+            for x in range(8 - half - 1, 8 + half + 1):
+                front.putpixel((x, y), color)
+        out("block/" + name + "_front.png", front)
 
 
 BIG_HAMMER_ACCENTS = {"reinforced": (90, 60, 130, 255), "impact": (220, 50, 40, 255),

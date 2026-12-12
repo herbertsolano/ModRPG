@@ -254,6 +254,8 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:draconic_factory_furnace", 1, "mimod:refining_crystal", 4, 400);
         add(c, Type.OBTAIN, "mimod:storage_terminal", 1, "minecraft:chest", 8, 60);
         add(c, Type.OBTAIN, "mimod:storage_cable", 16, "minecraft:barrel", 4, 80);
+        add(c, Type.OBTAIN, "mimod:storage_importer", 1, "minecraft:hopper", 2, 120);
+        add(c, Type.OBTAIN, "mimod:storage_exporter", 1, "minecraft:redstone", 16, 120);
         add(c, Type.OBTAIN, "mimod:wireless_terminal", 1, "minecraft:ender_pearl", 4, 100);
         add(c, Type.OBTAIN, "mimod:backpack", 1, "minecraft:leather", 12, 40);
         add(c, Type.OBTAIN, "mimod:excellent_backpack", 1, "minecraft:diamond", 4, 200);

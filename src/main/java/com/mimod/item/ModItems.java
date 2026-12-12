@@ -293,6 +293,8 @@ public final class ModItems {
                         entries.add(com.mimod.waystone.Waystones.WAYSTONE_ITEM);
                         entries.add(Storage.TERMINAL_ITEM);
                         entries.add(Storage.CABLE_ITEM);
+                        entries.add(Storage.IMPORTER_ITEM);
+                        entries.add(Storage.EXPORTER_ITEM);
                         entries.add(Storage.WIRELESS_TERMINAL);
                         entries.add(Backpacks.BACKPACK);
                         entries.add(Backpacks.EXCELLENT_BACKPACK);

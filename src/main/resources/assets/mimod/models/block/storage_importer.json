@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "mimod:block/storage_terminal_side",
+    "north": "mimod:block/storage_importer_front",
+    "south": "mimod:block/storage_cable",
+    "east": "mimod:block/storage_terminal_side",
+    "west": "mimod:block/storage_terminal_side",
+    "up": "mimod:block/storage_terminal_top",
+    "down": "mimod:block/storage_terminal_top"
+  }
+}

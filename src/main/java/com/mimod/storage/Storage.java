@@ -41,6 +41,20 @@ public final class Storage {
             new StorageCableBlock(AbstractBlock.Settings.copy(Blocks.IRON_BARS).strength(1.0F).nonOpaque()));
     public static final Item CABLE_ITEM = Registry.register(Registries.ITEM, id("storage_cable"), new BlockItem(CABLE, new Item.Settings()));
 
+    public static final com.mojang.serialization.MapCodec<StoragePortBlock> IMPORTER_CODEC =
+            AbstractBlock.createCodec(settings -> new StoragePortBlock(false, settings));
+    public static final com.mojang.serialization.MapCodec<StoragePortBlock> EXPORTER_CODEC =
+            AbstractBlock.createCodec(settings -> new StoragePortBlock(true, settings));
+    public static final StoragePortBlock IMPORTER = Registry.register(Registries.BLOCK, id("storage_importer"),
+            new StoragePortBlock(false, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(2.0F)));
+    public static final StoragePortBlock EXPORTER = Registry.register(Registries.BLOCK, id("storage_exporter"),
+            new StoragePortBlock(true, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(2.0F)));
+    public static final Item IMPORTER_ITEM = Registry.register(Registries.ITEM, id("storage_importer"), new BlockItem(IMPORTER, new Item.Settings()));
+    public static final Item EXPORTER_ITEM = Registry.register(Registries.ITEM, id("storage_exporter"), new BlockItem(EXPORTER, new Item.Settings()));
+    public static final net.minecraft.block.entity.BlockEntityType<StoragePortBlock.PortEntity> PORT_ENTITY = Registry.register(
+            Registries.BLOCK_ENTITY_TYPE, id("storage_port"),
+            net.minecraft.block.entity.BlockEntityType.Builder.create(StoragePortBlock.PortEntity::new, IMPORTER, EXPORTER).build());
+
     public static final ComponentType<GlobalPos> LINKED_TERMINAL = Registry.register(Registries.DATA_COMPONENT_TYPE, id("linked_terminal"),
             ComponentType.<GlobalPos>builder().codec(GlobalPos.CODEC).packetCodec(GlobalPos.PACKET_CODEC).build());
     public static final Item WIRELESS_TERMINAL = Registry.register(Registries.ITEM, id("wireless_terminal"),

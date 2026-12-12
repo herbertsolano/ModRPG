@@ -32,6 +32,7 @@ public class StorageCableBlock extends ConnectingBlock {
     public static boolean connects(BlockView world, BlockPos pos) {
         BlockState state = world.getBlockState(pos);
         return state.getBlock() instanceof StorageCableBlock || state.getBlock() instanceof StorageTerminalBlock
+                || state.getBlock() instanceof StoragePortBlock
                 || world.getBlockEntity(pos) instanceof LootableContainerBlockEntity;
     }
 

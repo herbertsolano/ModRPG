@@ -37,20 +37,36 @@ public class StorageScreen extends HandledScreen<StorageScreenHandler> {
     @Override
     protected void init() {
         super.init();
-        search = new TextFieldWidget(textRenderer, x + 82, y + 5, 86, 10, Text.translatable("screen.mimod.storage.search"));
+        addDrawableChild(net.minecraft.client.gui.widget.ButtonWidget.builder(sortLabel(), b -> {
+            sortByName = !sortByName;
+            b.setMessage(sortLabel());
+        }).dimensions(x + 158, y + 4, 12, 12).tooltip(net.minecraft.client.gui.tooltip.Tooltip.of(
+                Text.translatable("screen.mimod.storage.sort"))).build());
+        search = new TextFieldWidget(textRenderer, x + 82, y + 5, 74, 10, Text.translatable("screen.mimod.storage.search"));
         search.setPlaceholder(Text.translatable("screen.mimod.storage.search").formatted(Formatting.DARK_GRAY));
         search.setMaxLength(40);
         search.setChangedListener(text -> scrollRow = 0);
         addDrawableChild(search);
     }
 
+    /** Orden de la cuadrícula: por cantidad (como llega del servidor) o por nombre. Se recuerda mientras dura la partida. */
+    private static boolean sortByName = false;
+
+    private static Text sortLabel() {
+        return Text.literal(sortByName ? "A" : "#");
+    }
+
+    /** Busca por nombre; con «@» delante, por mod (p. ej. «@mimod»). */
     private List<StorageNetwork.Entry> visible() {
         String filter = search == null ? "" : search.getText().toLowerCase(Locale.ROOT);
-        if (filter.isEmpty()) return contents;
         List<StorageNetwork.Entry> list = new ArrayList<>();
         for (StorageNetwork.Entry e : contents) {
-            if (e.stack().getName().getString().toLowerCase(Locale.ROOT).contains(filter)) list.add(e);
+            boolean match = filter.isEmpty() || (filter.startsWith("@")
+                    ? net.minecraft.registry.Registries.ITEM.getId(e.stack().getItem()).getNamespace().startsWith(filter.substring(1))
+                    : e.stack().getName().getString().toLowerCase(Locale.ROOT).contains(filter));
+            if (match) list.add(e);
         }
+        if (sortByName) list.sort(java.util.Comparator.comparing(e -> e.stack().getName().getString()));
         return list;
     }
 

@@ -1029,3 +1029,8 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 - Se fabrica con hierro, redstone y hierro en fila (salen 8).
 - Los tubos se conectan solos a otros tubos, al terminal y a los contenedores, y pueden subir, bajar y ramificarse.
 - La red llega a 256 contenedores como máximo.
+- **Importador** y **exportador** (con un tubo, redstone y una tolva o un soltador): se colocan contra un cofre que queda fuera de la red.
+  - El importador mete su contenido en la red, 8 objetos cada medio segundo.
+  - El exportador deja en ese cofre el objeto de su filtro.
+  - Para poner el filtro, haz clic derecho con el objeto; para borrarlo, agáchate y haz clic derecho con la mano vacía.
+- En el terminal, el botón **#/A** ordena por cantidad o por nombre, y buscar `@mod` (p. ej. `@mimod`) filtra por mod.

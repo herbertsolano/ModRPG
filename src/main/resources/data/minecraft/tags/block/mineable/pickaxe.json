@@ -37,6 +37,8 @@
     "mimod:crusher",
     "mimod:purification_chamber",
     "mimod:chemical_injection_chamber",
-    "mimod:storage_cable"
+    "mimod:storage_cable",
+    "mimod:storage_importer",
+    "mimod:storage_exporter"
   ]
 }

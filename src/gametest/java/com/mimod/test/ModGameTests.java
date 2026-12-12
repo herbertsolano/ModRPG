@@ -2683,6 +2683,35 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void storageImporterAndExporterMoveItemsWithTheirFilter(TestContext ctx) {
+        BlockPos terminal = new BlockPos(0, 1, 0), netChest = new BlockPos(1, 1, 0), source = new BlockPos(3, 1, 0), dest = new BlockPos(1, 1, 2);
+        ctx.setBlockState(terminal, com.mimod.storage.Storage.TERMINAL);
+        ctx.setBlockState(netChest, Blocks.CHEST);
+        ctx.setBlockState(source, Blocks.CHEST);
+        ctx.setBlockState(dest, Blocks.CHEST);
+        ctx.setBlockState(new BlockPos(2, 1, 0), com.mimod.storage.Storage.IMPORTER.getDefaultState()
+                .with(com.mimod.storage.StoragePortBlock.FACING, net.minecraft.util.math.Direction.EAST));
+        ctx.setBlockState(new BlockPos(1, 1, 1), com.mimod.storage.Storage.EXPORTER.getDefaultState()
+                .with(com.mimod.storage.StoragePortBlock.FACING, net.minecraft.util.math.Direction.SOUTH));
+        var src = (net.minecraft.inventory.Inventory) ctx.getBlockEntity(source);
+        src.setStack(0, new ItemStack(net.minecraft.item.Items.COBBLESTONE, 16));
+        var world = ctx.getWorld();
+        ctx.assertTrue(com.mimod.storage.StorageNetwork.scan(world, ctx.getAbsolutePos(terminal)).containers() == 1,
+                "Los cofres a los que miran los puertos no son de la red");
+        var importer = (com.mimod.storage.StoragePortBlock.PortEntity) ctx.getBlockEntity(new BlockPos(2, 1, 0));
+        ctx.assertTrue(importer.transfer() == 8 && src.getStack(0).getCount() == 8, "El importador no metió 8");
+        var netInv = (net.minecraft.inventory.Inventory) ctx.getBlockEntity(netChest);
+        ctx.assertTrue(netInv.count(net.minecraft.item.Items.COBBLESTONE) == 8, "La red no recibió la roca");
+        var exporter = (com.mimod.storage.StoragePortBlock.PortEntity) ctx.getBlockEntity(new BlockPos(1, 1, 1));
+        ctx.assertTrue(exporter.transfer() == 0, "Sin filtro el exportador no saca nada");
+        exporter.filter = new ItemStack(net.minecraft.item.Items.COBBLESTONE);
+        ctx.assertTrue(exporter.transfer() == 8, "El exportador no sacó 8");
+        ctx.assertTrue(((net.minecraft.inventory.Inventory) ctx.getBlockEntity(dest)).count(net.minecraft.item.Items.COBBLESTONE) == 8
+                && netInv.count(net.minecraft.item.Items.COBBLESTONE) == 0, "La roca no llegó al cofre del exportador");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void storageTerminalSeesAndMovesItemsInConnectedContainers(TestContext ctx) {
         BlockPos terminal = new BlockPos(0, 1, 0), chest = new BlockPos(1, 1, 0), barrel = new BlockPos(2, 1, 0);
         ctx.setBlockState(terminal, com.mimod.storage.Storage.TERMINAL);
