@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GDG",
+    "BEB",
+    "GDG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "B": {
+      "item": "minecraft:glass_bottle"
+    },
+    "E": {
+      "item": "mimod:enrichment_chamber"
+    }
+  },
+  "result": {
+    "id": "mimod:purification_chamber",
+    "count": 1
+  }
+}

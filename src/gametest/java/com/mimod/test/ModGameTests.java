@@ -3927,4 +3927,41 @@ public class ModGameTests implements FabricGameTest {
         removePlayer(ctx, player);
         ctx.complete();
     }
+
+    /** Pone una máquina de procesado, mete entrada y combustible, y la hace funcionar hasta acabar. */
+    private static ItemStack runMachine(TestContext ctx, com.mimod.machine.Processing.Process process, ItemStack input, ItemStack gas, int upgrades) {
+        BlockPos rel = new BlockPos(1 + process.ordinal(), 1, 1);
+        ctx.setBlockState(rel, com.mimod.machine.Processing.BLOCKS.get(process).getDefaultState());
+        BlockPos pos = ctx.getAbsolutePos(rel);
+        var be = (com.mimod.machine.Processing.MachineEntity) ctx.getWorld().getBlockEntity(pos);
+        be.setStack(com.mimod.machine.Processing.MachineEntity.INPUT, input);
+        be.setStack(com.mimod.machine.Processing.MachineEntity.FUEL, new ItemStack(net.minecraft.item.Items.COAL, 8));
+        be.setStack(com.mimod.machine.Processing.MachineEntity.GAS, gas);
+        if (upgrades > 0) be.setStack(com.mimod.machine.Processing.MachineEntity.UPGRADE, new ItemStack(com.mimod.machine.Processing.SPEED_UPGRADE, upgrades));
+        for (int i = 0; i < 1000; i++)
+            com.mimod.machine.Processing.MachineEntity.tick(ctx.getWorld(), pos, ctx.getWorld().getBlockState(pos), be);
+        return be.getStack(com.mimod.machine.Processing.MachineEntity.OUTPUT);
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void oreProcessingMachinesMultiplyOres(TestContext ctx) {
+        var iron = com.mimod.machine.Processing.Metal.IRON;
+        ItemStack two = runMachine(ctx, com.mimod.machine.Processing.Process.ENRICHMENT, new ItemStack(net.minecraft.item.Items.RAW_IRON, 1), ItemStack.EMPTY, 0);
+        ctx.assertTrue(two.isOf(com.mimod.machine.Processing.DUST.get(iron)) && two.getCount() == 2, "enriquecer: 1 mena = 2 polvos, salió " + two);
+        ItemStack none = runMachine(ctx, com.mimod.machine.Processing.Process.PURIFICATION, new ItemStack(net.minecraft.item.Items.RAW_IRON, 1), ItemStack.EMPTY, 0);
+        ctx.assertTrue(none.isEmpty(), "sin oxígeno el purificador no funciona");
+        ItemStack three = runMachine(ctx, com.mimod.machine.Processing.Process.PURIFICATION, new ItemStack(net.minecraft.item.Items.RAW_IRON, 1),
+                new ItemStack(com.mimod.machine.Processing.OXYGEN_CAPSULE), 0);
+        ctx.assertTrue(three.isOf(com.mimod.machine.Processing.CLUMP.get(iron)) && three.getCount() == 3, "purificar: 3 grumos, salió " + three);
+        ItemStack four = runMachine(ctx, com.mimod.machine.Processing.Process.INJECTION, new ItemStack(net.minecraft.item.Items.RAW_GOLD, 1),
+                new ItemStack(com.mimod.machine.Processing.ACID_VIAL), 0);
+        ctx.assertTrue(four.isOf(com.mimod.machine.Processing.SHARD.get(com.mimod.machine.Processing.Metal.GOLD)) && four.getCount() == 4, "inyectar: 4 esquirlas, salió " + four);
+        ItemStack dirty = runMachine(ctx, com.mimod.machine.Processing.Process.CRUSHING, new ItemStack(com.mimod.machine.Processing.CLUMP.get(iron), 3), ItemStack.EMPTY, 2);
+        ctx.assertTrue(dirty.isOf(com.mimod.machine.Processing.DIRTY_DUST.get(iron)) && dirty.getCount() == 3, "triturar grumos: polvo sucio, salió " + dirty);
+        ctx.assertTrue(com.mimod.machine.Processing.Process.ENRICHMENT.result(com.mimod.machine.Processing.DIRTY_DUST.get(iron).asItem())
+                .isOf(com.mimod.machine.Processing.DUST.get(iron)), "el polvo sucio se enriquece");
+        var be = (com.mimod.machine.Processing.MachineEntity) ctx.getWorld().getBlockEntity(ctx.getAbsolutePos(new BlockPos(1 + com.mimod.machine.Processing.Process.CRUSHING.ordinal(), 1, 1)));
+        ctx.assertTrue(be.processTime() == com.mimod.machine.Processing.BASE_TIME / 3, "2 mejoras = 3 veces más rápido");
+        ctx.complete();
+    }
 }

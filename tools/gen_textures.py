@@ -1034,6 +1034,52 @@ def gen_factories():
         out(f"block/{tier}_factory_front_on.png", factory_front(seed + 2, accent, True))
 
 
+# ------------------------------------------------------------------------------------------- procesado de minerales (machine/Processing)
+
+DUST_ART = [
+    "................", "................", "................", "................", "................", "................",
+    "................", ".......OO.......", "......OLAO......", ".....OLLAAO.....", "....OLLLLAAO....", "...OLDLLLLLAO...",
+    "..OLDDLLLLLLAO..", "..ODDDDDDDDDDO..", "...OOOOOOOOOO...", "................"]
+CLUMP_ART = [
+    "................", "................", "................", "......OOOO......", "....OOLLAAOO....", "...OLLLLLAAAO...",
+    "..OLLDLLLLLAAO..", "..OLDDLLLLLLAO..", "..OLDDDLLLLLLO..", "..OLDDDDLLLLLO..", "...OLDDDDLLLO...", "....OODDDDOO....",
+    "......OOOO......", "................", "................", "................"]
+CHIP_ART = [
+    "................", "...O..O..O..O...", "..OOOOOOOOOOOO..", ".OOGGGGGGGGGGOO.", "..OGLLLLLLLLGO..", ".OOGLAAAAAALGOO.",
+    "..OGLAPPPPALGO..", ".OOGLAPPPPALGOO.", "..OGLAPPPPALGO..", ".OOGLAPPPPALGOO.", "..OGLAAAAAALGO..", ".OOGLLLLLLLLGOO.",
+    "..OGGGGGGGGGGO..", "..OOOOOOOOOOOO..", "...O..O..O..O...", "................"]
+METAL_COLORS = {"iron": ((216, 216, 214), (160, 160, 158)), "gold": ((252, 222, 90), (205, 150, 30)), "copper": ((226, 132, 92), (160, 82, 52))}
+# máquina: color del panel frontal
+PROCESS_MACHINES = {"enrichment_chamber": (90, 200, 90), "crusher": (200, 200, 200), "purification_chamber": (90, 170, 250),
+                    "chemical_injection_chamber": (170, 240, 70)}
+
+
+def gen_processing():
+    rgba = lambda c: tuple(c) + (255,)
+    for metal, (light, dark) in METAL_COLORS.items():
+        pal = {"O": rgba(shade(rgba(dark), 0.55)[:3]), "L": rgba(light), "A": rgba(shade(rgba(light), 1.15)[:3]), "D": rgba(dark)}
+        out(f"item/{metal}_dust.png", item_from_art(DUST_ART, pal))
+        dirty = {k: rgba(mix(v, (90, 70, 50, 255), 0.45)[:3]) for k, v in pal.items()}
+        out(f"item/dirty_{metal}_dust.png", item_from_art(DUST_ART, dirty))
+        out(f"item/{metal}_clump.png", item_from_art(CLUMP_ART, pal))
+        out(f"item/{metal}_shard.png", item_from_art(SHARD, pal))
+    out("item/oxygen_capsule.png", item_from_art(FLASK, {"C": (150, 150, 160, 255), "G": (210, 230, 240, 255), **{k: v for k, v in zip("OLAD", [(40, 60, 80, 255), (120, 200, 255, 255), (220, 245, 255, 255), (70, 140, 210, 255)])}}))
+    out("item/acid_vial.png", item_from_art(FLASK, {"C": (150, 150, 160, 255), "G": (210, 230, 240, 255), **{k: v for k, v in zip("OLAD", [(40, 70, 30, 255), (170, 240, 70, 255), (230, 255, 190, 255), (110, 180, 40, 255)])}}))
+    out("item/speed_upgrade.png", item_from_art(CHIP_ART, {"O": (40, 40, 44, 255), "G": (60, 140, 60, 255), "L": (90, 200, 90, 255),
+                                                           "A": (240, 200, 60, 255), "P": (255, 70, 60, 255)}))
+    for i, (name, panel) in enumerate(PROCESS_MACHINES.items()):
+        seed = 1500 + i * 10
+        out(f"block/{name}_side.png", factory_casing(seed, panel))
+        out(f"block/{name}_top.png", factory_top(seed + 1, panel))
+        for lit in (False, True):
+            img = factory_casing(seed + 2, panel)
+            for x in range(3, 13):
+                for y in range(4, 12):
+                    edge = x in (3, 12) or y in (4, 11)
+                    img.putpixel((x, y), (40, 40, 46, 255) if edge else (shade(rgba(panel), 1.2 if lit else 0.5) if (x + y) % 4 else (255, 255, 255, 255) if lit else (30, 30, 34, 255)))
+            out(f"block/{name}_front{'_on' if lit else ''}.png", img)
+
+
 # ------------------------------------------------------------------------------------------- utilidades (frasco, mochilas, almacenamiento)
 
 FLASK = [
@@ -2157,6 +2203,7 @@ if __name__ == "__main__":
     gen_elemental_dragon_gear()
     gen_fishing()
     gen_magic()
+    gen_processing()
     gen_lich_gear()
     gen_dungeon_gear()
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))

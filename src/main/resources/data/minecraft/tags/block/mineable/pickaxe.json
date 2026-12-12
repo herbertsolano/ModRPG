@@ -32,6 +32,10 @@
     "mimod:deepslate_garnet_ore",
     "mimod:garnet_block",
     "mimod:draconic_factory_furnace",
-    "mimod:fireplace"
+    "mimod:fireplace",
+    "mimod:enrichment_chamber",
+    "mimod:crusher",
+    "mimod:purification_chamber",
+    "mimod:chemical_injection_chamber"
   ]
 }

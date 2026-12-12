@@ -309,6 +309,7 @@ public class DragonRealmClient implements ClientModInitializer {
     private static void registerArtifactUi() {
         HandledScreens.register(Artifacts.SCREEN_HANDLER, ArtifactScreen::new);
         HandledScreens.register(Machines.FACTORY_SCREEN_HANDLER, FactoryScreen::new);
+        HandledScreens.register(com.mimod.machine.Processing.SCREEN_HANDLER, ProcessingScreen::new);
         HandledScreens.register(Storage.SCREEN_HANDLER, StorageScreen::new);
         HandledScreens.register(Backpacks.SCREEN_HANDLER, BackpackScreen::new);
         HandledScreens.register(com.mimod.gem.Gems.SCREEN_HANDLER, EnchanterScreen::new);

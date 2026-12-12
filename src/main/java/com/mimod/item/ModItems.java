@@ -255,6 +255,7 @@ public final class ModItems {
                         entries.add(REFINING_CRYSTAL);
                         entries.add(EXPERIENCE_FLASK);
                         Machines.FACTORIES.forEach(entries::add);
+                        com.mimod.machine.Processing.items().forEach(entries::add);
                         entries.add(com.mimod.waystone.Waystones.WAYSTONE_ITEM);
                         entries.add(Storage.TERMINAL_ITEM);
                         entries.add(Storage.WIRELESS_TERMINAL);

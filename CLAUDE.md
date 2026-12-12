@@ -69,6 +69,7 @@
 - Progresión RPG: `rpg/Skills`, `rpg/Reputation` (niveles `Standing`, `canTrade` lo usa `VillagerLife` TRADE, `angerGolems`, `forgive`). Rarezas de cofres y botines: `tools/gen_structures.py` (`loot(...)`).
 - Objetos: `item/ModItems` (registro), `ArmorSets`, `GemTools`, `OreWeapons`, `SwordAbilities`, `ModPotions`, tótems en `item/totem/Totems`.
   Artefactos (ranuras extra): `artifact/Artifacts`. Mochilas: `backpack/Backpacks`. Bloques sueltos: `ModBlocks`.
+- Procesado de minerales (estilo Mekanism): `machine/Processing` (`Process` con recetas en código `add(...)`, polvos/grumos/esquirlas por `Metal`, `MachineBlock` extiende el horno factoría, `MachineEntity` ranuras FUEL/INPUT/GAS/UPGRADE/OUTPUT, gas = cápsula/vial, `SPEED_UPGRADE`) + `client/ProcessingScreen`; texturas `gen_processing()`.
 - Máquinas y almacenamiento: `machine/Machines` (horno fábrica, `FactoryTier`; un nivel nuevo = enum + `Machines.factory` +
   `FACTORY_TIERS` en `gen_textures.py` + copiar JSON de `elite_factory_furnace` + tag `mineable/pickaxe`), `storage/Storage` (red y terminal inalámbrica),
   encantador rúnico y gemas: `gem/Gems`. Muebles/decoraciones: `decor/Decorations` (modelos con texturas vanilla). Piedras de viaje: `waystone/Waystones`.

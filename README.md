@@ -1004,3 +1004,12 @@ Cada minuto, en una dimensión con jugadores, puede empezar un evento propio (3 
 
 ## Gusano colosal (sub-jefe)
 260 de vida, barra de jefe. Se entierra (invisible e invulnerable) y sale bajo ti lanzándote por los aires, escupe nubes de ácido y en la segunda fase llama a gusanos de mina. Suelta cristales, diamantes, esmeraldas y a veces un libro de hechizo de tierra alto.
+
+## Procesado de minerales (idea de Mekanism)
+Máquinas con combustible (como el horno). Los polvos se funden en lingotes.
+- **Cámara de enriquecimiento** (×2): mena o metal en bruto → 2 polvos. También: mena de carbón/diamante/esmeralda ×2, redstone/lapislázuli ×12, polvo sucio → polvo, grava → pedernal.
+- **Cámara purificadora** (×3, gasta **cápsulas de oxígeno**: botella + 2 algas): mena → 3 grumos; esquirla → grumo; escombros ancestrales → 2 de chatarra de netherita.
+- **Cámara de inyección química** (×4, gasta **viales de ácido**: botella + pólvora + harina de hueso): mena → 4 esquirlas.
+- **Trituradora**: grumo → polvo sucio, lingote → polvo, roca → grava → arena, hueso → 6 harinas, vara de blaze → 4 polvos.
+- **Mejora de velocidad** (hasta 8 en su ranura): cada una +1× de velocidad, gastando algo más de combustible.
+Cadena ×4: inyección → purificador → trituradora → enriquecimiento → horno. Las tolvas meten arriba (entrada), por los lados (combustible y gas) y sacan por abajo.
