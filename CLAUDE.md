@@ -72,6 +72,7 @@
   Artefactos (ranuras extra): `artifact/Artifacts`. Mochilas: `backpack/Backpacks`. Bloques sueltos: `ModBlocks`.
 - Procesado de minerales (estilo Mekanism): `machine/Processing` (`Process` con recetas en código `add(...)`, polvos/grumos/esquirlas por `Metal`, `MachineBlock` extiende el horno factoría, `MachineEntity` ranuras FUEL/INPUT/GAS/UPGRADE/OUTPUT, gas = cápsula/vial, `SPEED_UPGRADE`) + `client/ProcessingScreen`; texturas `gen_processing()`.
 - Máquinas y almacenamiento: `machine/Machines` (horno fábrica, `FactoryTier`; un nivel nuevo = enum + `Machines.factory` +
+- Cajones: `storage/Drawers` (`DrawerEntity` = `BulkStorage` que usa `StorageNetwork`; compactado `chain`, `Upgrade`, `Key`, `ControllerBlock`) + `client/DrawerRenderer`; JSON/recetas `tools/gen_storage.py`, texturas `gen_drawers()`.
   `FACTORY_TIERS` en `gen_textures.py` + copiar JSON de `elite_factory_furnace` + tag `mineable/pickaxe`), `storage/Storage` (red y terminal inalámbrica; tubos `StorageCableBlock` = `ConnectingBlock`, `StorageNetwork.scan` los atraviesa; importador/exportador `StoragePortBlock` (+`PortEntity`, `transfer`, `isTarget` saca de la red el cofre al que miran); orden y `@mod` en `client/StorageScreen.visible`; modelo multipart `storage_cable_core`/`_side`),
   encantador rúnico y gemas: `gem/Gems`. Muebles/decoraciones: `decor/Decorations` (modelos con texturas vanilla). Piedras de viaje: `waystone/Waystones`.
 - Dimensión nueva (ver Abismo Marino `sea_abyss`): clave en `DragonRealmMod`, `ModBlocks.*_PORTAL`, `PortalLink` en `ModPortals` (+`ALL`), corte en

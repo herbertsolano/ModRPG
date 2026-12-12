@@ -265,6 +265,9 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:storage_cable", 16, "minecraft:barrel", 4, 80);
         add(c, Type.OBTAIN, "mimod:storage_importer", 1, "minecraft:hopper", 2, 120);
         add(c, Type.OBTAIN, "mimod:storage_exporter", 1, "minecraft:redstone", 16, 120);
+        add(c, Type.OBTAIN, "mimod:oak_drawer", 4, "minecraft:oak_log", 16, 60);
+        add(c, Type.OBTAIN, "mimod:compacting_drawer_3", 1, "minecraft:iron_ingot", 12, 120);
+        add(c, Type.OBTAIN, "mimod:drawer_controller", 1, "mimod:capacity_1_upgrade", 1, 150);
         add(c, Type.OBTAIN, "mimod:wireless_terminal", 1, "minecraft:ender_pearl", 4, 100);
         add(c, Type.OBTAIN, "mimod:backpack", 1, "minecraft:leather", 12, 40);
         add(c, Type.OBTAIN, "mimod:excellent_backpack", 1, "minecraft:diamond", 4, 200);

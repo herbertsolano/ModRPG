@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mimod:block/compacting_drawer_2"
+    },
+    "facing=east": {
+      "model": "mimod:block/compacting_drawer_2",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mimod:block/compacting_drawer_2",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mimod:block/compacting_drawer_2",
+      "y": 270
+    }
+  }
+}

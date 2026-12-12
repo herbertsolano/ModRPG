@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "mimod:block/oak_drawer_front",
+    "side": "mimod:block/drawer_side",
+    "top": "mimod:block/drawer_top"
+  }
+}

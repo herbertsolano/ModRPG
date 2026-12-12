@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mimod:block/oak_drawer"
+    },
+    "facing=east": {
+      "model": "mimod:block/oak_drawer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mimod:block/oak_drawer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mimod:block/oak_drawer",
+      "y": 270
+    }
+  }
+}

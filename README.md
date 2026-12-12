@@ -1061,3 +1061,11 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 - **Arbustos de bayas de cobre y de hierro:** crecen mejor a oscuras y, maduros, dan pepitas. 9 pepitas de cobre forman un lingote.
 - **Tendedero de secado** (5 palos): en un minuto convierte la carne en **cecina** y la carne podrida en cuero.
 - Tiene su propia **historia** (botón «Historia»), con un anillo de premio al final.
+
+## Cajones (idea de Storage Drawers)
+- **Cajón de roble**: guarda un solo tipo de objeto en gran cantidad y lo muestra en el frente con el número.
+- **Cajón compactador** (2 y 3 niveles): convierte solo lingote ↔ pepita ↔ bloque.
+- Clic derecho mete; doble clic con la mano vacía mete todo lo igual; golpear saca un montón (agachado, uno).
+- **Mejoras** (máx. 4, agachado con la mano vacía quita la última): capacidad I/II/III, vacío, imán, tolva e indicador de llenado.
+- **Llaves**: bloquear el tipo, ocultar el número y cajón personal.
+- **Controlador**: mete en todos los cajones conectados. Los cajones y el controlador se unen con los **tubos** a la red del terminal (los cajones se llenan antes que los cofres).

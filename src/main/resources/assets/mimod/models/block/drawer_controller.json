@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mimod:block/drawer_top",
+    "side": "mimod:block/drawer_controller"
+  }
+}

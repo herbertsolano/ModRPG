@@ -2806,6 +2806,56 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void drawersCompactUpgradeAndWorkWithTheNetwork(TestContext ctx) {
+        BlockPos terminal = new BlockPos(0, 1, 0), drawerPos = new BlockPos(1, 1, 0), chestPos = new BlockPos(2, 1, 0), ctrlPos = new BlockPos(1, 1, 1);
+        ctx.setBlockState(terminal, com.mimod.storage.Storage.TERMINAL);
+        ctx.setBlockState(drawerPos, com.mimod.storage.Drawers.DRAWER);
+        ctx.setBlockState(chestPos, Blocks.CHEST);
+        ctx.setBlockState(ctrlPos, com.mimod.storage.Drawers.CONTROLLER);
+        var drawer = (com.mimod.storage.Drawers.DrawerEntity) ctx.getBlockEntity(drawerPos);
+        var cobble = net.minecraft.item.Items.COBBLESTONE;
+        ctx.assertTrue(drawer.insert(new ItemStack(cobble, 100)).isEmpty() && drawer.count == 100, "El cajón no guardó 100");
+        ctx.assertTrue(drawer.insert(new ItemStack(net.minecraft.item.Items.DIRT, 5)).getCount() == 5, "Aceptó otro tipo");
+        var world = ctx.getWorld();
+        var network = com.mimod.storage.StorageNetwork.scan(world, ctx.getAbsolutePos(terminal));
+        ctx.assertTrue(network.containers() == 2 && network.contents().getFirst().count() == 100, "La red no ve el cajón");
+        ctx.assertTrue(network.insert(new ItemStack(cobble, 10)).isEmpty() && drawer.count == 110
+                && ((net.minecraft.inventory.Inventory) ctx.getBlockEntity(chestPos)).isEmpty(), "La red no llenó primero el cajón");
+        ctx.assertTrue(network.extract(new ItemStack(cobble), 64).getCount() == 64 && drawer.count == 46, "La red no sacó del cajón");
+        // controlador: una tolva (o la mano) mete en los cajones de la red
+        var ctrl = (com.mimod.storage.Drawers.ControllerEntity) ctx.getBlockEntity(ctrlPos);
+        ctx.assertTrue(ctrl.canInsert(0, new ItemStack(cobble), Direction.UP), "El controlador no acepta");
+        ctrl.setStack(0, new ItemStack(cobble, 4));
+        ctx.assertTrue(drawer.count == 50, "El controlador no metió en el cajón: " + drawer.count);
+        // ranuras para tolvas: la última mete, las de nivel sacan
+        ctx.assertTrue(drawer.canInsert(3, new ItemStack(cobble), Direction.UP) && !drawer.canInsert(0, new ItemStack(cobble), Direction.UP)
+                && drawer.removeStack(0, 1).getCount() == 1 && drawer.count == 49, "Ranuras de tolva mal");
+        // mejoras: capacidad y vacío
+        int cap = drawer.capacity();
+        ctx.assertTrue(drawer.addUpgrade(com.mimod.storage.Drawers.Upgrade.CAPACITY_1) && drawer.capacity() == cap * 2, "La mejora de capacidad no duplica");
+        drawer.addUpgrade(com.mimod.storage.Drawers.Upgrade.VOID);
+        ctx.assertTrue(drawer.insert(new ItemStack(cobble, 64)).isEmpty(), "El vacío no se tragó lo que sobra");
+        // llaves: bloquear conserva el tipo vacío; personal
+        var player = survivalPlayer(ctx, 3);
+        drawer.toggle(com.mimod.storage.Drawers.Key.LOCK, player);
+        drawer.take(0, 100000);
+        while (drawer.count > 0) drawer.take(0, 64);
+        ctx.assertTrue(!drawer.empty() && drawer.locked, "La llave no conservó el tipo");
+        drawer.toggle(com.mimod.storage.Drawers.Key.PERSONAL, player);
+        ctx.assertTrue(drawer.owner != null && drawer.mayUse(player), "La llave personal no es del jugador");
+        removePlayer(ctx, player);
+        // compactador de 3 niveles: bloque ↔ lingote ↔ pepita
+        BlockPos compPos = new BlockPos(4, 1, 4);
+        ctx.setBlockState(compPos, com.mimod.storage.Drawers.COMPACTING_3);
+        var comp = (com.mimod.storage.Drawers.DrawerEntity) ctx.getBlockEntity(compPos);
+        comp.insert(new ItemStack(net.minecraft.item.Items.IRON_INGOT, 2));
+        ctx.assertTrue(comp.tiers.size() == 3 && comp.tiers.get(0).item().isOf(net.minecraft.item.Items.IRON_BLOCK)
+                && comp.tiers.get(2).item().isOf(net.minecraft.item.Items.IRON_NUGGET) && comp.count == 18, "Cadena mal: " + comp.tiers + " " + comp.count);
+        ctx.assertTrue(comp.take(2, 5).getCount() == 5 && comp.available(1) == 1 && comp.count == 13, "No partió el lingote en pepitas");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void storageTerminalSeesAndMovesItemsInConnectedContainers(TestContext ctx) {
         BlockPos terminal = new BlockPos(0, 1, 0), chest = new BlockPos(1, 1, 0), barrel = new BlockPos(2, 1, 0);
         ctx.setBlockState(terminal, com.mimod.storage.Storage.TERMINAL);

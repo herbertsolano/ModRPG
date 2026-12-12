@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SXS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "X": {
+      "item": "mimod:magnet"
+    }
+  },
+  "result": {
+    "id": "mimod:magnet_upgrade",
+    "count": 1
+  }
+}

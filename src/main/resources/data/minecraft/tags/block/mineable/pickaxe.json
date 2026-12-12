@@ -39,6 +39,7 @@
     "mimod:chemical_injection_chamber",
     "mimod:storage_cable",
     "mimod:storage_importer",
-    "mimod:storage_exporter"
+    "mimod:storage_exporter",
+    "mimod:drawer_controller"
   ]
 }

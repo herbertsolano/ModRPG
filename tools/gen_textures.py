@@ -1221,6 +1221,63 @@ def gen_dusk_bosses():
                                                           "D": (120, 90, 30, 255), "P": (250, 160, 90, 255)}))
 
 
+def gen_drawers():
+    """Cajones (marcadores): madera con marco, frentes por niveles, controlador, mejoras y llaves."""
+    rgba = lambda c: tuple(c) + (255,)
+    rng = random.Random(3300)
+    wood, dark = (150, 110, 65), (90, 62, 34)
+
+    def plank(frame=True):
+        img = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                edge = frame and (x in (0, 15) or y in (0, 15))
+                c = dark if edge else shade(rgba(wood), 0.92 if y % 4 == 0 else 1.0)[:3]
+                img.putpixel((x, y), jitter(rng, rgba(c), 8))
+        return img
+    out("block/drawer_side.png", plank())
+    out("block/drawer_top.png", plank())
+    for name, tiers in (("oak_drawer", 1), ("compacting_drawer_2", 2), ("compacting_drawer_3", 3)):
+        img = plank()
+        h = 14 // tiers
+        for t in range(tiers):
+            y0 = 1 + t * h
+            for x in range(1, 15):
+                img.putpixel((x, y0), rgba(dark))
+            for x in range(6, 10):  # tirador
+                img.putpixel((x, y0 + h - 2), (60, 60, 64, 255))
+        if tiers > 1:
+            for y in range(1, 15):
+                img.putpixel((1, y), (120, 120, 130, 255))
+                img.putpixel((14, y), (120, 120, 130, 255))
+        out(f"block/{name}_front.png", img)
+    ctrl = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            edge = x in (0, 15) or y in (0, 15)
+            c = (70, 70, 76) if edge else (120, 120, 128)
+            ctrl.putpixel((x, y), jitter(rng, rgba(c), 6))
+    for x in range(4, 12):
+        for y in range(4, 12):
+            ctrl.putpixel((x, y), (150, 92, 232, 255) if (x + y) % 3 else (230, 200, 255, 255))
+    out("block/drawer_controller.png", ctrl)
+    colors = {"capacity_1": (200, 200, 205), "capacity_2": (240, 200, 60), "capacity_3": (80, 220, 210), "void": (40, 20, 60),
+              "magnet": (220, 60, 60), "hopper": (90, 90, 96), "fill": (90, 220, 90)}
+    for key, c in colors.items():
+        img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        for y in range(3, 13):
+            for x in range(2, 14):
+                edge = x in (2, 13) or y in (3, 12)
+                img.putpixel((x, y), rgba(dark) if edge else rgba(wood))
+        for y in range(5, 11):
+            for x in range(5, 11):
+                img.putpixel((x, y), shade(rgba(c), 1.15 if (x + y) % 2 else 0.9))
+        out(f"item/{key}_upgrade.png", img)
+    for name, c in (("drawer_key", (220, 170, 60)), ("quantify_key", (90, 160, 230)), ("personal_key", (210, 80, 160))):
+        out(f"item/{name}.png", item_from_art(KEY_ART, {"O": rgba(shade(rgba(c), 0.35)[:3]), "L": rgba(c),
+                                                      "A": rgba(shade(rgba(c), 1.3)[:3]), "D": rgba(shade(rgba(c), 0.7)[:3])}))
+
+
 def gen_processing():
     rgba = lambda c: tuple(c) + (255,)
     for metal, (light, dark) in METAL_COLORS.items():
@@ -2373,6 +2430,7 @@ if __name__ == "__main__":
     gen_magic()
     gen_processing()
     gen_dusk()
+    gen_drawers()
     gen_lich_gear()
     gen_dungeon_gear()
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))

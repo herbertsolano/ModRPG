@@ -15,6 +15,9 @@
     "mimod:basket",
     "mimod:hunters_board",
     "mimod:miners_board",
-    "mimod:mages_board"
+    "mimod:mages_board",
+    "mimod:oak_drawer",
+    "mimod:compacting_drawer_2",
+    "mimod:compacting_drawer_3"
   ]
 }

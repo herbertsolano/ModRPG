@@ -212,6 +212,7 @@ public class DragonRealmClient implements ClientModInitializer {
         registerRig(com.mimod.dusk.DuskBosses.ICE_SHIELD);
         registerRig(com.mimod.dusk.DuskBosses.MINOTAUR);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.mimod.dusk.DuskFarm.RACK_ENTITY, DryingRackRenderer::new);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.mimod.storage.Drawers.DRAWER_ENTITY, DrawerRenderer::new);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), com.mimod.dusk.DuskFarm.COPPER_BERRY_BUSH,
                 com.mimod.dusk.DuskFarm.IRON_BERRY_BUSH, com.mimod.dusk.DuskFarm.FIREFLY_JAR);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), com.mimod.dusk.DuskGear.TROPHIES.values().toArray(new net.minecraft.block.Block[0]));

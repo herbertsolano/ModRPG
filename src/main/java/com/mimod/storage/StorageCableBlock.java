@@ -33,6 +33,8 @@ public class StorageCableBlock extends ConnectingBlock {
         BlockState state = world.getBlockState(pos);
         return state.getBlock() instanceof StorageCableBlock || state.getBlock() instanceof StorageTerminalBlock
                 || state.getBlock() instanceof StoragePortBlock
+                || state.getBlock() instanceof Drawers.ControllerBlock
+                || world.getBlockEntity(pos) instanceof BulkStorage
                 || world.getBlockEntity(pos) instanceof LootableContainerBlockEntity;
     }
 

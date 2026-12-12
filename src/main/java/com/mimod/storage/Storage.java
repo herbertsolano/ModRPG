@@ -105,6 +105,7 @@ public final class Storage {
     }
 
     public static void init() {
+        Drawers.init();
         PayloadTypeRegistry.playS2C().register(ContentsPayload.ID, ContentsPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ClickPayload.ID, ClickPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ClickPayload.ID, (payload, context) -> {

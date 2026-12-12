@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:compacting_drawer_2"
+    },
+    {
+      "item": "minecraft:piston"
+    },
+    {
+      "item": "minecraft:diamond"
+    }
+  ],
+  "result": {
+    "id": "mimod:compacting_drawer_3",
+    "count": 1
+  }
+}
