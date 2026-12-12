@@ -2579,6 +2579,150 @@ def end_shipwreck():
 EXPLORIFY = ("inn", "campsite", "farmstead", "watchtower", "mausoleum", "supply_cache", "guidepost", "badlands_pyramid", "end_shipwreck")
 
 
+# ------------------------------------------------------------------------------------------- Nether (ideas de Formations)
+def basalt_hut():
+    """Choza de basalto: paredes de basalto pulido, techo de piedra negra, cama de paja, cofre y farol de almas."""
+    t = Template((9, 7, 9))
+    t.fill((0, 0, 0), (8, 0, 8), "minecraft:basalt", {"axis": "y"})
+    clear(t)
+    room(t, 1, 1, 7, 7, 1, 3, "minecraft:polished_basalt", "minecraft:smooth_basalt", "minecraft:blackstone_slab", corner="minecraft:basalt")
+    for y in (1, 2):
+        t.set((4, y, 1), AIR)
+    t.set((2, 1, 5), "minecraft:hay_block", {"axis": "x"})
+    put(t, (6, 1, 6), chest("mimod:chests/basalt_hut", "west"))
+    put(t, (4, 3, 4), lantern(True, True))
+    t.set((6, 1, 2), "minecraft:smithing_table")
+    t.save("basalt_hut")
+
+
+def blackstone_ruin():
+    """Ruina de piedra negra: muros rotos con oro incrustado, magma y un cofre medio enterrado."""
+    rng = random.Random(1511)
+    t = Template((13, 8, 13))
+    t.fill((0, 0, 0), (12, 0, 12), "minecraft:blackstone")
+    clear(t)
+    for x in range(1, 12):
+        for z in range(1, 12):
+            if x in (1, 11) or z in (1, 11):
+                for y in range(1, rng.randrange(1, 7)):
+                    t.set((x, y, z), rng.choice(("minecraft:polished_blackstone_bricks", "minecraft:cracked_polished_blackstone_bricks",
+                                                 "minecraft:gilded_blackstone", "minecraft:polished_blackstone_bricks")))
+    for _ in range(8):
+        t.set((rng.randrange(2, 11), 0, rng.randrange(2, 11)), "minecraft:magma_block")
+    put(t, (6, 0, 6), chest("mimod:chests/blackstone_ruin", "north"))
+    t.set((6, 1, 6), "minecraft:polished_blackstone_pressure_plate", {"powered": "false"})
+    put(t, (3, 1, 9), spawner("minecraft:blaze"))
+    t.save("blackstone_ruin")
+
+
+def nether_camp():
+    """Campamento del Nether: tiendas de lana carmesí y deformada, hoguera de almas y cofre de viajero."""
+    t = Template((11, 5, 11))
+    t.fill((0, 0, 0), (10, 0, 10), "minecraft:soul_soil")
+    clear(t)
+    t.set((5, 1, 5), "minecraft:soul_campfire", {"facing": "north", "lit": "true", "signal_fire": "false", "waterlogged": "false"})
+    for x0, color in ((1, "red"), (7, "cyan")):
+        for z in range(1, 4):
+            t.set((x0, 1, z), f"minecraft:{color}_wool")
+            t.set((x0 + 2, 1, z), f"minecraft:{color}_wool")
+            t.set((x0 + 1, 2, z), f"minecraft:{color}_wool")
+    for x, z in ((3, 5), (7, 5), (5, 7)):
+        t.set((x, 1, z), "minecraft:crimson_stem", {"axis": "x" if z == 7 else "z"})
+    put(t, (9, 1, 9), chest("mimod:chests/nether_camp", "west"))
+    t.save("nether_camp")
+
+
+def wart_farm():
+    """Huerto de verrugas: arena de almas con verrugas maduras, vallas de ladrillo del Nether y un granjero piglin."""
+    t = Template((11, 4, 9))
+    t.fill((0, 0, 0), (10, 0, 8), "minecraft:netherrack")
+    clear(t)
+    for x in range(1, 10):
+        for z in range(1, 8):
+            if x in (1, 9) or z in (1, 7):
+                t.set((x, 1, z), "minecraft:nether_brick_fence", FENCE)
+            else:
+                t.set((x, 0, z), "minecraft:soul_sand")
+                t.set((x, 1, z), "minecraft:nether_wart", {"age": str(2 + (x + z) % 2)})
+    t.set((5, 1, 1), AIR)
+    put(t, (0, 1, 0), chest("mimod:chests/nether_camp", "south"))
+    t.entity((5, 1, 0), "minecraft:piglin")
+    t.save("wart_farm")
+
+
+def giant_ribcage():
+    """Costillar gigante: columna y costillas de bloques de hueso sobre arena de almas, con un cofre bajo el cráneo."""
+    t = Template((9, 10, 19))
+    t.fill((0, 0, 0), (8, 0, 18), "minecraft:soul_sand")
+    clear(t)
+    for z in range(1, 18):
+        t.set((4, 7, z), "minecraft:bone_block", {"axis": "z"})
+        if z % 3 == 1 and 3 < z < 16:
+            for side in (-1, 1):
+                for dx, y in ((1, 7), (2, 6), (3, 5), (3, 4), (3, 3), (3, 2), (2, 1)):
+                    t.set((4 + side * dx, y, z), "minecraft:bone_block", {"axis": "y"})
+    t.fill((2, 1, 0), (6, 5, 3), "minecraft:bone_block", {"axis": "y"})
+    t.fill((3, 2, 0), (5, 3, 0), AIR)
+    put(t, (4, 1, 2), chest("mimod:chests/giant_ribcage", "south"))
+    t.save("giant_ribcage")
+
+
+def quartz_spires():
+    """Agujas de cuarzo: pinchos de cuarzo y mena de cuarzo que salen del suelo, con un cofre entre ellas."""
+    rng = random.Random(1512)
+    t = Template((13, 14, 13))
+    t.fill((0, 0, 0), (12, 0, 12), "minecraft:netherrack")
+    clear(t)
+    for _ in range(7):
+        x, z, h = rng.randrange(1, 12), rng.randrange(1, 12), rng.randrange(4, 13)
+        for y in range(1, h):
+            t.set((x, y, z), "minecraft:quartz_pillar" if y < h - 2 else "minecraft:nether_quartz_ore", {"axis": "y"} if y < h - 2 else None)
+            if y < h // 2:
+                for dx, dz in ((1, 0), (0, 1)):
+                    t.set((x + dx, y, z + dz), "minecraft:quartz_block")
+    put(t, (6, 1, 6), chest("mimod:chests/quartz_spires", "north"))
+    t.save("quartz_spires")
+
+
+def anchor_altar():
+    """Altar del ancla: plataforma de obsidiana llorona con un ancla de reaparición cargada y piedras brillantes."""
+    t = Template((9, 6, 9))
+    t.fill((0, 0, 0), (8, 0, 8), "minecraft:blackstone")
+    clear(t)
+    t.fill((2, 1, 2), (6, 1, 6), "minecraft:polished_blackstone")
+    t.fill((3, 2, 3), (5, 2, 5), "minecraft:crying_obsidian")
+    t.set((4, 3, 4), "minecraft:respawn_anchor", {"charges": "4"})
+    for x, z in ((2, 2), (6, 2), (2, 6), (6, 6)):
+        t.set((x, 2, z), "minecraft:polished_blackstone_wall", WALL_POST)
+        t.set((x, 3, z), "minecraft:glowstone")
+    put(t, (4, 1, 7), chest("mimod:chests/anchor_altar", "north"))
+    t.save("anchor_altar")
+
+
+def lava_shrine():
+    """Santuario de lava: anillo de ladrillo del Nether alrededor de un foso de lava con un pedestal y su cofre en el centro."""
+    t = Template((13, 6, 13))
+    t.fill((0, 0, 0), (12, 0, 12), "minecraft:nether_bricks")
+    clear(t)
+    for x in range(1, 12):
+        for z in range(1, 12):
+            d = max(abs(x - 6), abs(z - 6))
+            if 2 <= d <= 4:
+                t.set((x, 0, z), "minecraft:lava", {"level": "0"})
+            if d == 5 and (x + z) % 2 == 0:
+                t.set((x, 1, z), "minecraft:red_nether_bricks")
+                t.set((x, 2, z), "minecraft:nether_brick_fence", FENCE)
+    t.fill((5, 0, 5), (7, 1, 7), "minecraft:chiseled_nether_bricks")
+    put(t, (6, 2, 6), chest("mimod:chests/lava_shrine", "south"))
+    for i in range(2, 5):
+        t.set((6, 0, 6 + i), "minecraft:nether_brick_slab", {"type": "top", "waterlogged": "false"})
+    put(t, (1, 1, 1), spawner("minecraft:magma_cube"))
+    t.save("lava_shrine")
+
+
+FORMATIONS_NETHER = ("basalt_hut", "blackstone_ruin", "nether_camp", "wart_farm", "giant_ribcage", "quartz_spires", "anchor_altar", "lava_shrine")
+
+
 def write_json(rel, obj):
     path = os.path.join(DATA, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -2613,7 +2757,7 @@ def write_weathering():
         rule("minecraft:cobblestone", "minecraft:mossy_cobblestone", 0.15),
         rule("minecraft:deepslate_bricks", "minecraft:cracked_deepslate_bricks", 0.1),
         rule("minecraft:polished_blackstone_bricks", "minecraft:cracked_polished_blackstone_bricks", 0.1),
-        rule("minecraft:oak_planks", "minecraft:stripped_oak_wood", 0.04)]}]})
+        rule("minecraft:oak_planks", "minecraft:stripped_oak_wood", 0.04)]}, {"processor_type": "mimod:biome_palette"}]})
 
 
 def register(name, adaptation, spacing, separation, salt, spawns, biomes=VOID_BIOMES, height=None, step="surface_structures",
@@ -2851,6 +2995,20 @@ def write_loot():
                                    ("minecraft:shulker_shell", 6, 1, 2), ("minecraft:diamond_sword", 3, 1, 1, "levels"),
                                    ("minecraft:diamond_chestplate", 3, 1, 1, "levels"), ("minecraft:experience_bottle", 8, 2, 6),
                                    ("minecraft:elytra", 1, 1, 1), ("mimod:feather_charm", 2, 1, 1, False), ("mimod:return_totem", 2, 1, 1, False), ("mimod:pebble_charm", 2, 1, 1, False)])
+    loot("basalt_hut", (3, 6), [("minecraft:gold_ingot", 14, 2, 6), ("minecraft:quartz", 12, 4, 12), ("minecraft:blaze_powder", 8, 1, 4),
+                                ("minecraft:golden_carrot", 8, 2, 5), ("mimod:magma_skull", 2, 1, 1, False)])
+    loot("blackstone_ruin", (4, 7), [("minecraft:gold_ingot", 14, 2, 7), ("minecraft:gilded_blackstone", 10, 1, 4), ("minecraft:netherite_scrap", 3, 1, 1),
+                                     ("minecraft:golden_apple", 4, 1, 2), ("minecraft:book", 5, 1, 1, True), ("mimod:ember_gauntlet", 2, 1, 1, False)])
+    loot("nether_camp", (3, 6), [("minecraft:cooked_porkchop", 14, 2, 6), ("minecraft:fire_charge", 10, 2, 5), ("minecraft:gold_nugget", 14, 6, 18),
+                                 ("minecraft:potion", 6, 1, 1, "fire_resistance"), ("minecraft:crimson_fungus", 8, 1, 3)])
+    loot("giant_ribcage", (4, 7), [("minecraft:bone", 16, 4, 12), ("minecraft:bone_block", 10, 2, 6), ("minecraft:ghast_tear", 6, 1, 2),
+                                   ("minecraft:diamond", 3, 1, 2), ("mimod:bone_bracelet", 3, 1, 1, False)])
+    loot("quartz_spires", (3, 6), [("minecraft:quartz", 16, 6, 18), ("minecraft:quartz_block", 10, 2, 6), ("minecraft:experience_bottle", 6, 2, 5),
+                                   ("minecraft:diamond", 3, 1, 2)])
+    loot("anchor_altar", (4, 6), [("minecraft:glowstone_dust", 14, 4, 12), ("minecraft:crying_obsidian", 10, 2, 5), ("minecraft:ender_pearl", 8, 1, 3),
+                                  ("minecraft:respawn_anchor", 2, 1, 1), ("mimod:return_totem", 1, 1, 1, False)])
+    loot("lava_shrine", (5, 8), [("minecraft:magma_cream", 14, 2, 6), ("minecraft:gold_block", 4, 1, 2), ("minecraft:netherite_scrap", 4, 1, 2),
+                                 ("minecraft:enchanted_golden_apple", 1, 1, 1), ("minecraft:book", 6, 1, 1, True), ("mimod:spark_amulet", 2, 1, 1, False)])
     loot("cursed_cemetery", (4, 7), basic + [("minecraft:bone", 14, 2, 8), ("minecraft:rotten_flesh", 12, 2, 6), ("minecraft:gold_ingot", 8, 1, 4),
                                              ("minecraft:diamond", 3, 1, 2), ("minecraft:book", 4, 1, 1, True), ("minecraft:wither_skeleton_skull", 1, 1, 1)])
     loot("abyss_temple", (6, 9), [("minecraft:diamond", 12, 2, 5), ("minecraft:heart_of_the_sea", 6, 1, 1), ("minecraft:trident", 4, 1, 1),
@@ -3035,5 +3193,19 @@ if __name__ == "__main__":
     register("badlands_pyramid", "beard_box", 36, 14, 97089308, [("minecraft:husk", 70, 1, 2), ("minecraft:cave_spider", 30, 1, 1)],
              ["#minecraft:is_badlands"])
     register("end_shipwreck", "beard_thin", 24, 9, 97089309, [], ["minecraft:end_highlands", "minecraft:end_midlands"], avoid_villages=False)
+    for name in FORMATIONS_NETHER:
+        globals()[name]()
+    nether = ["#minecraft:is_nether"]
+    register("basalt_hut", "beard_box", 28, 10, 98090401, [], ["minecraft:basalt_deltas"], height=33, safe=True)
+    register("blackstone_ruin", "beard_box", 28, 10, 98090402, [("minecraft:magma_cube", 60, 1, 2), ("minecraft:blaze", 40, 1, 1)], nether, height=33)
+    register("nether_camp", "beard_box", 26, 9, 98090403, [], ["minecraft:soul_sand_valley", "minecraft:warped_forest", "minecraft:crimson_forest"],
+             height=33, safe=True)
+    register("wart_farm", "beard_box", 26, 9, 98090404, [], ["minecraft:crimson_forest", "minecraft:nether_wastes"], height=33, safe=True)
+    register("giant_ribcage", "beard_box", 30, 11, 98090405, [("minecraft:skeleton", 70, 1, 2), ("minecraft:ghast", 30, 1, 1)],
+             ["minecraft:soul_sand_valley"], height=33)
+    register("quartz_spires", "beard_box", 26, 9, 98090406, [], ["minecraft:nether_wastes", "minecraft:basalt_deltas"], height=33)
+    register("anchor_altar", "beard_box", 34, 12, 98090407, [], nether, height=33, safe=True)
+    register("lava_shrine", "beard_box", 30, 11, 98090408, [("minecraft:magma_cube", 100, 1, 2)], ["minecraft:nether_wastes", "minecraft:basalt_deltas"],
+             height=33)
     write_loot()
     print("Estructuras generadas en", os.path.normpath(DATA))

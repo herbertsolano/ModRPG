@@ -2362,5 +2362,13 @@
   "trinket.mimod.ration": "Te alimenta solo",
   "trinket.mimod.return": "Te salva de caer al vacío (se gasta)",
   "entity.mimod.mimic": "Mímico",
-  "item.mimod.mimic_spawn_egg": "Huevo de mímico"
+  "item.mimod.mimic_spawn_egg": "Huevo de mímico",
+  "structure.mimod.basalt_hut": "Choza de basalto",
+  "structure.mimod.blackstone_ruin": "Ruina de piedra negra",
+  "structure.mimod.nether_camp": "Campamento del Nether",
+  "structure.mimod.wart_farm": "Huerto de verrugas",
+  "structure.mimod.giant_ribcage": "Costillar gigante",
+  "structure.mimod.quartz_spires": "Agujas de cuarzo",
+  "structure.mimod.anchor_altar": "Altar del ancla",
+  "structure.mimod.lava_shrine": "Santuario de lava"
 }

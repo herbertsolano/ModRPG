@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "mimod:giant_ribcage",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 30,
+    "separation": 11,
+    "salt": 98090405
+  }
+}

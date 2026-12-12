@@ -1662,7 +1662,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 55, "La etiqueta mimod:explorable no tiene las 55 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 63, "La etiqueta mimod:explorable no tiene las 63 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -2802,6 +2802,26 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(exporter.transfer() == 8, "El exportador no sacó 8");
         ctx.assertTrue(((net.minecraft.inventory.Inventory) ctx.getBlockEntity(dest)).count(net.minecraft.item.Items.COBBLESTONE) == 8
                 && netInv.count(net.minecraft.item.Items.COBBLESTONE) == 0, "La roca no llegó al cofre del exportador");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void netherFormationsAndBiomePalette(TestContext ctx) {
+        var manager = ctx.getWorld().getStructureTemplateManager();
+        for (String name : List.of("basalt_hut", "blackstone_ruin", "nether_camp", "wart_farm", "giant_ribcage", "quartz_spires", "anchor_altar", "lava_shrine"))
+            ctx.assertTrue(manager.getTemplate(Identifier.of("mimod", name)).isPresent(), "Falta la plantilla " + name);
+        var stairs = Blocks.OAK_STAIRS.getDefaultState().with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.EAST);
+        var swapped = com.mimod.world.BiomePalette.swapWood(stairs, "spruce");
+        ctx.assertTrue(swapped.isOf(Blocks.SPRUCE_STAIRS) && swapped.get(net.minecraft.state.property.Properties.HORIZONTAL_FACING) == Direction.EAST,
+                "No cambió la madera conservando la forma");
+        ctx.assertTrue(com.mimod.world.BiomePalette.swapWood(Blocks.STRIPPED_OAK_LOG.getDefaultState(), "dark_oak").isOf(Blocks.STRIPPED_DARK_OAK_LOG)
+                && com.mimod.world.BiomePalette.swapWood(Blocks.STONE.getDefaultState(), "jungle").isOf(Blocks.STONE), "Madera mal");
+        BlockPos head = new BlockPos(10, 64, 10);
+        var headState = Blocks.RED_BED.getDefaultState().with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.NORTH)
+                .with(net.minecraft.state.property.Properties.BED_PART, net.minecraft.block.enums.BedPart.HEAD);
+        var footState = headState.with(net.minecraft.state.property.Properties.BED_PART, net.minecraft.block.enums.BedPart.FOOT);
+        ctx.assertTrue(com.mimod.world.BiomePalette.recolorBed(headState, head).getBlock()
+                == com.mimod.world.BiomePalette.recolorBed(footState, head.offset(Direction.SOUTH)).getBlock(), "Las dos mitades de la cama no coinciden");
         ctx.complete();
     }
 
@@ -3953,7 +3973,7 @@ public class ModGameTests implements FabricGameTest {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 56, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 64, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

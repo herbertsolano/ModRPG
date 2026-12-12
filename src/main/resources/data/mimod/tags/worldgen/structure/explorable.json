@@ -55,6 +55,14 @@
     "mimod:supply_cache",
     "mimod:guidepost",
     "mimod:badlands_pyramid",
-    "mimod:end_shipwreck"
+    "mimod:end_shipwreck",
+    "mimod:basalt_hut",
+    "mimod:blackstone_ruin",
+    "mimod:nether_camp",
+    "mimod:wart_farm",
+    "mimod:giant_ribcage",
+    "mimod:quartz_spires",
+    "mimod:anchor_altar",
+    "mimod:lava_shrine"
   ]
 }

@@ -239,6 +239,14 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:leech_ring", 1, "minecraft:golden_apple", 2, 150);
         add(c, Type.EXPLORE, "mimod:badlands_pyramid", 1, "minecraft:gold_block", 2, 200);
         add(c, Type.EXPLORE, "mimod:end_shipwreck", 1, "minecraft:shulker_shell", 2, 250);
+        add(c, Type.EXPLORE, "mimod:basalt_hut", 1, "minecraft:gold_ingot", 6, 120);
+        add(c, Type.EXPLORE, "mimod:blackstone_ruin", 1, "minecraft:gilded_blackstone", 2, 120);
+        add(c, Type.EXPLORE, "mimod:nether_camp", 1, "minecraft:fire_charge", 6, 120);
+        add(c, Type.EXPLORE, "mimod:wart_farm", 1, "minecraft:nether_wart", 16, 120);
+        add(c, Type.EXPLORE, "mimod:giant_ribcage", 1, "minecraft:bone_block", 8, 120);
+        add(c, Type.EXPLORE, "mimod:quartz_spires", 1, "minecraft:quartz", 24, 120);
+        add(c, Type.EXPLORE, "mimod:anchor_altar", 1, "minecraft:crying_obsidian", 4, 120);
+        add(c, Type.EXPLORE, "mimod:lava_shrine", 1, "minecraft:magma_cream", 6, 120);
         add(c, Type.OBTAIN, "mimod:leviathan_crown", 1, "minecraft:diamond", 4, 300);
         add(c, Type.OBTAIN, "mimod:champion_laurel", 1, "minecraft:diamond", 2, 200);
         add(c, Type.OBTAIN, "mimod:gravedigger_ring", 1, "minecraft:emerald", 8, 150);

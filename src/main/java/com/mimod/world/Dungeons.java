@@ -122,6 +122,7 @@ public final class Dungeons {
     /** Los monstruos de mazmorras y altares no se asfixian dentro de los bloques. */
     public static void init() {
         Guideposts.init();
+        BiomePalette.init();
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
                 !source.isOf(net.minecraft.entity.damage.DamageTypes.IN_WALL)
                         || entity.getCommandTags().stream().noneMatch(t -> t.startsWith("mimod_dungeon_")));

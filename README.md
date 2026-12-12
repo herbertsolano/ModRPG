@@ -1087,3 +1087,7 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 ## Baratijas y mímico (idea de Artifacts)
 - 27 baratijas nuevas para las ranuras de artefactos (tecla K), cada una con un poder: fuerza, velocidad, subir bloques, minar rápido, no ser empujado, suerte, encogerse, más alcance, visión nocturna, respirar bajo el agua, nadar como delfín, héroe de la aldea, caer despacio, invisible al agacharse, inmune al wither o al veneno, robo de vida, prender fuego, espinas, rayos, correr al recibir daño, más invulnerabilidad, resistencia al fuego, imán, comida infinita y un tótem que te salva del vacío.
 - Salen en los cofres de las estructuras nuevas y del **mímico**: un cofre que muerde si te acercas (mausoleo y pirámide de las badlands).
+
+## Estructuras del Nether y madera por bioma (ideas de Formations)
+- Nether: **choza de basalto**, **ruina de piedra negra**, **campamento del Nether**, **huerto de verrugas**, **costillar gigante**, **agujas de cuarzo**, **altar del ancla** y **santuario de lava**.
+- Todas las estructuras del mod cambian la madera de roble por la del bioma (abeto, jungla, acacia, roble oscuro, abedul, cerezo o mangle) y cada cama sale de un color distinto.

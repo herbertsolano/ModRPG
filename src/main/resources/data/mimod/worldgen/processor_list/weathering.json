@@ -82,6 +82,9 @@
           }
         }
       ]
+    },
+    {
+      "processor_type": "mimod:biome_palette"
     }
   ]
 }
