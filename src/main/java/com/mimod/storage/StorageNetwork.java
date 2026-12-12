@@ -16,10 +16,12 @@ import java.util.Set;
 
 /**
  * Contenedores conectados a un terminal: los que lo tocan y, a partir de ellos, los que se tocan entre sí
- * (cofres, barriles, cajas de shulker, tolvas…). Se recalcula en cada operación, así que siempre está al día.
+ * (cofres, barriles, cajas de shulker, tolvas…), y también los que llegan por tubos ({@link StorageCableBlock}). Se recalcula en cada operación, así que siempre está al día.
  */
 public final class StorageNetwork {
     public static final int MAX_CONTAINERS = 256;
+    /** Tope de bloques recorridos (tubos incluidos) para que una red enorme no frene el servidor. */
+    public static final int MAX_VISITED = 4096;
 
     /** Un tipo de objeto y cuántos hay en total. */
     public record Entry(ItemStack stack, int count) {}
@@ -34,7 +36,7 @@ public final class StorageNetwork {
         List<Inventory> found = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>(Set.of(terminal));
         ArrayDeque<BlockPos> queue = new ArrayDeque<>(List.of(terminal));
-        while (!queue.isEmpty() && found.size() < MAX_CONTAINERS) {
+        while (!queue.isEmpty() && found.size() < MAX_CONTAINERS && seen.size() < MAX_VISITED) {
             BlockPos pos = queue.poll();
             for (Direction dir : Direction.values()) {
                 BlockPos next = pos.offset(dir);
@@ -42,6 +44,8 @@ public final class StorageNetwork {
                 BlockEntity be = world.getBlockEntity(next);
                 if (be instanceof LootableContainerBlockEntity container) {
                     found.add(container);
+                    queue.add(next);
+                } else if (world.getBlockState(next).getBlock() instanceof StorageCableBlock) {
                     queue.add(next);
                 }
             }

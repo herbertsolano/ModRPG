@@ -1023,3 +1023,9 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 - Agachado, cualquier mazo rompe solo 1 bloque.
 - Con poca durabilidad, la descripción avisa de que el mazo está a punto de romperse.
 - **Durabilidad en la descripción** de cualquier objeto que se gaste. La tecla **Ñ** (punto y coma) cambia el modo: barra, números, texto (de «Intacto» a «A punto de romperse») u oculta. El modo se guarda en `config/mimod-client.properties`.
+
+## Tubos de almacenamiento
+- El **tubo de almacenamiento** une el terminal con cofres, barriles y cajas de shulker que están lejos.
+- Se fabrica con hierro, redstone y hierro en fila (salen 8).
+- Los tubos se conectan solos a otros tubos, al terminal y a los contenedores, y pueden subir, bajar y ramificarse.
+- La red llega a 256 contenedores como máximo.

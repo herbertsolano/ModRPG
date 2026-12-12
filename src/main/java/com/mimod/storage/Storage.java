@@ -37,6 +37,10 @@ public final class Storage {
             new StorageTerminalBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3.0F, 6.0F).luminance(s -> 6)));
     public static final Item TERMINAL_ITEM = Registry.register(Registries.ITEM, id("storage_terminal"), new BlockItem(TERMINAL, new Item.Settings()));
 
+    public static final StorageCableBlock CABLE = Registry.register(Registries.BLOCK, id("storage_cable"),
+            new StorageCableBlock(AbstractBlock.Settings.copy(Blocks.IRON_BARS).strength(1.0F).nonOpaque()));
+    public static final Item CABLE_ITEM = Registry.register(Registries.ITEM, id("storage_cable"), new BlockItem(CABLE, new Item.Settings()));
+
     public static final ComponentType<GlobalPos> LINKED_TERMINAL = Registry.register(Registries.DATA_COMPONENT_TYPE, id("linked_terminal"),
             ComponentType.<GlobalPos>builder().codec(GlobalPos.CODEC).packetCodec(GlobalPos.PACKET_CODEC).build());
     public static final Item WIRELESS_TERMINAL = Registry.register(Registries.ITEM, id("wireless_terminal"),

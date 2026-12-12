@@ -2662,6 +2662,27 @@ public class ModGameTests implements FabricGameTest {
     // ------------------------------------------------------------------ almacenamiento
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void storageCablesLinkDistantChestsToTheTerminal(TestContext ctx) {
+        BlockPos terminal = new BlockPos(0, 1, 0), far = new BlockPos(4, 1, 0);
+        ctx.setBlockState(terminal, com.mimod.storage.Storage.TERMINAL);
+        ctx.setBlockState(far, Blocks.CHEST);
+        ((net.minecraft.inventory.Inventory) ctx.getBlockEntity(far)).setStack(0, new ItemStack(net.minecraft.item.Items.DIAMOND, 5));
+        var world = ctx.getWorld();
+        ctx.assertTrue(com.mimod.storage.StorageNetwork.scan(world, ctx.getAbsolutePos(terminal)).containers() == 0, "Sin tubos no debía verlo");
+        for (int x = 1; x < 4; x++) {
+            BlockPos abs = ctx.getAbsolutePos(new BlockPos(x, 1, 0));
+            world.setBlockState(abs, com.mimod.storage.StorageCableBlock.withConnections(world, abs, com.mimod.storage.Storage.CABLE.getDefaultState()));
+        }
+        var cable = ctx.getBlockState(new BlockPos(1, 1, 0));
+        ctx.assertTrue(cable.get(net.minecraft.block.ConnectingBlock.WEST) && cable.get(net.minecraft.block.ConnectingBlock.EAST)
+                && !cable.get(net.minecraft.block.ConnectingBlock.UP), "El tubo no se unió a sus vecinos");
+        ctx.assertTrue(ctx.getBlockState(new BlockPos(3, 1, 0)).get(net.minecraft.block.ConnectingBlock.EAST), "El tubo no se unió al cofre");
+        var network = com.mimod.storage.StorageNetwork.scan(world, ctx.getAbsolutePos(terminal));
+        ctx.assertTrue(network.containers() == 1 && network.contents().getFirst().count() == 5, "El tubo no llevó al cofre");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void storageTerminalSeesAndMovesItemsInConnectedContainers(TestContext ctx) {
         BlockPos terminal = new BlockPos(0, 1, 0), chest = new BlockPos(1, 1, 0), barrel = new BlockPos(2, 1, 0);
         ctx.setBlockState(terminal, com.mimod.storage.Storage.TERMINAL);

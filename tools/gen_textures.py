@@ -710,6 +710,19 @@ def gen_items():
     gen_artifacts()
 
 
+def gen_storage_cable():
+    """Tubo de almacenamiento (marcador): metal oscuro con una veta morada como el terminal."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
+    for y in range(16):
+        for x in range(16):
+            edge = min(x, y, 15 - x, 15 - y)
+            c = (150, 92, 232, 255) if 7 <= x <= 8 or 7 <= y <= 8 else (88, 90, 98, 255)
+            if (x + y) % 5 == 0 and c[0] == 88:
+                c = (100, 102, 110, 255)
+            img.putpixel((x, y), shade(c, 0.7) if edge == 0 else c)
+    out("block/storage_cable.png", img)
+
+
 BIG_HAMMER_ACCENTS = {"reinforced": (90, 60, 130, 255), "impact": (220, 50, 40, 255),
                       "reinforced_impact": (240, 140, 30, 255), "destructor": (230, 60, 220, 255)}
 
@@ -1250,6 +1263,7 @@ def gen_utilities():
     out("block/storage_terminal_front.png", terminal_front(1200))
     out("block/storage_terminal_side.png", factory_casing(1201, (150, 92, 232)))
     out("block/storage_terminal_top.png", factory_top(1202, (150, 92, 232)))
+    gen_storage_cable()
 
 
 TOTEM = [

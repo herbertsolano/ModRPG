@@ -2157,5 +2157,6 @@
   "item.mimod.reinforced_garnet_hammer": "Mazo reforzado de granate",
   "item.mimod.impact_garnet_hammer": "Mazo de impacto de granate",
   "item.mimod.reinforced_impact_garnet_hammer": "Mazo de impacto reforzado de granate",
-  "item.mimod.destructor_garnet_hammer": "Destructor de granate"
+  "item.mimod.destructor_garnet_hammer": "Destructor de granate",
+  "block.mimod.storage_cable": "Tubo de almacenamiento"
 }
