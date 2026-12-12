@@ -140,4 +140,4 @@
 - Recién aparecidas, las criaturas no pueden buscar camino (no están en el suelo): espera unos ticks (`runAtTick`).
 - `corruptedGolemGlowsAndWaveMobsStayNearTheCore` falla a veces (inestable): recompila una vez antes de buscar el fallo.
 - `initGoals` corre dentro del constructor padre: guarda los datos por tipo en mapas estáticos (`getType()` sí funciona ahí).
-- `abyssalDragonFliesHigh` también falla a veces (inestable).
+- Junto al área de prueba hay chunks sin cargar que frenan a las criaturas como un muro: las entidades se congelan al entrar en un chunk que no se actualiza: el dragón abisal elige destinos con `ServerWorld.shouldTickEntity` (`ticks`) y suelta el destino si se atasca (`SteeringMoveControl.stuck`).

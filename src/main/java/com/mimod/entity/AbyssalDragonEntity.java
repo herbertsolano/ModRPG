@@ -136,8 +136,20 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
             super(AbyssalDragonEntity.this);
         }
 
+        private int stuck;
+        private Vec3d last = Vec3d.ZERO;
+
         @Override
         public void tick() {
+            // Empuja contra algo (un muro o el borde de los chunks cargados) sin avanzar: suelta el destino para elegir otro.
+            boolean blocked = state == State.MOVE_TO && getVelocity().lengthSquared() > 0.01
+                    && getPos().squaredDistanceTo(last) < 0.0025;
+            last = getPos();
+            stuck = blocked ? stuck + 1 : 0;
+            if (stuck > 20) {
+                stuck = 0;
+                state = State.WAIT;
+            }
             if (state != State.MOVE_TO) {
                 setVelocity(getVelocity().multiply(0.8));
                 return;
@@ -185,6 +197,11 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
         return top <= getWorld().getBottomY() ? getY() - 12 : top;
     }
 
+    private boolean ticks(double x, double z) {
+        BlockPos pos = BlockPos.ofFloored(x, getY(), z);
+        return getWorld() instanceof net.minecraft.server.world.ServerWorld server ? server.shouldTickEntity(pos) : getWorld().isChunkLoaded(pos);
+    }
+
     /** Sin objetivo: planea a puntos altos al azar. */
     private class SoarGoal extends Goal {
         SoarGoal() {
@@ -204,8 +221,16 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
 
         @Override
         public void start() {
-            double x = getX() + (random.nextDouble() * 2 - 1) * 20;
-            double z = getZ() + (random.nextDouble() * 2 - 1) * 20;
+            double x = getX(), z = getZ();
+            for (int i = 0; i < 8; i++) { // en un chunk donde no se actualizan las entidades se quedaría congelado
+                double tx = getX() + (random.nextDouble() * 2 - 1) * 20;
+                double tz = getZ() + (random.nextDouble() * 2 - 1) * 20;
+                if (ticks(tx, tz) && ticks((getX() + tx) / 2, (getZ() + tz) / 2)) {
+                    x = tx;
+                    z = tz;
+                    break;
+                }
+            }
             double y = groundY(x, z) + 12 + random.nextInt(13);
             y = Math.min(y, getWorld().getTopY() - 4);
             getMoveControl().moveTo(x, y, z, 1.0);
