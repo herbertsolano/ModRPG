@@ -213,6 +213,12 @@ public class DragonRealmClient implements ClientModInitializer {
         registerRig(com.mimod.entity.Goblins.NETHER_GOBLIN_TRADER);
         registerRig(com.mimod.artifact.Mimic.MIMIC);
         registerRig(com.mimod.farm.Ecology.COCONUT_CRAB);
+        // botón de opciones del mod en el menú de pausa
+        net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+            if (screen instanceof net.minecraft.client.gui.screen.GameMenuScreen)
+                net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(net.minecraft.client.gui.widget.ButtonWidget.builder(
+                        Text.translatable("options.mimod.button"), b -> client.setScreen(new ModOptionsScreen())).dimensions(4, 4, 100, 20).build());
+        });
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), com.mimod.farm.Ecology.COCONUT, com.mimod.farm.Ecology.SEASHELL);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), com.mimod.farm.Ecology.THIN_ICE);
         registerRig(com.mimod.dusk.DuskFauna.FIREFLY);

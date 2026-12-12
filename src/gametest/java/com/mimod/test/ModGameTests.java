@@ -2806,6 +2806,25 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void sdfShapesMakeBouldersAndStalactites(TestContext ctx) {
+        var shape = com.mimod.world.Shapes.sphere(0, 0, 0, 2).union(com.mimod.world.Shapes.sphere(5, 0, 0, 1));
+        ctx.assertTrue(shape.distance(0, 0, 0) < 0 && shape.distance(5, 0, 0) < 0 && shape.distance(3, 0, 0) > 0, "La unión de esferas está mal");
+        var cone = com.mimod.world.Shapes.cone(0, 10, 0, 2, -5);
+        ctx.assertTrue(cone.distance(0, 9, 0) < 0 && cone.distance(1.9, 9.9, 0) < 0 && cone.distance(1.5, 6, 0) > 0, "El cono está mal");
+        var world = ctx.getWorld();
+        for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) {
+            ctx.setBlockState(new BlockPos(x, 0, z), Blocks.STONE);
+            ctx.setBlockState(new BlockPos(x, 9, z), Blocks.DEEPSLATE);
+        }
+        int rock = com.mimod.world.Shapes.boulder(world, ctx.getAbsolutePos(new BlockPos(4, 1, 4)), world.getRandom());
+        ctx.assertTrue(rock > 8 && world.getBlockState(ctx.getAbsolutePos(new BlockPos(4, 1, 4))).isOf(Blocks.STONE), "No salió la roca: " + rock);
+        for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) for (int y = 1; y < 9; y++) ctx.setBlockState(new BlockPos(x, y, z), Blocks.AIR);
+        int spike = com.mimod.world.Shapes.stalactite(world, ctx.getAbsolutePos(new BlockPos(4, 4, 4)), world.getRandom());
+        ctx.assertTrue(spike > 2 && world.getBlockState(ctx.getAbsolutePos(new BlockPos(4, 8, 4))).isOf(Blocks.DEEPSLATE), "No salió la estalactita: " + spike);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void ecologyCoconutsSyrupThinIceAndCrabs(TestContext ctx) {
         BlockPos leaves = new BlockPos(1, 3, 1), ice = new BlockPos(3, 1, 3), log = new BlockPos(5, 1, 1);
         ctx.setBlockState(leaves, Blocks.JUNGLE_LEAVES.getDefaultState().with(net.minecraft.block.LeavesBlock.PERSISTENT, true));

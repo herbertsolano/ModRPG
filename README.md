@@ -1097,3 +1097,7 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 - **Jarabe de arce**: usa un frasco de cristal sobre un tronco de arce; con trigo y huevo salen **tortitas**.
 - **Hielo fino** en ríos y llanuras heladas: se rompe poco después de pisarlo.
 - Los cactus sueltan a veces **higo chumbo** (se puede asar). Ardillas y pingüinos también salen en el mundo normal.
+
+## Rocas y estalactitas (ideas de BCLib) y botón de opciones
+- Formas por campos de distancia: **rocas** hechas de varias esferas en las dimensiones del mod y **estalactitas/estalagmitas** de piedra en las cuevas.
+- En el menú de pausa hay un botón **Dragon Realm…** que abre las opciones (también con X).
