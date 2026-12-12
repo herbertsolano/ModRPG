@@ -1079,3 +1079,7 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 - **Posada** (posadero, barra, camas), **campamento** (tiendas y hoguera), **granja** (huerto, corral y granjero), **atalaya** (mirador con cofre arriba),
   **mausoleo** (cripta con generadores), **alijo de provisiones**, **cruce con poste indicador**, **pirámide de las badlands** (trampa de TNT) y **barco del End estrellado**.
 - El **poste indicador** (también se fabrica: tablones + brújula) dice al usarlo qué estructura queda más cerca, a cuántos bloques y hacia dónde.
+
+## Menú de opciones (idea de Framework)
+- Tecla **X**: opciones del cliente (panel de lo que miras, minimapa, lista de objetos, durabilidad) y del servidor.
+- Las del servidor (goblins, eventos del mundo, niveles de monstruos y montones por cajón) se guardan en `config/mimod-server.properties`, solo las cambia un operador y se mandan a todos los jugadores.

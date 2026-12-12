@@ -2293,5 +2293,18 @@
   "guidepost.mimod.dir.south": "sur",
   "guidepost.mimod.dir.southwest": "suroeste",
   "guidepost.mimod.dir.west": "oeste",
-  "guidepost.mimod.dir.northwest": "noroeste"
+  "guidepost.mimod.dir.northwest": "noroeste",
+  "key.mimod.options": "Opciones de Dragon Realm",
+  "options.mimod.title": "Opciones de Dragon Realm",
+  "options.mimod.client": "Cliente",
+  "options.mimod.server": "Servidor (sincronizado)",
+  "options.mimod.op_only": "Solo un operador puede cambiarlas",
+  "options.mimod.lookHud": "Panel de lo que miras",
+  "options.mimod.miniMap": "Minimapa",
+  "options.mimod.itemPanel": "Lista de objetos",
+  "options.mimod.durability": "Durabilidad",
+  "options.mimod.goblins": "Comerciantes goblin",
+  "options.mimod.worldEvents": "Eventos del mundo",
+  "options.mimod.mobLevels": "Niveles de monstruos",
+  "options.mimod.drawerStacks": "Montones por cajón"
 }

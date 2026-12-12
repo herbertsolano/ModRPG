@@ -112,6 +112,7 @@ public class DragonRealmMod implements ModInitializer {
         com.mimod.world.RandomDungeons.init();
         com.mimod.dusk.DuskForest.init();
         com.mimod.rpg.Classes.init();
+        com.mimod.config.ServerConfig.init();
         com.mimod.magic.Magic.init();
         com.mimod.ore.OreApples.init();
     }

@@ -122,7 +122,7 @@ public final class Goblins {
         FabricDefaultAttributeRegistry.register(GOBLIN_TRADER, MobEntity.createMobAttributes());
         FabricDefaultAttributeRegistry.register(NETHER_GOBLIN_TRADER, MobEntity.createMobAttributes());
         ServerTickEvents.END_WORLD_TICK.register(world -> {
-            if (world.getTime() % 1200 != 600) return;
+            if (world.getTime() % 1200 != 600 || !com.mimod.config.ServerConfig.on(com.mimod.config.ServerConfig.Option.GOBLINS)) return;
             for (ServerPlayerEntity player : world.getPlayers())
                 if (!player.isSpectator() && world.getRandom().nextInt(25) == 0) visit(world, player.getBlockPos());
         });

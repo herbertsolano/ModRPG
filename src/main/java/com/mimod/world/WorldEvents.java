@@ -116,7 +116,7 @@ public final class WorldEvents {
             long time = world.getTimeOfDay() % 24000, day = world.getTimeOfDay() / 24000;
             if (time >= 13000 && time < 14000 && rolledDay != day) {
                 rolledDay = day;
-                Type type = active == null ? roll(world.random) : null;
+                Type type = active == null && com.mimod.config.ServerConfig.on(com.mimod.config.ServerConfig.Option.WORLD_EVENTS) ? roll(world.random) : null;
                 if (type != null) start(world.getServer(), type);
             }
             tickMeteors(world);

@@ -2806,6 +2806,28 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void serverOptionsAreClampedAndChangeTheGame(TestContext ctx) {
+        var stacks = com.mimod.config.ServerConfig.Option.DRAWER_STACKS;
+        BlockPos pos = new BlockPos(1, 1, 1);
+        ctx.setBlockState(pos, com.mimod.storage.Drawers.DRAWER);
+        var drawer = (com.mimod.storage.Drawers.DrawerEntity) ctx.getBlockEntity(pos);
+        int before = drawer.capacity();
+        com.mimod.config.ServerConfig.set(ctx.getWorld().getServer(), stacks, 64);
+        int doubled = drawer.capacity();
+        com.mimod.config.ServerConfig.set(ctx.getWorld().getServer(), stacks, 100000);
+        int clamped = com.mimod.config.ServerConfig.get(stacks);
+        com.mimod.config.ServerConfig.set(ctx.getWorld().getServer(), stacks, stacks.def);
+        ctx.assertTrue(doubled == before * 2 && clamped == stacks.max, "La opción de cajones no cambia la capacidad o no se acota");
+        ctx.assertTrue(com.mimod.config.ServerConfig.Option.GOBLINS.toggle() && com.mimod.config.ServerConfig.Option.GOBLINS.next(1) == 0
+                && stacks.next(stacks.max) == stacks.min, "Los botones no dan la vuelta");
+        var copy = com.mimod.config.ServerConfig.values();
+        com.mimod.config.ServerConfig.apply(copy);
+        ctx.assertTrue(com.mimod.config.ServerConfig.values().equals(copy) && copy.size() == com.mimod.config.ServerConfig.Option.values().length,
+                "La sincronización pierde valores");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void explorifyStyleStructuresAndGuidepost(TestContext ctx) {
         var manager = ctx.getWorld().getStructureTemplateManager();
         for (String name : List.of("inn", "campsite", "farmstead", "watchtower", "mausoleum", "supply_cache", "guidepost", "badlands_pyramid", "end_shipwreck")) {

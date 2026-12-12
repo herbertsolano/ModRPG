@@ -59,7 +59,7 @@ public final class MobProgression {
 
     public static void init() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-            if (automatic && entity instanceof HostileEntity mob && applies(mob) && mob.addCommandTag(TAG)) {
+            if (automatic && com.mimod.config.ServerConfig.on(com.mimod.config.ServerConfig.Option.MOB_LEVELS) && entity instanceof HostileEntity mob && applies(mob) && mob.addCommandTag(TAG)) {
                 boolean blood = WorldEvents.active() == WorldEvents.Type.BLOOD_MOON && world.getRegistryKey() == net.minecraft.world.World.OVERWORLD;
                 apply(mob, tier(world), world, blood);
             }

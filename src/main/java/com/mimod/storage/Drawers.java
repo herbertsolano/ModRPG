@@ -323,7 +323,7 @@ public final class Drawers {
         public int capacity() {
             int maxCount = tiers.isEmpty() ? 64 : tiers.get(0).item().getMaxCount();
             int topUnit = tiers.isEmpty() ? 1 : tiers.get(0).unit();
-            return BASE_STACKS * maxCount * topUnit * multiplier();
+            return com.mimod.config.ServerConfig.get(com.mimod.config.ServerConfig.Option.DRAWER_STACKS) * maxCount * topUnit * multiplier();
         }
 
         public boolean empty() {

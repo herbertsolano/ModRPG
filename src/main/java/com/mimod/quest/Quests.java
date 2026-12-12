@@ -233,6 +233,7 @@ public final class Quests {
         add(c, Type.EXPLORE, "mimod:mausoleum", 1, "minecraft:golden_apple", 1, 140);
         add(c, Type.EXPLORE, "mimod:supply_cache", 1, "minecraft:iron_ingot", 6, 60);
         add(c, Type.EXPLORE, "mimod:guidepost", 1, "minecraft:compass", 1, 50);
+        add(c, Type.OBTAIN, "mimod:guidepost", 1, "minecraft:map", 2, 40);
         add(c, Type.EXPLORE, "mimod:badlands_pyramid", 1, "minecraft:gold_block", 2, 200);
         add(c, Type.EXPLORE, "mimod:end_shipwreck", 1, "minecraft:shulker_shell", 2, 250);
         add(c, Type.OBTAIN, "mimod:leviathan_crown", 1, "minecraft:diamond", 4, 300);

@@ -56,6 +56,8 @@ public class DragonRealmClient implements ClientModInitializer {
     public static final KeyBinding QUEST_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.quests", GLFW.GLFW_KEY_J, "key.categories.mimod"));
     /** Abre las ranuras de artefactos (K por defecto). */
+    public static final KeyBinding OPTIONS_KEY = KeyBindingHelper.registerKeyBinding(
+            new KeyBinding("key.mimod.options", GLFW.GLFW_KEY_X, "key.categories.mimod"));
     public static final KeyBinding MAP_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.map", GLFW.GLFW_KEY_M, "key.categories.mimod"));
 
@@ -332,6 +334,7 @@ public class DragonRealmClient implements ClientModInitializer {
         HandledScreens.register(Backpacks.SCREEN_HANDLER, BackpackScreen::new);
         HandledScreens.register(com.mimod.gem.Gems.SCREEN_HANDLER, EnchanterScreen::new);
         // Mapa del mundo y piedras de viaje
+        ClientPlayNetworking.registerGlobalReceiver(com.mimod.config.ServerConfig.SyncPayload.ID, (payload, context) -> com.mimod.config.ServerConfig.apply(payload.values()));
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.waystone.Waystones.ListPayload.ID, (payload, context) -> MapData.waystones = payload.entries());
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.waystone.Waystones.OpenMapPayload.ID,
                 (payload, context) -> context.client().setScreen(new WorldMapScreen(payload.focus())));
@@ -349,6 +352,7 @@ public class DragonRealmClient implements ClientModInitializer {
                 if (client.player != null) client.player.sendMessage(Text.translatable("tooltip.mimod.durability_mode",
                         Text.translatable("tooltip.mimod.durability_mode." + ClientConfig.durability.name().toLowerCase())), true);
             }
+            while (OPTIONS_KEY.wasPressed()) client.setScreen(new ModOptionsScreen());
             while (LOOK_KEY.wasPressed()) {
                 ClientConfig.lookHud = !ClientConfig.lookHud;
                 ClientConfig.save();
