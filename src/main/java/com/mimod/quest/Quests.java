@@ -226,6 +226,15 @@ public final class Quests {
         add(c, Type.KILL, "mimod:cemetery_ghost", 5, "minecraft:emerald", 5, 80);
         add(c, Type.EXPLORE, "mimod:abyss_shipwreck", 1, "minecraft:nautilus_shell", 2, 150);
         add(c, Type.EXPLORE, "mimod:coral_ruins", 1, "minecraft:prismarine_crystals", 8, 100);
+        add(c, Type.EXPLORE, "mimod:inn", 1, "minecraft:cake", 1, 80);
+        add(c, Type.EXPLORE, "mimod:campsite", 1, "minecraft:cooked_beef", 8, 60);
+        add(c, Type.EXPLORE, "mimod:farmstead", 1, "minecraft:golden_carrot", 6, 80);
+        add(c, Type.EXPLORE, "mimod:watchtower", 1, "minecraft:spyglass", 1, 90);
+        add(c, Type.EXPLORE, "mimod:mausoleum", 1, "minecraft:golden_apple", 1, 140);
+        add(c, Type.EXPLORE, "mimod:supply_cache", 1, "minecraft:iron_ingot", 6, 60);
+        add(c, Type.EXPLORE, "mimod:guidepost", 1, "minecraft:compass", 1, 50);
+        add(c, Type.EXPLORE, "mimod:badlands_pyramid", 1, "minecraft:gold_block", 2, 200);
+        add(c, Type.EXPLORE, "mimod:end_shipwreck", 1, "minecraft:shulker_shell", 2, 250);
         add(c, Type.OBTAIN, "mimod:leviathan_crown", 1, "minecraft:diamond", 4, 300);
         add(c, Type.OBTAIN, "mimod:champion_laurel", 1, "minecraft:diamond", 2, 200);
         add(c, Type.OBTAIN, "mimod:gravedigger_ring", 1, "minecraft:emerald", 8, 150);

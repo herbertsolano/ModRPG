@@ -2311,6 +2311,272 @@ def gladiator_arena():
     t.save("gladiator_arena")
 
 
+# ------------------------------------------------------------------------------------------- ideas de Explorify (hechas a mano)
+SLAB = {"type": "bottom", "waterlogged": "false"}
+WALL_POST = {"east": "none", "north": "none", "south": "none", "up": "true", "west": "none", "waterlogged": "false"}
+FENCE = {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"}
+
+
+def clear(t, h0=1):
+    sx, sy, sz = t.size
+    t.fill((0, h0, 0), (sx - 1, sy - 1, sz - 1), AIR)
+
+
+def room(t, x0, z0, x1, z1, y0, y1, wall, floor, roof, corner=None):
+    """Caja hueca: suelo en y0-1, paredes de y0 a y1, techo de losas en y1+1."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            t.set((x, y0 - 1, z), floor)
+            edge = x in (x0, x1) or z in (z0, z1)
+            corner_block = corner and x in (x0, x1) and z in (z0, z1)
+            for y in range(y0, y1 + 1):
+                t.set((x, y, z), (corner if corner_block else wall) if edge else AIR)
+            t.set((x, y1 + 1, z), roof, SLAB)
+
+
+def inn():
+    """Posada: dos pisos de madera, barra con posadero, mesas, camas arriba y cofre del sótano."""
+    t = Template((15, 12, 13))
+    t.fill((0, 0, 0), (14, 0, 12), "minecraft:grass_block")
+    clear(t)
+    room(t, 1, 1, 13, 11, 1, 4, "minecraft:spruce_planks", "minecraft:spruce_planks", "minecraft:spruce_slab", corner="minecraft:stripped_spruce_log")
+    room(t, 1, 1, 13, 11, 6, 8, "minecraft:white_terracotta", "minecraft:spruce_planks", "minecraft:dark_oak_slab", corner="minecraft:stripped_spruce_log")
+    t.fill((1, 5, 1), (13, 5, 11), "minecraft:spruce_planks")
+    for x in (4, 7, 10):
+        for z in (1, 11):
+            t.set((x, 2, z), "minecraft:glass_pane", {"east": "true", "west": "true", "north": "false", "south": "false", "waterlogged": "false"})
+            t.set((x, 7, z), "minecraft:glass_pane", {"east": "true", "west": "true", "north": "false", "south": "false", "waterlogged": "false"})
+    door(t, (7, 1, 1), "south")
+    t.set((7, 0, 0), "minecraft:dirt_path")
+    # barra y posadero
+    for x in range(3, 8):
+        t.set((x, 1, 8), "minecraft:barrel", {"facing": "up", "open": "false"})
+    put(t, (2, 1, 10), chest("mimod:chests/inn", "east"))
+    t.set((9, 1, 10), "minecraft:brewing_stand", {"has_bottle_0": "true", "has_bottle_1": "false", "has_bottle_2": "false"})
+    villager(t, (5, 1, 9), "minecraft:butcher")
+    for x, z in ((4, 4), (10, 4), (10, 7)):
+        t.set((x, 1, z), "minecraft:oak_fence", FENCE)
+        t.set((x, 2, z), "minecraft:oak_pressure_plate", {"powered": "false"})
+        t.set((x + 1, 1, z), "minecraft:spruce_stairs", {"facing": "west", "half": "bottom", "shape": "straight", "waterlogged": "false"})
+    put(t, (7, 4, 6), lantern(True))
+    # escalera al piso de arriba y camas
+    for i in range(4):
+        t.set((12, 1 + i, 3 + i), "minecraft:spruce_stairs", {"facing": "south", "half": "bottom", "shape": "straight", "waterlogged": "false"})
+        t.set((12, 5, 3 + i), AIR)
+    for x in (3, 6, 9):
+        bed(t, (x, 6, 10), "south", "blue")
+    put(t, (7, 8, 6), lantern(True))
+    t.set((7, 6, 2), "minecraft:crafting_table")
+    t.save("inn")
+
+
+def campsite():
+    """Campamento: dos tiendas de lana, hoguera, troncos para sentarse y un cofre."""
+    rng = random.Random(1411)
+    t = Template((11, 5, 11))
+    t.fill((0, 0, 0), (10, 0, 10), "minecraft:grass_block")
+    clear(t)
+    t.set((5, 0, 5), "minecraft:coarse_dirt")
+    t.set((5, 1, 5), "minecraft:campfire", {"facing": "north", "lit": "true", "signal_fire": "false", "waterlogged": "false"})
+    for x, z, axis in ((3, 5, "z"), (7, 5, "z"), (5, 7, "x")):
+        t.set((x, 1, z), "minecraft:stripped_oak_log", {"axis": axis})
+    for x0, color in ((1, "red"), (7, "green")):
+        for z in range(1, 4):
+            t.set((x0, 1, z), f"minecraft:{color}_wool")
+            t.set((x0 + 2, 1, z), f"minecraft:{color}_wool")
+            t.set((x0 + 1, 2, z), f"minecraft:{color}_wool")
+        bed(t, (x0 + 1, 1, 3), "north", "brown")
+    put(t, (9, 1, 9), chest("mimod:chests/campsite", "west"))
+    t.set((1, 1, 9), "minecraft:barrel", {"facing": "up", "open": "false"})
+    for _ in range(6):
+        t.set((rng.randrange(11), 0, rng.randrange(11)), "minecraft:dirt_path")
+    t.save("campsite")
+
+
+def farmstead():
+    """Granja: casita, huerto con cultivos y agua, corral con vacas y un granjero."""
+    rng = random.Random(1412)
+    t = Template((17, 8, 15))
+    t.fill((0, 0, 0), (16, 0, 14), "minecraft:grass_block")
+    clear(t)
+    room(t, 1, 1, 6, 6, 1, 3, "minecraft:oak_planks", "minecraft:cobblestone", "minecraft:oak_slab", corner="minecraft:oak_log")
+    door(t, (3, 1, 6), "north")
+    bed(t, (2, 1, 2), "south", "yellow")
+    t.set((5, 1, 2), "minecraft:composter", {"level": "3"})
+    put(t, (5, 1, 4), chest("mimod:chests/farmstead", "west"))
+    put(t, (3, 3, 3), lantern(True))
+    villager(t, (4, 1, 8), "minecraft:farmer")
+    # huerto 7x6 con un canal de agua en medio
+    crops = ("minecraft:wheat", "minecraft:carrots", "minecraft:potatoes", "minecraft:beetroots")
+    for x in range(8, 15):
+        for z in range(1, 7):
+            if z == 4:
+                t.set((x, 0, z), "minecraft:water", {"level": "0"})
+                continue
+            t.set((x, 0, z), "minecraft:farmland", {"moisture": "7"})
+            crop = crops[(x - 8) // 2 % len(crops)]
+            age = str(rng.randrange(3, 8) if crop != "minecraft:beetroots" else rng.randrange(1, 4))
+            t.set((x, 1, z), crop, {"age": age})
+    # corral
+    for x in range(8, 16):
+        for z in range(8, 14):
+            if x in (8, 15) or z in (8, 13):
+                t.set((x, 1, z), "minecraft:oak_fence", dict(FENCE, east=str(z in (8, 13) and x < 15).lower(), west=str(z in (8, 13) and x > 8).lower(),
+                                                                  south=str(x in (8, 15) and z < 13).lower(), north=str(x in (8, 15) and z > 8).lower()))
+    t.set((11, 1, 8), "minecraft:oak_fence_gate", {"facing": "north", "in_wall": "false", "open": "false", "powered": "false"})
+    t.set((12, 1, 11), "minecraft:hay_block", {"axis": "y"})
+    for pos in ((10, 1, 10), (13, 1, 10)):
+        t.entity(pos, "minecraft:cow")
+    t.entity((10, 1, 12), "minecraft:sheep")
+    t.save("farmstead")
+
+
+def watchtower():
+    """Atalaya: torre de piedra de 4x4 con escaleras de mano, mirador con almenas y cofre arriba."""
+    t = Template((7, 18, 7))
+    t.fill((0, 0, 0), (6, 0, 6), "minecraft:cobblestone")
+    clear(t)
+    for y in range(1, 13):
+        for x in range(1, 6):
+            for z in range(1, 6):
+                edge = x in (1, 5) or z in (1, 5)
+                t.set((x, y, z), ("minecraft:mossy_stone_bricks" if (x * y + z) % 5 == 0 else "minecraft:stone_bricks") if edge else AIR)
+        t.set((3, y, 4), "minecraft:ladder", {"facing": "north", "waterlogged": "false"})
+        if y % 4 == 2:
+            t.set((3, y, 1), AIR)
+    door(t, (3, 1, 1), "south")
+    t.fill((0, 13, 0), (6, 13, 6), "minecraft:spruce_planks")
+    t.set((3, 13, 4), "minecraft:ladder", {"facing": "north", "waterlogged": "false"})
+    t.set((3, 13, 4), AIR)
+    for x in range(7):
+        for z in range(7):
+            if x in (0, 6) or z in (0, 6):
+                t.set((x, 14, z), "minecraft:stone_brick_wall", WALL_POST)
+    for x, z in ((0, 0), (6, 0), (0, 6), (6, 6)):
+        put(t, (x, 15, z), lantern())
+    put(t, (1, 14, 1), chest("mimod:chests/watchtower", "south"))
+    t.set((5, 14, 5), "minecraft:bell", {"attachment": "floor", "facing": "north", "powered": "false"})
+    t.save("watchtower")
+
+
+def mausoleum():
+    """Mausoleo: panteón de piedra con columnas, cripta bajo el suelo con ataúdes y cofre, y generadores de no-muertos."""
+    t = Template((11, 14, 13))
+    t.fill((0, 0, 0), (10, 5, 12), "minecraft:stone")
+    t.fill((0, 6, 0), (10, 6, 12), "minecraft:grass_block")
+    clear(t, 7)
+    room(t, 2, 3, 8, 11, 7, 11, "minecraft:polished_andesite", "minecraft:chiseled_stone_bricks", "minecraft:stone_brick_slab")
+    for x in (2, 8):
+        for y in range(7, 12):
+            t.set((x, y, 1), "minecraft:quartz_pillar", {"axis": "y"})
+    t.fill((2, 12, 1), (8, 12, 2), "minecraft:stone_brick_slab", SLAB)
+    t.fill((4, 7, 3), (6, 9, 3), AIR)
+    t.set((5, 10, 3), "minecraft:chiseled_stone_bricks")
+    # cripta
+    room(t, 1, 2, 9, 11, 1, 4, "minecraft:deepslate_tiles", "minecraft:deepslate_bricks", "minecraft:deepslate_tile_slab")
+    t.fill((1, 5, 2), (9, 5, 11), "minecraft:deepslate_tiles")
+    t.fill((2, 6, 4), (8, 6, 10), "minecraft:chiseled_stone_bricks")
+    for i in range(5):
+        t.set((5, 6 - i, 5 + i), "minecraft:stone_brick_stairs", {"facing": "south", "half": "bottom", "shape": "straight", "waterlogged": "false"})
+        t.set((5, 7 - i, 5 + i), AIR)
+    for x in (3, 7):
+        for z in (4, 7, 10):
+            t.set((x, 1, z), "minecraft:spruce_trapdoor", {"facing": "north", "half": "top", "open": "false", "powered": "false", "waterlogged": "false"})
+    put(t, (5, 1, 10), chest("mimod:chests/mausoleum", "north"))
+    put(t, (2, 2, 3), lantern(False, True))
+    put(t, (8, 2, 3), lantern(False, True))
+    put(t, (2, 1, 7), spawner("minecraft:skeleton"))
+    put(t, (8, 1, 7), spawner("mimod:grave_wraith"))
+    t.save("mausoleum")
+
+
+def supply_cache():
+    """Alijo de provisiones: carro roto con barriles, cajas y un cofre tapado con lona."""
+    t = Template((7, 4, 7))
+    t.fill((0, 0, 0), (6, 0, 6), "minecraft:coarse_dirt")
+    clear(t)
+    t.fill((1, 1, 2), (4, 1, 4), "minecraft:spruce_slab", SLAB)
+    for x, z in ((1, 1), (4, 1), (1, 5)):
+        t.set((x, 1, z), "minecraft:stripped_spruce_log", {"axis": "x"})
+    for pos in ((2, 2, 3), (3, 2, 3), (5, 1, 5), (5, 2, 5), (0, 1, 3)):
+        t.set(pos, "minecraft:barrel", {"facing": "up", "open": "false"})
+    t.set((5, 1, 4), "minecraft:hay_block", {"axis": "y"})
+    put(t, (2, 2, 2), chest("mimod:chests/supply_cache", "south"))
+    t.fill((1, 3, 2), (3, 3, 3), "minecraft:brown_carpet")
+    t.save("supply_cache")
+
+
+def guidepost():
+    """Cruce de caminos con poste indicador (mimod:guidepost señala la estructura más cercana) y farol."""
+    t = Template((9, 4, 9))
+    t.fill((0, 0, 0), (8, 0, 8), "minecraft:grass_block")
+    clear(t)
+    for i in range(9):
+        t.set((i, 0, 4), "minecraft:dirt_path")
+        t.set((4, 0, i), "minecraft:dirt_path")
+    t.set((5, 1, 5), "mimod:guidepost", {"facing": "north"})
+    t.set((3, 1, 3), "minecraft:cobblestone_wall", WALL_POST)
+    put(t, (3, 2, 3), lantern())
+    put(t, (3, 1, 5), chest("mimod:chests/supply_cache", "east"))
+    t.save("guidepost")
+
+
+def badlands_pyramid():
+    """Pirámide de las badlands: terracota escalonada, cámara con trampas de TNT bajo placas y tesoro en el centro."""
+    S = 21
+    t = Template((S, 14, S))
+    t.fill((0, 0, 0), (S - 1, 0, S - 1), "minecraft:red_sandstone")
+    clear(t)
+    colors = ("minecraft:orange_terracotta", "minecraft:terracotta", "minecraft:red_terracotta", "minecraft:yellow_terracotta")
+    for level in range(10):
+        a, b = level, S - 1 - level
+        for x in range(a, b + 1):
+            for z in range(a, b + 1):
+                t.set((x, level + 1, z), colors[level % 4])
+    # cámara hueca y pasillo
+    t.fill((5, 1, 5), (15, 5, 15), AIR)
+    t.fill((9, 1, 0), (11, 3, 5), AIR)
+    t.fill((5, 0, 5), (15, 0, 15), "minecraft:cut_red_sandstone")
+    for x, z in ((7, 7), (13, 7), (7, 13), (13, 13)):
+        t.fill((x, 1, z), (x, 5, z), "minecraft:chiseled_red_sandstone")
+    put(t, (10, 1, 13), chest("mimod:chests/badlands_pyramid", "north"))
+    t.set((10, 1, 10), "minecraft:stone_pressure_plate", {"powered": "false"})
+    t.set((10, -1 + 1, 10), "minecraft:tnt", {"unstable": "false"})
+    put(t, (6, 1, 14), spawner("minecraft:husk"))
+    put(t, (14, 1, 14), lantern(False))
+    put(t, (6, 1, 6), lantern(False))
+    t.save("badlands_pyramid")
+
+
+def end_shipwreck():
+    """Barco del End estrellado: casco de purpur inclinado, mástil roto y cofre en la bodega."""
+    t = Template((9, 9, 17))
+    t.fill((0, 0, 0), (8, 0, 16), "minecraft:end_stone")
+    clear(t)
+    for z in range(1, 16):
+        half = 3 if 3 <= z <= 13 else 2
+        y0 = 1 + (z > 10)
+        for x in range(4 - half, 5 + half):
+            t.set((x, y0, z), "minecraft:purpur_block")
+            if x in (4 - half, 4 + half) or z in (1, 15):
+                t.set((x, y0 + 1, z), "minecraft:purpur_pillar" if z % 3 == 0 else "minecraft:purpur_block", {"axis": "y"} if z % 3 == 0 else None)
+            else:
+                t.set((x, y0 + 1, z), AIR)
+    t.fill((2, 2, 4), (6, 2, 8), AIR)
+    for y in range(2, 7):
+        t.set((4, y, 9), "minecraft:end_rod", {"facing": "up"})
+    t.set((4, 3, 10), "minecraft:magenta_wool")
+    t.set((5, 4, 10), "minecraft:magenta_wool")
+    t.set((4, 2, 14), "minecraft:dragon_head", {"rotation": "0"})
+    put(t, (4, 2, 6), chest("mimod:chests/end_shipwreck", "south"))
+    t.set((2, 2, 11), "minecraft:ender_chest", {"facing": "east", "waterlogged": "false"})
+    t.entity((5, 3, 6), "minecraft:shulker")
+    t.save("end_shipwreck")
+
+
+EXPLORIFY = ("inn", "campsite", "farmstead", "watchtower", "mausoleum", "supply_cache", "guidepost", "badlands_pyramid", "end_shipwreck")
+
+
 def write_json(rel, obj):
     path = os.path.join(DATA, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -2564,6 +2830,25 @@ def write_loot():
                                      ("minecraft:diamond_sword", 6, 1, 1, "levels"), ("minecraft:diamond_chestplate", 4, 1, 1, "levels"),
                                      ("minecraft:enchanted_golden_apple", 2, 1, 1), ("minecraft:totem_of_undying", 3, 1, 1),
                                      ("minecraft:experience_bottle", 12, 4, 10), ("mimod:refining_crystal", 6, 1, 2)])
+    loot("inn", (4, 7), basic + [("minecraft:cooked_beef", 12, 2, 6), ("minecraft:cake", 4, 1, 1), ("minecraft:emerald", 8, 2, 6),
+                                 ("minecraft:potion", 6, 1, 1, "healing"), ("minecraft:book", 4, 1, 1, True)])
+    loot("campsite", (3, 6), basic + [("minecraft:cooked_porkchop", 12, 2, 5), ("minecraft:compass", 4, 1, 1), ("minecraft:lead", 6, 1, 2),
+                                      ("minecraft:iron_ingot", 8, 1, 4)])
+    loot("farmstead", (4, 8), basic + [("minecraft:wheat_seeds", 14, 4, 12), ("minecraft:carrot", 12, 2, 8), ("minecraft:pumpkin_seeds", 8, 2, 6),
+                                       ("minecraft:bone_meal", 12, 4, 10), ("minecraft:golden_carrot", 4, 1, 3), ("minecraft:emerald", 6, 1, 4)])
+    loot("watchtower", (4, 7), basic + [("minecraft:arrow", 14, 6, 16), ("minecraft:crossbow", 4, 1, 1, True), ("minecraft:spyglass", 5, 1, 1),
+                                        ("minecraft:iron_ingot", 10, 2, 5), ("minecraft:diamond", 2, 1, 2)])
+    loot("mausoleum", (5, 8), basic + [("minecraft:bone", 14, 2, 8), ("minecraft:gold_ingot", 10, 2, 5), ("minecraft:diamond", 3, 1, 2),
+                                       ("minecraft:golden_apple", 3, 1, 1), ("minecraft:book", 6, 1, 1, True), ("minecraft:totem_of_undying", 1, 1, 1)])
+    loot("supply_cache", (3, 6), basic + [("minecraft:iron_ingot", 10, 1, 4), ("minecraft:arrow", 10, 4, 12), ("minecraft:cooked_cod", 10, 2, 5),
+                                          ("minecraft:leather", 10, 2, 6), ("minecraft:map", 4, 1, 1)])
+    loot("badlands_pyramid", (6, 9), basic + [("minecraft:gold_ingot", 14, 2, 7), ("minecraft:emerald", 10, 2, 6), ("minecraft:diamond", 5, 1, 3),
+                                              ("minecraft:golden_apple", 4, 1, 2), ("minecraft:enchanted_golden_apple", 1, 1, 1),
+                                              ("minecraft:book", 6, 1, 1, True), ("minecraft:golden_horse_armor", 4, 1, 1)])
+    loot("end_shipwreck", (5, 8), [("minecraft:ender_pearl", 14, 1, 4), ("minecraft:chorus_fruit", 12, 2, 8), ("minecraft:diamond", 6, 1, 3),
+                                   ("minecraft:shulker_shell", 6, 1, 2), ("minecraft:diamond_sword", 3, 1, 1, "levels"),
+                                   ("minecraft:diamond_chestplate", 3, 1, 1, "levels"), ("minecraft:experience_bottle", 8, 2, 6),
+                                   ("minecraft:elytra", 1, 1, 1)])
     loot("cursed_cemetery", (4, 7), basic + [("minecraft:bone", 14, 2, 8), ("minecraft:rotten_flesh", 12, 2, 6), ("minecraft:gold_ingot", 8, 1, 4),
                                              ("minecraft:diamond", 3, 1, 2), ("minecraft:book", 4, 1, 1, True), ("minecraft:wither_skeleton_skull", 1, 1, 1)])
     loot("abyss_temple", (6, 9), [("minecraft:diamond", 12, 2, 5), ("minecraft:heart_of_the_sea", 6, 1, 1), ("minecraft:trident", 4, 1, 1),
@@ -2734,5 +3019,19 @@ if __name__ == "__main__":
              ["minecraft:beach", "minecraft:snowy_beach"], avoid_villages=False)
     register("gladiator_arena", "beard_box", 44, 18, 96078211, [], ["minecraft:plains", "minecraft:savanna", "minecraft:desert",
                                                                      "minecraft:sunflower_plains"], safe=True)
+    for name in EXPLORIFY:
+        globals()[name]()
+    plains = ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow"]
+    register("inn", "beard_box", 40, 16, 97089301, [], plains + ["#minecraft:is_forest", "#minecraft:is_taiga"], safe=True)
+    register("campsite", "beard_thin", 26, 9, 97089302, [], OVERWORLD_BIOMES)
+    register("farmstead", "beard_box", 34, 12, 97089303, [], plains + ["minecraft:savanna"], safe=True)
+    register("watchtower", "beard_thin", 30, 11, 97089304, [], OVERWORLD_BIOMES + ["#minecraft:is_hill", "minecraft:windswept_hills"])
+    register("mausoleum", "beard_box", 34, 12, 97089305, [("minecraft:zombie", 60, 1, 2), ("minecraft:skeleton", 40, 1, 2)],
+             ["minecraft:dark_forest", "minecraft:plains", "minecraft:taiga", "minecraft:old_growth_spruce_taiga"])
+    register("supply_cache", "beard_thin", 22, 8, 97089306, [], OVERWORLD_BIOMES + ["minecraft:desert", "#minecraft:is_badlands"])
+    register("guidepost", "beard_thin", 24, 8, 97089307, [], OVERWORLD_BIOMES, safe=True)
+    register("badlands_pyramid", "beard_box", 36, 14, 97089308, [("minecraft:husk", 70, 1, 2), ("minecraft:cave_spider", 30, 1, 1)],
+             ["#minecraft:is_badlands"])
+    register("end_shipwreck", "beard_thin", 24, 9, 97089309, [], ["minecraft:end_highlands", "minecraft:end_midlands"], avoid_villages=False)
     write_loot()
     print("Estructuras generadas en", os.path.normpath(DATA))

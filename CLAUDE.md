@@ -50,8 +50,8 @@
   Dragones elementales (fuego/hielo/rayo): `entity/ElementalDragons` (registro, `Element`, huevo-bloque `EggBlock`/`EggEntity` con `hatchesAt`) + `ElementalDragonEntity` (extiende la cría; `stage`, `rideLevel`, `breath`); rig `elemental_dragon(element)` en `gen_rigs.py` (anims `dragon_wing`/`dragon_tip`/`neck` en `RigModel`); bonus de set en `SET_BONUS` (ArmorSets los añade).
   Cría de dragón (`DragonPetEntity`): hambre, guarida (lingote de oro), tesoro, sueño y aliento en `mobTick`. Castillo gigante y su lista de «todos los monstruos»: `world/GrandCastle`.
 - Estructura nueva: función en `gen_structures.py` + llamarla y `register(...)` en `__main__` + `loot(...)`; a mano: núcleo/trono en
-  `Dungeons` (y en `CORE_ENTITY`), etiqueta `tags/worldgen/structure/explorable.json` (test cuenta 46), lang `structure.mimod.<id>`
-  y misión EXPLORE (test `newChaptersHaveQuests` cuenta 47). Sin monstruos dentro: `register(..., safe=True)` (`spawn_overrides` vacío). Bloque-núcleo: textura en la lista de `boss_altar` de `gen_textures.py`.
+  `Dungeons` (y en `CORE_ENTITY`), etiqueta `tags/worldgen/structure/explorable.json` (test cuenta 55), lang `structure.mimod.<id>`
+  y misión EXPLORE (test `newChaptersHaveQuests` cuenta 56). Sin monstruos dentro: `register(..., safe=True)` (`spawn_overrides` vacío). Bloque-núcleo: textura en la lista de `boss_altar` de `gen_textures.py`.
 - Aldeanos vanilla con aspecto de persona: rig `village_person` (`VILLAGE_PEOPLE` en `gen_rigs.py`, una textura por oficio/tono/sexo) y `villagePersonTexture` en `DragonRealmClient`.
   Piezas nuevas en aldeas vanilla: `world/VillagePieces` (añade a `minecraft:village/<bioma>/houses` vía `mixin/StructurePoolAccessor`; plantillas `village_piece` en `gen_structures.py`, entrada = jigsaw `building_entrance` en z=0).
 - Mazmorras al azar: `world/RandomDungeons` (dimensión vacía `mimod:dungeon`; `plan` = rejilla 4×4 y árbol al azar, `build`, `enter`/`leave` con el adjunto `RETURN`, reja `LOCK` + `BOSS_KEY`, `onBossDeath` pone `EXIT`).
@@ -74,6 +74,7 @@
 - Máquinas y almacenamiento: `machine/Machines` (horno fábrica, `FactoryTier`; un nivel nuevo = enum + `Machines.factory` +
 - Cajones: `storage/Drawers` (`DrawerEntity` = `BulkStorage` que usa `StorageNetwork`; compactado `chain`, `Upgrade`, `Key`, `ControllerBlock`) + `client/DrawerRenderer`; JSON/recetas `tools/gen_storage.py`, texturas `gen_drawers()`.
 - Comerciantes goblin: `entity/Goblins` (`GoblinTrader` extiende el comerciante errante; ofertas `CAVE_DEALS`/`NETHER_DEALS`, `kindFor` por dimensión, `spot`, `visit`, aparece cada minuto con 1/25); rig `goblin_trader()` en `gen_rigs.py`.
+- Estructuras estilo Explorify: funciones `inn`…`end_shipwreck` y lista `EXPLORIFY` en `gen_structures.py`; poste indicador `world/Guideposts` (`nearest` con la etiqueta `explorable`, `direction`, `describe`).
   `FACTORY_TIERS` en `gen_textures.py` + copiar JSON de `elite_factory_furnace` + tag `mineable/pickaxe`), `storage/Storage` (red y terminal inalámbrica; tubos `StorageCableBlock` = `ConnectingBlock`, `StorageNetwork.scan` los atraviesa; importador/exportador `StoragePortBlock` (+`PortEntity`, `transfer`, `isTarget` saca de la red el cofre al que miran); orden y `@mod` en `client/StorageScreen.visible`; modelo multipart `storage_cable_core`/`_side`),
   encantador rúnico y gemas: `gem/Gems`. Muebles/decoraciones: `decor/Decorations` (modelos con texturas vanilla). Piedras de viaje: `waystone/Waystones`.
 - Dimensión nueva (ver Abismo Marino `sea_abyss`): clave en `DragonRealmMod`, `ModBlocks.*_PORTAL`, `PortalLink` en `ModPortals` (+`ALL`), corte en

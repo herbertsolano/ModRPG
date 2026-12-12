@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mimod:block/guidepost",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "mimod:block/guidepost",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mimod:block/guidepost",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mimod:block/guidepost",
+      "y": 270
+    }
+  }
+}

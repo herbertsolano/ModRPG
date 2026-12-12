@@ -1074,3 +1074,8 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 - En **cuevas** del mundo normal (bajo y=50, sin cielo) aparece a veces un **comerciante goblin**: vende cosas raras por esmeraldas (diamantes, tótem, manzana encantada, cristal refinador…) y compra cobre en bruto.
 - En el **Nether y las dimensiones del mod** aparece el **goblin del Nether**: cobra en lingotes de oro (chatarra de netherita, plantilla de netherita, fragmentos del vacío…) y compra cuarzo.
 - Solo hay uno cerca a la vez y se va a los 10 minutos.
+
+## Estructuras nuevas (ideas de Explorify)
+- **Posada** (posadero, barra, camas), **campamento** (tiendas y hoguera), **granja** (huerto, corral y granjero), **atalaya** (mirador con cofre arriba),
+  **mausoleo** (cripta con generadores), **alijo de provisiones**, **cruce con poste indicador**, **pirámide de las badlands** (trampa de TNT) y **barco del End estrellado**.
+- El **poste indicador** (también se fabrica: tablones + brújula) dice al usarlo qué estructura queda más cerca, a cuántos bloques y hacia dónde.

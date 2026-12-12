@@ -1662,7 +1662,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 46, "La etiqueta mimod:explorable no tiene las 46 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 55, "La etiqueta mimod:explorable no tiene las 55 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -2806,6 +2806,24 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void explorifyStyleStructuresAndGuidepost(TestContext ctx) {
+        var manager = ctx.getWorld().getStructureTemplateManager();
+        for (String name : List.of("inn", "campsite", "farmstead", "watchtower", "mausoleum", "supply_cache", "guidepost", "badlands_pyramid", "end_shipwreck")) {
+            ctx.assertTrue(manager.getTemplate(Identifier.of("mimod", name)).isPresent(), "Falta la plantilla " + name);
+            ctx.assertTrue(ctx.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).containsId(Identifier.of("mimod", name)),
+                    "Falta la estructura " + name);
+        }
+        BlockPos o = BlockPos.ORIGIN;
+        ctx.assertTrue(com.mimod.world.Guideposts.direction(o, new BlockPos(0, 0, -50)).equals("north")
+                && com.mimod.world.Guideposts.direction(o, new BlockPos(50, 0, 0)).equals("east")
+                && com.mimod.world.Guideposts.direction(o, new BlockPos(-40, 0, 40)).equals("southwest"), "El poste señala mal");
+        BlockPos post = new BlockPos(1, 1, 1);
+        ctx.setBlockState(post, com.mimod.world.Guideposts.GUIDEPOST);
+        ctx.assertTrue(com.mimod.world.Guideposts.describe(ctx.getWorld(), ctx.getAbsolutePos(post)) != null, "El poste no dice nada");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void goblinTradersSellRareGoodsAndLeave(TestContext ctx) {
         var world = ctx.getWorld();
         for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 0, z), Blocks.STONE);
@@ -3881,7 +3899,7 @@ public class ModGameTests implements FabricGameTest {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 47, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 56, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

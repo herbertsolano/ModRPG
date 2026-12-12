@@ -298,6 +298,7 @@ public final class ModItems {
                         entries.add(Storage.IMPORTER_ITEM);
                         entries.add(Storage.EXPORTER_ITEM);
                         com.mimod.storage.Drawers.items().forEach(entries::add);
+                        entries.add(com.mimod.world.Guideposts.GUIDEPOST_ITEM);
                         com.mimod.dusk.DuskForest.items().forEach(entries::add);
                         entries.add(Storage.WIRELESS_TERMINAL);
                         entries.add(Backpacks.BACKPACK);
