@@ -201,6 +201,7 @@ public class DragonRealmClient implements ClientModInitializer {
                 villagePersonTexture(Registries.VILLAGER_PROFESSION.getId(v.getVillagerData().getProfession()).getPath(), v.getUuid().hashCode())));
         registerRig(com.mimod.village.Townsfolk.BLACKSMITH, townsfolkSkin("village_blacksmith"));
         for (var job : com.mimod.village.Townsfolk.Job.values()) registerRig(job.type(), townsfolkSkin("hired_" + job.key()));
+        registerRig(com.mimod.village.VillageGuards.GUARD, "hired_guard", townsfolkSkin("hired_guard"));
         registerRig(ModEntities.MINE_WORM, com.mimod.entity.DimensionalMonster::texture);
         registerRig(ModEntities.CYCLOPS, com.mimod.entity.DimensionalMonster::texture);
         EntityRendererRegistry.register(ModEntities.VOID_GUARDIAN, ctx -> new net.minecraft.client.render.entity.GuardianEntityRenderer(ctx) {

@@ -72,6 +72,6 @@ public class ModOptionsScreen extends Screen {
         context.drawCenteredTextWithShadow(textRenderer, Text.translatable("options.mimod.client"), width / 2 - 80, 34, 0xFFD27F);
         context.drawCenteredTextWithShadow(textRenderer, Text.translatable("options.mimod.server"), width / 2 + 80, 34, 0xFFD27F);
         if (client != null && client.player != null && !client.player.hasPermissionLevel(2))
-            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("options.mimod.op_only"), width / 2 + 80, 48 + 24 * 4 + 4, 0xA0A0A0);
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("options.mimod.op_only"), width / 2 + 80, 48 + 24 * ServerConfig.Option.values().length + 4, 0xA0A0A0);
     }
 }

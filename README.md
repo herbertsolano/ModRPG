@@ -1105,3 +1105,6 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 ## Tratos con bandidos
 - Con mala reputación entre los aldeanos (mal visto u odiado) los bandidos no te atacan (salvo que les pegues) y te venden algo por esmeraldas: clic derecho para ver la oferta, otra vez con las esmeraldas en la mano para pagar.
 - Pero pueden estafarte: 40 % cumplen, 20 % se quedan el dinero, 20 % te dan basura, 15 % te tiran algo del inventario al suelo y 5 % te roban algo y huyen (si lo derrotas, lo recuperas). Cada caso se explica con un mensaje.
+
+## Guardias de aldea (idea de Guard Villagers)
+- Cada aldea tiene hasta 2 **guardias** con espada que patrullan, atacan a los monstruos (menos creepers) y, si la aldea te odia, también a ti. Se puede desactivar en las opciones (X).

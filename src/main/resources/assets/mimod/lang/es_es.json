@@ -2392,5 +2392,8 @@
   "bandit.mimod.nothing": "[Bandido] Se guarda tus esmeraldas y se ríe: «¿%s? Yo no te he prometido nada.» Te han estafado.",
   "bandit.mimod.worse": "[Bandido] Te da un saco bien atado... pero en vez de %s está lleno de %s. Te han estafado.",
   "bandit.mimod.drop": "[Bandido] Mientras cuentas las monedas, te da un empujón y se te cae %s al suelo. ¡Recógelo antes de que se lo lleve otro!",
-  "bandit.mimod.steal": "[Bandido] Te distrae con una charla y te roba %s (×%s). ¡Sale corriendo! Si lo atrapas y lo derrotas, lo recuperarás."
+  "bandit.mimod.steal": "[Bandido] Te distrae con una charla y te roba %s (×%s). ¡Sale corriendo! Si lo atrapas y lo derrotas, lo recuperarás.",
+  "entity.mimod.village_guard": "Guardia de la aldea",
+  "item.mimod.village_guard_spawn_egg": "Huevo de guardia de la aldea",
+  "options.mimod.guards": "Guardias de aldea"
 }

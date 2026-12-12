@@ -2806,6 +2806,25 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void villageGuardsDefendAndHateOutcasts(TestContext ctx) {
+        var guard = com.mimod.village.VillageGuards.GUARD.create(ctx.getWorld());
+        ctx.assertTrue(guard.getMainHandStack().isOf(Items.IRON_SWORD) && guard.getMaxHealth() == 30, "El guardia no va armado");
+        guard.post(ctx.getAbsolutePos(new BlockPos(1, 1, 1)));
+        var nbt = new net.minecraft.nbt.NbtCompound();
+        guard.writeCustomDataToNbt(nbt);
+        ctx.assertTrue(nbt.contains("Post"), "El guardia no guarda su puesto");
+        var player = survivalPlayer(ctx, 1);
+        ctx.assertTrue(!com.mimod.village.VillageGuards.GuardEntity.hates(player), "Odia a un jugador normal");
+        com.mimod.rpg.Reputation.add(player, -2000);
+        ctx.assertTrue(com.mimod.village.VillageGuards.GuardEntity.hates(player), "No odia al jugador odiado");
+        com.mimod.rpg.Reputation.add(player, 2000);
+        removePlayer(ctx, player);
+        ctx.assertTrue(com.mimod.village.VillageGuards.reinforce(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(1, 1, 1))) == null, "Salió un guardia sin aldea");
+        guard.discard();
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void badReputationLetsYouDealWithBanditsWhoMayScamYou(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         var bandit = com.mimod.entity.OverworldMonsters.BANDIT.create(ctx.getWorld());
@@ -4135,7 +4154,7 @@ public class ModGameTests implements FabricGameTest {
             if (!id.getNamespace().equals(DragonRealmMod.MOD_ID)) continue;
             translated.accept(type.getTranslationKey());
             String name = id.getPath();
-            if (name.startsWith("mini_") || name.equals("abyssal_dragon") || name.equals("dragon_pet") || name.equals("void_guardian") || name.equals("seat") || name.equals("creature_part")) continue; // renderizadores propios o vanilla
+            if (name.startsWith("mini_") || name.equals("abyssal_dragon") || name.equals("dragon_pet") || name.equals("void_guardian") || name.equals("seat") || name.equals("creature_part") || name.equals("village_guard")) continue; // renderizadores propios o vanilla
             java.nio.file.Path rig = res(a + "rigs/" + name + ".json");
             if (rig == null) {
                 errors.add("criatura sin modelo (rig): " + id);

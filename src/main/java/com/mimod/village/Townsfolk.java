@@ -102,6 +102,7 @@ public final class Townsfolk {
     public static final long DAY = 24000L;
 
     public static void init() {
+        VillageGuards.init();
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(HirelingMenuPayload.ID, HirelingMenuPayload.CODEC);
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(HirelingActionPayload.ID, HirelingActionPayload.CODEC);
         net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(HirelingActionPayload.ID, (payload, context) -> {

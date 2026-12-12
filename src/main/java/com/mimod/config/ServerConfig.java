@@ -31,7 +31,7 @@ public final class ServerConfig {
     /** Opción entera; las de sí/no usan 0..1. */
     public enum Option {
         GOBLINS("goblins", 1, 0, 1, 1), WORLD_EVENTS("worldEvents", 1, 0, 1, 1), MOB_LEVELS("mobLevels", 1, 0, 1, 1),
-        DRAWER_STACKS("drawerStacks", 32, 8, 128, 8);
+        DRAWER_STACKS("drawerStacks", 32, 8, 128, 8), GUARDS("guards", 1, 0, 1, 1);
 
         public final String key;
         public final int def, min, max, step;
