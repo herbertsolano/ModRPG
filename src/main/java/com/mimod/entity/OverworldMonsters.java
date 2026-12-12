@@ -75,6 +75,23 @@ public final class OverworldMonsters {
             return getType() == BANDIT || getType() == BANDIT_CHIEF;
         }
 
+        /** Con mala reputación los bandidos no te atacan (salvo que les pegues) y puedes tratar con ellos. */
+        @Override
+        public boolean canTarget(net.minecraft.entity.LivingEntity target) {
+            if (isBandit() && target instanceof net.minecraft.entity.player.PlayerEntity player && com.mimod.rpg.BanditDeals.canDeal(player)
+                    && getAttacker() != player) return false;
+            return super.canTarget(target);
+        }
+
+        @Override
+        protected net.minecraft.util.ActionResult interactMob(net.minecraft.entity.player.PlayerEntity player, net.minecraft.util.Hand hand) {
+            if (isBandit() && hand == net.minecraft.util.Hand.MAIN_HAND) {
+                if (getWorld().isClient) return net.minecraft.util.ActionResult.SUCCESS;
+                if (com.mimod.rpg.BanditDeals.interact(this, player, player.getStackInHand(hand))) return net.minecraft.util.ActionResult.CONSUME;
+            }
+            return super.interactMob(player, hand);
+        }
+
         @Override
         protected void initGoals() {
             super.initGoals();

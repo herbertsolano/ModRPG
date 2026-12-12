@@ -241,6 +241,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:maple_syrup", 4, "minecraft:egg", 8, 60);
         add(c, Type.OBTAIN, "mimod:seashell", 8, "minecraft:prismarine_shard", 6, 50);
         add(c, Type.OBTAIN, "mimod:prickly_pear", 4, "minecraft:cactus", 8, 40);
+        add(c, Type.OBTAIN, "minecraft:spyglass", 1, "minecraft:emerald", 8, 60);
         add(c, Type.EXPLORE, "mimod:badlands_pyramid", 1, "minecraft:gold_block", 2, 200);
         add(c, Type.EXPLORE, "mimod:end_shipwreck", 1, "minecraft:shulker_shell", 2, 250);
         add(c, Type.EXPLORE, "mimod:basalt_hut", 1, "minecraft:gold_ingot", 6, 120);

@@ -2806,6 +2806,47 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void badReputationLetsYouDealWithBanditsWhoMayScamYou(TestContext ctx) {
+        var player = survivalPlayer(ctx, 1);
+        var bandit = com.mimod.entity.OverworldMonsters.BANDIT.create(ctx.getWorld());
+        bandit.refreshPositionAndAngles(ctx.getAbsolutePos(new BlockPos(2, 1, 2)), 0, 0);
+        ctx.assertTrue(!com.mimod.rpg.BanditDeals.canDeal(player) && bandit.canTarget(player), "Con buena fama no debería poder tratar");
+        com.mimod.rpg.Reputation.add(player, -500);
+        ctx.assertTrue(com.mimod.rpg.BanditDeals.canDeal(player) && !bandit.canTarget(player), "Con mala fama el bandido sigue atacando");
+        // reparto de la tirada: 40 justo, 20 nada, 20 peor, 15 tirar, 5 robar
+        int[] counts = new int[5];
+        for (int roll = 0; roll < 100; roll++) counts[com.mimod.rpg.BanditDeals.outcome(roll).ordinal()]++;
+        ctx.assertTrue(java.util.Arrays.equals(counts, new int[]{40, 20, 20, 15, 5}), "Probabilidades mal: " + java.util.Arrays.toString(counts));
+        var deal = com.mimod.rpg.BanditDeals.dealOf(bandit);
+        var inv = player.getInventory();
+        inv.clear();
+        inv.setStack(5, new ItemStack(Items.BREAD, 3));
+        com.mimod.rpg.BanditDeals.resolve(bandit, player, deal, com.mimod.rpg.BanditDeals.Outcome.FAIR);
+        ctx.assertTrue(inv.count(deal.item()) == deal.count(), "El trato justo no dio el objeto");
+        com.mimod.rpg.BanditDeals.resolve(bandit, player, deal, com.mimod.rpg.BanditDeals.Outcome.NOTHING);
+        ctx.assertTrue(inv.count(deal.item()) == deal.count(), "La estafa dio algo");
+        inv.clear();
+        inv.setStack(5, new ItemStack(Items.BREAD, 3));
+        com.mimod.rpg.BanditDeals.resolve(bandit, player, deal, com.mimod.rpg.BanditDeals.Outcome.STEAL);
+        ctx.assertTrue(inv.count(Items.BREAD) == 0 && bandit.getOffHandStack().isOf(Items.BREAD), "No robó el pan");
+        inv.setStack(6, new ItemStack(Items.APPLE, 2));
+        com.mimod.rpg.BanditDeals.resolve(bandit, player, deal, com.mimod.rpg.BanditDeals.Outcome.DROP);
+        ctx.assertTrue(inv.count(Items.APPLE) == 0, "No tiró la manzana");
+        com.mimod.rpg.BanditDeals.resolve(bandit, player, deal, com.mimod.rpg.BanditDeals.Outcome.WORSE);
+        ctx.assertTrue(inv.count(deal.item()) == 0 && !inv.isEmpty(), "No dio la basura");
+        // con las esmeraldas en la mano se cierra el trato y se cobran
+        inv.clear();
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Items.EMERALD, 64));
+        ctx.assertTrue(com.mimod.rpg.BanditDeals.interact(bandit, player, player.getMainHandStack())
+                && player.getMainHandStack().getCount() == 64 - deal.price(), "No cobró el trato");
+        com.mimod.rpg.Reputation.add(player, 500);
+        inv.clear();
+        removePlayer(ctx, player);
+        bandit.discard();
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sdfShapesMakeBouldersAndStalactites(TestContext ctx) {
         var shape = com.mimod.world.Shapes.sphere(0, 0, 0, 2).union(com.mimod.world.Shapes.sphere(5, 0, 0, 1));
         ctx.assertTrue(shape.distance(0, 0, 0) < 0 && shape.distance(5, 0, 0) < 0 && shape.distance(3, 0, 0) > 0, "La unión de esferas está mal");
