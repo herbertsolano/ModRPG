@@ -1120,3 +1120,6 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 ## Comodidades (ideas de Quark)
 - Botón **⇅** en el inventario, cofres y cajas de shulker: junta los montones y los ordena.
 - Clic derecho con la mano vacía en una escalera o losa de abajo: te sientas.
+
+## Saco de dormir y hamaca (idea de Comforts)
+- Sirven para pasar la noche como una cama, pero **no cambian tu punto de reaparición**. Saco: lana blanca + 3 de lana verde; hamaca: cuerdas y lana blanca.

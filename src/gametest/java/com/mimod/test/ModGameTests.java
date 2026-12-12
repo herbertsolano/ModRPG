@@ -2806,6 +2806,23 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
+        var player = survivalPlayer(ctx, 1);
+        BlockPos home = new BlockPos(100, 70, 100);
+        player.setSpawnPoint(net.minecraft.world.World.OVERWORLD, home, 0, false, false);
+        boolean changed = com.mimod.decor.SleepingBags.keepSpawn(player,
+                () -> player.setSpawnPoint(net.minecraft.world.World.OVERWORLD, new BlockPos(5, 70, 5), 0, false, false));
+        ctx.assertTrue(changed && home.equals(player.getSpawnPointPosition()), "El saco cambió el punto de reaparición");
+        BlockPos bag = new BlockPos(2, 1, 2);
+        ctx.setBlockState(bag.down(), Blocks.STONE);
+        ctx.setBlockState(bag, com.mimod.decor.SleepingBags.SLEEPING_BAG.getDefaultState()
+                .with(net.minecraft.block.BedBlock.PART, net.minecraft.block.enums.BedPart.HEAD));
+        ctx.assertTrue(ctx.getBlockState(bag).getBlock() instanceof net.minecraft.block.BedBlock, "El saco no es una cama");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sortInventoryAndSitOnStairs(TestContext ctx) {
         var inv = new net.minecraft.inventory.SimpleInventory(6);
         inv.setStack(0, new ItemStack(Items.STONE, 40));

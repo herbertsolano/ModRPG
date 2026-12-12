@@ -368,6 +368,7 @@ public final class ModItems {
                         com.mimod.artifact.Trinkets.ITEMS.forEach(entries::add);
                         com.mimod.farm.Ecology.items().forEach(entries::add);
                         com.mimod.farm.Cooking.items().forEach(entries::add);
+                        com.mimod.decor.SleepingBags.items().forEach(entries::add);
                         entries.add(LIGHTHOUSE_LENS);
                         entries.add(FOREMAN_LAMP);
                         entries.add(WITCH_RING);

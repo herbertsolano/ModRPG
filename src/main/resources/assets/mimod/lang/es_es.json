@@ -2420,5 +2420,8 @@
   "pot.mimod.no_recipe": "Con estos ingredientes no sale ningún guiso.",
   "pot.mimod.servings": "Quedan %s raciones de %s (usa un cuenco).",
   "pot.mimod.contents": "Olla: %s/%s — %s",
-  "sort.mimod.button": "Ordenar"
+  "sort.mimod.button": "Ordenar",
+  "block.mimod.sleeping_bag": "Saco de dormir",
+  "block.mimod.hammock": "Hamaca",
+  "sleeping_bag.mimod.no_spawn": "Duermes aquí, pero tu punto de reaparición no cambia."
 }

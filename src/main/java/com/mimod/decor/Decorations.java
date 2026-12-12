@@ -80,7 +80,9 @@ public final class Decorations {
         return block;
     }
 
-    public static void init() {}
+    public static void init() {
+        SleepingBags.init();
+    }
 
     // ------------------------------------------------------------------ silla
 
