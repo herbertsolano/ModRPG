@@ -221,6 +221,7 @@ public class DragonRealmClient implements ClientModInitializer {
                         Text.translatable("options.mimod.button"), b -> client.setScreen(new ModOptionsScreen())).dimensions(4, 4, 100, 20).build());
         });
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), com.mimod.farm.Ecology.COCONUT, com.mimod.farm.Ecology.SEASHELL);
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register((state, view, pos, tint) -> 0x3F76E4, com.mimod.farm.Cooking.COOKING_POT);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), com.mimod.farm.Ecology.THIN_ICE);
         registerRig(com.mimod.dusk.DuskFauna.FIREFLY);
         for (var boss : com.mimod.dusk.DuskForest.Boss.values()) registerRig(com.mimod.dusk.DuskBosses.type(boss));

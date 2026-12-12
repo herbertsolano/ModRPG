@@ -40,6 +40,7 @@
     "mimod:storage_cable",
     "mimod:storage_importer",
     "mimod:storage_exporter",
-    "mimod:drawer_controller"
+    "mimod:drawer_controller",
+    "mimod:cooking_pot"
   ]
 }

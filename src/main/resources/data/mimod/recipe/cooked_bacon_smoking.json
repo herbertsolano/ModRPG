@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "mimod:bacon"
+  },
+  "result": {
+    "id": "mimod:cooked_bacon"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

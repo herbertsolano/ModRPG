@@ -354,6 +354,7 @@ public final class Farming {
 
     public static void init() {
         Ecology.init();
+        Cooking.init();
         Predicate<BiomeSelectionContext> plains = BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW);
         Predicate<BiomeSelectionContext> forest = BiomeSelectors.tag(BiomeTags.IS_FOREST);
         Predicate<BiomeSelectionContext> warm = BiomeSelectors.tag(BiomeTags.IS_SAVANNA).or(BiomeSelectors.tag(BiomeTags.IS_JUNGLE));

@@ -2806,6 +2806,32 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void cuttingBoardAndCookingPotMakeStews(TestContext ctx) {
+        var player = survivalPlayer(ctx, 1);
+        player.getInventory().clear();
+        ItemStack beef = new ItemStack(Items.BEEF, 2);
+        ctx.assertTrue(com.mimod.farm.Cooking.cut(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(0, 1, 0)), player, beef)
+                && beef.getCount() == 1 && player.getInventory().count(com.mimod.farm.Cooking.BEEF_PATTY) == 2, "La tabla no cortó");
+        player.getInventory().clear();
+        removePlayer(ctx, player);
+        BlockPos fire = new BlockPos(2, 1, 2), potPos = new BlockPos(2, 2, 2);
+        ctx.setBlockState(fire.down(), Blocks.STONE);
+        ctx.setBlockState(potPos, com.mimod.farm.Cooking.COOKING_POT);
+        var pot = (com.mimod.farm.Cooking.PotEntity) ctx.getBlockEntity(potPos);
+        ctx.assertTrue(pot.add(com.mimod.farm.Cooking.BEEF_PATTY) && pot.add(Items.POTATO) && pot.add(Items.CARROT) && !pot.add(Items.DIAMOND),
+                "La olla no acepta ingredientes");
+        ctx.assertTrue(pot.serve().isEmpty(), "Cocinó sin fuego");
+        ctx.setBlockState(fire, Blocks.MAGMA_BLOCK);
+        ctx.assertTrue(pot.serve().isOf(com.mimod.farm.Cooking.BEEF_STEW) && pot.servings == 2 && pot.contents.isEmpty(), "No salió el estofado");
+        pot.serve();
+        pot.serve();
+        ctx.assertTrue(pot.servings == 0 && pot.serve().isEmpty(), "Dio más de 3 raciones");
+        ctx.assertTrue(com.mimod.farm.Cooking.match(List.of(Items.EGG, Items.BREAD, com.mimod.farm.Cooking.BACON)) == com.mimod.farm.Cooking.BACON_AND_EGGS
+                && com.mimod.farm.Cooking.match(List.of(Items.EGG, Items.BREAD)) == null, "Las recetas no casan bien");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void bountyBoardAcceptsHuntsAndPaysDeliveries(TestContext ctx) {
         long day = com.mimod.quest.Quests.day(ctx.getWorld());
         var bounties = com.mimod.quest.Bounties.today(day);

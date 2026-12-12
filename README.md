@@ -1111,3 +1111,8 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 
 ## Tablón de recompensas (idea de Bountiful)
 - Cada día ofrece 2 **cacerías** y 2 **entregas** con premios grandes. Al usarlo se aceptan las cacerías y se cobran las entregas que lleves encima. Hay uno en la posada y se fabrica con tablones, una esmeralda y un palo.
+
+## Cocina (idea de Farmer's Delight)
+- **Tabla de cortar**: clic derecho con ternera, cerdo, pollo, pescado, calabaza o sandía para trocearlos (carne picada, beicon, trozos de pollo, filetes). Se cocinan en el horno.
+- **Olla** sobre fuego (hoguera, fuego, magma o lava): echa los ingredientes y usa un cuenco para sacar 3 raciones. Recetas: estofado de ternera (carne picada + patata + zanahoria), sopa de pollo (pollo + zanahoria + patata + champiñón), guiso de pescado (filete + patata + alga) y huevos con beicon (beicon + huevo + pan). Agachado con la mano vacía vacías la olla.
+- **Hamburguesa**: pan + hamburguesa a la plancha + zanahoria.

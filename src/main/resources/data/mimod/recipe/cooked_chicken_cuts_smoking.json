@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "mimod:chicken_cuts"
+  },
+  "result": {
+    "id": "mimod:cooked_chicken_cuts"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

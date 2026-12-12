@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "mimod:beef_patty"
+  },
+  "result": {
+    "id": "mimod:cooked_beef_patty"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

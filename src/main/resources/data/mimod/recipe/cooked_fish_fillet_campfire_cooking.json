@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "mimod:fish_fillet"
+  },
+  "result": {
+    "id": "mimod:cooked_fish_fillet"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}
