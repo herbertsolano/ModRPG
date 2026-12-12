@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "used=false": {
+      "model": "mimod:block/dusk_lich_altar"
+    },
+    "used=true": {
+      "model": "mimod:block/dusk_lich_altar_used"
+    }
+  }
+}

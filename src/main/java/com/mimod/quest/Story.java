@@ -53,6 +53,13 @@ public final class Story {
                 step(Type.VISIT, "mimod:sea_abyss", 1, "minecraft:heart_of_the_sea", 1, 150),
                 step(Type.VISIT, "mimod:abyssal_trench", 1, "mimod:refining_crystal", 2, 250),
                 step(Type.KILL, "mimod:leviathan", 1, "mimod:tide_pendant", 1, 800));
+        arc("dusk_forest",
+                step(Type.VISIT, "mimod:dusk_forest", 1, "mimod:jerky", 8, 150),
+                step(Type.KILL, "mimod:naga", 1, "mimod:refining_crystal", 2, 300),
+                step(Type.KILL, "mimod:dusk_lich", 1, "mimod:refining_crystal", 2, 400),
+                step(Type.KILL, "mimod:minotaur_king", 1, "mimod:refining_crystal", 3, 500),
+                step(Type.KILL, "mimod:hydra", 1, "mimod:refining_crystal", 3, 600),
+                step(Type.KILL, "mimod:snow_queen", 1, "mimod:dusk_crown_ring", 1, 1000));
     }
 
     private static Quest step(Type type, String target, int count, String reward, int rewardCount, int xp) {

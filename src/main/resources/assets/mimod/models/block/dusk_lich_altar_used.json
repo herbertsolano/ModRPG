@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mimod:block/dusk_lich_altar_top_used",
+    "side": "mimod:block/dusk_altar_side",
+    "bottom": "minecraft:block/mossy_stone_bricks"
+  }
+}

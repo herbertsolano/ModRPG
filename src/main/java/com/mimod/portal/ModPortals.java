@@ -39,7 +39,12 @@ public final class ModPortals {
             frameTag("sea_portal_frame"), Items.NAUTILUS_SHELL,
             () -> ModBlocks.SEA_PORTAL, () -> Blocks.PRISMARINE_BRICKS, () -> Blocks.DARK_PRISMARINE);
 
-    public static final List<PortalLink> ALL = List.of(DRAGON_REALM, VOID_LANDS, SCULK_ABYSS, SKY_REALM, SEA_ABYSS);
+    /** Marco de bloques de musgo + bayas luminosas: el Bosque del Ocaso. */
+    public static final PortalLink DUSK_FOREST = new PortalLink(DragonRealmMod.DUSK_FOREST,
+            frameTag("dusk_portal_frame"), Items.GLOW_BERRIES,
+            () -> ModBlocks.DUSK_PORTAL, () -> Blocks.MOSS_BLOCK, () -> Blocks.MOSSY_STONE_BRICKS);
+
+    public static final List<PortalLink> ALL = List.of(DRAGON_REALM, VOID_LANDS, SCULK_ABYSS, SKY_REALM, SEA_ABYSS, DUSK_FOREST);
 
     private static TagKey<Block> frameTag(String name) {
         return TagKey.of(RegistryKeys.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, name));

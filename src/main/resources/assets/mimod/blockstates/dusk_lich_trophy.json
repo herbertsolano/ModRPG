@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mimod:block/dusk_lich_trophy"
+    },
+    "facing=east": {
+      "model": "mimod:block/dusk_lich_trophy",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mimod:block/dusk_lich_trophy",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mimod:block/dusk_lich_trophy",
+      "y": 270
+    }
+  }
+}

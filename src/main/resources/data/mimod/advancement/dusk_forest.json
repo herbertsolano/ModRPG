@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:glow_berries"
+    },
+    "title": {
+      "translate": "advancements.mimod.dusk_forest.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.dusk_forest.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "k": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "mimod:dusk_forest"
+      }
+    }
+  },
+  "parent": "mimod:root",
+  "rewards": {
+    "experience": 100,
+    "loot": [
+      "mimod:advancement/dusk_forest"
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"texture":[64,32],"scale":1.0,"shadow":0.3,"glow":true,"held_items":false,"follow_pitch":false,"slime_size":false,"parts":[{"name":"body","pivot":[0,16,0],"rot":[0,0,0],"anim":"spin","phase":0.0,"boxes":[{"o":[-3,-6,-3],"s":[6,12,6],"uv":[0,0],"grow":0.0},{"o":[-2,-9,-2],"s":[4,3,4],"uv":[24,0],"grow":0.0},{"o":[-2,6,-2],"s":[4,3,4],"uv":[40,0],"grow":0.0}],"children":[]}]}

@@ -1566,6 +1566,7 @@ def main():
     sculk_mite()
     mine_worm()
     great_worm()
+    dusk_rigs()
     cyclops()
     cyclops(king=True)
     sculk_brute("sculk_queen", 1.8, crown=True)
@@ -1606,6 +1607,143 @@ def main():
         animal()
     bandit("bandit_chief", chief=True)
     print("Modelos generados en", os.path.abspath(RIG_DIR))
+
+
+# ------------------------------------------------------------------ Bosque del Ocaso (dusk/)
+def squirrel():
+    """Ardilla: cuerpo pequeño, orejas puntiagudas y cola peluda enroscada hacia arriba."""
+    face = ["....", "E..E", "...."]
+    ear = box(-2, -4, -1, 1, 2, 1, "fur")
+    head = part("head", (0, 17, -3), [box(-2, -3, -3, 4, 3, 3, "fur", face=face), ear, mirror_box(ear)], anim="head")
+    body = part("body", (0, 20, 0), [box(-2, -2, -3, 4, 4, 6, "fur")])
+    tail = part("tail", (0, 19, 3), [box(-1.5, -7, 0, 3, 8, 3, "tail"), box(-1.5, -9, -2, 3, 3, 3, "tail")], anim="tail")
+    return build("squirrel", [head, body, tail, quad_leg("leg_fr", -1, 22, -2, 0, 1, 2, "fur"), quad_leg("leg_fl", 1, 22, -2, 1, 1, 2, "fur"),
+                              quad_leg("leg_br", -1, 22, 2, 1, 1, 2, "fur"), quad_leg("leg_bl", 1, 22, 2, 0, 1, 2, "fur")],
+                 {"fur": belly((170, 90, 45, 255), (235, 210, 170, 255)), "tail": fur((180, 100, 50, 255))},
+                 legend={"E": (20, 14, 10, 255)}, shadow=0.3, seed=301)
+
+
+def penguin():
+    """Pingüino: cuerpo de huevo negro con pecho blanco, pico naranja y aletas."""
+    face = ["......", ".E..E.", "......"]
+    head = part("head", (0, 8, 0), [box(-2.5, -5, -2.5, 5, 5, 5, "black", face=face), box(-1, -3, -4, 2, 1, 2, "beak")], anim="head")
+    body = part("body", (0, 8, 0), [box(-3.5, 0, -3, 7, 13, 6, "black"), box(-2.5, 1, -3.3, 5, 11, 1, "white")], anim="breathe")
+    flipper = part("wing_r", (-3.5, 10, 0), [box(-1, 0, -1.5, 1, 8, 3, "black")], anim="wing")
+    feet = [part("leg_r", (-1.5, 21, 0), [box(-1, 0, -2, 2, 3, 3, "beak")], anim="leg"),
+            part("leg_l", (1.5, 21, 0), [box(-1, 0, -2, 2, 3, 3, "beak")], anim="leg", phase=1)]
+    return build("penguin", [head, body, flipper, mirror(flipper)] + feet,
+                 {"black": solid((26, 28, 36), 8), "white": solid((240, 240, 240), 6), "beak": solid((240, 140, 40), 8)},
+                 legend={"E": (250, 250, 250, 255)}, shadow=0.4, seed=302)
+
+
+def raven():
+    """Cuervo: pájaro negro con brillo azulado, pico grueso y alas plegadas que aletean."""
+    face = ["....", "E..E", "...."]
+    head = part("head", (0, 15, -3), [box(-1.5, -3, -3, 3, 3, 3, "black", face=face), box(-0.5, -2, -5, 1, 1, 2, "beak")], anim="head")
+    body = part("body", (0, 18, 0), [box(-2, -3, -3, 4, 4, 6, "black"), box(-1.5, -2, 3, 3, 1, 3, "black")])
+    wing = part("wing_r", (-2, 15, -1), [box(-1, 0, 0, 1, 3, 6, "wing")], anim="wing")
+    legs_ = [part("leg_r", (-1, 19, 0), [box(-0.5, 0, 0, 1, 5, 1, "beak")], anim="leg"),
+             part("leg_l", (1, 19, 0), [box(-0.5, 0, 0, 1, 5, 1, "beak")], anim="leg", phase=1)]
+    return build("raven", [head, body, wing, mirror(wing)] + legs_,
+                 {"black": solid((22, 22, 30), 8), "wing": gradient((30, 30, 50), (14, 14, 20)), "beak": solid((40, 40, 44), 6)},
+                 legend={"E": (200, 200, 230, 255)}, shadow=0.3, seed=303)
+
+
+def firefly():
+    """Luciérnaga: cuerpecito oscuro con el abdomen que brilla y alas transparentes."""
+    body = part("body", (0, 22, 0), [box(-1, -1, -2, 2, 2, 2, "shell"), box(-1, -1, 0, 2, 2, 2, "light")], anim="bob")
+    wing = part("wing_r", (-1, 21, -1), [box(-2, 0, 0, 2, 0, 2, "wing")], anim="wing")
+    return build("firefly", [body, wing, mirror(wing)],
+                 {"shell": solid((40, 50, 20), 6), "light": glow((250, 250, 110, 255)), "wing": solid((200, 220, 220), 4)},
+                 [(250, 250, 110, 255)], shadow=0.1, seed=304)
+
+
+def naga():
+    """Naga (jefe): serpiente enorme de escamas verdes con cresta y diez segmentos que ondulan."""
+    face = ["..........", ".EE....EE.", "..........", "..FF..FF..", ".........."]
+    seg = None
+    sizes = [10, 10, 10, 9, 9, 8, 7, 6, 5, 4]
+    for i in reversed(range(len(sizes))):
+        w = sizes[i]
+        seg = part(f"seg{i}", (0, 0, 8 if i else 0), [box(-w / 2, -w / 2, 0, w, w, 8, "scale" if i % 2 else "belly")],
+                   [seg] if seg else [], anim="tail", phase=0.3 * (i + 1))
+    crest = [box(-0.5, -9, -6 + k * 2, 1, 2, 1, "crest") for k in range(4)]
+    head = part("head", (0, 0, 0), [box(-5, -6, -9, 10, 7, 9, "scale", face=face), box(-4, 1, -9, 8, 2, 8, "belly")] + crest, anim="head")
+    body = part("body", (0, 18, -6), [box(-5.5, -5.5, 0, 11, 11, 8, "scale")], [head, seg], anim="breathe")
+    return build("naga", [body], {"scale": scales((50, 120, 60, 255), (30, 80, 40, 255)), "belly": stripes((200, 190, 110, 255), (170, 160, 90, 255), 2),
+                                  "crest": solid((200, 60, 40), 8)},
+                 legend={"E": (255, 220, 40, 255), "F": (240, 240, 230, 255)}, scale=1.5, shadow=1.4, seed=305, lighting=True)
+
+
+def robed_caster(name, robe, trim, gem, scale, crown_color, seed, skirt=False):
+    """Hechicero con túnica (liche del ocaso, reina de las nieves): cabeza, corona, capa y bastón con gema."""
+    face = ["........", "........", ".EE..EE.", ".EE..EE.", "........", "........", "........", "........"]
+    head = part("head", (0, -4, 0), [box(-4, -8, -4, 8, 8, 8, "skin", face=face), box(-4, -10, -4, 8, 2, 8, "crown", grow=0.4),
+                                      box(-1, -13, -4.2, 2, 3, 1, "gem"), box(-4, -12, -4.2, 1, 2, 1, "crown"), box(3, -12, -4.2, 1, 2, 1, "crown")],
+                anim="head")
+    body = part("body", (0, -4, 0), [box(-4, 0, -2, 8, 12, 4, "robe"), box(-5, 0, 1, 10, 24, 1, "cape", grow=0.2),
+                                     box(-4 - (1 if skirt else 0), 12, -2 - (1 if skirt else 0), 8 + (2 if skirt else 0), 14, 4 + (2 if skirt else 0), "robe", grow=0.5),
+                                     box(-4, 8, -2.5, 8, 1, 5, "crown", grow=0.2)])
+    staff = [box(-1, -12, -5, 1, 26, 1, "crown"), box(-2, -15, -6, 3, 3, 3, "gem")]
+    arm = lambda extra: part("arm_r", (-5, -2, 0), [box(-2, -2, -1.5, 3, 14, 3, "skin"), box(-2.5, -2.5, -2, 4, 6, 4, "robe", grow=0.2)] + extra, anim="arm_r")
+    leg = lambda n, x, ph: part(n, (x, 10, 0), [box(-1.5, 0, -1.5, 3, 14, 3, "skin")], anim="leg", phase=ph)
+    build(name, [head, body, arm(staff), mirror(arm([])), leg("leg_r", -2, 0), leg("leg_l", 2, 1)],
+          {"skin": solid(trim, 8), "crown": solid(crown_color, 8), "gem": glow(gem), "robe": cloth(robe), "cape": gradient(robe, shade(robe + (255,), 0.5)[:3])},
+          [gem], {"E": gem}, scale=scale, shadow=0.8, seed=seed, lighting=True)
+
+
+def hydra():
+    """Hidra (jefe): cuerpo enorme de cuatro patas y tres cuellos con cabeza (neck_1..3; el cliente oculta las perdidas)."""
+    face = ["........", ".EE..EE.", "........", "FFFFFFFF"]
+    necks = []
+    for i, (x, yaw) in enumerate(((-6, 0.35), (0, 0.0), (6, -0.35)), 1):
+        head = part(f"head_{i}", (0, -14, -2), [box(-4, -4, -9, 8, 6, 9, "scale", face=face), box(-3, 2, -8, 6, 2, 7, "belly"),
+                                                 box(-3, -7, -2, 1, 3, 1, "horn"), box(2, -7, -2, 1, 3, 1, "horn")], anim="head")
+        necks.append(part(f"neck_{i}", (x, -6, -10), [box(-2.5, -15, -2.5, 5, 16, 5, "scale")], [head], anim="neck", phase=0.4 * i,
+                          rot=(-0.3, yaw, 0)))
+    body = part("body", (0, 6, 0), [box(-10, -6, -12, 20, 14, 24, "scale"), box(-8, 7, -10, 16, 2, 20, "belly")], necks, anim="breathe")
+    tail = part("tail", (0, 4, 12), [box(-4, -3, 0, 8, 6, 14, "scale"), box(-2, -2, 14, 4, 4, 10, "scale")], anim="tail")
+    legs_ = [quad_leg("leg_fr", -8, 13, -8, 0, 6, 11, "scale"), quad_leg("leg_fl", 8, 13, -8, 1, 6, 11, "scale"),
+             quad_leg("leg_br", -8, 13, 8, 1, 6, 11, "scale"), quad_leg("leg_bl", 8, 13, 8, 0, 6, 11, "scale")]
+    return build("hydra", [body, tail] + legs_, {"scale": scales((60, 90, 70, 255), (30, 60, 45, 255)),
+                                                  "belly": stripes((180, 170, 120, 255), (150, 140, 100, 255), 2), "horn": solid((230, 220, 190), 6)},
+                 legend={"E": (255, 120, 30, 255), "F": (240, 240, 230, 255)}, scale=2.2, shadow=2.5, seed=307, lighting=True)
+
+
+def ice_shield():
+    """Escudo de hielo de la reina de las nieves: cristal flotante que gira."""
+    body = part("body", (0, 16, 0), [box(-3, -6, -3, 6, 12, 6, "ice"), box(-2, -9, -2, 4, 3, 4, "ice"), box(-2, 6, -2, 4, 3, 4, "ice")], anim="spin")
+    return build("ice_shield", [body], {"ice": glow((170, 220, 255, 220))}, [(170, 220, 255, 255)], shadow=0.3, seed=308)
+
+
+def minotaur(name="minotaur", scale=1.3, crown=False, seed=309):
+    """Minotauro: cuerpo de hombre fornido con cabeza de toro, cuernos y hacha (el rey lleva corona)."""
+    face = ["........", ".EE..EE.", "........", "..NNNN..", "..N..N.."]
+    horn = [box(-7, -7, -2, 3, 2, 2, "horn"), box(-8, -10, -2, 2, 3, 2, "horn")]
+    head = part("head", (0, -4, 0), [box(-4, -8, -5, 8, 8, 7, "fur", face=face), box(-3, -4, -7, 6, 4, 2, "nose")] + horn + [mirror_box(b) for b in horn]
+                + ([box(-4, -11, -4, 8, 2, 7, "gold", grow=0.3)] if crown else []), anim="head")
+    body = part("body", (0, -4, 0), [box(-6, 0, -3, 12, 12, 6, "fur"), box(-5, 12, -2.5, 10, 2, 5, "belt")])
+    axe = [box(-1, -6, -8, 1, 22, 1, "wood"), box(-1, -8, -13, 1, 7, 6, "metal")]
+    arm = lambda extra: part("arm_r", (-7, -2, 0), [box(-3, -2, -2, 4, 14, 4, "fur")] + extra, anim="arm_r")
+    leg = lambda n, x, ph: part(n, (x, 10, 0), [box(-2, 0, -2, 4, 14, 4, "fur"), box(-2, 11, -2.5, 4, 3, 5, "horn")], anim="leg", phase=ph)
+    build(name, [head, body, arm(axe), mirror(arm([])), leg("leg_r", -3, 0), leg("leg_l", 3, 1)],
+          {"fur": fur((110, 70, 40, 255)), "nose": solid((60, 40, 30), 6), "horn": solid((230, 220, 190), 6), "belt": solid((60, 40, 25), 6),
+           "wood": solid((90, 60, 35), 6), "metal": solid((170, 170, 180), 8), "gold": solid((230, 190, 60), 8)},
+          legend={"E": (255, 60, 40, 255), "N": (30, 20, 15, 255)}, scale=scale, shadow=0.9, seed=seed, lighting=True)
+
+
+def dusk_rigs():
+    squirrel()
+    penguin()
+    raven()
+    firefly()
+    naga()
+    robed_caster("dusk_lich", (60, 30, 90), (210, 200, 180), (250, 160, 90, 255), 1.3, (200, 160, 60), 306)
+    robed_caster("snow_queen", (150, 200, 240), (235, 240, 250), (150, 230, 255, 255), 1.25, (220, 240, 255), 310, skirt=True)
+    hydra()
+    ice_shield()
+    minotaur()
+    minotaur("minotaur_king", 1.8, crown=True, seed=311)
 
 
 if __name__ == "__main__":

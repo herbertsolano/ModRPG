@@ -158,6 +158,15 @@ public final class Quests {
         add(c, Type.KILL, "mimod:corrupted_golem", 1, "minecraft:diamond", 4, 250);
         add(c, Type.VISIT, "mimod:sky_realm", 1, "mimod:roc_feather", 2, 120);
         add(c, Type.VISIT, "mimod:sea_abyss", 1, "minecraft:nautilus_shell", 3, 120);
+        add(c, Type.VISIT, "mimod:dusk_forest", 1, "minecraft:glow_berries", 8, 120);
+        add(c, Type.VISIT, "mimod:dusk_glacier", 1, "mimod:jerky", 6, 200);
+        add(c, Type.KILL, "mimod:minotaur", 3, "minecraft:leather", 6, 150);
+        add(c, Type.KILL, "mimod:naga", 1, "mimod:naga_scale", 4, 300);
+        add(c, Type.KILL, "mimod:hydra", 1, "minecraft:diamond", 3, 600);
+        add(c, Type.KILL, "mimod:snow_queen", 1, "minecraft:diamond", 5, 800);
+        add(c, Type.OBTAIN, "mimod:firefly_jar", 1, "minecraft:glass_bottle", 4, 60);
+        add(c, Type.OBTAIN, "mimod:jerky", 4, "minecraft:string", 8, 60);
+        add(c, Type.OBTAIN, "mimod:copper_nugget", 9, "minecraft:copper_ingot", 2, 60);
         add(c, Type.VISIT, "mimod:coral_depths", 1, "minecraft:tropical_fish", 4, 100);
         add(c, Type.OBTAIN, "minecraft:prismarine_crystals", 16, "minecraft:cod", 8, 80);
         add(c, Type.KILL, "mimod:leviathan", 1, "minecraft:trident", 1, 600);

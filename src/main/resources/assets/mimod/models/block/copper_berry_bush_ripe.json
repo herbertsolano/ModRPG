@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "mimod:block/copper_berry_bush_ripe"
+  }
+}

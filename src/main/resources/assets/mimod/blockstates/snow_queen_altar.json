@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "used=false": {
+      "model": "mimod:block/snow_queen_altar"
+    },
+    "used=true": {
+      "model": "mimod:block/snow_queen_altar_used"
+    }
+  }
+}

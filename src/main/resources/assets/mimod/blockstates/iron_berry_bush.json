@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "mimod:block/iron_berry_bush_young"
+    },
+    "age=1": {
+      "model": "mimod:block/iron_berry_bush"
+    },
+    "age=2": {
+      "model": "mimod:block/iron_berry_bush"
+    },
+    "age=3": {
+      "model": "mimod:block/iron_berry_bush_ripe"
+    }
+  }
+}

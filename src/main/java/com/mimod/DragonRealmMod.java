@@ -58,6 +58,9 @@ public class DragonRealmMod implements ModInitializer {
     /** Abismo Marino: océano casi sin tierra, corales y fosas: data/mimod/dimension/sea_abyss.json */
     public static final RegistryKey<World> SEA_ABYSS =
             RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "sea_abyss"));
+    /** Bosque del Ocaso: bosque en atardecer eterno con jefes en cadena: data/mimod/dimension/dusk_forest.json (dusk/DuskForest). */
+    public static final RegistryKey<World> DUSK_FOREST =
+            RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "dusk_forest"));
 
     /** Máximo de corazones extra que se pueden ganar (cada corazón = 2 de vida). */
     private static final int MAX_EXTRA_HEARTS = 10;
@@ -107,6 +110,7 @@ public class DragonRealmMod implements ModInitializer {
         com.mimod.adventure.GreatWorm.init();
         com.mimod.world.DimensionEvents.init();
         com.mimod.world.RandomDungeons.init();
+        com.mimod.dusk.DuskForest.init();
         com.mimod.rpg.Classes.init();
         com.mimod.magic.Magic.init();
         com.mimod.ore.OreApples.init();

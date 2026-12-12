@@ -25,6 +25,7 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
     private final ModelPart root;
     private final List<Animated> animated = new ArrayList<>();
     private final Map<Arm, List<ModelPart>> armChains = new EnumMap<>(Arm.class);
+    private final Map<String, ModelPart> named = new java.util.HashMap<>();
 
     public RigModel(ModelPart root, RigDefinition definition) {
         this.root = root;
@@ -33,6 +34,7 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
 
     private void collect(ModelPart parent, RigDefinition.Part def, List<ModelPart> chain) {
         ModelPart part = parent.getChild(def.name());
+        named.put(def.name(), part);
         List<ModelPart> path = new ArrayList<>(chain);
         path.add(part);
         if (!def.anim().equals("none")) animated.add(new Animated(part, def.anim(), def.phase()));
@@ -49,6 +51,7 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
     @Override
     public void setAngles(T entity, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
         root.traverse().forEach(ModelPart::resetTransform);
+        if (entity instanceof com.mimod.entity.RigPartHider hider) named.forEach((name, part) -> part.visible = !hider.hidesRigPart(name));
         float walk = limbAngle * 0.6662F;
         boolean raised = entity instanceof MobEntity mob && mob.isAttacking()
                 || entity instanceof SpellcastingIllagerEntity caster && caster.isSpellcasting();

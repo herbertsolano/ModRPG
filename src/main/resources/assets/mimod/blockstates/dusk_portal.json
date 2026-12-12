@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mimod:block/dusk_portal_ns"
+    },
+    "axis=z": {
+      "model": "mimod:block/dusk_portal_ew"
+    }
+  }
+}

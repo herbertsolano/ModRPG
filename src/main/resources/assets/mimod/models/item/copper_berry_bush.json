@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mimod:block/copper_berry_bush_ripe"
+  }
+}

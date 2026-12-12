@@ -83,6 +83,8 @@ public final class ModItems {
     public static final Item VOID_LORD_RING = register("void_lord_ring", new ArtifactItem(ArtifactSlot.RING, 6, new Item.Settings().rarity(Rarity.RARE)));
     public static final Item DRAGON_KNIGHT_BELT = register("dragon_knight_belt", new ArtifactItem(ArtifactSlot.BELT, 8, new Item.Settings().rarity(Rarity.EPIC)));
     public static final Item SCULK_AMULET = register("sculk_amulet", new ArtifactItem(ArtifactSlot.NECKLACE, 8, new Item.Settings().rarity(Rarity.EPIC)));
+    /** Premio de la historia del Bosque del Ocaso. */
+    public static final Item DUSK_CROWN_RING = register("dusk_crown_ring", new ArtifactItem(ArtifactSlot.RING, 8, new Item.Settings().rarity(Rarity.EPIC)));
     public static final Item TIDE_PENDANT = register("tide_pendant", new ArtifactItem(ArtifactSlot.NECKLACE, 8, new Item.Settings().rarity(Rarity.EPIC)));
     public static final Item LIGHTHOUSE_LENS = register("lighthouse_lens", new com.mimod.artifact.RelicItem(ArtifactSlot.CHARM, 6, net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 0, new Item.Settings().rarity(Rarity.EPIC)));
     public static final Item FOREMAN_LAMP = register("foreman_lamp", new com.mimod.artifact.RelicItem(ArtifactSlot.BELT, 6, net.minecraft.entity.effect.StatusEffects.HASTE, 0, new Item.Settings().rarity(Rarity.EPIC)));
@@ -295,6 +297,7 @@ public final class ModItems {
                         entries.add(Storage.CABLE_ITEM);
                         entries.add(Storage.IMPORTER_ITEM);
                         entries.add(Storage.EXPORTER_ITEM);
+                        com.mimod.dusk.DuskForest.items().forEach(entries::add);
                         entries.add(Storage.WIRELESS_TERMINAL);
                         entries.add(Backpacks.BACKPACK);
                         entries.add(Backpacks.EXCELLENT_BACKPACK);
@@ -358,6 +361,7 @@ public final class ModItems {
                         entries.add(SCULK_AMULET);
                         entries.add(FROST_TALISMAN);
                         entries.add(TIDE_PENDANT);
+                        entries.add(DUSK_CROWN_RING);
                         entries.add(LIGHTHOUSE_LENS);
                         entries.add(FOREMAN_LAMP);
                         entries.add(WITCH_RING);

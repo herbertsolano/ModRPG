@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "used=false": {
+      "model": "mimod:block/naga_altar"
+    },
+    "used=true": {
+      "model": "mimod:block/naga_altar_used"
+    }
+  }
+}

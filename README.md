@@ -1034,3 +1034,30 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
   - El exportador deja en ese cofre el objeto de su filtro.
   - Para poner el filtro, haz clic derecho con el objeto; para borrarlo, agáchate y haz clic derecho con la mano vacía.
 - En el terminal, el botón **#/A** ordena por cantidad o por nombre, y buscar `@mod` (p. ej. `@mimod`) filtra por mod.
+
+## Bosque del Ocaso (dimensión)
+- **Portal:** marco de bloques de musgo o ladrillos de piedra musgosos, encendido con **bayas luminosas**.
+- El bosque vive en un atardecer eterno y tiene cuatro biomas: bosque, ruinas, pantano y glaciar.
+- **Jefes en cadena, con candado:**
+  - **Orden:** naga → liche del ocaso → rey minotauro → hidra → reina de las nieves.
+  - **Zonas cerradas:** las ruinas, el pantano y el glaciar te rechazan hasta que vences al jefe anterior.
+    - Ruinas: ceguera, debilidad y fatiga.
+    - Pantano: hambre y veneno.
+    - Glaciar: lentitud y frío.
+  - **Invocación:** cada jefe sale de su **altar**. El altar solo responde si ya venciste al anterior y se apaga tras usarlo.
+  - **Naga:** serpiente con segmentos que reciben golpes; embiste y te aprieta.
+  - **Liche del ocaso:** rayos arcanos; se teletransporta y deja **copias falsas** que mueren de un golpe.
+  - **Rey minotauro:** está al fondo del **laberinto**, que se abre con la **llave del laberinto** (la suelta el liche). Embiste y golpea el suelo; en el laberinto también hay minotauros y cofres.
+  - **Hidra:** tres cabezas que escupen fuego. Pierde una cabeza por cada 45 de daño y le vuelve a crecer a los 10 s, salvo que esté ardiendo o el golpe sea de fuego (el muñón queda cauterizado). Con menos cabezas recibe más daño.
+  - **Reina de las nieves:** es invulnerable mientras tenga sus 4 **escudos de hielo**, que se rehacen con el tiempo. Lanza rayos helados y un estallido de escarcha.
+- **Trofeos y objetos de jefe:**
+  - Cada jefe deja su **trofeo**, un busto decorativo.
+  - **Cetro del liche:** rayo arcano.
+  - **Tomo de muerte:** roba vida.
+  - **Cetro de escarcha:** rayo que congela.
+  - **Bola de cadena:** arma pesada con barrido en clic derecho.
+  - Los objetos con cargas se recargan en el yunque con **escamas de naga**.
+- **Fauna:** ardillas, pingüinos, cuervos, ciervos y **luciérnagas**. Atrapa una luciérnaga con un frasco de cristal para tener un **frasco de luciérnagas**, que da luz 15.
+- **Arbustos de bayas de cobre y de hierro:** crecen mejor a oscuras y, maduros, dan pepitas. 9 pepitas de cobre forman un lingote.
+- **Tendedero de secado** (5 palos): en un minuto convierte la carne en **cecina** y la carne podrida en cuero.
+- Tiene su propia **historia** (botón «Historia»), con un anillo de premio al final.

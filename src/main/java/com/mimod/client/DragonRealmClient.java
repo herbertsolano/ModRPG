@@ -148,7 +148,7 @@ public class DragonRealmClient implements ClientModInitializer {
                     return tracker == null ? null : tracker.target().orElse(null);
                 }));
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(),
-                ModBlocks.DRAGON_PORTAL, ModBlocks.VOID_PORTAL, ModBlocks.SCULK_PORTAL, ModBlocks.SKY_PORTAL, ModBlocks.SEA_PORTAL, ModBlocks.DRAGON_CRYSTAL_BLOCK);
+                ModBlocks.DRAGON_PORTAL, ModBlocks.VOID_PORTAL, ModBlocks.SCULK_PORTAL, ModBlocks.SKY_PORTAL, ModBlocks.SEA_PORTAL, ModBlocks.DUSK_PORTAL, ModBlocks.DRAGON_CRYSTAL_BLOCK);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(),
                 ModBlocks.VOID_SAPLING, ModBlocks.VOID_BLOOM, ModBlocks.DRAGON_CRYSTAL_CLUSTER);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.VOID_LEAVES, RenderLayer.getCutoutMipped());
@@ -204,6 +204,17 @@ public class DragonRealmClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.VOID_GUARDIAN, ctx -> new net.minecraft.client.render.entity.GuardianEntityRenderer(ctx) {
             @Override public Identifier getTexture(net.minecraft.entity.mob.GuardianEntity e) { return texture("void_guardian"); }
         });
+        registerRig(com.mimod.dusk.DuskFauna.SQUIRREL);
+        registerRig(com.mimod.dusk.DuskFauna.PENGUIN);
+        registerRig(com.mimod.dusk.DuskFauna.RAVEN);
+        registerRig(com.mimod.dusk.DuskFauna.FIREFLY);
+        for (var boss : com.mimod.dusk.DuskForest.Boss.values()) registerRig(com.mimod.dusk.DuskBosses.type(boss));
+        registerRig(com.mimod.dusk.DuskBosses.ICE_SHIELD);
+        registerRig(com.mimod.dusk.DuskBosses.MINOTAUR);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.mimod.dusk.DuskFarm.RACK_ENTITY, DryingRackRenderer::new);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), com.mimod.dusk.DuskFarm.COPPER_BERRY_BUSH,
+                com.mimod.dusk.DuskFarm.IRON_BERRY_BUSH, com.mimod.dusk.DuskFarm.FIREFLY_JAR);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), com.mimod.dusk.DuskGear.TROPHIES.values().toArray(new net.minecraft.block.Block[0]));
         registerRig(ModEntities.LEVIATHAN); // serpiente marina con modelo propio (tools/gen_rigs.py → leviathan)
         EntityRendererRegistry.register(ModEntities.MINI_SKELETON, net.minecraft.client.render.entity.SkeletonEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.MINI_CREEPER, net.minecraft.client.render.entity.CreeperEntityRenderer::new);

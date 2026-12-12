@@ -47,6 +47,8 @@ public final class ModBlocks {
             new RealmPortalBlock(() -> ModPortals.SKY_REALM, portalSettings()), false);
     public static final RealmPortalBlock SEA_PORTAL = register("sea_portal",
             new RealmPortalBlock(() -> ModPortals.SEA_ABYSS, portalSettings()), false);
+    public static final RealmPortalBlock DUSK_PORTAL = register("dusk_portal",
+            new RealmPortalBlock(() -> ModPortals.DUSK_FOREST, portalSettings()), false);
 
     private static AbstractBlock.Settings portalSettings() {
         return AbstractBlock.Settings.create().noCollision().strength(-1.0F).sounds(BlockSoundGroup.GLASS)

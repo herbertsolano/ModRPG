@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/nether_portal_ns",
+  "textures": {
+    "particle": "mimod:block/dusk_portal",
+    "portal": "mimod:block/dusk_portal"
+  }
+}

@@ -174,6 +174,7 @@ public final class Adventures {
             case "mimod:sculk_abyss" -> "sculk_abyss";
             case "mimod:sky_realm" -> "sky_realm";
             case "mimod:sea_abyss" -> "sea_abyss";
+            case "mimod:dusk_forest" -> "dusk_forest";
             default -> "overworld";
         };
         return RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(DragonRealmMod.MOD_ID, "chests/treasure_" + name));

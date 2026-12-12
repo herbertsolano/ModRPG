@@ -385,7 +385,7 @@ public final class Wildlife {
         return false;
     }
 
-    private static EntityType<WildAnimal> animal(String name, Traits traits, float width, float height, int egg1, int egg2) {
+    public static EntityType<WildAnimal> animal(String name, Traits traits, float width, float height, int egg1, int egg2) {
         EntityType<WildAnimal> type = ModEntities.register(name, EntityType.Builder.<WildAnimal>create(WildAnimal::new, SpawnGroup.CREATURE)
                 .dimensions(width, height).maxTrackingRange(10), egg1, egg2);
         TRAITS.put(type, traits);
@@ -415,14 +415,14 @@ public final class Wildlife {
     public static final EntityType<WildAnimal> CAPYBARA = animal("capybara", CAPYBARA_TRAITS, 0.8F, 0.8F, 0x9A6A40, 0x5A3A22);
     public static final List<EntityType<WildAnimal>> ALL = List.of(DEER, BROWN_BEAR, SEAL, MONKEY, CROCODILE, BOAR, OSTRICH, MOOSE, CAPYBARA);
 
-    private static DefaultAttributeContainer.Builder attributes(Traits t) {
+    public static DefaultAttributeContainer.Builder attributes(Traits t) {
         var builder = AnimalEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, t.health())
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, t.speed()).add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24);
         if (t.aggressive()) builder.add(EntityAttributes.GENERIC_ATTACK_DAMAGE, t.damage());
         return builder;
     }
 
-    private static void spawn(EntityType<WildAnimal> type, Predicate<BlockState> ground) {
+    public static void spawn(EntityType<WildAnimal> type, Predicate<BlockState> ground) {
         SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
                 (t, world, reason, pos, random) -> ground.test(world.getBlockState(pos.down())));
     }

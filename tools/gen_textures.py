@@ -1110,6 +1110,117 @@ PROCESS_MACHINES = {"enrichment_chamber": (90, 200, 90), "crusher": (200, 200, 2
                     "chemical_injection_chamber": (170, 240, 70)}
 
 
+def berry_bush(seed, leaf, berry, stage):
+    """Arbusto (cruz): mata de hojas; stage 0 pequeño, 1 grande, 2 con bayas de mena."""
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    radius = 4.5 if stage == 0 else 7.2
+    cy = 16 - radius
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, (y - cy) * 1.15)
+            if d <= radius and rng.random() < 0.85:
+                img.putpixel((x, y), jitter(rng, shade(leaf + (255,), 0.75 + 0.35 * (1 - d / radius)), 14))
+    if stage == 2:
+        for _ in range(9):
+            x, y = rng.randint(3, 12), rng.randint(int(cy - radius) + 2, 14)
+            if img.getpixel((x, y))[3]:
+                img.putpixel((x, y), berry + (255,))
+                img.putpixel((min(15, x + 1), y), shade(berry + (255,), 0.7))
+    return img
+
+
+def gen_dusk():
+    """Bosque del Ocaso (marcadores): portal, arbustos de bayas, frasco de luciérnagas, pepita de cobre y cecina."""
+    out("block/dusk_portal.png", portal_tex((60, 30, 90), (250, 160, 90)))
+    for metal, berry in (("copper", (225, 120, 70)), ("iron", (220, 215, 205))):
+        seed = 3100 + len(metal)
+        out(f"block/{metal}_berry_bush_young.png", berry_bush(seed, (50, 90, 50), berry, 0))
+        out(f"block/{metal}_berry_bush.png", berry_bush(seed, (50, 90, 50), berry, 1))
+        out(f"block/{metal}_berry_bush_ripe.png", berry_bush(seed, (50, 90, 50), berry, 2))
+    rng = random.Random(3120)
+    jar = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            edge = x in (0, 15) or y in (0, 15)
+            jar.putpixel((x, y), (200, 230, 230, 220) if edge else (150, 190, 190, 90))
+    for _ in range(7):
+        jar.putpixel((rng.randint(2, 13), rng.randint(2, 13)), (250, 250, 120, 255))
+    out("block/firefly_jar.png", jar)
+    nugget = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(5, 12):
+        for x in range(4, 12):
+            if math.hypot(x - 7.5, (y - 8) * 1.3) <= 4:
+                nugget.putpixel((x, y), shade((215, 120, 75, 255), 1.2 - 0.08 * (y - 5)))
+    out("item/copper_nugget.png", nugget)
+    jerky = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            if abs((x - y)) <= 3 and 2 <= x <= 13:
+                jerky.putpixel((x, y), jitter(rng, (120, 50, 35, 255) if abs(x - y) < 3 else (80, 30, 20, 255), 12))
+    out("item/jerky.png", jerky)
+    gen_dusk_bosses()
+
+
+DUSK_BOSS_COLORS = {"naga": ((50, 120, 60), (255, 220, 40)), "dusk_lich": ((60, 30, 90), (250, 160, 90)),
+                    "minotaur_king": ((110, 70, 40), (255, 60, 40)), "hydra": ((60, 90, 70), (255, 120, 30)),
+                    "snow_queen": ((150, 200, 240), (150, 230, 255))}
+
+
+def gen_dusk_bosses():
+    """Altares, trofeos y objetos de jefe del Bosque del Ocaso (marcadores)."""
+    rgba = lambda c: tuple(c) + (255,)
+    rng = random.Random(3200)
+    side = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            c = (70, 90, 70) if (y % 8 in (0, 7) or x % 8 == 0) else (110, 120, 105)
+            side.putpixel((x, y), jitter(rng, rgba(c), 10))
+    for x in range(4, 12):
+        side.putpixel((x, 4), (250, 160, 90, 255))
+    out("block/dusk_altar_side.png", side)
+    for name, (body, glow_c) in DUSK_BOSS_COLORS.items():
+        for used in (False, True):
+            top = Image.new("RGBA", (16, 16))
+            for y in range(16):
+                for x in range(16):
+                    d = math.hypot(x - 7.5, y - 7.5)
+                    c = rgba(glow_c) if 4.5 <= d <= 6 or d < 1.6 else rgba(body)
+                    top.putpixel((x, y), shade(c, 0.35) if used and c[:3] == tuple(glow_c) else jitter(rng, c, 8))
+            if name != "minotaur_king":
+                out(f"block/{name}_altar_top{'_used' if used else ''}.png", top)
+        face = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                face.putpixel((x, y), jitter(rng, rgba(body), 12))
+        for x in (4, 5, 10, 11):
+            face.putpixel((x, 6), rgba(glow_c))
+            face.putpixel((x, 7), rgba(glow_c))
+        out(f"block/{name}_trophy.png", face)
+    out("item/naga_scale.png", item_from_art(SHARD, {"O": (20, 50, 25, 255), "L": (60, 140, 70, 255), "A": (150, 220, 130, 255), "D": (35, 90, 45, 255)}))
+    out("item/labyrinth_key.png", item_from_art(KEY_ART, {"O": rgba((30, 40, 30)), "L": rgba((110, 130, 100)), "A": rgba((200, 220, 170)), "D": rgba((70, 90, 60))}))
+    staff = lambda wood, gem: item_from_art(STAFF_ART, {"O": (30, 22, 16, 255), "H": rgba(wood), "G": rgba(shade(rgba(gem), 0.6)[:3]),
+                                                        "P": rgba(gem), "A": (255, 255, 255, 255)})
+    out("item/lich_scepter.png", staff((200, 160, 60), (250, 160, 90)))
+    out("item/frost_scepter.png", staff((150, 200, 240), (150, 230, 255)))
+    out("item/death_tome.png", item_from_art(BOOK_ART, {"O": (20, 10, 10, 255), "L": (90, 20, 30, 255), "A": (60, 12, 20, 255), "G": (200, 190, 170, 255),
+                                                        "P": (30, 30, 30, 255), "D": (40, 8, 12, 255), "W": (230, 220, 200, 255)}))
+    ball = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for k in range(7):
+        ball.putpixel((1 + k, 14 - k), (120, 120, 130, 255) if k % 2 else (80, 80, 90, 255))
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 10.5, y - 5.5)
+            if d <= 4.2:
+                ball.putpixel((x, y), shade((150, 150, 160, 255), 1.2 - d / 8))
+    for x, y in ((10, 0), (15, 5), (10, 11), (5, 5), (14, 2), (14, 9), (7, 2)):
+        if 0 <= x < 16 and 0 <= y < 16:
+            ball.putpixel((x, y), (60, 60, 70, 255))
+    out("item/chain_ball.png", ball)
+    out("item/dusk_crown_ring.png", item_from_art(RING, {"O": (30, 14, 40, 255), "L": (200, 160, 60, 255), "A": (255, 230, 140, 255),
+                                                          "D": (120, 90, 30, 255), "P": (250, 160, 90, 255)}))
+
+
 def gen_processing():
     rgba = lambda c: tuple(c) + (255,)
     for metal, (light, dark) in METAL_COLORS.items():
@@ -2261,6 +2372,7 @@ if __name__ == "__main__":
     gen_fishing()
     gen_magic()
     gen_processing()
+    gen_dusk()
     gen_lich_gear()
     gen_dungeon_gear()
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))

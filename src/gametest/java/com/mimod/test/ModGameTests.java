@@ -1602,7 +1602,7 @@ public class ModGameTests implements FabricGameTest {
     public void modAdvancementsAreLoaded(TestContext ctx) {
         var loader = ctx.getWorld().getServer().getAdvancementLoader();
         for (String name : List.of("root", "void_lands", "boss_hunter", "archmage", "sunken_temple", "tamer", "ore_golem", "corrupted_golem", "ore_bag",
-                "enchanted_apple", "sky_realm", "sea_abyss", "piglin_king", "crystal_golem", "champion", "married")) {
+                "enchanted_apple", "sky_realm", "sea_abyss", "dusk_forest", "piglin_king", "crystal_golem", "champion", "married")) {
             ctx.assertTrue(loader.get(Identifier.of("mimod", name)) != null, "Falta el logro " + name);
         }
         var boss = loader.get(Identifier.of("mimod", "boss_hunter")).value();
@@ -2415,6 +2415,100 @@ public class ModGameTests implements FabricGameTest {
         pet.refreshPositionAndAngles(pet.getX() + 15, pet.getY(), pet.getZ(), 0, 0);
         ctx.assertFalse(pet.blessOwner(), "Bendice estando lejos");
         removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void duskForestPortalBossChainAndLocks(TestContext ctx) {
+        BlockPos bottom = buildFrame(ctx, Blocks.MOSSY_STONE_BRICKS);
+        ignite(ctx, ModPortals.DUSK_FOREST, bottom, true);
+        assertInteriorIs(ctx, ModBlocks.DUSK_PORTAL);
+        var world = ctx.getWorld();
+        ctx.assertTrue(world.getServer().getWorld(com.mimod.dusk.DuskForest.DIMENSION) != null, "No existe el Bosque del Ocaso");
+        var player = survivalPlayer(ctx, 2);
+        // candado: sin vencer a la naga, las ruinas y el altar del liche no responden
+        ctx.assertTrue(com.mimod.dusk.DuskForest.blocking(player, "dusk_ruins") == com.mimod.dusk.DuskForest.Boss.NAGA, "Las ruinas debían estar cerradas");
+        BlockPos altarPos = new BlockPos(5, 1, 5);
+        var altar = com.mimod.dusk.DuskGear.ALTARS.get(com.mimod.dusk.DuskForest.Boss.DUSK_LICH);
+        ctx.setBlockState(altarPos, altar);
+        ctx.assertTrue(altar.summon(world, ctx.getAbsolutePos(altarPos), player) == null, "El altar del liche respondió sin vencer a la naga");
+        com.mimod.dusk.DuskForest.defeated(player, com.mimod.dusk.DuskForest.Boss.NAGA);
+        ctx.assertTrue(com.mimod.dusk.DuskForest.progress(player) == 1 && com.mimod.dusk.DuskForest.blocking(player, "dusk_ruins") == null
+                && com.mimod.dusk.DuskForest.blocking(player, "dusk_swamp") == com.mimod.dusk.DuskForest.Boss.DUSK_LICH, "La cadena no avanzó");
+        var lich = (com.mimod.dusk.DuskBosses.DuskLichEntity) altar.summon(world, ctx.getAbsolutePos(altarPos), player);
+        ctx.assertTrue(lich != null && ctx.getBlockState(altarPos).get(com.mimod.dusk.DuskGear.AltarBlock.USED)
+                && altar.summon(world, ctx.getAbsolutePos(altarPos), player) == null, "El altar no sacó al liche una sola vez");
+        // liche: copias falsas que mueren de un golpe y no cuentan
+        var copies = lich.split(world, 2);
+        ctx.assertTrue(copies.size() == 2 && copies.get(0).isDecoy() && !lich.isDecoy(), "El liche no se dividió");
+        copies.get(0).damage(world.getDamageSources().generic(), 1F);
+        ctx.assertTrue(copies.get(0).isRemoved(), "La copia falsa no desapareció de un golpe");
+        copies.forEach(net.minecraft.entity.Entity::discard);
+        lich.discard();
+        // hidra: pierde cabezas; con fuego el muñón no vuelve a crecer
+        var hydra = ctx.spawnEntity(com.mimod.dusk.DuskBosses.HYDRA, new BlockPos(4, 2, 4));
+        hydra.damage(world.getDamageSources().generic(), 200F);
+        ctx.assertTrue(hydra.heads() == 2 && hydra.hidesRigPart("neck_3") && !hydra.hidesRigPart("neck_1"), "La hidra no perdió una cabeza: " + hydra.heads());
+        hydra.timeUntilRegen = 0;
+        hydra.setOnFireFor(5);
+        hydra.damage(world.getDamageSources().generic(), 200F);
+        ctx.assertTrue(hydra.heads() == 1 && hydra.burned() == 1, "El fuego no cauterizó: " + hydra.heads() + " / " + hydra.burned());
+        ctx.assertTrue(hydra.regrow() && hydra.heads() == 2 && !hydra.regrow(), "Volvió a crecer la cabeza quemada");
+        hydra.discard();
+        // reina de las nieves: invulnerable con escudos
+        var queen = ctx.spawnEntity(com.mimod.dusk.DuskBosses.SNOW_QUEEN, new BlockPos(4, 2, 4));
+        ctx.assertTrue(queen.raiseShields(world) == 4 && !queen.damage(world.getDamageSources().generic(), 5F), "Los escudos no la protegen");
+        queen.shields().forEach(net.minecraft.entity.Entity::discard);
+        ctx.assertTrue(queen.damage(world.getDamageSources().generic(), 5F), "Sin escudos debía recibir daño");
+        queen.discard();
+        // rey minotauro: golpe al suelo; vencer a la reina completa la cadena
+        var king = ctx.spawnEntity(com.mimod.dusk.DuskBosses.MINOTAUR_KING, new BlockPos(2, 2, 3));
+        ctx.assertTrue(king.slam(world) == 1, "El golpe al suelo no alcanzó al jugador");
+        ctx.assertTrue(com.mimod.dusk.DuskBosses.credit(world, king, com.mimod.dusk.DuskForest.Boss.SNOW_QUEEN) >= 1
+                && com.mimod.dusk.DuskForest.progress(player) == 5, "No completó la cadena");
+        king.discard();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void duskForestFarmFaunaGearAndLabyrinth(TestContext ctx) {
+        var world = ctx.getWorld();
+        for (int x = 0; x < 6; x++) for (int z = 0; z < 6; z++) ctx.setBlockState(new BlockPos(x, 0, z), Blocks.STONE);
+        // arbusto de bayas de hierro maduro
+        BlockPos bush = new BlockPos(1, 1, 1);
+        ctx.setBlockState(bush, com.mimod.dusk.DuskFarm.IRON_BERRY_BUSH.getDefaultState().with(com.mimod.dusk.DuskFarm.OreBerryBush.AGE, 3));
+        int got = com.mimod.dusk.DuskFarm.IRON_BERRY_BUSH.harvest(world, ctx.getAbsolutePos(bush), ctx.getBlockState(bush));
+        ctx.assertTrue(got >= 1 && got <= 3 && ctx.getBlockState(bush).get(com.mimod.dusk.DuskFarm.OreBerryBush.AGE) == 1, "El arbusto no dio bayas");
+        // tendedero: la carne se vuelve cecina
+        BlockPos rackPos = new BlockPos(3, 1, 1);
+        ctx.setBlockState(rackPos, com.mimod.dusk.DuskFarm.DRYING_RACK);
+        var rack = (com.mimod.dusk.DuskFarm.RackEntity) ctx.getBlockEntity(rackPos);
+        rack.hang(new ItemStack(net.minecraft.item.Items.BEEF));
+        rack.dry(com.mimod.dusk.DuskFarm.DRY_TICKS);
+        ctx.assertTrue(rack.item.isOf(com.mimod.dusk.DuskFarm.JERKY), "No se secó la carne");
+        // luciérnaga: con un frasco se atrapa
+        var player = survivalPlayer(ctx, 1);
+        var firefly = ctx.spawnEntity(com.mimod.dusk.DuskFauna.FIREFLY, new BlockPos(2, 2, 2));
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(net.minecraft.item.Items.GLASS_BOTTLE));
+        player.interact(firefly, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(firefly.isRemoved() && player.getInventory().count(com.mimod.dusk.DuskFarm.FIREFLY_JAR_ITEM) == 1, "No atrapó la luciérnaga");
+        // cetro con cargas
+        ItemStack scepter = new ItemStack(com.mimod.dusk.DuskGear.LICH_SCEPTER);
+        int before = com.mimod.dusk.DuskGear.LICH_SCEPTER.charges(scepter);
+        com.mimod.dusk.DuskGear.LICH_SCEPTER.fire(player, scepter);
+        ctx.assertTrue(com.mimod.dusk.DuskGear.LICH_SCEPTER.charges(scepter) == before - 1
+                && com.mimod.dusk.DuskGear.LICH_SCEPTER.canRepair(scepter, new ItemStack(com.mimod.dusk.DuskGear.NAGA_SCALE)), "El cetro no gastó una carga");
+        removePlayer(ctx, player);
+        // laberinto: todas las celdas abiertas y el rey minotauro al fondo
+        var dungeon = com.mimod.world.RandomDungeons.dungeonWorld(world.getServer());
+        var built = com.mimod.dusk.DuskLabyrinth.build(dungeon, new BlockPos(-5_000_000, com.mimod.dusk.DuskLabyrinth.BASE_Y, 5_000_000),
+                net.minecraft.util.math.random.Random.create(7));
+        int cells = com.mimod.dusk.DuskLabyrinth.SIZE * com.mimod.dusk.DuskLabyrinth.SIZE;
+        ctx.assertTrue(built.openCells() == cells && built.boss() != null && built.boss().getType() == com.mimod.dusk.DuskBosses.MINOTAUR_KING
+                && built.boss().getCommandTags().contains(com.mimod.world.RandomDungeons.BOSS_TAG)
+                && dungeon.getBlockState(built.start()).isAir(), "Laberinto mal hecho: " + built.openCells() + " celdas");
+        built.boss().discard();
         ctx.complete();
     }
 
@@ -3343,7 +3437,7 @@ public class ModGameTests implements FabricGameTest {
             };
             ctx.assertTrue(exists && net.minecraft.registry.Registries.ITEM.containsId(step.reward()), "paso roto: " + step.id());
         }
-        ctx.assertTrue(com.mimod.quest.Story.ARCS.size() == 8, "faltan arcos por dimensión");
+        ctx.assertTrue(com.mimod.quest.Story.ARCS.size() == 9, "faltan arcos por dimensión");
         var player = survivalPlayer(ctx, 2);
         var first = com.mimod.quest.Story.current(com.mimod.quest.QuestManager.progress(player));
         ctx.assertTrue(first.id().equals("story_overworld_0"), "la historia no empieza con los bandidos");
