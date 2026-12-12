@@ -706,7 +706,37 @@ def gen_items():
     out(i + "void_hammer.png", hammer_sprite(void))
     out(i + "wither_hammer.png", hammer_sprite(wither))
     out(i + "dragon_hammer.png", hammer_sprite(dict(dragon, P=dragon["G"])))
+    gen_big_hammers()
     gen_artifacts()
+
+
+BIG_HAMMER_ACCENTS = {"reinforced": (90, 60, 130, 255), "impact": (220, 50, 40, 255),
+                      "reinforced_impact": (240, 140, 30, 255), "destructor": (230, 60, 220, 255)}
+
+
+def gen_big_hammers():
+    """Mazos grandes (marcador): el mazo del material con un núcleo de color en la cabeza, y los núcleos sueltos."""
+    i = "item/"
+    for kind, accent in BIG_HAMMER_ACCENTS.items():
+        for name, pal in HAMMER_PALETTES.items():
+            if name == "wooden":
+                continue
+            img = hammer_sprite(pal)
+            for x, y in ((9, 5), (10, 5), (9, 6), (10, 6), (8, 4), (11, 7)):
+                img.putpixel((x, y), accent if (x, y) in ((9, 5), (10, 6)) else shade(accent, 0.7))
+            if kind in ("reinforced", "reinforced_impact", "destructor"):
+                for x, y in ((6, 4), (13, 7), (7, 2), (12, 9)):
+                    if img.getpixel((x, y))[3]:
+                        img.putpixel((x, y), (40, 30, 50, 255))
+            out(i + kind + "_" + name + "_hammer.png", img)
+        core = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 7.5, y - 7.5)
+                if d <= 6.5:
+                    c = (60, 60, 70, 255) if d > 5.2 else shade(accent, 1.25 - d / 6)
+                    core.putpixel((x, y), c)
+        out(i + kind + "_core.png", core)
 
 
 # ------------------------------------------------------------------------------------------- cajas UV

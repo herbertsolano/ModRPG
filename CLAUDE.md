@@ -45,6 +45,7 @@
   Jefes del cielo: `adventure/SkyBosses`. Torres de jefe: `world/BiomeTowers`. Jefes: `BossBarSupport` (barra, fase 2, `weaken`,
   `summon`; su `tick` también asusta y rompe bloques) y `BossAbilities` (onda, bolas de fuego). Criaturas grandes:
   `entity/BigCreatures` (`breathe` cono, `scare`, `smash`, partes con `tickParts`/`PartSpec`); cola con retraso: `client/ChainBuffer`.
+  Mazos: `item/HammerItem` (`radius`/`depth`, `area(centro, cara, r, fondo)`), grandes en `ModItems.BIG_HAMMERS` (`HAMMER_KINDS`, núcleos `HAMMER_CORES`, texturas `gen_big_hammers()`); durabilidad en la descripción: `item/Durability` (modo en `ClientConfig.durability`, tecla Ñ).
   Huevo que hace nacer una mascota domada: `entity/PetEggItem(tipo)` (cría de leviatán: `MountEntity.blessOwner`). Equipo de un material nuevo: `gemMaterial`/`gemArmor` en `ModItems` + `ModToolMaterials` + `OreWeapons.MATERIALS` + `WEAPON_COLORS` (ver leviatán).
   Dragones elementales (fuego/hielo/rayo): `entity/ElementalDragons` (registro, `Element`, huevo-bloque `EggBlock`/`EggEntity` con `hatchesAt`) + `ElementalDragonEntity` (extiende la cría; `stage`, `rideLevel`, `breath`); rig `elemental_dragon(element)` en `gen_rigs.py` (anims `dragon_wing`/`dragon_tip`/`neck` en `RigModel`); bonus de set en `SET_BONUS` (ArmorSets los añade).
   Cría de dragón (`DragonPetEntity`): hambre, guarida (lingote de oro), tesoro, sueño y aliento en `mobTick`. Castillo gigante y su lista de «todos los monstruos»: `world/GrandCastle`.

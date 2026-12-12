@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " D ",
+    "RCI",
+    " D "
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "R": {
+      "item": "mimod:reinforced_core"
+    },
+    "C": {
+      "item": "minecraft:gold_block"
+    },
+    "I": {
+      "item": "mimod:impact_core"
+    }
+  },
+  "result": {
+    "id": "mimod:reinforced_impact_core",
+    "count": 1
+  }
+}

@@ -364,10 +364,46 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void bigHammersMineWiderAndDeeperAndShowDurability(TestContext ctx) {
+        ctx.assertTrue(ModItems.BIG_HAMMERS.size() == 20, "Mazos grandes: " + ModItems.BIG_HAMMERS.size());
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) for (int y = 0; y < 2; y++) ctx.setBlockState(new BlockPos(x, y, z), Blocks.STONE);
+        var player = survivalPlayer(ctx, 3.0);
+        var eye = ctx.getAbsolute(new net.minecraft.util.math.Vec3d(2.5, 3.0, 2.5));
+        player.teleport(ctx.getWorld(), eye.x, eye.y, eye.z, 0, 90);
+        Item reinforced = net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.of("mimod", "reinforced_iron_hammer"));
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(reinforced));
+        player.interactionManager.tryBreakBlock(ctx.getAbsolutePos(new BlockPos(2, 1, 2)));
+        int broken = 0;
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) if (ctx.getBlockState(new BlockPos(x, 1, z)).isAir()) broken++;
+        ctx.assertTrue(broken == 25 && ctx.getBlockState(new BlockPos(2, 0, 2)).isOf(Blocks.STONE), "Mazo reforzado (5x5): " + broken);
+
+        for (int x = 1; x < 4; x++) for (int z = 1; z < 4; z++) for (int y = 1; y < 4; y++) ctx.setBlockState(new BlockPos(x, y, z), Blocks.STONE);
+        eye = ctx.getAbsolute(new net.minecraft.util.math.Vec3d(2.5, 5.0, 2.5));
+        player.teleport(ctx.getWorld(), eye.x, eye.y, eye.z, 0, 90);
+        Item impact = net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.of("mimod", "impact_iron_hammer"));
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(impact));
+        player.interactionManager.tryBreakBlock(ctx.getAbsolutePos(new BlockPos(2, 3, 2)));
+        broken = 0;
+        for (int x = 1; x < 4; x++) for (int z = 1; z < 4; z++) for (int y = 1; y < 4; y++) if (ctx.getBlockState(new BlockPos(x, y, z)).isAir()) broken++;
+        ctx.assertTrue(broken == 27 && ctx.getBlockState(new BlockPos(2, 0, 2)).isOf(Blocks.STONE), "Mazo de impacto (3x3x3): " + broken);
+        removePlayer(ctx, player);
+
+        ItemStack worn = new ItemStack(impact);
+        ctx.assertTrue(com.mimod.item.Durability.state(worn).equals("pristine") && !com.mimod.item.Durability.low(worn), "Mazo nuevo");
+        worn.setDamage(worn.getMaxDamage() * 95 / 100);
+        ctx.assertTrue(com.mimod.item.Durability.state(worn).equals("nearly_broken") && com.mimod.item.Durability.low(worn), "Mazo gastado");
+        for (var mode : com.mimod.item.Durability.Mode.values()) {
+            ctx.assertTrue((com.mimod.item.Durability.line(worn, mode) == null) == (mode == com.mimod.item.Durability.Mode.OFF), "Línea " + mode);
+        }
+        ctx.assertTrue(com.mimod.item.Durability.line(new ItemStack(net.minecraft.item.Items.DIRT), com.mimod.item.Durability.Mode.BAR) == null, "La tierra no se gasta");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void hammersExistForEveryMaterial(TestContext ctx) {
         ctx.assertTrue(ModItems.HAMMERS.size() == 9, "Mazos: " + ModItems.HAMMERS.size());
         var recipes = ctx.getWorld().getRecipeManager();
-        for (Item hammer : ModItems.HAMMERS) {
+        for (Item hammer : com.google.common.collect.Iterables.concat(ModItems.HAMMERS, ModItems.BIG_HAMMERS, ModItems.HAMMER_CORES)) {
             ctx.assertTrue(recipes.get(Registries.ITEM.getId(hammer)).isPresent(), "Falta la receta de " + hammer);
         }
         ctx.complete();

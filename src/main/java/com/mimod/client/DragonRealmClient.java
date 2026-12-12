@@ -68,6 +68,8 @@ public class DragonRealmClient implements ClientModInitializer {
             new KeyBinding("key.mimod.recipes", GLFW.GLFW_KEY_R, "key.categories.mimod"));
     public static final KeyBinding USES_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.uses", GLFW.GLFW_KEY_U, "key.categories.mimod"));
+    public static final KeyBinding DURABILITY_KEY = KeyBindingHelper.registerKeyBinding(
+            new KeyBinding("key.mimod.durability", GLFW.GLFW_KEY_SEMICOLON, "key.categories.mimod"));
     public static final KeyBinding LOOK_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.look_hud", GLFW.GLFW_KEY_O, "key.categories.mimod"));
 
@@ -224,6 +226,8 @@ public class DragonRealmClient implements ClientModInitializer {
     /** Rareza de fabricación y habilidad de clic derecho (con el enfriamiento real según la rareza). */
     private static void registerTooltips() {
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+            Text durability = com.mimod.item.Durability.line(stack, ClientConfig.durability);
+            if (durability != null) lines.add(durability);
             if (stack.contains(CraftRarity.COMPONENT)) {
                 lines.add(1, Text.translatable("tooltip.mimod.rarity", CraftRarity.of(stack).label()));
             }
@@ -324,6 +328,12 @@ public class DragonRealmClient implements ClientModInitializer {
             while (MINIMAP_KEY.wasPressed()) {
                 MiniMapHud.visible = !MiniMapHud.visible;
                 ClientConfig.save();
+            }
+            while (DURABILITY_KEY.wasPressed()) {
+                ClientConfig.durability = ClientConfig.durability.next();
+                ClientConfig.save();
+                if (client.player != null) client.player.sendMessage(Text.translatable("tooltip.mimod.durability_mode",
+                        Text.translatable("tooltip.mimod.durability_mode." + ClientConfig.durability.name().toLowerCase())), true);
             }
             while (LOOK_KEY.wasPressed()) {
                 ClientConfig.lookHud = !ClientConfig.lookHud;

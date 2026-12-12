@@ -283,6 +283,9 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:enrichment_chamber", 1, "minecraft:raw_iron", 16, 150);
         add(c, Type.OBTAIN, "mimod:purification_chamber", 1, "mimod:oxygen_capsule", 16, 250);
         add(c, Type.OBTAIN, "mimod:chemical_injection_chamber", 1, "mimod:speed_upgrade", 4, 400);
+        add(c, Type.OBTAIN, "mimod:reinforced_iron_hammer", 1, "mimod:impact_core", 1, 200);
+        add(c, Type.OBTAIN, "mimod:impact_diamond_hammer", 1, "minecraft:diamond", 6, 350);
+        add(c, Type.OBTAIN, "mimod:destructor_netherite_hammer", 1, "minecraft:netherite_ingot", 2, 800);
         add(c, Type.KILL, "minecraft:evoker", 3, "mimod:spell_book_shadow_wolves", 1, 400);
         add(c, Type.KILL, "minecraft:bogged", 8, "minecraft:experience_bottle", 10, 120);
     }

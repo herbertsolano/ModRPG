@@ -214,6 +214,33 @@ public final class ModItems {
             hammer("void", ModToolMaterials.VOID, false), hammer("wither", ModToolMaterials.WITHER, true),
             hammer("dragon", ModToolMaterials.DRAGON, true));
 
+    /** Núcleos para fabricar los mazos grandes: reforzado (5x5), de impacto (3x3x3), de impacto reforzado (5x5x3) y destructor (5x5x5). */
+    public static final List<Item> HAMMER_CORES = List.of(core("reinforced_core"), core("impact_core"),
+            core("reinforced_impact_core"), core("destructor_core"));
+
+    private static Item core(String id) {
+        return register(id, new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
+    }
+    /** Tipos de mazo grande: prefijo, radio, fondo y multiplicador de durabilidad. */
+    public record HammerKind(String prefix, int radius, int depth, int durability) {}
+    public static final List<HammerKind> HAMMER_KINDS = List.of(new HammerKind("reinforced", 2, 1, 2),
+            new HammerKind("impact", 1, 3, 3), new HammerKind("reinforced_impact", 2, 3, 4), new HammerKind("destructor", 2, 5, 6));
+    /** Mazos grandes por material (piedra, hierro, oro, diamante, netherita) × tipo. */
+    public static final List<Item> BIG_HAMMERS = bigHammers();
+
+    private static List<Item> bigHammers() {
+        List<Item> list = new java.util.ArrayList<>();
+        Object[][] materials = {{"stone", ToolMaterials.STONE}, {"iron", ToolMaterials.IRON}, {"golden", ToolMaterials.GOLD},
+                {"diamond", ToolMaterials.DIAMOND}, {"netherite", ToolMaterials.NETHERITE}};
+        for (HammerKind kind : HAMMER_KINDS) for (Object[] m : materials) {
+            ToolMaterial material = (ToolMaterial) m[1];
+            Item.Settings settings = new Item.Settings().maxDamage(material.getDurability() * kind.durability());
+            if (material == ToolMaterials.NETHERITE) settings.fireproof();
+            list.add(register(kind.prefix() + "_" + m[0] + "_hammer", new HammerItem(material, settings, kind.radius(), kind.depth())));
+        }
+        return List.copyOf(list);
+    }
+
     private static Item hammer(String material, ToolMaterial toolMaterial, boolean fireproof) {
         Item.Settings settings = new Item.Settings();
         if (fireproof) settings.fireproof();
@@ -339,6 +366,8 @@ public final class ModItems {
                         entries.add(WITHER_SWORD);
                         entries.add(DRAGON_SWORD);
                         HAMMERS.forEach(entries::add);
+                        HAMMER_CORES.forEach(entries::add);
+                        BIG_HAMMERS.forEach(entries::add);
                         entries.add(WARDEN_SWORD);
                         entries.add(WARDEN_HELMET);
                         entries.add(WARDEN_CHESTPLATE);

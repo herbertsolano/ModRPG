@@ -1013,3 +1013,12 @@ Máquinas con combustible (como el horno). Los polvos se funden en lingotes.
 - **Trituradora**: grumo → polvo sucio, lingote → polvo, roca → grava → arena, hueso → 6 harinas, vara de blaze → 4 polvos.
 - **Mejora de velocidad** (hasta 8 en su ranura): cada una +1× de velocidad, gastando algo más de combustible.
 Cadena ×4: inyección → purificador → trituradora → enriquecimiento → horno. Las tolvas meten arriba (entrada), por los lados (combustible y gas) y sacan por abajo.
+
+## Mazos grandes y durabilidad
+- Para cada material (piedra, hierro, oro, diamante y netherita) hay cuatro mazos grandes: **reforzado** (5x5), **de impacto** (3x3x3), **de impacto reforzado** (5x5x3) y **destructor** (5x5x5).
+- Cada mazo grande se fabrica con el mazo normal, su núcleo y 2 lingotes del material.
+- Hay cuatro núcleos: reforzado (obsidiana + bloque de hierro), de impacto (TNT + redstone), de impacto reforzado (los dos núcleos anteriores + oro + diamantes) y destructor (TNT, vara de blaze y bloques de diamante).
+- Los mazos más grandes son más duraderos y más lentos.
+- Agachado, cualquier mazo rompe solo 1 bloque.
+- Con poca durabilidad, la descripción avisa de que el mazo está a punto de romperse.
+- **Durabilidad en la descripción** de cualquier objeto que se gaste. La tecla **Ñ** (punto y coma) cambia el modo: barra, números, texto (de «Intacto» a «A punto de romperse») u oculta. El modo se guarda en `config/mimod-client.properties`.

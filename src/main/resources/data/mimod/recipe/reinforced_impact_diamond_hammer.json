@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "mimod:diamond_hammer"
+    },
+    {
+      "item": "mimod:reinforced_impact_core"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    }
+  ],
+  "result": {
+    "id": "mimod:reinforced_impact_diamond_hammer",
+    "count": 1
+  }
+}

@@ -18,18 +18,34 @@ import net.minecraft.world.World;
 
 import java.util.List;
 
-/** Mazo: mina como un pico, pero rompe un área de 3x3 en el plano de la cara golpeada (agachado: solo 1 bloque). */
+/**
+ * Mazo: mina como un pico, pero rompe un área en el plano de la cara golpeada (agachado: solo 1 bloque).
+ * {@code radius} = ancho (1 → 3x3, 2 → 5x5) y {@code depth} = capas hacia dentro (reforzado, de impacto, destructor).
+ */
 public class HammerItem extends MiningToolItem {
     private static boolean breakingArea = false;
     private static Direction hitFace = Direction.UP;
+    public final int radius, depth;
 
     public HammerItem(ToolMaterial material, Settings settings) {
-        super(material, BlockTags.PICKAXE_MINEABLE, settings.attributeModifiers(createAttributeModifiers(material, 5.0F, -3.2F)));
+        this(material, settings, 1, 1);
     }
+
+    public HammerItem(ToolMaterial material, Settings settings, int radius, int depth) {
+        super(material, BlockTags.PICKAXE_MINEABLE, settings.attributeModifiers(
+                createAttributeModifiers(material, 5.0F + radius + depth - 2, -3.2F - 0.1F * (radius + depth - 2))));
+        this.radius = radius;
+        this.depth = depth;
+    }
+
+    /** Tamaño del área: ancho x alto x fondo. */
+    public int width() { return radius * 2 + 1; }
 
     @Override
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.translatable("tooltip.mimod.hammer").formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("tooltip.mimod.hammer_area", width(), width(), depth).formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("tooltip.mimod.hammer").formatted(Formatting.DARK_GRAY));
+        if (Durability.low(stack)) tooltip.add(Text.translatable("tooltip.mimod.hammer_low").formatted(Formatting.RED));
         super.appendTooltip(stack, context, tooltip, type);
     }
 
@@ -46,9 +62,12 @@ public class HammerItem extends MiningToolItem {
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
             if (breakingArea || player.isSneaking() || !(player instanceof ServerPlayerEntity serverPlayer)) return;
             if (!areaTool(player.getMainHandStack())) return;
+            ItemStack tool = player.getMainHandStack();
+            int radius = tool.getItem() instanceof HammerItem h ? h.radius : 1;
+            int depth = tool.getItem() instanceof HammerItem h ? h.depth : 1;
             breakingArea = true;
             try {
-                for (BlockPos target : area(pos, hitFace.getAxis())) {
+                for (BlockPos target : area(pos, hitFace, radius, depth)) {
                     if (!target.equals(pos) && canAreaBreak(world, serverPlayer, target, state)) {
                         serverPlayer.interactionManager.tryBreakBlock(target.toImmutable());
                     }
@@ -64,13 +83,15 @@ public class HammerItem extends MiningToolItem {
         return stack.getItem() instanceof HammerItem || GemTools.isAreaTool(stack);
     }
 
-    /** Los 9 bloques del plano perpendicular al eje de la cara golpeada. */
-    public static Iterable<BlockPos> area(BlockPos center, Direction.Axis axis) {
-        return switch (axis) {
-            case X -> BlockPos.iterate(center.add(0, -1, -1), center.add(0, 1, 1));
-            case Y -> BlockPos.iterate(center.add(-1, 0, -1), center.add(1, 0, 1));
-            case Z -> BlockPos.iterate(center.add(-1, -1, 0), center.add(1, 1, 0));
+    /** Plano de (2r+1)² perpendicular a la cara golpeada, repetido {@code depth} capas hacia dentro del bloque. */
+    public static Iterable<BlockPos> area(BlockPos center, Direction face, int r, int depth) {
+        BlockPos far = center.offset(face.getOpposite(), depth - 1);
+        BlockPos spread = switch (face.getAxis()) {
+            case X -> new BlockPos(0, r, r);
+            case Y -> new BlockPos(r, 0, r);
+            case Z -> new BlockPos(r, r, 0);
         };
+        return BlockPos.iterate(BlockPos.min(center, far).subtract(spread), BlockPos.max(center, far).add(spread));
     }
 
     /** Solo bloques que el mazo mina bien y que no sean mucho más duros que el del centro (evita romper obsidiana con piedra). */
