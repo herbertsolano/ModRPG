@@ -2824,6 +2824,47 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void personalLootGravesAndDiet(TestContext ctx) {
+        var a = survivalPlayer(ctx, 1);
+        var b = survivalPlayer(ctx, 1);
+        // Botín por jugador: cada uno ve su cofre.
+        BlockPos chestPos = new BlockPos(3, 1, 3);
+        ctx.setBlockState(chestPos, Blocks.CHEST);
+        var box = (net.minecraft.block.entity.LootableContainerBlockEntity) ctx.getBlockEntity(chestPos);
+        box.setLootTable(net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.LOOT_TABLE, Identifier.ofVanilla("chests/simple_dungeon")), 42L);
+        var mine = com.mimod.world.PersonalLoot.personal(a, box);
+        ctx.assertTrue(mine != null && !mine.isEmpty() && box.getLootTable() == null, "El cofre no dio botín propio");
+        mine.clear();
+        ctx.assertTrue(com.mimod.world.PersonalLoot.personal(a, box).isEmpty(), "No se guardó lo que sacó el jugador");
+        ctx.assertTrue(!com.mimod.world.PersonalLoot.personal(b, box).isEmpty(), "El otro jugador se quedó sin botín");
+        // Tumba: guarda todo y solo el dueño la abre.
+        for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) ctx.setBlockState(new BlockPos(x, 0, z), Blocks.STONE);
+        a.getInventory().clear();
+        a.getInventory().insertStack(new ItemStack(Items.DIAMOND, 3));
+        a.equipStack(net.minecraft.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+        ctx.assertTrue(com.mimod.world.Graves.bury(a) && a.getInventory().isEmpty(), "No se hizo la tumba");
+        BlockPos gravePos = a.getBlockPos();
+        ctx.assertTrue(ctx.getWorld().getBlockEntity(gravePos) instanceof com.mimod.world.Graves.GraveEntity, "No hay tumba donde murió");
+        var grave = (com.mimod.world.Graves.GraveEntity) ctx.getWorld().getBlockEntity(gravePos);
+        ctx.assertTrue(!grave.canOpen(b) && grave.canOpen(a) && grave.items.size() == 2, "La tumba no es solo del dueño");
+        com.mimod.world.Graves.restore(a, grave);
+        ctx.assertTrue(a.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST).isOf(Items.IRON_CHESTPLATE) && a.getInventory().count(Items.DIAMOND) == 3,
+                "La tumba no devolvió las cosas");
+        ctx.getWorld().removeBlock(gravePos, false);
+        // Variedad: repetir la misma comida alimenta menos.
+        a.getHungerManager().setFoodLevel(0);
+        ItemStack bread = new ItemStack(Items.BREAD, 5);
+        var food = bread.get(net.minecraft.component.DataComponentTypes.FOOD);
+        a.eatFood(ctx.getWorld(), bread, food);
+        a.eatFood(ctx.getWorld(), bread, food);
+        ctx.assertTrue(a.getHungerManager().getFoodLevel() == 9 && com.mimod.farm.Diet.factor(a.getAttachedOrCreate(com.mimod.farm.Diet.RECENT), Items.BREAD) == 0.5F,
+                "El pan repetido llena igual: " + a.getHungerManager().getFoodLevel());
+        removePlayer(ctx, a);
+        removePlayer(ctx, b);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         BlockPos home = new BlockPos(100, 70, 100);

@@ -2431,5 +2431,11 @@
   "item.mimod.pickup_backpack_upgrade": "Mejora de mochila: recogida",
   "item.mimod.pickup_backpack_upgrade.desc": "Clic derecho con ella sobre una mochila (en el inventario) para ponérsela.",
   "item.mimod.restock_backpack_upgrade": "Mejora de mochila: reponer",
-  "item.mimod.restock_backpack_upgrade.desc": "Clic derecho con ella sobre una mochila (en el inventario) para ponérsela."
+  "item.mimod.restock_backpack_upgrade.desc": "Clic derecho con ella sobre una mochila (en el inventario) para ponérsela.",
+  "loot.mimod.personal": "Botín (solo tuyo)",
+  "block.mimod.grave": "Tumba",
+  "grave.mimod.buried": "Tus cosas quedaron en una tumba en %s, %s, %s.",
+  "grave.mimod.not_yours": "Es la tumba de %s: solo su dueño puede abrirla.",
+  "food.mimod.value": "Llena %s · saturación %s",
+  "food.mimod.repeated": "Lo comiste hace poco: alimenta un %s %%"
 }

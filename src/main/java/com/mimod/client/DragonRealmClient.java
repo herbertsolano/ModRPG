@@ -358,6 +358,7 @@ public class DragonRealmClient implements ClientModInitializer {
         HandledScreens.register(com.mimod.gem.Gems.SCREEN_HANDLER, EnchanterScreen::new);
         // Mapa del mundo y piedras de viaje
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.config.ServerConfig.SyncPayload.ID, (payload, context) -> com.mimod.config.ServerConfig.apply(payload.values()));
+        FoodHud.init();
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.waystone.Waystones.ListPayload.ID, (payload, context) -> MapData.waystones = payload.entries());
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.waystone.Waystones.OpenMapPayload.ID,
                 (payload, context) -> context.client().setScreen(new WorldMapScreen(payload.focus())));

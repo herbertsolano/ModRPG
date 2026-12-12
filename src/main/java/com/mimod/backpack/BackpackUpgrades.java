@@ -95,7 +95,7 @@ public final class BackpackUpgrades {
         for (ItemStack food : items) {
             FoodComponent component = food.get(DataComponentTypes.FOOD);
             if (component == null || !component.effects().isEmpty()) continue;
-            player.getHungerManager().eat(component);
+            player.getHungerManager().eat(com.mimod.farm.Diet.eaten(player, food, component));
             food.decrement(1);
             backpack.set(DataComponentTypes.CONTAINER, ContainerComponent.fromStacks(items));
             return true;

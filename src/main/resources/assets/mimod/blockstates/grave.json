@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mimod:block/grave",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "mimod:block/grave",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mimod:block/grave",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mimod:block/grave",
+      "y": 270
+    }
+  }
+}

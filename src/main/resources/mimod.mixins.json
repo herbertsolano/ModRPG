@@ -3,6 +3,8 @@
   "package": "com.mimod.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "PlayerEatMixin",
+    "PlayerDropMixin",
     "CarvedPumpkinBlockMixin",
     "OwnPartsProjectileMixin",
     "VanillaBiomeParametersMixin",

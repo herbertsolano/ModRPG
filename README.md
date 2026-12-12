@@ -769,6 +769,14 @@ a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador
 derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
 Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
 
+### Botín, tumbas y comida
+- **Botín por jugador**: los cofres, barriles y dispensadores de estructuras dan a cada jugador su propio botín, así que en un servidor nadie se queda sin nada.
+- **Tumba**: al morir, tu inventario y tu armadura quedan en una lápida donde caíste, y el chat te da las coordenadas. Solo tú la abres
+  (clic derecho) y lo recuperas todo, con la armadura ya puesta. No se rompe con explosiones. Con `keepInventory` no aparece.
+- **Variedad de comida**: se recuerdan tus últimas 8 comidas. Repetir la misma alimenta un 75 %, 50 % o 25 %, así que conviene variar.
+- **Vista previa de comida**: la descripción dice cuánto llena y su saturación (ya con la variedad aplicada), y con comida en la mano
+  la barra de hambre parpadea con lo que vas a recuperar.
+
 ### Mochilas
 - **Mochila**: 27 ranuras, clic derecho para abrirla. Receta `SLS / LCL / LLL` (cuerda, cuero, cofre).
 - **Mochila excelente**: 54 ranuras, no se quema y **recoge sola** lo que no cabe en tu inventario. Se mejora en la
