@@ -2933,6 +2933,31 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void forgeLordTelegraphsAttacksByPhase(TestContext ctx) {
+        for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) ctx.setBlockState(new BlockPos(x, 0, z), Blocks.STONE);
+        var world = ctx.getWorld();
+        var boss = com.mimod.adventure.ForgeLord.summon(world, ctx.getAbsolutePos(new BlockPos(4, 1, 4)));
+        var player = survivalPlayer(ctx, 1);
+        player.refreshPositionAndAngles(boss.getX() + 2, boss.getY(), boss.getZ(), 0, 0);
+        ctx.assertTrue(boss.healthPhase() == 1 && boss.choose(2) != com.mimod.adventure.ForgeLord.Pose.CHARGE, "Fase 1 mal elegida");
+        boss.start(com.mimod.adventure.ForgeLord.Pose.SLAM);
+        ctx.assertTrue("slam".equals(boss.rigPose()), "Sin pose de martillazo");
+        for (int i = 0; i < 17; i++) boss.tickPose(world);
+        ctx.assertTrue(boss.slam(world) == 1, "El martillazo no alcanzó al jugador cercano");
+        for (int i = 0; i < 20; i++) boss.tickPose(world);
+        ctx.assertTrue(boss.pose() == com.mimod.adventure.ForgeLord.Pose.NONE && boss.cooldown > 0, "La pose no terminó");
+        boss.setHealth(boss.getMaxHealth() * 0.2F);
+        boss.phase = boss.healthPhase();
+        ctx.assertTrue(boss.phase == 3 && boss.choose(10) != com.mimod.adventure.ForgeLord.Pose.SLAM, "La fase 3 no cambia de ataques");
+        boss.start(com.mimod.adventure.ForgeLord.Pose.ERUPT);
+        boss.tickPose(world);
+        ctx.assertTrue(!boss.eruptions.isEmpty(), "La erupción no marcó sitios antes de estallar");
+        boss.discard();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         BlockPos home = new BlockPos(100, 70, 100);

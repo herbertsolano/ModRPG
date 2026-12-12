@@ -305,6 +305,7 @@ public final class ModItems {
                         entries.add(Backpacks.BACKPACK);
                         entries.add(Backpacks.EXCELLENT_BACKPACK);
                         com.mimod.backpack.BackpackUpgrades.ITEMS.forEach(entries::add);
+                        entries.add(com.mimod.adventure.ForgeLord.FORGE_EMBER);
                         entries.add(UMBRITE);
                         entries.add(DRACONITE);
                         entries.add(RESONITE);

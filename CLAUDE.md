@@ -43,7 +43,7 @@
   domables: `entity/Mounts` + `MountEntity` (niveles: `addMountXp`, `applyLevel`, guardado en NBT `MountXp`). Monstruos del mundo normal y bandidos: `entity/OverworldMonsters`.
   Variantes de creeper: `entity/CreeperVariants` (`aftermath` = efecto al explotar; rigs con `creeper_variant` en `gen_rigs.py`).
   Criaturas por dimensión (3 × 8): `entity/DimensionMobs` (tabla `Spec`: cuerpo, poder, efecto, biomas; `BY_DIMENSION`; ataque propio por cuerpo `signature`; mini-jefes `MINI_BOSSES`; fantasma del cementerio `GHOST` con `add(null, …)` = sin dimensión ni bioma, `haunt`; rigs `dimension_mob` en `gen_rigs.py`).
-  Jefes del cielo: `adventure/SkyBosses`. Torres de jefe: `world/BiomeTowers`. Jefes: `BossBarSupport` (barra, fase 2, `weaken`,
+  Jefe con poses por fases: `adventure/ForgeLord` (`Pose` con duración, `start`/`tickPose`/`choose`, `healthPhase`; el rig anima la pose vía `entity/RigPoser` + `RigModel.pose`; invocación con `FORGE_EMBER` sobre alto horno). Jefes del cielo: `adventure/SkyBosses`. Torres de jefe: `world/BiomeTowers`. Jefes: `BossBarSupport` (barra, fase 2, `weaken`,
   `summon`; su `tick` también asusta y rompe bloques) y `BossAbilities` (onda, bolas de fuego). Criaturas grandes:
   `entity/BigCreatures` (`breathe` cono, `scare`, `smash`, partes con `tickParts`/`PartSpec`); cola con retraso: `client/ChainBuffer`.
   Mazos: `item/HammerItem` (`radius`/`depth`, `area(centro, cara, r, fondo)`; un material nuevo = `hammer(...)` en `HAMMERS` + fila en `bigHammers()` + paleta en `gen_big_hammers()`), grandes en `ModItems.BIG_HAMMERS` (`HAMMER_KINDS`, núcleos `HAMMER_CORES`, texturas `gen_big_hammers()`); durabilidad en la descripción: `item/Durability` (modo en `ClientConfig.durability`, tecla Ñ).

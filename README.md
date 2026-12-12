@@ -771,6 +771,16 @@ a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador
 derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
 Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
 
+### Señor de la Forja (jefe)
+Autómata enano de 3 bloques con un martillo enorme. Se despierta usando una **brasa de la forja** (4 bloques de magma,
+4 de hierro y chatarra de netherita) sobre un **alto horno**. Cada ataque se anuncia con una pose y partículas antes de golpear:
+- **Martillazo**: alza el martillo (llamas en el suelo) y golpea; la onda alcanza 5 bloques y te lanza por los aires.
+- **Giro**: da vueltas con el martillo y te aparta; mientras gira recibe la mitad de daño.
+- **Embestida** (fase 2): ruge, se agacha y carga en línea recta.
+- **Erupción** (fase 3): marca con llamas el suelo bajo tus pies y alrededor, y al poco estalla la lava.
+Al cambiar de fase ruge y te empuja; en la fase 3 ataca más rápido y gana Resistencia.
+Suelta un lingote de netherita, diamantes, restos antiguos y bloques de hierro.
+
 ### Mazmorras y minas vanilla mejoradas
 - La mazmorra pequeña de vanilla ahora es una **sala de 9×9 con tres variantes**:
   - **Cripta**: ladrillos con musgo, cuatro pilares, velas y calaveras; generador de esqueletos o zombis y 3 cofres.

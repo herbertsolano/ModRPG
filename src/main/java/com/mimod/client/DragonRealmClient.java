@@ -181,6 +181,7 @@ public class DragonRealmClient implements ClientModInitializer {
         com.mimod.entity.ElementalDragons.TYPES.values().forEach(DragonRealmClient::registerRig);
         com.mimod.entity.DimensionMobs.ALL.forEach(DragonRealmClient::registerRig);
         registerRig(com.mimod.adventure.LichKing.LICH_KING);
+        registerRig(com.mimod.adventure.ForgeLord.FORGE_LORD);
         registerRig(com.mimod.adventure.GreatWorm.GREAT_WORM);
         com.mimod.entity.ElementalDragons.EGGS.values().forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
         registerRig(com.mimod.ore.OreGolems.CORRUPTED, com.mimod.ore.CorruptedGolemEntity::texture);

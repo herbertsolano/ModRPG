@@ -984,6 +984,20 @@ def village_people():
     build("village_person", parts, first, legend=legend, scale=0.95, shadow=0.5, seed=97, variants=variants)
 
 
+def forge_lord():
+    """Señor de la Forja: autómata enano acorazado con yelmo de visor encendido, barba de hierro, horno en el pecho y un martillo enorme."""
+    face = ["..........", "..........", ".EEEEEEEE.", "..........", "..........", "..........", "..........", ".........."]
+    head = part("head", (0, 0, 0), [box(-5, -9, -5, 10, 9, 10, "iron", face=face), box(-4, -2, -6, 8, 6, 2, "beard"),
+                                     box(-7, -8, -1, 2, 2, 2, "dark"), box(5, -8, -1, 2, 2, 2, "dark"), box(-5, -10, -5, 10, 1, 10, "dark")], anim="head")
+    body = part("body", (0, 0, 0), [box(-7, 0, -4, 14, 12, 8, "iron"), box(-3, 3, -4.5, 6, 5, 1, "fire"), box(-7.5, 10, -4.5, 15, 2, 9, "dark")])
+    hammer = [box(-2.5, 10, -1, 2, 10, 2, "wood"), box(-6, 19, -3.5, 9, 6, 7, "dark"), box(-5.5, 20, -4, 8, 4, 8, "iron")]
+    arm = part("arm_r", (-8, 2, 0), [box(-4, -2, -3, 5, 13, 6, "iron"), box(-4.5, -3, -3.5, 6, 4, 7, "dark")] + hammer, anim="arm_r")
+    arm_l = mirror(part("arm_r", (-8, 2, 0), [box(-4, -2, -3, 5, 13, 6, "iron"), box(-4.5, -3, -3.5, 6, 4, 7, "dark")], anim="arm_r"))
+    build("forge_lord", [head, body, arm, arm_l] + legs(12, 12, w=5, mat="dark", x=3.5),
+          {"iron": plates((120, 120, 130)), "dark": solid((52, 50, 56), 8), "beard": solid((90, 92, 100), 10), "fire": glow((255, 140, 40, 255)),
+           "wood": solid((92, 62, 38), 10)}, [(255, 140, 40, 255)], {"E": (255, 170, 60, 255)}, scale=1.6, shadow=1.2, seed=350, lighting=True)
+
+
 def lich_king():
     """Rey liche: esqueleto alto con corona, capa y túnica rasgadas, ojos que brillan y báculo con una gema helada."""
     face = ["........", "........", ".EE..EE.", ".EE..EE.", "........", "..TTTT..", "........", "........"]
@@ -1604,6 +1618,7 @@ def main():
     villagers()
     village_people()
     lich_king()
+    forge_lord()
     creeper_variant("frost_creeper", (190, 225, 240), (120, 170, 210), (20, 50, 90, 255), seed=81)
     creeper_variant("magma_creeper", (70, 26, 12), (230, 110, 20), (255, 200, 60, 255), glow_eyes=True, seed=82)
     creeper_variant("toxic_creeper", (80, 110, 30), (160, 220, 40), (30, 40, 10, 255), seed=83)

@@ -2447,5 +2447,10 @@
   "villager.mimod.action.divorce": "Divorciarse",
   "villager.mimod.divorce.no": "No estamos casados.",
   "villager.mimod.divorce.yes": "Está bien... Que te vaya bonito.",
-  "villager.mimod.spouse.gift": "¡Buenos días, cariño! Te traje esto: %s."
+  "villager.mimod.spouse.gift": "¡Buenos días, cariño! Te traje esto: %s.",
+  "entity.mimod.forge_lord": "Señor de la Forja",
+  "item.mimod.forge_lord_spawn_egg": "Huevo de Señor de la Forja",
+  "item.mimod.forge_ember": "Brasa de la forja",
+  "item.mimod.forge_ember.desc": "Úsala sobre un alto horno para despertar al Señor de la Forja.",
+  "boss.mimod.forge_lord.summoned": "¡El Señor de la Forja despierta entre chispas!"
 }

@@ -113,6 +113,44 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
                 default -> {}
             }
         }
+        if (entity instanceof com.mimod.entity.RigPoser poser) pose(poser.rigPose(), MathHelper.clamp(poser.rigPoseProgress(age), 0F, 1F));
+    }
+
+    /** Poses de ataque por nombre de pieza: subir y bajar el martillo, girar, inclinarse para embestir, rugir y alzar los brazos. */
+    private void pose(String pose, float t) {
+        ModelPart armR = named.get("arm_r"), armL = named.get("arm_l"), body = named.get("body"), head = named.get("head");
+        switch (pose) {
+            case "slam" -> {
+                float a = t < 0.6F ? -2.9F * MathHelper.sin(t / 0.6F * MathHelper.HALF_PI) : -2.9F + 3.6F * Math.min(1F, (t - 0.6F) / 0.1F);
+                if (armR != null) armR.pitch += a;
+                if (armL != null) armL.pitch += a;
+                if (body != null) body.pitch += a * -0.08F;
+            }
+            case "spin" -> {
+                root.yaw += t * MathHelper.TAU * 3;
+                if (armR != null) armR.roll += 1.4F;
+                if (armL != null) armL.roll -= 1.4F;
+            }
+            case "charge" -> {
+                if (body != null) body.pitch += 0.45F;
+                if (head != null) head.pitch -= 0.3F;
+                if (armR != null) armR.pitch += 0.8F;
+                if (armL != null) armL.pitch += 0.8F;
+            }
+            case "roar" -> {
+                float k = MathHelper.sin(t * MathHelper.PI);
+                if (head != null) head.pitch -= 0.7F * k;
+                if (armR != null) armR.roll += 1.0F * k;
+                if (armL != null) armL.roll -= 1.0F * k;
+            }
+            case "erupt" -> {
+                float k = Math.min(1F, t * 3F);
+                if (armR != null) armR.pitch -= 3.0F * k;
+                if (armL != null) armL.pitch -= 3.0F * k;
+                if (t > 0.6F && body != null) body.pitch += 0.2F;
+            }
+            default -> {}
+        }
     }
 
     @Override
