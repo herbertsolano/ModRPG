@@ -769,6 +769,12 @@ a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador
 derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
 Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
 
+### Fauna con manías
+- **Mapache** (bosques y pantanos): con hambre roba comida de cofres y barriles cercanos y la lava en el agua antes de comérsela.
+- **Pangolín** (sabanas y selvas): si le pegas se enrolla en una bola acorazada durante 5 s y recibe solo un 20 % del daño.
+- **Topo** (llanuras, praderas y bosques de flores): a veces desentierra pedernal, arcilla, huesos, pepitas o incluso una esmeralda.
+  Si te acercas sin agacharte, se esconde bajo tierra.
+
 ### Botín, tumbas y comida
 - **Botín por jugador**: los cofres, barriles y dispensadores de estructuras dan a cada jugador su propio botín, así que en un servidor nadie se queda sin nada.
 - **Tumba**: al morir, tu inventario y tu armadura quedan en una lápida donde caíste, y el chat te da las coordenadas. Solo tú la abres

@@ -249,6 +249,7 @@ public final class ModEntities {
         com.mimod.adventure.SkyBosses.init();
         com.mimod.village.Townsfolk.init();
         Wildlife.init();
+        QuirkyFauna.init();
         Goblins.init();
         OverworldMonsters.init();
         FabricDefaultAttributeRegistry.register(DRAGON_KNIGHT, DragonKnightEntity.createAttributes());

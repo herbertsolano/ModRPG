@@ -214,6 +214,9 @@ public class DragonRealmClient implements ClientModInitializer {
         registerRig(com.mimod.entity.Goblins.NETHER_GOBLIN_TRADER);
         registerRig(com.mimod.artifact.Mimic.MIMIC);
         registerRig(com.mimod.farm.Ecology.COCONUT_CRAB);
+        registerRig(com.mimod.entity.QuirkyFauna.RACCOON);
+        registerRig(com.mimod.entity.QuirkyFauna.PANGOLIN);
+        registerRig(com.mimod.entity.QuirkyFauna.MOLE);
         // botón de opciones del mod en el menú de pausa
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             if (screen instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?> handled

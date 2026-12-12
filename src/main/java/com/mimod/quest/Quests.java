@@ -238,6 +238,9 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:return_totem", 1, "minecraft:ender_pearl", 8, 200);
         add(c, Type.OBTAIN, "mimod:leech_ring", 1, "minecraft:golden_apple", 2, 150);
         add(c, Type.KILL, "mimod:coconut_crab", 3, "mimod:coconut_slice", 6, 60);
+        add(c, Type.KILL, "mimod:raccoon", 1, "minecraft:sweet_berries", 8, 40);
+        add(c, Type.KILL, "mimod:pangolin", 1, "minecraft:spider_eye", 4, 40);
+        add(c, Type.KILL, "mimod:mole", 1, "minecraft:iron_nugget", 6, 40);
         add(c, Type.OBTAIN, "mimod:maple_syrup", 4, "minecraft:egg", 8, 60);
         add(c, Type.OBTAIN, "mimod:seashell", 8, "minecraft:prismarine_shard", 6, 50);
         add(c, Type.OBTAIN, "mimod:prickly_pear", 4, "minecraft:cactus", 8, 40);

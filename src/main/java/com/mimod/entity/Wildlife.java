@@ -386,7 +386,12 @@ public final class Wildlife {
     }
 
     public static EntityType<WildAnimal> animal(String name, Traits traits, float width, float height, int egg1, int egg2) {
-        EntityType<WildAnimal> type = ModEntities.register(name, EntityType.Builder.<WildAnimal>create(WildAnimal::new, SpawnGroup.CREATURE)
+        return animal(name, WildAnimal::new, traits, width, height, egg1, egg2);
+    }
+
+    /** Animal con clase propia (comportamientos únicos, ver {@link QuirkyFauna}). */
+    public static <T extends WildAnimal> EntityType<T> animal(String name, EntityType.EntityFactory<T> factory, Traits traits, float width, float height, int egg1, int egg2) {
+        EntityType<T> type = ModEntities.register(name, EntityType.Builder.<T>create(factory, SpawnGroup.CREATURE)
                 .dimensions(width, height).maxTrackingRange(10), egg1, egg2);
         TRAITS.put(type, traits);
         return type;
@@ -422,7 +427,7 @@ public final class Wildlife {
         return builder;
     }
 
-    public static void spawn(EntityType<WildAnimal> type, Predicate<BlockState> ground) {
+    public static <T extends WildAnimal> void spawn(EntityType<T> type, Predicate<BlockState> ground) {
         SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
                 (t, world, reason, pos, random) -> ground.test(world.getBlockState(pos.down())));
     }

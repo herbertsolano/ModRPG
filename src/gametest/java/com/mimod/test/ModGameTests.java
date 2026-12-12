@@ -2865,6 +2865,33 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void quirkyFaunaHaveTheirHabits(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 0, z), Blocks.DIRT);
+        ctx.setBlockState(new BlockPos(4, 1, 4), Blocks.CHEST);
+        var chest = (net.minecraft.inventory.Inventory) ctx.getBlockEntity(new BlockPos(4, 1, 4));
+        chest.setStack(0, new ItemStack(Items.BREAD, 2));
+        var raccoon = ctx.spawnEntity(com.mimod.entity.QuirkyFauna.RACCOON, new BlockPos(2, 1, 2));
+        ctx.assertTrue(raccoon.steal() && raccoon.getMainHandStack().isOf(Items.BREAD) && chest.getStack(0).getCount() == 1, "El mapache no robó comida");
+        ctx.setBlockState(new BlockPos(2, 1, 2), Blocks.WATER);
+        raccoon.refreshPositionAndAngles(ctx.getAbsolute(new net.minecraft.util.math.Vec3d(2.5, 1, 2.5)), 0, 0);
+        for (int i = 0; i < 8; i++) raccoon.wash();
+        ctx.assertTrue(raccoon.getMainHandStack().isEmpty(), "El mapache no lavó ni se comió la comida");
+        var pangolin = ctx.spawnEntity(com.mimod.entity.QuirkyFauna.PANGOLIN, new BlockPos(1, 1, 3));
+        var hit = ctx.getWorld().getDamageSources().generic();
+        pangolin.damage(hit, 2);
+        float before = pangolin.getHealth();
+        pangolin.timeUntilRegen = 0;
+        pangolin.damage(hit, 5);
+        ctx.assertTrue(pangolin.rolled() && before - pangolin.getHealth() <= 1.01F, "El pangolín no se enrolló: " + (before - pangolin.getHealth()));
+        var mole = ctx.spawnEntity(com.mimod.entity.QuirkyFauna.MOLE, new BlockPos(3, 1, 1));
+        ctx.runAtTick(5, () -> {
+            ctx.assertTrue(mole.dig(), "El topo no desenterró nada");
+            ctx.assertTrue(!ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, mole.getBoundingBox().expand(2), e -> true).isEmpty(), "No hay hallazgo");
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         BlockPos home = new BlockPos(100, 70, 100);

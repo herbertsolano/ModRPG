@@ -38,6 +38,7 @@
   rig + textura (`tools/gen_rigs.py`), modelo del huevo `{"parent":"minecraft:item/template_spawn_egg"}`,
   botín `data/mimod/loot_table/entities/<id>.json`, lang `entity.mimod.<id>` e `item.mimod.<id>_spawn_egg` ("Huevo de …"),
   y `registerRig(tipo)` en `client/DragonRealmClient`.
+- Fauna con manías (mapache, pangolín, topo): `entity/QuirkyFauna` (subclases de `WildAnimal` vía `Wildlife.animal(nombre, fábrica, …)`; rigs `raccoon`/`pangolin`/`mole`).
 - Fauna: `entity/Wildlife` (WildAnimal: hambre, manadas, silla para avestruz/alce, capibara mascota). Monturas/mascotas
   domables: `entity/Mounts` + `MountEntity` (niveles: `addMountXp`, `applyLevel`, guardado en NBT `MountXp`). Monstruos del mundo normal y bandidos: `entity/OverworldMonsters`.
   Variantes de creeper: `entity/CreeperVariants` (`aftermath` = efecto al explotar; rigs con `creeper_variant` en `gen_rigs.py`).

@@ -1569,6 +1569,9 @@ def main():
     dusk_rigs()
     mimic()
     coconut_crab()
+    raccoon()
+    pangolin()
+    mole()
     goblin_trader("goblin_trader", (90, 150, 60), (120, 80, 50), (150, 110, 70), 320)
     goblin_trader("nether_goblin_trader", (170, 70, 50), (60, 30, 30), (200, 150, 50), 321)
     cyclops()
@@ -1750,6 +1753,42 @@ def goblin_trader(name, skin, coat, pack, seed):
           {"skin": solid(skin, 10), "coat": cloth(coat), "belt": solid((70, 45, 30), 8), "pack": cloth(pack)},
           legend={"E": (250, 210, 60, 255), "N": shade(skin + (255,), 0.7), "M": (50, 30, 20, 255)}, scale=0.8, shadow=0.4,
           seed=seed, lighting=True)
+
+
+def raccoon():
+    """Mapache: gris con antifaz negro, orejas, cola anillada y manitas."""
+    face = ["......", "E....E", "......"]
+    ear = box(-3, -6, -1, 2, 2, 1, "fur")
+    head = part("head", (0, 17, -5), [box(-3, -4, -5, 6, 5, 5, "fur", face=face), box(-3, -3, -5.1, 6, 2, 1, "mask"),
+                                      box(-1, -2, -7, 2, 2, 2, "mask"), ear, mirror_box(ear)], anim="head")
+    body = part("body", (0, 19, 1), [box(-3, -3, -5, 6, 6, 10, "fur")])
+    tail = part("tail", (0, 17, 6), [box(-1, -1, 0, 2, 2, 2, "ring"), box(-1, -1, 2, 2, 2, 2, "fur"), box(-1, -1, 4, 2, 2, 2, "ring")],
+                anim="tail", rot=(-20, 0, 0))
+    return build("raccoon", [head, body, tail, quad_leg("leg_fr", -2, 21, -3, 0, 2, 3, "mask"), quad_leg("leg_fl", 2, 21, -3, 1, 2, 3, "mask"),
+                             quad_leg("leg_br", -2, 21, 4, 1, 2, 3, "mask"), quad_leg("leg_bl", 2, 21, 4, 0, 2, 3, "mask")],
+                 {"fur": belly((128, 128, 132), (200, 200, 200)), "mask": solid((30, 30, 34)), "ring": solid((45, 45, 50))},
+                 legend={"E": (230, 230, 230, 255)}, shadow=0.45, seed=340, held_items=True, lighting=True)
+
+
+def pangolin():
+    """Pangolín: cuerpo largo cubierto de escamas en placas, cabeza fina y cola gruesa."""
+    face = ["....", "E..E", "...."]
+    head = part("head", (0, 19, -6), [box(-2, -2, -4, 4, 3, 4, "skin", face=face), box(-1, -1, -6, 2, 2, 2, "skin")], anim="head")
+    body = part("body", (0, 19, 1), [box(-3.5, -4, -6, 7, 6, 12, "scales"), box(-3, -5, -4, 6, 1, 8, "scales")], anim="breathe")
+    tail = part("tail", (0, 18, 7), [box(-2.5, -2, 0, 5, 4, 4, "scales"), box(-1.5, -1, 4, 3, 3, 4, "scales")], anim="tail", rot=(15, 0, 0))
+    return build("pangolin", [head, body, tail, quad_leg("leg_fr", -2.5, 21, -3, 0, 2, 3, "skin"), quad_leg("leg_fl", 2.5, 21, -3, 1, 2, 3, "skin"),
+                              quad_leg("leg_br", -2.5, 21, 4, 1, 2, 3, "skin"), quad_leg("leg_bl", 2.5, 21, 4, 0, 2, 3, "skin")],
+                 {"scales": plates((140, 104, 64)), "skin": solid((176, 140, 110))}, legend={"E": (20, 16, 12, 255)}, shadow=0.5, seed=341, lighting=True)
+
+
+def mole():
+    """Topo: bola de terciopelo oscuro, hocico rosa, manos anchas para cavar y ojos diminutos."""
+    head = part("head", (0, 21, -3), [box(-2, -2, -3, 4, 3, 3, "fur"), box(-1, -1, -5, 2, 2, 2, "nose")], anim="head")
+    body = part("body", (0, 21, 1), [box(-3, -3, -3, 6, 5, 7, "fur")], anim="breathe")
+    paw = part("leg_fr", (-3, 22, -2), [box(-2, 0, -2, 3, 2, 3, "nose")], anim="leg")
+    back = part("leg_br", (-2, 22, 3), [box(-1, 0, -1, 2, 2, 2, "fur")], anim="leg", phase=1)
+    return build("mole", [head, body, paw, mirror(paw), back, mirror(back)], {"fur": fur((44, 42, 50)), "nose": solid((232, 150, 160))},
+                 shadow=0.35, seed=342, lighting=True)
 
 
 def coconut_crab():
