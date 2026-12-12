@@ -216,6 +216,17 @@ public class DragonRealmClient implements ClientModInitializer {
         registerRig(com.mimod.farm.Ecology.COCONUT_CRAB);
         // botón de opciones del mod en el menú de pausa
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+            if (screen instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?> handled
+                    && !(screen instanceof net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen)
+                    && (screen instanceof net.minecraft.client.gui.screen.ingame.InventoryScreen
+                        || screen instanceof net.minecraft.client.gui.screen.ingame.GenericContainerScreen
+                        || screen instanceof net.minecraft.client.gui.screen.ingame.ShulkerBoxScreen)) {
+                var acc = (com.mimod.mixin.HandledScreenAccessor) handled;
+                net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(net.minecraft.client.gui.widget.ButtonWidget.builder(
+                        Text.literal("⇅"), b -> ClientPlayNetworking.send(new com.mimod.info.InventorySort.SortPayload()))
+                        .dimensions(acc.mimod$getX() + acc.mimod$getBackgroundWidth() - 16, acc.mimod$getY() + 4, 12, 12)
+                        .tooltip(net.minecraft.client.gui.tooltip.Tooltip.of(Text.translatable("sort.mimod.button"))).build());
+            }
             if (screen instanceof net.minecraft.client.gui.screen.GameMenuScreen)
                 net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(net.minecraft.client.gui.widget.ButtonWidget.builder(
                         Text.translatable("options.mimod.button"), b -> client.setScreen(new ModOptionsScreen())).dimensions(4, 4, 100, 20).build());

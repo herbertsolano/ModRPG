@@ -1116,3 +1116,7 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 - **Tabla de cortar**: clic derecho con ternera, cerdo, pollo, pescado, calabaza o sandía para trocearlos (carne picada, beicon, trozos de pollo, filetes). Se cocinan en el horno.
 - **Olla** sobre fuego (hoguera, fuego, magma o lava): echa los ingredientes y usa un cuenco para sacar 3 raciones. Recetas: estofado de ternera (carne picada + patata + zanahoria), sopa de pollo (pollo + zanahoria + patata + champiñón), guiso de pescado (filete + patata + alga) y huevos con beicon (beicon + huevo + pan). Agachado con la mano vacía vacías la olla.
 - **Hamburguesa**: pan + hamburguesa a la plancha + zanahoria.
+
+## Comodidades (ideas de Quark)
+- Botón **⇅** en el inventario, cofres y cajas de shulker: junta los montones y los ordena.
+- Clic derecho con la mano vacía en una escalera o losa de abajo: te sientas.

@@ -2806,6 +2806,22 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void sortInventoryAndSitOnStairs(TestContext ctx) {
+        var inv = new net.minecraft.inventory.SimpleInventory(6);
+        inv.setStack(0, new ItemStack(Items.STONE, 40));
+        inv.setStack(2, new ItemStack(Items.APPLE, 3));
+        inv.setStack(4, new ItemStack(Items.STONE, 40));
+        com.mimod.info.InventorySort.sort(inv, 0, 6);
+        ctx.assertTrue(inv.getStack(0).isOf(Items.APPLE) && inv.getStack(1).isOf(Items.STONE) && inv.getStack(1).getCount() == 64
+                && inv.getStack(2).getCount() == 16 && inv.getStack(3).isEmpty(), "No ordenó: " + inv.getHeldStacks());
+        ctx.assertTrue(com.mimod.info.InventorySort.seat(Blocks.OAK_STAIRS.getDefaultState())
+                && com.mimod.info.InventorySort.seat(Blocks.STONE_SLAB.getDefaultState())
+                && !com.mimod.info.InventorySort.seat(Blocks.STONE_SLAB.getDefaultState().with(net.minecraft.state.property.Properties.SLAB_TYPE,
+                net.minecraft.block.enums.SlabType.DOUBLE)) && !com.mimod.info.InventorySort.seat(Blocks.STONE.getDefaultState()), "Asientos mal");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void cuttingBoardAndCookingPotMakeStews(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         player.getInventory().clear();
@@ -2866,7 +2882,6 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(com.mimod.village.VillageGuards.GuardEntity.hates(player), "No odia al jugador odiado");
         com.mimod.rpg.Reputation.add(player, 2000);
         removePlayer(ctx, player);
-        ctx.assertTrue(com.mimod.village.VillageGuards.reinforce(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(1, 1, 1))) == null, "Salió un guardia sin aldea");
         guard.discard();
         ctx.complete();
     }

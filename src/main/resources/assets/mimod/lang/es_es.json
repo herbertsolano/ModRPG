@@ -2419,5 +2419,6 @@
   "pot.mimod.cold": "La olla necesita fuego debajo (hoguera, fuego, magma o lava).",
   "pot.mimod.no_recipe": "Con estos ingredientes no sale ningún guiso.",
   "pot.mimod.servings": "Quedan %s raciones de %s (usa un cuenco).",
-  "pot.mimod.contents": "Olla: %s/%s — %s"
+  "pot.mimod.contents": "Olla: %s/%s — %s",
+  "sort.mimod.button": "Ordenar"
 }

@@ -86,6 +86,7 @@
 - Guardias de aldea: `village/VillageGuards` (`GuardEntity`, `post` = puesto con `setPositionTarget`, `hates` = reputación HATED, `reinforce` cada 30 s si `isNearOccupiedPointOfInterest`; usa el rig `hired_guard`; opción `GUARDS`).
 - Tablón de recompensas: `quest/Bounties` (`today(día)` = 2 cacerías + 2 entregas de `HUNT_POOL`/`DELIVERY_POOL`, adjunto `ACCEPTED`, `tracked` entra en `QuestManager.tracked`, `deliver`, `use`; bloque `BountyBoardBlock` con el modelo del tablón de cazadores).
 - Cocina: `farm/Cooking` (`CUTS` de la tabla, `POT_RECIPES` + `match` multiconjunto, `PotEntity.add`/`serve`/`heated`, `SERVINGS`); JSON/texturas `tools/gen_cooking.py` (usa las ayudas de `gen_ecology.py`).
+- Comodidades: `info/InventorySort` (`sort(inv, desde, hasta)`, `sortFor` cofre/shulker/mochila, `SortPayload`; sentarse `seat` + `Decorations.sit`); botón ⇅ en `ScreenEvents.AFTER_INIT` de `DragonRealmClient` (usa `HandledScreenAccessor`).
 - Dimensión nueva (ver Abismo Marino `sea_abyss`): clave en `DragonRealmMod`, `ModBlocks.*_PORTAL`, `PortalLink` en `ModPortals` (+`ALL`), corte en
   `DragonRealmClient`, `Adventures.treasureLoot`, JSON de dimensión/tipo/ruido/biomas, tag de marco, logro y su lista en el test, `Story` (test cuenta 9 arcos).
   Criaturas acuáticas: respirar bajo el agua = tag `minecraft:can_breathe_under_water`; `FollowOwnerGoal` no admite `SwimNavigation`.
