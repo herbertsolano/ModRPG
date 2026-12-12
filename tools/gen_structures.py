@@ -2367,6 +2367,7 @@ def inn():
         bed(t, (x, 6, 10), "south", "blue")
     put(t, (7, 8, 6), lantern(True))
     t.set((7, 6, 2), "minecraft:crafting_table")
+    t.set((10, 1, 2), "mimod:bounty_board", {"facing": "south"})
     t.save("inn")
 
 

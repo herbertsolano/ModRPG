@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mimod:block/hunters_board"
+    },
+    "facing=east": {
+      "model": "mimod:block/hunters_board",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mimod:block/hunters_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mimod:block/hunters_board",
+      "y": 270
+    }
+  }
+}

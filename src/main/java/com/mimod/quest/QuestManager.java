@@ -99,6 +99,7 @@ public final class QuestManager {
         var list = new java.util.ArrayList<>(Quests.active(Quests.day(player.getWorld())));
         list.addAll(Story.tracked(progress(player)));
         list.addAll(com.mimod.guild.Guilds.tracked(player));
+        list.addAll(Bounties.tracked(player));
         return list;
     }
 
@@ -122,7 +123,7 @@ public final class QuestManager {
         return structure != null && world.getStructureAccessor().getStructureContaining(player.getBlockPos(), structure).hasChildren();
     }
 
-    private static void advance(ServerPlayerEntity player, Quest quest, int value) {
+    static void advance(ServerPlayerEntity player, Quest quest, int value) {
         QuestProgress before = progress(player);
         if (before.isDone(quest)) return;
         player.setAttached(PROGRESS, before.with(quest, value));

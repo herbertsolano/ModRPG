@@ -1108,3 +1108,6 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 
 ## Guardias de aldea (idea de Guard Villagers)
 - Cada aldea tiene hasta 2 **guardias** con espada que patrullan, atacan a los monstruos (menos creepers) y, si la aldea te odia, también a ti. Se puede desactivar en las opciones (X).
+
+## Tablón de recompensas (idea de Bountiful)
+- Cada día ofrece 2 **cacerías** y 2 **entregas** con premios grandes. Al usarlo se aceptan las cacerías y se cobran las entregas que lleves encima. Hay uno en la posada y se fabrica con tablones, una esmeralda y un palo.

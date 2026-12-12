@@ -2806,6 +2806,27 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void bountyBoardAcceptsHuntsAndPaysDeliveries(TestContext ctx) {
+        long day = com.mimod.quest.Quests.day(ctx.getWorld());
+        var bounties = com.mimod.quest.Bounties.today(day);
+        ctx.assertTrue(bounties.size() == 4 && bounties.equals(com.mimod.quest.Bounties.today(day))
+                && !bounties.equals(com.mimod.quest.Bounties.today(day + 1)), "Las recompensas no cambian por día");
+        var player = survivalPlayer(ctx, 1);
+        var delivery = bounties.get(2);
+        Item item = net.minecraft.registry.Registries.ITEM.get(delivery.target());
+        player.getInventory().clear();
+        player.getInventory().offerOrDrop(new ItemStack(item, delivery.count()));
+        com.mimod.quest.Bounties.use(player);
+        ctx.assertTrue(player.getInventory().count(item) == 0 && player.getInventory().count(delivery.rewardStack().getItem()) >= delivery.rewardCount(),
+                "La entrega no se cobró");
+        ctx.assertTrue(com.mimod.quest.Bounties.tracked(player).size() == com.mimod.quest.Bounties.HUNTS, "No aceptó las cacerías");
+        ctx.assertTrue(!com.mimod.quest.Bounties.deliver(player, delivery), "Se cobró dos veces");
+        player.getInventory().clear();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void villageGuardsDefendAndHateOutcasts(TestContext ctx) {
         var guard = com.mimod.village.VillageGuards.GUARD.create(ctx.getWorld());
         ctx.assertTrue(guard.getMainHandStack().isOf(Items.IRON_SWORD) && guard.getMaxHealth() == 30, "El guardia no va armado");

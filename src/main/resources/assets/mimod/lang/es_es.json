@@ -2395,5 +2395,10 @@
   "bandit.mimod.steal": "[Bandido] Te distrae con una charla y te roba %s (×%s). ¡Sale corriendo! Si lo atrapas y lo derrotas, lo recuperarás.",
   "entity.mimod.village_guard": "Guardia de la aldea",
   "item.mimod.village_guard_spawn_egg": "Huevo de guardia de la aldea",
-  "options.mimod.guards": "Guardias de aldea"
+  "options.mimod.guards": "Guardias de aldea",
+  "block.mimod.bounty_board": "Tablón de recompensas",
+  "bounty.mimod.title": "— Recompensas de hoy —",
+  "bounty.mimod.line": "• %s (%s/%s) → %s",
+  "bounty.mimod.done": "✔ %s (%s/%s) → %s cobrada",
+  "bounty.mimod.hint": "Las cacerías quedan aceptadas; para las entregas vuelve con los objetos. Cambian cada día."
 }

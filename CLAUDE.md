@@ -84,6 +84,7 @@
 - Formas SDF: `world/Shapes` (`Sdf` con `union`/`subtract`, `sphere`, `cone`, `fill`; rasgos `boulder` en biomas `mimod:*` y `stalactite` en cuevas). Botón de opciones en la pausa: `ScreenEvents.AFTER_INIT` en `DragonRealmClient`.
 - Tratos con bandidos: `rpg/BanditDeals` (`canDeal` = reputación DISLIKED/HATED, `dealOf` por UUID, `outcome(tirada)`, `resolve`, `interact`); ganchos `canTarget`/`interactMob` en `OverworldMonsters.Monster`; textos `bandit.mimod.*`.
 - Guardias de aldea: `village/VillageGuards` (`GuardEntity`, `post` = puesto con `setPositionTarget`, `hates` = reputación HATED, `reinforce` cada 30 s si `isNearOccupiedPointOfInterest`; usa el rig `hired_guard`; opción `GUARDS`).
+- Tablón de recompensas: `quest/Bounties` (`today(día)` = 2 cacerías + 2 entregas de `HUNT_POOL`/`DELIVERY_POOL`, adjunto `ACCEPTED`, `tracked` entra en `QuestManager.tracked`, `deliver`, `use`; bloque `BountyBoardBlock` con el modelo del tablón de cazadores).
 - Dimensión nueva (ver Abismo Marino `sea_abyss`): clave en `DragonRealmMod`, `ModBlocks.*_PORTAL`, `PortalLink` en `ModPortals` (+`ALL`), corte en
   `DragonRealmClient`, `Adventures.treasureLoot`, JSON de dimensión/tipo/ruido/biomas, tag de marco, logro y su lista en el test, `Story` (test cuenta 9 arcos).
   Criaturas acuáticas: respirar bajo el agua = tag `minecraft:can_breathe_under_water`; `FollowOwnerGoal` no admite `SwimNavigation`.
