@@ -779,6 +779,15 @@ a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador
 derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
 Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
 
+### Cofres grandes
+| Cofre | Huecos | Receta |
+|---|---|---|
+| Cofre de cobre | 36 | cofre rodeado de 8 lingotes de cobre |
+| Cofre de hierro | 45 | cofre de cobre rodeado de 8 lingotes de hierro |
+| Cofre de oro | 54 | cofre de hierro rodeado de 8 lingotes de oro |
+
+Funcionan con tolvas, comparadores y el botón de ordenar ⇅. Al romperlos sueltan lo que guardan.
+
 ### Brújula del explorador mejorada
 - Agachado + clic cambia el objetivo: «cualquier estructura sin explorar» o una estructura concreta que exista en la dimensión actual.
 - Clic busca el objetivo elegido y la aguja apunta a él. En la mano muestra su nombre, la distancia y el rumbo (norte, sureste…), y avisa al llegar.

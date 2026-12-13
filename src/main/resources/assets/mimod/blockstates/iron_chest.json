@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mimod:block/iron_chest"
+    },
+    "facing=east": {
+      "model": "mimod:block/iron_chest",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mimod:block/iron_chest",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mimod:block/iron_chest",
+      "y": 270
+    }
+  }
+}

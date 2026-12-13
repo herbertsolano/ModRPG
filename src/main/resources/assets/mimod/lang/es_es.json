@@ -2488,5 +2488,8 @@
   "item.mimod.explorer_compass.any": "cualquier estructura sin explorar",
   "item.mimod.explorer_compass.target": "Objetivo: %s",
   "item.mimod.explorer_compass.heading": "%s: %s bloques al %s",
-  "item.mimod.explorer_compass.arrived": "Has llegado: %s"
+  "item.mimod.explorer_compass.arrived": "Has llegado: %s",
+  "block.mimod.copper_chest": "Cofre de cobre",
+  "block.mimod.iron_chest": "Cofre de hierro",
+  "block.mimod.gold_chest": "Cofre de oro"
 }

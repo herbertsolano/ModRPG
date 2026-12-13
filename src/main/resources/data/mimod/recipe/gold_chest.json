@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "ICI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "mimod:iron_chest"
+    }
+  },
+  "result": {
+    "id": "mimod:gold_chest",
+    "count": 1
+  }
+}

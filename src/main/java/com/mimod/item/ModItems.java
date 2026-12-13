@@ -310,6 +310,7 @@ public final class ModItems {
                         entries.add(com.mimod.farm.FoodBagItem.LARGE);
                         entries.add(com.mimod.world.GuardianTorch.TORCH_ITEM);
                         com.mimod.decor.Supplies.items().forEach(entries::add);
+                        com.mimod.storage.BigChests.items().forEach(entries::add);
                         entries.add(UMBRITE);
                         entries.add(DRACONITE);
                         entries.add(RESONITE);

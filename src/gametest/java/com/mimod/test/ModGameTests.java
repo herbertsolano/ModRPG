@@ -3083,6 +3083,22 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void bigChestsHoldMoreAndSort(TestContext ctx) {
+        int[] sizes = {36, 45, 54};
+        var blocks = List.of(com.mimod.storage.BigChests.COPPER, com.mimod.storage.BigChests.IRON, com.mimod.storage.BigChests.GOLD);
+        for (int i = 0; i < 3; i++) {
+            BlockPos pos = new BlockPos(1 + 2 * i, 1, 1);
+            ctx.setBlockState(pos, blocks.get(i));
+            var chest = (com.mimod.storage.BigChests.BigChestEntity) ctx.getBlockEntity(pos);
+            ctx.assertTrue(chest.size() == sizes[i], "Tamaño equivocado: " + chest.size());
+            chest.setStack(chest.size() - 1, new ItemStack(Items.DIAMOND, 3));
+            com.mimod.info.InventorySort.sort(chest, 0, chest.size());
+            ctx.assertTrue(chest.getStack(0).isOf(Items.DIAMOND), "No se ordenó el cofre");
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void explorerCompassCyclesTargets(TestContext ctx) {
         var world = ctx.getWorld();
         ItemStack compass = new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS);

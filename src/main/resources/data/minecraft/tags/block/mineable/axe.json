@@ -23,6 +23,9 @@
     "mimod:coconut",
     "mimod:bounty_board",
     "mimod:cutting_board",
-    "mimod:guardian_torch"
+    "mimod:guardian_torch",
+    "mimod:copper_chest",
+    "mimod:iron_chest",
+    "mimod:gold_chest"
   ]
 }

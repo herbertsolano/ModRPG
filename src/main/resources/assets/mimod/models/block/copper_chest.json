@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "mimod:block/copper_chest_front",
+    "side": "mimod:block/copper_chest_side",
+    "top": "mimod:block/copper_chest_top"
+  }
+}
