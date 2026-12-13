@@ -16,6 +16,8 @@
     "mimod:stride",
     "mimod:leaping",
     "mimod:steadfast",
-    "mimod:fortune_seeker"
+    "mimod:fortune_seeker",
+    "mimod:timber",
+    "mimod:vein_miner"
   ]
 }

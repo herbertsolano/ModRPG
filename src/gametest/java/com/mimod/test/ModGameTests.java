@@ -3082,6 +3082,34 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 40)
+    public void timberAndVeinMinerEnchantments(TestContext ctx) {
+        var player = survivalPlayer(ctx, 1);
+        var world = ctx.getWorld();
+        var reg = world.getRegistryManager().get(net.minecraft.registry.RegistryKeys.ENCHANTMENT);
+        ItemStack axe = new ItemStack(Items.IRON_AXE);
+        axe.addEnchantment(reg.getEntry(com.mimod.world.Excavation.TIMBER).orElseThrow(), 1);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, axe);
+        for (int y = 1; y <= 4; y++) ctx.setBlockState(new BlockPos(2, y, 2), Blocks.OAK_LOG);
+        ctx.setBlockState(new BlockPos(2, 5, 2), Blocks.OAK_LEAVES);
+        ctx.setBlockState(new BlockPos(2, 1, 2), Blocks.AIR);
+        int logs = com.mimod.world.Excavation.onBreak(world, player, ctx.getAbsolutePos(new BlockPos(2, 1, 2)), Blocks.OAK_LOG.getDefaultState());
+        ctx.assertTrue(logs == 3 && ctx.getBlockState(new BlockPos(2, 4, 2)).isAir(), "El Leñador no taló el árbol: " + logs);
+        ItemStack pick = new ItemStack(Items.IRON_PICKAXE);
+        pick.addEnchantment(reg.getEntry(com.mimod.world.Excavation.VEIN_MINER).orElseThrow(), 1);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, pick);
+        for (int x = 5; x <= 7; x++) ctx.setBlockState(new BlockPos(x, 1, 5), Blocks.IRON_ORE);
+        ctx.setBlockState(new BlockPos(5, 1, 5), Blocks.AIR);
+        player.setSneaking(true);
+        ctx.assertTrue(com.mimod.world.Excavation.onBreak(world, player, ctx.getAbsolutePos(new BlockPos(5, 1, 5)), Blocks.IRON_ORE.getDefaultState()) == 0,
+                "Agachado no debería minar la veta");
+        player.setSneaking(false);
+        int ores = com.mimod.world.Excavation.onBreak(world, player, ctx.getAbsolutePos(new BlockPos(5, 1, 5)), Blocks.IRON_ORE.getDefaultState());
+        ctx.assertTrue(ores == 2 && ctx.getBlockState(new BlockPos(7, 1, 5)).isAir(), "El Minero de vetas no sacó la veta: " + ores);
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);

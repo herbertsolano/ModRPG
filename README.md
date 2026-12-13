@@ -779,6 +779,11 @@ a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador
 derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
 Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
 
+### Encantamientos Leñador y Minero de vetas
+- **Leñador** (hachas, nivel I–III): al romper un tronco de un árbol natural (con hojas) cae el árbol entero (32/64/128 troncos) y las hojas se deshacen rápido.
+- **Minero de vetas** (picos, nivel I–III): al romper una mena saca toda la veta del mismo mineral (16/32/64 bloques), respetando Fortuna y Toque de seda.
+- Agachado no actúan. Gastan durabilidad por bloque y paran si la herramienta se rompe.
+
 ### Comodidades del campo
 - **Cosecha con clic derecho**: en un cultivo maduro (también la verruga del Nether) recoges el fruto y queda replantado solo.
 - **Hojas rápidas**: al talar un tronco, las hojas que se quedan sin árbol caen en pocos segundos.

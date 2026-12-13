@@ -348,6 +348,8 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:destructor_netherite_hammer", 1, "minecraft:netherite_ingot", 2, 800);
         add(c, Type.OBTAIN, "mimod:reinforced_resonite_hammer", 1, "mimod:resonite", 4, 600);
         add(c, Type.OBTAIN, "mimod:destructor_draconite_hammer", 1, "mimod:draconite", 4, 900);
+        add(c, Type.OBTAIN, "minecraft:spruce_log", 128, "minecraft:emerald", 6, 120);
+        add(c, Type.OBTAIN, "minecraft:raw_copper", 96, "minecraft:emerald", 6, 120);
         add(c, Type.KILL, "minecraft:evoker", 3, "mimod:spell_book_shadow_wolves", 1, 400);
         add(c, Type.KILL, "minecraft:bogged", 8, "minecraft:experience_bottle", 10, 120);
     }

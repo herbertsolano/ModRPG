@@ -2482,5 +2482,7 @@
   "item.mimod.peanut_seeds": "Semillas de cacahuete",
   "block.mimod.peanut_crop": "Cacahuete",
   "item.mimod.ratatouille": "Pisto de verduras",
-  "item.mimod.peanut_stew": "Guiso de cacahuete"
+  "item.mimod.peanut_stew": "Guiso de cacahuete",
+  "enchantment.mimod.timber": "Leñador",
+  "enchantment.mimod.vein_miner": "Minero de vetas"
 }
