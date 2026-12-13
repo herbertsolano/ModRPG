@@ -771,6 +771,13 @@ a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador
 derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
 Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
 
+### Frasco, vasija y banderines
+- **Frasco** (cristal y una tapa de madera): guarda un montón de un mismo objeto y lo muestra dentro. Clic derecho con el objeto
+  para meterlo; con la mano vacía saca uno, y agachado, todo. Al romperlo suelta lo que lleve.
+- **Vasija** (6 ladrillos): al romperla suelta algo al azar: pepitas de oro, flechas, huesos, carbón, una esmeralda o, con suerte,
+  un diamante. Con toque de seda se queda entera. Aparecen en las criptas y los osarios.
+- **Banderines** de cuatro colores para colgar en fiestas y plazas (cuerda y lana; salen 3). No estorban al pasar.
+
 ### Luz en la mano
 Con una antorcha, farol, piedra luminosa, cubo de lava o cualquier bloque que brille en la mano (o en la otra mano), alumbras a tu
 alrededor mientras caminas, y la luz te sigue. Funciona en servidor para todos. Se apaga en Opciones (X) → «Luz en la mano».

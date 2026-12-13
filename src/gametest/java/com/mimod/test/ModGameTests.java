@@ -3024,6 +3024,23 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void jarUrnAndBunting(TestContext ctx) {
+        ctx.setBlockState(new BlockPos(1, 1, 1), com.mimod.decor.Supplies.JAR);
+        var jar = (com.mimod.decor.Supplies.JarEntity) ctx.getBlockEntity(new BlockPos(1, 1, 1));
+        ItemStack cookies = new ItemStack(Items.COOKIE, 40);
+        ctx.assertTrue(jar.insert(cookies) == 40 && jar.insert(new ItemStack(Items.APPLE)) == 0 && jar.insert(new ItemStack(Items.COOKIE, 30)) == 24,
+                "El frasco no guarda un solo tipo hasta un montón");
+        ctx.assertTrue(jar.take(1).getCount() == 1 && jar.stack.getCount() == 63, "No se saca del frasco");
+        var urnLoot = ctx.getWorld().getServer().getReloadableRegistries().getLootTable(net.minecraft.registry.RegistryKey.of(
+                net.minecraft.registry.RegistryKeys.LOOT_TABLE, Identifier.of("mimod", "gameplay/urn_contents")));
+        var drops = urnLoot.generateLoot(new net.minecraft.loot.context.LootContextParameterSet.Builder(ctx.getWorld()).build(net.minecraft.loot.context.LootContextTypes.EMPTY));
+        ctx.assertTrue(!drops.isEmpty(), "La vasija no suelta nada");
+        ctx.setBlockState(new BlockPos(3, 1, 1), com.mimod.decor.Supplies.BUNTING);
+        ctx.assertTrue(ctx.getBlockState(new BlockPos(3, 1, 1)).getCollisionShape(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(3, 1, 1))).isEmpty(), "Los banderines estorban");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         BlockPos home = new BlockPos(100, 70, 100);

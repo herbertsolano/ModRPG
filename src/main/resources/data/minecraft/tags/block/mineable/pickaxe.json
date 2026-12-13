@@ -41,6 +41,7 @@
     "mimod:storage_importer",
     "mimod:storage_exporter",
     "mimod:drawer_controller",
-    "mimod:cooking_pot"
+    "mimod:cooking_pot",
+    "mimod:urn"
   ]
 }

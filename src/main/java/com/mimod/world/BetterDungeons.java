@@ -115,6 +115,7 @@ public final class BetterDungeons {
                 }
                 scatter(world, o, random, Blocks.SKELETON_SKULL.getDefaultState(), 3);
                 scatter(world, o, random, Blocks.COBWEB.getDefaultState(), 3);
+                scatter(world, o, random, com.mimod.decor.Supplies.URN.getDefaultState(), 2);
             }
             case NEST -> {
                 for (int i = 0; i < 18; i++) {
@@ -127,6 +128,7 @@ public final class BetterDungeons {
                 for (int x = -R + 1; x <= R - 1; x += 2) set(world, o.add(x, H - 1, 0), Blocks.SOUL_LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
                 scatter(world, o, random, Blocks.SKELETON_SKULL.getDefaultState(), 5);
                 scatter(world, o, random, Blocks.BONE_BLOCK.getDefaultState(), 4);
+                scatter(world, o, random, com.mimod.decor.Supplies.URN.getDefaultState(), 3);
             }
         }
         set(world, o, Blocks.SPAWNER.getDefaultState());

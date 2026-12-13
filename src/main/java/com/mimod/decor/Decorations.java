@@ -82,6 +82,7 @@ public final class Decorations {
 
     public static void init() {
         SleepingBags.init();
+        Supplies.init();
     }
 
     // ------------------------------------------------------------------ silla
