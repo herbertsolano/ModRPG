@@ -2484,5 +2484,9 @@
   "item.mimod.ratatouille": "Pisto de verduras",
   "item.mimod.peanut_stew": "Guiso de cacahuete",
   "enchantment.mimod.timber": "Leñador",
-  "enchantment.mimod.vein_miner": "Minero de vetas"
+  "enchantment.mimod.vein_miner": "Minero de vetas",
+  "item.mimod.explorer_compass.any": "cualquier estructura sin explorar",
+  "item.mimod.explorer_compass.target": "Objetivo: %s",
+  "item.mimod.explorer_compass.heading": "%s: %s bloques al %s",
+  "item.mimod.explorer_compass.arrived": "Has llegado: %s"
 }

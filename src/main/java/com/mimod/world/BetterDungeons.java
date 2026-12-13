@@ -143,8 +143,13 @@ public final class BetterDungeons {
         int chests = variant == Variant.CRYPT ? 3 : 2;
         for (Direction d : Direction.Type.HORIZONTAL) {
             if (chests == 0) break;
-            BlockPos p = o.offset(d, R - 1).offset(d.rotateYClockwise(), random.nextInt(5) - 2);
-            if (!world.isAir(p) && !world.getBlockState(p).isOf(Blocks.COBWEB)) continue;
+            BlockPos p = null;
+            for (int t = 0; t < 4 && p == null; t++) {
+                BlockPos q = o.offset(d, R - 1).offset(d.rotateYClockwise(), random.nextInt(5) - 2);
+                BlockState at = world.getBlockState(q);
+                if (world.isAir(q) || at.isOf(Blocks.COBWEB) || at.isOf(Blocks.SKELETON_SKULL) || at.isOf(com.mimod.decor.Supplies.URN)) p = q;
+            }
+            if (p == null) continue;
             set(world, p, Blocks.CHEST.getDefaultState().with(net.minecraft.block.ChestBlock.FACING, d.getOpposite()));
             net.minecraft.inventory.LootableInventory.setLootTable(world, random, p, DUNGEON_LOOT);
             chests--;

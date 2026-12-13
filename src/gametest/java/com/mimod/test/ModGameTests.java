@@ -3082,6 +3082,18 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void explorerCompassCyclesTargets(TestContext ctx) {
+        var world = ctx.getWorld();
+        ItemStack compass = new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS);
+        var targets = com.mimod.world.Dungeons.ExplorerCompass.targets(world);
+        ctx.assertTrue(!targets.isEmpty(), "No hay estructuras para esta dimensión");
+        ctx.assertTrue(com.mimod.world.Dungeons.ExplorerCompass.cycle(world, compass).equals(targets.get(0)), "No pasó a la primera estructura");
+        for (int i = 1; i < targets.size(); i++) com.mimod.world.Dungeons.ExplorerCompass.cycle(world, compass);
+        ctx.assertTrue(com.mimod.world.Dungeons.ExplorerCompass.cycle(world, compass).isEmpty(), "No volvió a «cualquiera»");
+        ctx.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 40)
     public void timberAndVeinMinerEnchantments(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);

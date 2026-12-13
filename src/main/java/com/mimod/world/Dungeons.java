@@ -337,6 +337,7 @@ public final class Dungeons {
     }
 
     /** Apunta a la estructura del mod más cercana que aún no se haya buscado (cada uso busca una nueva). */
+    /** Brújula del explorador: agachado elige el objetivo (cualquiera o una estructura de esta dimensión); en la mano muestra distancia y rumbo. */
     public static class ExplorerCompass extends Item {
         public ExplorerCompass(Settings settings) {
             super(settings);
@@ -347,21 +348,98 @@ public final class Dungeons {
             return true;
         }
 
+        private static NbtCompound data(ItemStack stack) {
+            return stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, net.minecraft.component.type.NbtComponent.DEFAULT).copyNbt();
+        }
+
+        public static String target(ItemStack stack) {
+            return data(stack).getString("Target");
+        }
+
+        private static void put(ItemStack stack, String key, String value) {
+            NbtCompound nbt = data(stack);
+            nbt.putString(key, value);
+            stack.set(DataComponentTypes.CUSTOM_DATA, net.minecraft.component.type.NbtComponent.of(nbt));
+        }
+
+        public static Text name(String id) {
+            if (id.isEmpty()) return Text.translatable("item.mimod.explorer_compass.any");
+            Identifier key = Identifier.of(id);
+            return Text.translatableWithFallback("structure." + key.getNamespace() + "." + key.getPath(), key.getPath().replace('_', ' '));
+        }
+
+        /** Estructuras explorables que pueden aparecer en esta dimensión. */
+        public static java.util.List<String> targets(ServerWorld world) {
+            var biomes = world.getChunkManager().getChunkGenerator().getBiomeSource().getBiomes();
+            var list = new java.util.ArrayList<String>();
+            world.getRegistryManager().get(RegistryKeys.STRUCTURE).iterateEntries(EXPLORABLE).forEach(entry -> {
+                if (entry.value().getValidBiomes().stream().anyMatch(biomes::contains))
+                    entry.getKey().ifPresent(k -> list.add(k.getValue().toString()));
+            });
+            list.sort(null);
+            return list;
+        }
+
+        /** Siguiente objetivo de la lista («cualquiera» primero). */
+        public static String cycle(ServerWorld world, ItemStack stack) {
+            var list = new java.util.ArrayList<String>();
+            list.add("");
+            list.addAll(targets(world));
+            String next = list.get((list.indexOf(target(stack)) + 1) % list.size());
+            put(stack, "Target", next);
+            stack.remove(DataComponentTypes.LODESTONE_TRACKER);
+            return next;
+        }
+
+        /** Busca el objetivo, apunta la brújula y devuelve la posición (o null). */
+        public static BlockPos locate(ServerWorld world, ItemStack stack, BlockPos from) {
+            var registry = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
+            String id = target(stack);
+            net.minecraft.registry.entry.RegistryEntryList<Structure> wanted = id.isEmpty()
+                ? registry.getEntryList(EXPLORABLE).map(l -> (net.minecraft.registry.entry.RegistryEntryList<Structure>) l).orElse(null)
+                : registry.getEntry(Identifier.of(id)).map(e -> (net.minecraft.registry.entry.RegistryEntryList<Structure>) net.minecraft.registry.entry.RegistryEntryList.of(e)).orElse(null);
+            if (wanted == null) return null;
+            var found = world.getChunkManager().getChunkGenerator().locateStructure(world, wanted, from, 64, true);
+            if (found == null) return null;
+            stack.set(DataComponentTypes.LODESTONE_TRACKER, new LodestoneTrackerComponent(Optional.of(GlobalPos.create(world.getRegistryKey(), found.getFirst())), false));
+            put(stack, "Found", found.getSecond().getKey().map(k -> k.getValue().toString()).orElse(""));
+            return found.getFirst();
+        }
+
         @Override
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             ItemStack stack = user.getStackInHand(hand);
             if (world instanceof ServerWorld server) {
+                if (user.isSneaking()) {
+                    user.sendMessage(Text.translatable("item.mimod.explorer_compass.target", name(cycle(server, stack))).formatted(Formatting.GOLD), true);
+                    return TypedActionResult.success(stack);
+                }
                 user.getItemCooldownManager().set(this, 60);
-                BlockPos found = server.locateStructure(EXPLORABLE, user.getBlockPos(), 64, true);
+                BlockPos found = locate(server, stack, user.getBlockPos());
                 if (found == null) {
                     user.sendMessage(Text.translatable("item.mimod.explorer_compass.none").formatted(Formatting.GRAY), true);
                 } else {
-                    stack.set(DataComponentTypes.LODESTONE_TRACKER, new LodestoneTrackerComponent(Optional.of(GlobalPos.create(world.getRegistryKey(), found)), false));
                     int distance = (int) Math.sqrt(found.getSquaredDistance(user.getBlockPos().withY(found.getY())));
                     user.sendMessage(Text.translatable("item.mimod.explorer_compass.found", distance).formatted(Formatting.AQUA), true);
                 }
             }
             return TypedActionResult.success(stack, world.isClient);
+        }
+
+        @Override
+        public void inventoryTick(ItemStack stack, World world, net.minecraft.entity.Entity entity, int slot, boolean selected) {
+            if (!(world instanceof ServerWorld) || !(entity instanceof PlayerEntity player) || world.getTime() % 20 != 0) return;
+            if (!selected && player.getOffHandStack() != stack) return;
+            var tracker = stack.get(DataComponentTypes.LODESTONE_TRACKER);
+            if (tracker == null || tracker.target().isEmpty() || tracker.target().get().dimension() != world.getRegistryKey()) return;
+            BlockPos to = tracker.target().get().pos();
+            BlockPos from = player.getBlockPos();
+            int distance = (int) Math.sqrt(to.getSquaredDistance(from.withY(to.getY())));
+            Text what = name(data(stack).getString("Found"));
+            player.sendMessage(distance <= 16
+                ? Text.translatable("item.mimod.explorer_compass.arrived", what).formatted(Formatting.GREEN)
+                : Text.translatable("item.mimod.explorer_compass.heading", what, distance,
+                    Text.translatable("guidepost.mimod.dir." + Guideposts.direction(from, to))).formatted(Formatting.AQUA), true);
         }
     }
 }

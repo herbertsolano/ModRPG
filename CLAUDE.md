@@ -95,6 +95,7 @@
 - Frasco/vasija/banderines: `decor/Supplies` (`JarEntity.insert`/`take` + `client/JarRenderer`; botín de la vasija `gameplay/urn_contents`, toque de seda la deja entera; vasijas en `BetterDungeons`).
 - Cosecha con clic, hojas rápidas y orbes juntos: `world/QualityOfLife` (`harvest`, `leavesAround` + cola `DECAY`/`tickDecay`, `gatherOrbs`).
 - Encantamientos Leñador/Minero de vetas: `world/Excavation` (`onBreak`, `connected` BFS, `breakAll` con guardia `busy`); JSON `data/mimod/enchantment/timber|vein_miner.json` + tags de encantamiento.
+- Brújula del explorador: `Dungeons.ExplorerCompass` (`targets` por dimensión, `cycle` agachado, `locate`, objetivo en CUSTOM_DATA `Target`/`Found`, rumbo en `inventoryTick`).
 - Saco de dormir/hamaca: `decor/SleepingBags` (`SleepingBagBlock` extiende `BedBlock` sin entidad de bloque; `keepSpawn` restaura el punto de reaparición tras `onUse`).
 - Dimensión nueva (ver Abismo Marino `sea_abyss`): clave en `DragonRealmMod`, `ModBlocks.*_PORTAL`, `PortalLink` en `ModPortals` (+`ALL`), corte en
   `DragonRealmClient`, `Adventures.treasureLoot`, JSON de dimensión/tipo/ruido/biomas, tag de marco, logro y su lista en el test, `Story` (test cuenta 9 arcos).

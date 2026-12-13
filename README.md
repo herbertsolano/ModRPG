@@ -779,6 +779,10 @@ a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador
 derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
 Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
 
+### Brújula del explorador mejorada
+- Agachado + clic cambia el objetivo: «cualquier estructura sin explorar» o una estructura concreta que exista en la dimensión actual.
+- Clic busca el objetivo elegido y la aguja apunta a él. En la mano muestra su nombre, la distancia y el rumbo (norte, sureste…), y avisa al llegar.
+
 ### Encantamientos Leñador y Minero de vetas
 - **Leñador** (hachas, nivel I–III): al romper un tronco de un árbol natural (con hojas) cae el árbol entero (32/64/128 troncos) y las hojas se deshacen rápido.
 - **Minero de vetas** (picos, nivel I–III): al romper una mena saca toda la veta del mismo mineral (16/32/64 bloques), respetando Fortuna y Toque de seda.
