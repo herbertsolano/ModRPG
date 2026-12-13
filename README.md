@@ -771,6 +771,10 @@ a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador
 derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
 Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
 
+### Luz en la mano
+Con una antorcha, farol, piedra luminosa, cubo de lava o cualquier bloque que brille en la mano (o en la otra mano), alumbras a tu
+alrededor mientras caminas, y la luz te sigue. Funciona en servidor para todos. Se apaga en Opciones (X) → «Luz en la mano».
+
 ### Antorcha guardiana
 Antorcha alta con un brasero de luz que impide que aparezcan monstruos de forma natural a 32 bloques mientras su chunk esté cargado.
 Los generadores de monstruos, las oleadas y los eventos siguen funcionando. Receta: piedra luminosa arriba, dos lingotes de oro

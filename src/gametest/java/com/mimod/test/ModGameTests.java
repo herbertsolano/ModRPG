@@ -3009,6 +3009,21 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void handLightFollowsTheTorch(TestContext ctx) {
+        var player = survivalPlayer(ctx, 1);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Items.TORCH));
+        com.mimod.world.HandLights.update(player);
+        BlockPos at = com.mimod.world.HandLights.placed(player);
+        ctx.assertTrue(at != null && ctx.getWorld().getBlockState(at).isOf(Blocks.LIGHT)
+                && ctx.getWorld().getBlockState(at).get(net.minecraft.block.LightBlock.LEVEL_15) == 14, "La antorcha en la mano no da luz");
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, ItemStack.EMPTY);
+        com.mimod.world.HandLights.update(player);
+        ctx.assertTrue(com.mimod.world.HandLights.placed(player) == null && ctx.getWorld().getBlockState(at).isAir(), "La luz no se quitó al guardar la antorcha");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         BlockPos home = new BlockPos(100, 70, 100);

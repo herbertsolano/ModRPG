@@ -2459,5 +2459,6 @@
   "food_bag.mimod.varied": "Variada: no cuenta la comida repetida",
   "food_bag.mimod.single": "Un solo tipo: repetir cuenta, pero menos",
   "block.mimod.guardian_torch": "Antorcha guardiana",
-  "block.mimod.guardian_torch.desc": "Mientras esté cargada, no aparecen monstruos a 32 bloques."
+  "block.mimod.guardian_torch.desc": "Mientras esté cargada, no aparecen monstruos a 32 bloques.",
+  "options.mimod.handLight": "Luz en la mano"
 }
