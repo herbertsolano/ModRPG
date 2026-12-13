@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:strawberry"
+    }
+  ],
+  "result": {
+    "id": "mimod:strawberry_seeds",
+    "count": 2
+  }
+}

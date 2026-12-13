@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "mimod:block/bell_pepper_stage2"
+  }
+}

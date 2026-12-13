@@ -621,6 +621,14 @@ experiencia y reputación (`/evento caravana`).
 | Maíz | llanuras y sabana | 3 (asado en horno, ahumador o fogata: elote asado, 6) |
 | Ajo | bosques y taigas | 1 + Resistencia 10 s |
 | Chile | sabana, jungla y desierto | 1 + Resistencia al fuego 10 s |
+| Fresa | bosques y praderas | 2 |
+| Pepino | llanuras y ríos | 2 |
+| Berenjena | sabana, jungla y llanuras | 3 |
+| Pimiento | sabana, jungla y llanuras | 2 |
+| Cacahuete | sabana y jungla | 2 |
+
+En la olla de cocina: **pisto de verduras** (berenjena, tomate, pimiento y cebolla: 12 + absorción 1 min) y **guiso de cacahuete**
+(cacahuete, trozos de pollo, chile y cebolla: 11 + fuerza 1 min).
 
 Cada hortaliza da 2 semillas en la mesa de crafteo. **Comidas**: ensalada (lechuga, tomate, cebolla y cuenco: 7 + respiración acuática 2 min, que protege de la sequía),
 salsa picante (tomate, chile, cebolla, ajo y cuenco: prisa minera 30 s), sopa de verduras (tomate, cebolla, ajo, maíz, papa y

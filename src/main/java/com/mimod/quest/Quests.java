@@ -51,6 +51,8 @@ public final class Quests {
         add(c, Type.KILL, "minecraft:stray", 5, "minecraft:leather_chestplate", 1, 60);
         add(c, Type.OBTAIN, "minecraft:leather", 16, "minecraft:saddle", 1, 40);
         add(c, Type.OBTAIN, "mimod:corn", 16, "mimod:tomato_seeds", 4, 40);
+        add(c, Type.OBTAIN, "mimod:strawberry", 8, "mimod:cucumber_seeds", 4, 30);
+        add(c, Type.OBTAIN, "mimod:ratatouille", 1, "mimod:peanut_seeds", 4, 50);
         add(c, Type.OBTAIN, "mimod:vegetable_soup", 1, "minecraft:golden_carrot", 4, 60);
         add(c, Type.OBTAIN, "mimod:cooked_boar", 4, "mimod:onion", 4, 30);
         add(c, Type.OBTAIN, "mimod:boar_stew", 1, "minecraft:bowl", 4, 50);

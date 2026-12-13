@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:peanut"
+    }
+  ],
+  "result": {
+    "id": "mimod:peanut_seeds",
+    "count": 2
+  }
+}

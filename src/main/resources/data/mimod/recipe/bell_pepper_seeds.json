@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:bell_pepper"
+    }
+  ],
+  "result": {
+    "id": "mimod:bell_pepper_seeds",
+    "count": 2
+  }
+}

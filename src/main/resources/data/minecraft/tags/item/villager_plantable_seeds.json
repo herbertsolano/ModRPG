@@ -6,6 +6,11 @@
     "mimod:lettuce_seeds",
     "mimod:corn_seeds",
     "mimod:garlic_seeds",
-    "mimod:chili_seeds"
+    "mimod:chili_seeds",
+    "mimod:strawberry_seeds",
+    "mimod:cucumber_seeds",
+    "mimod:eggplant_seeds",
+    "mimod:bell_pepper_seeds",
+    "mimod:peanut_seeds"
   ]
 }

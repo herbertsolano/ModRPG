@@ -72,6 +72,8 @@ public final class Cooking {
     public static final Item BEEF_STEW = food("beef_stew", 12, 0.9F, true, new StatusEffectInstance(StatusEffects.REGENERATION, 200));
     public static final Item CHICKEN_SOUP = food("chicken_soup", 10, 0.9F, true, new StatusEffectInstance(StatusEffects.RESISTANCE, 1200));
     public static final Item FISH_STEW = food("fish_stew", 10, 0.9F, true, new StatusEffectInstance(StatusEffects.WATER_BREATHING, 2400));
+    public static final Item RATATOUILLE = food("ratatouille", 12, 0.9F, true, new StatusEffectInstance(StatusEffects.ABSORPTION, 1200));
+    public static final Item PEANUT_STEW = food("peanut_stew", 11, 0.9F, true, new StatusEffectInstance(StatusEffects.STRENGTH, 1200));
     public static final Item BACON_AND_EGGS = food("bacon_and_eggs", 11, 0.9F, true, new StatusEffectInstance(StatusEffects.HASTE, 1200));
 
     /** Lo que da la tabla de cortar: ingrediente → (trozo, cantidad). */
@@ -87,7 +89,9 @@ public final class Cooking {
             new PotRecipe(List.of(BEEF_PATTY, Items.POTATO, Items.CARROT), BEEF_STEW),
             new PotRecipe(List.of(CHICKEN_CUTS, Items.CARROT, Items.POTATO, Items.BROWN_MUSHROOM), CHICKEN_SOUP),
             new PotRecipe(List.of(FISH_FILLET, Items.POTATO, Items.KELP), FISH_STEW),
-            new PotRecipe(List.of(BACON, Items.EGG, Items.BREAD), BACON_AND_EGGS));
+            new PotRecipe(List.of(BACON, Items.EGG, Items.BREAD), BACON_AND_EGGS),
+            new PotRecipe(List.of(Farming.Crop.EGGPLANT.produce, Farming.Crop.TOMATO.produce, Farming.Crop.BELL_PEPPER.produce, Farming.Crop.ONION.produce), RATATOUILLE),
+            new PotRecipe(List.of(Farming.Crop.PEANUT.produce, CHICKEN_CUTS, Farming.Crop.CHILI.produce, Farming.Crop.ONION.produce), PEANUT_STEW));
 
     /** Guiso que sale con estos ingredientes (multiconjunto exacto), o null. */
     public static Item match(List<Item> contents) {
@@ -283,7 +287,7 @@ public final class Cooking {
 
     public static List<Item> items() {
         return List.of(CUTTING_BOARD.asItem(), COOKING_POT.asItem(), BEEF_PATTY, BACON, CHICKEN_CUTS, FISH_FILLET, COOKED_BEEF_PATTY, COOKED_BACON,
-                COOKED_CHICKEN_CUTS, COOKED_FISH_FILLET, BURGER, BEEF_STEW, CHICKEN_SOUP, FISH_STEW, BACON_AND_EGGS);
+                COOKED_CHICKEN_CUTS, COOKED_FISH_FILLET, BURGER, BEEF_STEW, CHICKEN_SOUP, FISH_STEW, BACON_AND_EGGS, RATATOUILLE, PEANUT_STEW);
     }
 
     public static void init() {}

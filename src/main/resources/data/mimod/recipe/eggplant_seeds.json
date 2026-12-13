@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:eggplant"
+    }
+  ],
+  "result": {
+    "id": "mimod:eggplant_seeds",
+    "count": 2
+  }
+}

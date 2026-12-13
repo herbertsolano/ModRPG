@@ -77,7 +77,8 @@ public final class Farming {
 
     // ---------------------------------------------------------------- hortalizas
     public enum Crop {
-        TOMATO(3, 0.6F), ONION(2, 0.4F), LETTUCE(2, 0.3F), CORN(3, 0.6F), GARLIC(1, 0.3F), CHILI(1, 0.2F);
+        TOMATO(3, 0.6F), ONION(2, 0.4F), LETTUCE(2, 0.3F), CORN(3, 0.6F), GARLIC(1, 0.3F), CHILI(1, 0.2F),
+        STRAWBERRY(2, 0.4F), CUCUMBER(2, 0.3F), EGGPLANT(3, 0.5F), BELL_PEPPER(2, 0.4F), PEANUT(2, 0.5F);
 
         public final int nutrition;
         public final float saturation;
@@ -364,6 +365,11 @@ public final class Farming {
         WILD.put(Crop.CORN, plains.or(BiomeSelectors.tag(BiomeTags.IS_SAVANNA)));
         WILD.put(Crop.GARLIC, forest.or(BiomeSelectors.tag(BiomeTags.IS_TAIGA)));
         WILD.put(Crop.CHILI, warm.or(BiomeSelectors.includeByKey(BiomeKeys.DESERT)));
+        WILD.put(Crop.STRAWBERRY, forest.or(BiomeSelectors.includeByKey(BiomeKeys.MEADOW)));
+        WILD.put(Crop.CUCUMBER, plains.or(BiomeSelectors.tag(BiomeTags.IS_RIVER)));
+        WILD.put(Crop.EGGPLANT, warm.or(BiomeSelectors.tag(BiomeTags.IS_SAVANNA)));
+        WILD.put(Crop.BELL_PEPPER, warm.or(plains));
+        WILD.put(Crop.PEANUT, BiomeSelectors.tag(BiomeTags.IS_SAVANNA).or(BiomeSelectors.tag(BiomeTags.IS_JUNGLE)));
         WILD.forEach((crop, biomes) -> vegetation(biomes, "wild_" + crop.key()));
         vegetation(forest.or(plains).or(BiomeSelectors.tag(BiomeTags.IS_TAIGA)), "healing_herb_patch");
         vegetation(plains.or(BiomeSelectors.includeByKey(BiomeKeys.FLOWER_FOREST)), "chamomile_patch");

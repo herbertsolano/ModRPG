@@ -2465,5 +2465,22 @@
   "block.mimod.jar.desc": "Clic derecho con un objeto para guardarlo (un montón); con la mano vacía, para sacarlo.",
   "block.mimod.urn": "Vasija",
   "block.mimod.urn.desc": "Al romperla suelta algo al azar (con toque de seda se queda entera).",
-  "block.mimod.bunting": "Banderines"
+  "block.mimod.bunting": "Banderines",
+  "item.mimod.strawberry": "Fresa",
+  "item.mimod.strawberry_seeds": "Semillas de fresa",
+  "block.mimod.strawberry_crop": "Fresa",
+  "item.mimod.cucumber": "Pepino",
+  "item.mimod.cucumber_seeds": "Semillas de pepino",
+  "block.mimod.cucumber_crop": "Pepino",
+  "item.mimod.eggplant": "Berenjena",
+  "item.mimod.eggplant_seeds": "Semillas de berenjena",
+  "block.mimod.eggplant_crop": "Berenjena",
+  "item.mimod.bell_pepper": "Pimiento",
+  "item.mimod.bell_pepper_seeds": "Semillas de pimiento",
+  "block.mimod.bell_pepper_crop": "Pimiento",
+  "item.mimod.peanut": "Cacahuete",
+  "item.mimod.peanut_seeds": "Semillas de cacahuete",
+  "block.mimod.peanut_crop": "Cacahuete",
+  "item.mimod.ratatouille": "Pisto de verduras",
+  "item.mimod.peanut_stew": "Guiso de cacahuete"
 }

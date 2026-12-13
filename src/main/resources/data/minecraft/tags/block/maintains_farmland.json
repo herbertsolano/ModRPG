@@ -6,6 +6,11 @@
     "mimod:lettuce_crop",
     "mimod:corn_crop",
     "mimod:garlic_crop",
-    "mimod:chili_crop"
+    "mimod:chili_crop",
+    "mimod:strawberry_crop",
+    "mimod:cucumber_crop",
+    "mimod:eggplant_crop",
+    "mimod:bell_pepper_crop",
+    "mimod:peanut_crop"
   ]
 }

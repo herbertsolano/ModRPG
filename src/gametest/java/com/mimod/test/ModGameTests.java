@@ -3041,6 +3041,20 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void newCropsGrowAndCookIntoDishes(TestContext ctx) {
+        var crop = com.mimod.farm.Farming.Crop.EGGPLANT;
+        ctx.setBlockState(new BlockPos(1, 0, 1), Blocks.FARMLAND);
+        ctx.setBlockState(new BlockPos(1, 1, 1), crop.block.withAge(crop.block.getMaxAge()));
+        ctx.assertTrue(crop.block.isMature(ctx.getBlockState(new BlockPos(1, 1, 1))) && crop.produce.getComponents().contains(net.minecraft.component.DataComponentTypes.FOOD),
+                "La berenjena no crece o no se come");
+        ctx.assertTrue(com.mimod.farm.Cooking.match(List.of(com.mimod.farm.Farming.Crop.ONION.produce, com.mimod.farm.Farming.Crop.BELL_PEPPER.produce,
+                crop.produce, com.mimod.farm.Farming.Crop.TOMATO.produce)) == com.mimod.farm.Cooking.RATATOUILLE, "No sale el pisto");
+        ctx.assertTrue(com.mimod.farm.Cooking.match(List.of(com.mimod.farm.Farming.Crop.PEANUT.produce, com.mimod.farm.Cooking.CHICKEN_CUTS,
+                com.mimod.farm.Farming.Crop.CHILI.produce, com.mimod.farm.Farming.Crop.ONION.produce)) == com.mimod.farm.Cooking.PEANUT_STEW, "No sale el guiso de cacahuete");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         BlockPos home = new BlockPos(100, 70, 100);
