@@ -771,6 +771,11 @@ a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador
 derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
 Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
 
+### Antorcha guardiana
+Antorcha alta con un brasero de luz que impide que aparezcan monstruos de forma natural a 32 bloques mientras su chunk esté cargado.
+Los generadores de monstruos, las oleadas y los eventos siguen funcionando. Receta: piedra luminosa arriba, dos lingotes de oro
+y dos troncos de roble oscuro descortezados.
+
 ### Señor de la Forja (jefe)
 Autómata enano de 3 bloques con un martillo enorme. Se despierta usando una **brasa de la forja** (4 bloques de magma,
 4 de hierro y chatarra de netherita) sobre un **alto horno**. Cada ataque se anuncia con una pose y partículas antes de golpear:

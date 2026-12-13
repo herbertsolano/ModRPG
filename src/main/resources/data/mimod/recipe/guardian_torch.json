@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " L ",
+    "GSG",
+    " S "
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:glowstone"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "S": {
+      "item": "minecraft:stripped_dark_oak_log"
+    }
+  },
+  "result": {
+    "id": "mimod:guardian_torch",
+    "count": 1
+  }
+}

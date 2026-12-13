@@ -308,6 +308,7 @@ public final class ModItems {
                         entries.add(com.mimod.adventure.ForgeLord.FORGE_EMBER);
                         entries.add(com.mimod.farm.FoodBagItem.SMALL);
                         entries.add(com.mimod.farm.FoodBagItem.LARGE);
+                        entries.add(com.mimod.world.GuardianTorch.TORCH_ITEM);
                         entries.add(UMBRITE);
                         entries.add(DRACONITE);
                         entries.add(RESONITE);

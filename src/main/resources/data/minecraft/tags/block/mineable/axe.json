@@ -22,6 +22,7 @@
     "mimod:guidepost",
     "mimod:coconut",
     "mimod:bounty_board",
-    "mimod:cutting_board"
+    "mimod:cutting_board",
+    "mimod:guardian_torch"
   ]
 }

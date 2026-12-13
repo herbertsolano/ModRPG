@@ -2457,5 +2457,7 @@
   "item.mimod.large_food_bag": "Bolsa de comida grande",
   "food_bag.mimod.kinds": "Tipos de comida: %s/%s",
   "food_bag.mimod.varied": "Variada: no cuenta la comida repetida",
-  "food_bag.mimod.single": "Un solo tipo: repetir cuenta, pero menos"
+  "food_bag.mimod.single": "Un solo tipo: repetir cuenta, pero menos",
+  "block.mimod.guardian_torch": "Antorcha guardiana",
+  "block.mimod.guardian_torch.desc": "Mientras esté cargada, no aparecen monstruos a 32 bloques."
 }

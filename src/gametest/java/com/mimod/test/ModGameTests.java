@@ -2994,6 +2994,21 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void guardianTorchStopsNaturalMonsters(TestContext ctx) {
+        var zombie = EntityType.ZOMBIE.create(ctx.getWorld());
+        zombie.refreshPositionAndAngles(ctx.getAbsolute(new net.minecraft.util.math.Vec3d(10.5, 1, 10.5)), 0, 0);
+        ctx.assertTrue(!com.mimod.world.GuardianTorch.blocks(zombie, ctx.getWorld(), net.minecraft.entity.SpawnReason.NATURAL), "Bloquea sin antorcha");
+        ctx.setBlockState(new BlockPos(1, 1, 1), com.mimod.world.GuardianTorch.TORCH);
+        ctx.assertTrue(com.mimod.world.GuardianTorch.blocks(zombie, ctx.getWorld(), net.minecraft.entity.SpawnReason.NATURAL)
+                && !zombie.canSpawn(ctx.getWorld(), net.minecraft.entity.SpawnReason.NATURAL), "La antorcha no impide la aparición natural");
+        ctx.assertTrue(!com.mimod.world.GuardianTorch.blocks(zombie, ctx.getWorld(), net.minecraft.entity.SpawnReason.SPAWNER), "Bloquea también los generadores");
+        ctx.setBlockState(new BlockPos(1, 1, 1), Blocks.AIR);
+        ctx.assertTrue(!com.mimod.world.GuardianTorch.blocks(zombie, ctx.getWorld(), net.minecraft.entity.SpawnReason.NATURAL), "Sigue protegiendo tras romperla");
+        zombie.discard();
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         BlockPos home = new BlockPos(100, 70, 100);
