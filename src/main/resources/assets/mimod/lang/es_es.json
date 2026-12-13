@@ -2491,5 +2491,12 @@
   "item.mimod.explorer_compass.arrived": "Has llegado: %s",
   "block.mimod.copper_chest": "Cofre de cobre",
   "block.mimod.iron_chest": "Cofre de hierro",
-  "block.mimod.gold_chest": "Cofre de oro"
+  "block.mimod.gold_chest": "Cofre de oro",
+  "block.mimod.diamond_chest": "Cofre de diamante",
+  "block.mimod.netherite_chest": "Cofre de netherita",
+  "item.mimod.chest_upgrade_copper": "Mejora de cofre (cofre de madera → cobre)",
+  "item.mimod.chest_upgrade_iron": "Mejora de cofre (cobre → hierro)",
+  "item.mimod.chest_upgrade_gold": "Mejora de cofre (hierro → oro)",
+  "item.mimod.chest_upgrade_diamond": "Mejora de cofre (oro → diamante)",
+  "item.mimod.chest_upgrade_netherite": "Mejora de cofre (diamante → netherita)"
 }

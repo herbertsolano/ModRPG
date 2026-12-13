@@ -226,6 +226,7 @@ public class DragonRealmClient implements ClientModInitializer {
                     && !(screen instanceof net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen)
                     && (screen instanceof net.minecraft.client.gui.screen.ingame.InventoryScreen
                         || screen instanceof net.minecraft.client.gui.screen.ingame.GenericContainerScreen
+                        || screen instanceof BigChestScreen
                         || screen instanceof net.minecraft.client.gui.screen.ingame.ShulkerBoxScreen)) {
                 var acc = (com.mimod.mixin.HandledScreenAccessor) handled;
                 net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(net.minecraft.client.gui.widget.ButtonWidget.builder(
@@ -358,6 +359,7 @@ public class DragonRealmClient implements ClientModInitializer {
     private static void registerArtifactUi() {
         HandledScreens.register(Artifacts.SCREEN_HANDLER, ArtifactScreen::new);
         HandledScreens.register(Machines.FACTORY_SCREEN_HANDLER, FactoryScreen::new);
+        HandledScreens.register(com.mimod.storage.BigChests.HANDLER, BigChestScreen::new);
         HandledScreens.register(com.mimod.machine.Processing.SCREEN_HANDLER, ProcessingScreen::new);
         HandledScreens.register(Storage.SCREEN_HANDLER, StorageScreen::new);
         HandledScreens.register(Backpacks.SCREEN_HANDLER, BackpackScreen::new);

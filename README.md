@@ -785,8 +785,12 @@ Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier dist
 | Cofre de cobre | 36 | cofre rodeado de 8 lingotes de cobre |
 | Cofre de hierro | 45 | cofre de cobre rodeado de 8 lingotes de hierro |
 | Cofre de oro | 54 | cofre de hierro rodeado de 8 lingotes de oro |
+| Cofre de diamante | 72 (12×6) | cofre de oro + 4 diamantes + 4 cristales |
+| Cofre de netherita | 90 (15×6) | cofre de diamante + lingote de netherita + obsidiana; resiste explosiones y la lava no quema el objeto |
 
 Funcionan con tolvas, comparadores y el botón de ordenar ⇅. Al romperlos sueltan lo que guardan.
+
+**Mejoras de cofre:** clic derecho con el kit sobre el cofre lo convierte en el siguiente nivel sin vaciarlo ni romperlo (madera → cobre → hierro → oro → diamante → netherita). Kits: 8 lingotes de cobre + tablón; 8 de hierro + lingote de cobre; 8 de oro + lingote de hierro; 4 diamantes + 4 cristales + lingote de oro; netherita + obsidiana + diamante.
 
 ### Brújula del explorador mejorada
 - Agachado + clic cambia el objetivo: «cualquier estructura sin explorar» o una estructura concreta que exista en la dimensión actual.

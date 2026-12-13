@@ -9,6 +9,8 @@ import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.screen.slot.Slot;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemPlacementContext;
@@ -17,7 +19,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.screen.GenericContainerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.sound.SoundCategory;
@@ -34,22 +35,23 @@ import net.minecraft.world.World;
 
 import java.util.List;
 
-/** Cofres grandes: cobre (4 filas), hierro (5) y oro (6). Funcionan con tolvas, comparadores y el botón de ordenar. */
+/** Cofres grandes: cobre 9×4, hierro 9×5, oro 9×6, diamante 12×6 y netherita 15×6. Tolvas, comparadores, ordenar y kits de mejora en el sitio. */
 public final class BigChests {
     private BigChests() {}
 
     public static class BigChestBlock extends BlockWithEntity {
-        public final int rows;
+        public final int cols, rows;
 
-        public BigChestBlock(Settings settings, int rows) {
+        public BigChestBlock(Settings settings, int cols, int rows) {
             super(settings);
+            this.cols = cols;
             this.rows = rows;
             setDefaultState(getDefaultState().with(HorizontalFacingBlock.FACING, net.minecraft.util.math.Direction.NORTH));
         }
 
         @Override
         protected MapCodec<? extends BlockWithEntity> getCodec() {
-            return createCodec(s -> new BigChestBlock(s, rows));
+            return createCodec(s -> new BigChestBlock(s, cols, rows));
         }
 
         @Override
@@ -98,19 +100,25 @@ public final class BigChests {
         }
     }
 
-    public static class BigChestEntity extends LootableContainerBlockEntity {
-        private final int rows;
+    public static class BigChestEntity extends LootableContainerBlockEntity implements net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory<Integer> {
+        private final int cols, rows;
         private DefaultedList<ItemStack> stacks;
 
         public BigChestEntity(BlockPos pos, BlockState state) {
             super(ENTITY, pos, state);
+            cols = state.getBlock() instanceof BigChestBlock b ? b.cols : 9;
             rows = state.getBlock() instanceof BigChestBlock b ? b.rows : 3;
-            stacks = DefaultedList.ofSize(rows * 9, ItemStack.EMPTY);
+            stacks = DefaultedList.ofSize(cols * rows, ItemStack.EMPTY);
         }
 
         @Override
         public int size() {
-            return rows * 9;
+            return cols * rows;
+        }
+
+        @Override
+        public Integer getScreenOpeningData(net.minecraft.server.network.ServerPlayerEntity player) {
+            return cols * 100 + rows;
         }
 
         @Override
@@ -130,12 +138,7 @@ public final class BigChests {
 
         @Override
         protected ScreenHandler createScreenHandler(int id, PlayerInventory inv) {
-            ScreenHandlerType<GenericContainerScreenHandler> type = switch (rows) {
-                case 4 -> ScreenHandlerType.GENERIC_9X4;
-                case 5 -> ScreenHandlerType.GENERIC_9X5;
-                default -> ScreenHandlerType.GENERIC_9X6;
-            };
-            return new GenericContainerScreenHandler(type, id, inv, this, rows);
+            return new BigChestHandler(id, inv, this, cols, rows);
         }
 
         @Override
@@ -152,21 +155,128 @@ public final class BigChests {
         }
     }
 
-    private static BigChestBlock block(String name, int rows, float strength) {
-        BigChestBlock block = new BigChestBlock(AbstractBlock.Settings.copy(Blocks.BARREL).strength(strength), rows);
+    /** Pantalla de cualquier tamaño: cols × rows huecos y el inventario del jugador centrado debajo. */
+    public static class BigChestHandler extends ScreenHandler {
+        public final int cols, rows;
+        public final Inventory inventory;
+
+        public BigChestHandler(int syncId, PlayerInventory inv, Integer data) {
+            this(syncId, inv, new net.minecraft.inventory.SimpleInventory((data / 100) * (data % 100)), data / 100, data % 100);
+        }
+
+        public BigChestHandler(int syncId, PlayerInventory inv, Inventory inventory, int cols, int rows) {
+            super(HANDLER, syncId);
+            checkSize(inventory, cols * rows);
+            this.cols = cols;
+            this.rows = rows;
+            this.inventory = inventory;
+            inventory.onOpen(inv.player);
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < cols; c++) addSlot(new Slot(inventory, c + r * cols, 8 + c * 18, 18 + r * 18));
+            int px = 8 + (width(cols) - 176) / 2, py = 18 + rows * 18 + 13;
+            for (int r = 0; r < 3; r++)
+                for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, px + c * 18, py + r * 18));
+            for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, px + c * 18, py + 58));
+        }
+
+        public static int width(int cols) {
+            return Math.max(176, cols * 18 + 16);
+        }
+
+        @Override
+        public ItemStack quickMove(PlayerEntity player, int index) {
+            Slot slot = slots.get(index);
+            if (!slot.hasStack()) return ItemStack.EMPTY;
+            ItemStack stack = slot.getStack(), copy = stack.copy();
+            int size = cols * rows;
+            if (index < size ? !insertItem(stack, size, slots.size(), true) : !insertItem(stack, 0, size, false)) return ItemStack.EMPTY;
+            if (stack.isEmpty()) slot.setStack(ItemStack.EMPTY);
+            else slot.markDirty();
+            return copy;
+        }
+
+        @Override
+        public boolean canUse(PlayerEntity player) {
+            return inventory.canPlayerUse(player);
+        }
+
+        @Override
+        public void onClosed(PlayerEntity player) {
+            super.onClosed(player);
+            inventory.onClose(player);
+        }
+    }
+
+    /** Kit de mejora: cambia el cofre por el siguiente nivel en su sitio, con todo dentro. {@code from} null = cofre de madera. */
+    public static class UpgradeKit extends Item {
+        private final java.util.function.Supplier<Block> from;
+        private final java.util.function.Supplier<BigChestBlock> to;
+
+        public UpgradeKit(Settings settings, java.util.function.Supplier<Block> from, java.util.function.Supplier<BigChestBlock> to) {
+            super(settings);
+            this.from = from;
+            this.to = to;
+        }
+
+        public boolean accepts(BlockState state) {
+            Block f = from.get();
+            if (f == Blocks.CHEST) return state.isOf(Blocks.CHEST) && state.get(ChestBlock.CHEST_TYPE) == net.minecraft.block.enums.ChestType.SINGLE;
+            return state.isOf(f);
+        }
+
+        /** Mejora el cofre de {@code pos}; devuelve false si no es el cofre adecuado. */
+        public boolean upgrade(World world, BlockPos pos, PlayerEntity player) {
+            BlockState state = world.getBlockState(pos);
+            if (!accepts(state) || !(world.getBlockEntity(pos) instanceof LootableContainerBlockEntity old)) return false;
+            old.generateLoot(player);
+            List<ItemStack> items = new java.util.ArrayList<>();
+            for (int i = 0; i < old.size(); i++) items.add(old.removeStack(i));
+            world.setBlockState(pos, to.get().getDefaultState().with(HorizontalFacingBlock.FACING, state.get(HorizontalFacingBlock.FACING)));
+            if (world.getBlockEntity(pos) instanceof BigChestEntity chest)
+                for (int i = 0; i < items.size() && i < chest.size(); i++) chest.setStack(i, items.get(i));
+            world.playSound(null, pos, SoundEvents.BLOCK_SMITHING_TABLE_USE, SoundCategory.BLOCKS, 0.8F, 1.1F);
+            return true;
+        }
+
+        @Override
+        public ActionResult useOnBlock(net.minecraft.item.ItemUsageContext ctx) {
+            if (!accepts(ctx.getWorld().getBlockState(ctx.getBlockPos()))) return ActionResult.PASS;
+            if (!ctx.getWorld().isClient && upgrade(ctx.getWorld(), ctx.getBlockPos(), ctx.getPlayer()) && (ctx.getPlayer() == null || !ctx.getPlayer().isCreative()))
+                ctx.getStack().decrement(1);
+            return ActionResult.success(ctx.getWorld().isClient);
+        }
+    }
+
+    private static BigChestBlock block(String name, int cols, int rows, float resistance, boolean fireproof) {
+        BigChestBlock block = new BigChestBlock(AbstractBlock.Settings.copy(Blocks.BARREL).strength(3.5F, resistance), cols, rows);
         Registry.register(Registries.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, name), block);
-        Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name), new BlockItem(block, new Item.Settings()));
+        Item.Settings settings = new Item.Settings();
+        Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name), new BlockItem(block, fireproof ? settings.fireproof() : settings));
         return block;
     }
 
-    public static final BigChestBlock COPPER = block("copper_chest", 4, 3F);
-    public static final BigChestBlock IRON = block("iron_chest", 5, 4F);
-    public static final BigChestBlock GOLD = block("gold_chest", 6, 4F);
+    private static UpgradeKit kit(String name, java.util.function.Supplier<Block> from, java.util.function.Supplier<BigChestBlock> to) {
+        return Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name), new UpgradeKit(new Item.Settings().maxCount(16), from, to));
+    }
+
+    public static final BigChestBlock COPPER = block("copper_chest", 9, 4, 6F, false);
+    public static final BigChestBlock IRON = block("iron_chest", 9, 5, 6F, false);
+    public static final BigChestBlock GOLD = block("gold_chest", 9, 6, 6F, false);
+    public static final BigChestBlock DIAMOND = block("diamond_chest", 12, 6, 6F, false);
+    public static final BigChestBlock NETHERITE = block("netherite_chest", 15, 6, 1200F, true);
     public static final BlockEntityType<BigChestEntity> ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "big_chest"), BlockEntityType.Builder.create(BigChestEntity::new, COPPER, IRON, GOLD).build());
+            Identifier.of(DragonRealmMod.MOD_ID, "big_chest"), BlockEntityType.Builder.create(BigChestEntity::new, COPPER, IRON, GOLD, DIAMOND, NETHERITE).build());
+    public static final ScreenHandlerType<BigChestHandler> HANDLER = Registry.register(Registries.SCREEN_HANDLER, Identifier.of(DragonRealmMod.MOD_ID, "big_chest"),
+            new net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType<>(BigChestHandler::new, net.minecraft.network.codec.PacketCodecs.VAR_INT.cast()));
+    public static final UpgradeKit COPPER_KIT = kit("chest_upgrade_copper", () -> Blocks.CHEST, () -> COPPER);
+    public static final UpgradeKit IRON_KIT = kit("chest_upgrade_iron", () -> COPPER, () -> IRON);
+    public static final UpgradeKit GOLD_KIT = kit("chest_upgrade_gold", () -> IRON, () -> GOLD);
+    public static final UpgradeKit DIAMOND_KIT = kit("chest_upgrade_diamond", () -> GOLD, () -> DIAMOND);
+    public static final UpgradeKit NETHERITE_KIT = kit("chest_upgrade_netherite", () -> DIAMOND, () -> NETHERITE);
 
     public static List<Item> items() {
-        return List.of(COPPER.asItem(), IRON.asItem(), GOLD.asItem());
+        return List.of(COPPER.asItem(), IRON.asItem(), GOLD.asItem(), DIAMOND.asItem(), NETHERITE.asItem(),
+                COPPER_KIT, IRON_KIT, GOLD_KIT, DIAMOND_KIT, NETHERITE_KIT);
     }
 
     public static void init() {}

@@ -62,6 +62,7 @@ public final class InventorySort {
     /** Ordena el cofre abierto o, si no hay, la mochila del jugador (sin la barra rápida). */
     public static void sortFor(ServerPlayerEntity player) {
         if (player.currentScreenHandler instanceof GenericContainerScreenHandler chest) sort(chest.getInventory(), 0, chest.getInventory().size());
+        else if (player.currentScreenHandler instanceof com.mimod.storage.BigChests.BigChestHandler big) sort(big.inventory, 0, big.inventory.size());
         else if (player.currentScreenHandler instanceof ShulkerBoxScreenHandler box && box.slots.size() > 0)
             sort(box.slots.getFirst().inventory, 0, 27);
         else sort(player.getInventory(), 9, 36);
