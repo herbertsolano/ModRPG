@@ -3055,6 +3055,34 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void harvestLeavesAndOrbs(TestContext ctx) {
+        var player = survivalPlayer(ctx, 1);
+        BlockPos crop = new BlockPos(2, 1, 2);
+        ctx.setBlockState(crop.down(), Blocks.FARMLAND);
+        ctx.setBlockState(crop, ((net.minecraft.block.CropBlock) Blocks.WHEAT).withAge(7));
+        com.mimod.world.QualityOfLife.harvest(ctx.getWorld(), ctx.getAbsolutePos(crop), player);
+        ctx.assertTrue(ctx.getBlockState(crop).isOf(Blocks.WHEAT) && ((net.minecraft.block.CropBlock) Blocks.WHEAT).getAge(ctx.getBlockState(crop)) == 0,
+                "El trigo no se replantó");
+        ctx.assertTrue(!ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(ctx.getAbsolutePos(crop)).expand(2),
+                e -> e.getStack().isOf(Items.WHEAT)).isEmpty(), "No soltó el trigo");
+        BlockPos leaf = new BlockPos(5, 1, 5);
+        ctx.setBlockState(leaf, Blocks.OAK_LEAVES.getDefaultState().with(net.minecraft.block.LeavesBlock.DISTANCE, 7));
+        com.mimod.world.QualityOfLife.leavesAround(ctx.getWorld(), ctx.getAbsolutePos(leaf));
+        ctx.runAtTick(70, () -> {
+            com.mimod.world.QualityOfLife.tickDecay();
+            ctx.assertTrue(ctx.getBlockState(leaf).isAir(), "Las hojas sin tronco no cayeron");
+            var orb = new net.minecraft.entity.ExperienceOrbEntity(ctx.getWorld(), player.getX(), player.getY(), player.getZ(), 7);
+            var orb2 = new net.minecraft.entity.ExperienceOrbEntity(ctx.getWorld(), player.getX() + 1, player.getY(), player.getZ(), 5);
+            ctx.getWorld().spawnEntity(orb);
+            ctx.getWorld().spawnEntity(orb2);
+            int before = player.totalExperience;
+            ctx.assertTrue(com.mimod.world.QualityOfLife.gatherOrbs(player) == 2 && player.totalExperience == before + 12, "No recogió los orbes de golpe");
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void sleepingBagKeepsYourSpawnPoint(TestContext ctx) {
         var player = survivalPlayer(ctx, 1);
         BlockPos home = new BlockPos(100, 70, 100);

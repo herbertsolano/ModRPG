@@ -93,6 +93,7 @@
 - Antorcha guardiana: `world/GuardianTorch` (`TorchEntity` se apunta en `ACTIVE` con `setWorld`/`markRemoved`; `blocks` desde `mixin/NaturalSpawnMixin` en `MobEntity.canSpawn` con NATURAL).
 - Luz en la mano: `world/HandLights` (bloque `minecraft:light` a la altura de los ojos, `level` por objeto, `update` cada 2 ticks, `PLACED` por jugador; opción `HAND_LIGHT`).
 - Frasco/vasija/banderines: `decor/Supplies` (`JarEntity.insert`/`take` + `client/JarRenderer`; botín de la vasija `gameplay/urn_contents`, toque de seda la deja entera; vasijas en `BetterDungeons`).
+- Cosecha con clic, hojas rápidas y orbes juntos: `world/QualityOfLife` (`harvest`, `leavesAround` + cola `DECAY`/`tickDecay`, `gatherOrbs`).
 - Saco de dormir/hamaca: `decor/SleepingBags` (`SleepingBagBlock` extiende `BedBlock` sin entidad de bloque; `keepSpawn` restaura el punto de reaparición tras `onUse`).
 - Dimensión nueva (ver Abismo Marino `sea_abyss`): clave en `DragonRealmMod`, `ModBlocks.*_PORTAL`, `PortalLink` en `ModPortals` (+`ALL`), corte en
   `DragonRealmClient`, `Adventures.treasureLoot`, JSON de dimensión/tipo/ruido/biomas, tag de marco, logro y su lista en el test, `Story` (test cuenta 9 arcos).

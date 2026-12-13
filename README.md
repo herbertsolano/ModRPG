@@ -779,6 +779,11 @@ a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador
 derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
 Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
 
+### Comodidades del campo
+- **Cosecha con clic derecho**: en un cultivo maduro (también la verruga del Nether) recoges el fruto y queda replantado solo.
+- **Hojas rápidas**: al talar un tronco, las hojas que se quedan sin árbol caen en pocos segundos.
+- **Experiencia junta**: los orbes cercanos se recogen todos de golpe (y siguen reparando con Reparación).
+
 ### Frasco, vasija y banderines
 - **Frasco** (cristal y una tapa de madera): guarda un montón de un mismo objeto y lo muestra dentro. Clic derecho con el objeto
   para meterlo; con la mano vacía saca uno, y agachado, todo. Al romperlo suelta lo que lleve.
