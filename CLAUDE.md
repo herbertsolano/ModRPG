@@ -96,7 +96,7 @@
 - Cosecha con clic, hojas rápidas y orbes juntos: `world/QualityOfLife` (`harvest`, `leavesAround` + cola `DECAY`/`tickDecay`, `gatherOrbs`).
 - Encantamientos Leñador/Minero de vetas: `world/Excavation` (`onBreak`, `connected` BFS, `breakAll` con guardia `busy`); JSON `data/mimod/enchantment/timber|vein_miner.json` + tags de encantamiento.
 - Brújula del explorador: `Dungeons.ExplorerCompass` (`targets` por dimensión, `cycle` agachado, `locate`, objetivo en CUSTOM_DATA `Target`/`Found`, rumbo en `inventoryTick`).
-- Cofres grandes (cobre 9×4 … netherita 15×6): `storage/BigChests` (`BigChestBlock.cols/rows`, `BigChestEntity`, `BigChestHandler` con `ExtendedScreenHandlerType` dato cols*100+rows, kits `UpgradeKit.upgrade` en el sitio) + `client/BigChestScreen` (dibujada con `fill`).
+- Cofres grandes (cobre 9×4 … netherita 15×6; texturas `tools/gen_chests.py`): `storage/BigChests` (`BigChestBlock.cols/rows`, `BigChestEntity`, `BigChestHandler` con `ExtendedScreenHandlerType` dato cols*100+rows, kits `UpgradeKit.upgrade` en el sitio) + `client/BigChestScreen` (dibujada con `fill`).
 - Saco de dormir/hamaca: `decor/SleepingBags` (`SleepingBagBlock` extiende `BedBlock` sin entidad de bloque; `keepSpawn` restaura el punto de reaparición tras `onUse`).
 - Dimensión nueva (ver Abismo Marino `sea_abyss`): clave en `DragonRealmMod`, `ModBlocks.*_PORTAL`, `PortalLink` en `ModPortals` (+`ALL`), corte en
   `DragonRealmClient`, `Adventures.treasureLoot`, JSON de dimensión/tipo/ruido/biomas, tag de marco, logro y su lista en el test, `Story` (test cuenta 9 arcos).
