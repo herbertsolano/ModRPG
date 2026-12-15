@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mimod:block/coralwood_slab"
+    },
+    "type=top": {
+      "model": "mimod:block/coralwood_slab_top"
+    },
+    "type=double": {
+      "model": "mimod:block/coralwood_planks"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "mimod:sculkwood_planks"
+    }
+  },
+  "result": {
+    "id": "mimod:sculkwood_slab",
+    "count": 6
+  }
+}

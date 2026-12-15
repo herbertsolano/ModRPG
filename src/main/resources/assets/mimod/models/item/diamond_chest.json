@@ -90,6 +90,24 @@
         "mimod:wood": 0.15
       },
       "model": "mimod:block/diamond_chest_jacaranda"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.16
+      },
+      "model": "mimod:block/diamond_chest_dragonwood"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.17
+      },
+      "model": "mimod:block/diamond_chest_sculkwood"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.18
+      },
+      "model": "mimod:block/diamond_chest_coralwood"
     }
   ]
 }

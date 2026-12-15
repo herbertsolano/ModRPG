@@ -4,6 +4,9 @@
     "mimod:redwood_fence",
     "mimod:willow_fence",
     "mimod:baobab_fence",
-    "mimod:jacaranda_fence"
+    "mimod:jacaranda_fence",
+    "mimod:dragonwood_fence",
+    "mimod:sculkwood_fence",
+    "mimod:coralwood_fence"
   ]
 }

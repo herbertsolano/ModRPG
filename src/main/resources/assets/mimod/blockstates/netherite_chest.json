@@ -48,6 +48,15 @@
     "facing=north,wood=jacaranda": {
       "model": "mimod:block/netherite_chest_jacaranda"
     },
+    "facing=north,wood=dragonwood": {
+      "model": "mimod:block/netherite_chest_dragonwood"
+    },
+    "facing=north,wood=sculkwood": {
+      "model": "mimod:block/netherite_chest_sculkwood"
+    },
+    "facing=north,wood=coralwood": {
+      "model": "mimod:block/netherite_chest_coralwood"
+    },
     "facing=east,wood=oak": {
       "model": "mimod:block/netherite_chest_oak",
       "y": 90
@@ -110,6 +119,18 @@
     },
     "facing=east,wood=jacaranda": {
       "model": "mimod:block/netherite_chest_jacaranda",
+      "y": 90
+    },
+    "facing=east,wood=dragonwood": {
+      "model": "mimod:block/netherite_chest_dragonwood",
+      "y": 90
+    },
+    "facing=east,wood=sculkwood": {
+      "model": "mimod:block/netherite_chest_sculkwood",
+      "y": 90
+    },
+    "facing=east,wood=coralwood": {
+      "model": "mimod:block/netherite_chest_coralwood",
       "y": 90
     },
     "facing=south,wood=oak": {
@@ -176,6 +197,18 @@
       "model": "mimod:block/netherite_chest_jacaranda",
       "y": 180
     },
+    "facing=south,wood=dragonwood": {
+      "model": "mimod:block/netherite_chest_dragonwood",
+      "y": 180
+    },
+    "facing=south,wood=sculkwood": {
+      "model": "mimod:block/netherite_chest_sculkwood",
+      "y": 180
+    },
+    "facing=south,wood=coralwood": {
+      "model": "mimod:block/netherite_chest_coralwood",
+      "y": 180
+    },
     "facing=west,wood=oak": {
       "model": "mimod:block/netherite_chest_oak",
       "y": 270
@@ -238,6 +271,18 @@
     },
     "facing=west,wood=jacaranda": {
       "model": "mimod:block/netherite_chest_jacaranda",
+      "y": 270
+    },
+    "facing=west,wood=dragonwood": {
+      "model": "mimod:block/netherite_chest_dragonwood",
+      "y": 270
+    },
+    "facing=west,wood=sculkwood": {
+      "model": "mimod:block/netherite_chest_sculkwood",
+      "y": 270
+    },
+    "facing=west,wood=coralwood": {
+      "model": "mimod:block/netherite_chest_coralwood",
       "y": 270
     }
   }

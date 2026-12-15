@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left_open",
+  "textures": {
+    "bottom": "mimod:block/coralwood_door_bottom",
+    "top": "mimod:block/coralwood_door_top"
+  }
+}

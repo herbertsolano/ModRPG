@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "mimod:block/stripped_sculkwood_log_top",
+    "side": "mimod:block/stripped_sculkwood_log"
+  }
+}

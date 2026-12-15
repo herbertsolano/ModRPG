@@ -10,7 +10,14 @@ WOODS = {
     "willow":    ("sauce", (96, 92, 70), (68, 64, 48), (196, 190, 150), (170, 160, 120), (184, 176, 128), (110, 160, 70), None),
     "baobab":    ("baobab", (150, 128, 108), (112, 94, 78), (212, 170, 120), (186, 140, 96), (200, 150, 100), (120, 150, 50), (240, 240, 220)),
     "jacaranda": ("jacarandá", (82, 70, 72), (56, 46, 48), (204, 160, 150), (178, 132, 124), (190, 140, 132), (150, 100, 210), (200, 160, 245)),
+    # árboles de otras dimensiones
+    "dragonwood": ("draconia", (70, 22, 20), (40, 10, 10), (200, 90, 50), (150, 50, 30), (150, 50, 40), (220, 80, 30), (255, 200, 60)),
+    "sculkwood": ("susurro", (20, 44, 52), (10, 26, 32), (60, 150, 160), (30, 100, 110), (40, 90, 100), (20, 170, 180), (150, 255, 250)),
+    "coralwood": ("coralina", (150, 80, 90), (110, 50, 60), (240, 170, 160), (210, 130, 120), (230, 140, 130), (60, 180, 170), (255, 120, 150)),
 }
+# suelo del brote en otras dimensiones (para el filtro de colocación) y colocación propia
+GROUNDS = {"dragonwood": ["minecraft:end_stone"], "sculkwood": ["minecraft:sculk", "minecraft:deepslate", "minecraft:tuff"],
+           "coralwood": ["minecraft:sand", "minecraft:gravel", "minecraft:stone", "minecraft:calcite", "minecraft:mud", "minecraft:dirt"]}
 DIRS = ["north", "east", "south", "west"]
 YROT = {"north": 0, "east": 90, "south": 180, "west": 270}
 
@@ -279,17 +286,23 @@ def state(name, **props):
 
 def tree(wid, trunk, foliage, size, decorators=()):
     w(f"{D}/worldgen/configured_feature/{wid}_tree.json", {"type": "minecraft:tree", "config": {
-        "decorators": list(decorators), "dirt_provider": state("minecraft:dirt"), "force_dirt": False, "ignore_vines": True,
+        "decorators": list(decorators), "dirt_provider": state(GROUNDS.get(wid, ["minecraft:dirt"])[0]), "force_dirt": False, "ignore_vines": True,
         "foliage_placer": foliage, "foliage_provider": state(f"mimod:{wid}_leaves", distance="7", persistent="false", waterlogged="false"),
         "minimum_size": size, "trunk_placer": trunk, "trunk_provider": state(f"mimod:{wid}_log", axis="y")}})
 
 
-def placed(wid, chance):
-    w(f"{D}/worldgen/placed_feature/{wid}_trees.json", {"feature": f"mimod:{wid}_tree", "placement": [
-        {"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"},
-        {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
-        {"type": "minecraft:biome"}, {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive",
-         "state": {"Name": f"mimod:{wid}_sapling", "Properties": {"stage": "0"}}}}]})
+def placed(wid, chance, mode="surface"):
+    """mode: surface (aire libre), floor (fondo del mar: sin límite de agua) o layers (dimensiones con techo, en cada piso de cueva)."""
+    survive = {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive",
+               "state": {"Name": f"mimod:{wid}_sapling", "Properties": {"stage": "0"}}}}
+    if mode == "layers":
+        steps = [{"type": "minecraft:count_on_every_layer", "count": chance}, {"type": "minecraft:biome"}, survive]
+    else:
+        steps = [{"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"}]
+        if mode == "surface":
+            steps.append({"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0})
+        steps += [{"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR" if mode != "end" else "MOTION_BLOCKING"}, {"type": "minecraft:biome"}, survive]
+    w(f"{D}/worldgen/placed_feature/{wid}_trees.json", {"feature": f"mimod:{wid}_tree", "placement": steps})
 
 
 def two_layers(limit=1, lower=0, upper=1):
@@ -308,8 +321,18 @@ def trees():
     tree("jacaranda", {"type": "minecraft:fancy_trunk_placer", "base_height": 5, "height_rand_a": 3, "height_rand_b": 0},
          {"type": "minecraft:fancy_foliage_placer", "radius": 2, "offset": 4, "height": 4},
          {"type": "minecraft:two_layers_feature_size", "limit": 0, "lower_size": 0, "upper_size": 0, "min_clipped_height": 4})
+    tree("dragonwood", {"type": "minecraft:forking_trunk_placer", "base_height": 6, "height_rand_a": 2, "height_rand_b": 2},
+         {"type": "minecraft:acacia_foliage_placer", "radius": 3, "offset": 0}, two_layers(1, 0, 2))
+    tree("sculkwood", {"type": "minecraft:straight_trunk_placer", "base_height": 5, "height_rand_a": 3, "height_rand_b": 0},
+         {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 3}, two_layers(1, 0, 1))
+    tree("coralwood", {"type": "minecraft:straight_trunk_placer", "base_height": 5, "height_rand_a": 2, "height_rand_b": 1},
+         {"type": "minecraft:random_spread_foliage_placer", "radius": 3, "offset": 0, "foliage_height": 2, "leaf_placement_attempts": 70},
+         two_layers(1, 0, 1))
     for wid, chance in (("redwood", 3), ("willow", 4), ("baobab", 12), ("jacaranda", 10)):
         placed(wid, chance)
+    placed("dragonwood", 3, "end")
+    placed("sculkwood", 2, "layers")
+    placed("coralwood", 2, "floor")
 
 
 if __name__ == "__main__":

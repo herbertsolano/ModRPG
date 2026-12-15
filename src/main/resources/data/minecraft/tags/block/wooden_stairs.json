@@ -4,6 +4,9 @@
     "mimod:redwood_stairs",
     "mimod:willow_stairs",
     "mimod:baobab_stairs",
-    "mimod:jacaranda_stairs"
+    "mimod:jacaranda_stairs",
+    "mimod:dragonwood_stairs",
+    "mimod:sculkwood_stairs",
+    "mimod:coralwood_stairs"
   ]
 }

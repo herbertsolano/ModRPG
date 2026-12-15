@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mimod:block/dragonwood_slab"
+    },
+    "type=top": {
+      "model": "mimod:block/dragonwood_slab_top"
+    },
+    "type=double": {
+      "model": "mimod:block/dragonwood_planks"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PP",
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "P": {
+      "item": "mimod:dragonwood_planks"
+    }
+  },
+  "result": {
+    "id": "mimod:dragonwood_door",
+    "count": 3
+  }
+}

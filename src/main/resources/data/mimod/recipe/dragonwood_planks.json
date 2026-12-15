@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "mimod:dragonwood_logs"
+    }
+  ],
+  "result": {
+    "id": "mimod:dragonwood_planks",
+    "count": 4
+  }
+}

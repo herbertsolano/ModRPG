@@ -73,7 +73,8 @@ def save(img, path):
 
 WOODS = [("oak", "minecraft"), ("spruce", "minecraft"), ("birch", "minecraft"), ("jungle", "minecraft"), ("acacia", "minecraft"),
          ("dark_oak", "minecraft"), ("mangrove", "minecraft"), ("cherry", "minecraft"), ("bamboo", "minecraft"), ("crimson", "minecraft"),
-         ("warped", "minecraft"), ("maple", "mimod"), ("redwood", "mimod"), ("willow", "mimod"), ("baobab", "mimod"), ("jacaranda", "mimod")]
+         ("warped", "minecraft"), ("maple", "mimod"), ("redwood", "mimod"), ("willow", "mimod"), ("baobab", "mimod"), ("jacaranda", "mimod"),
+         ("dragonwood", "mimod"), ("sculkwood", "mimod"), ("coralwood", "mimod")]
 ASSETS = os.path.join(ROOT, "..")
 DATA = os.path.join(ROOT, "..", "..", "..", "data", "mimod")
 

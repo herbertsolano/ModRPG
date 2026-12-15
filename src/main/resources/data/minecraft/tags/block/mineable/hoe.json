@@ -6,6 +6,9 @@
     "mimod:redwood_leaves",
     "mimod:willow_leaves",
     "mimod:baobab_leaves",
-    "mimod:jacaranda_leaves"
+    "mimod:jacaranda_leaves",
+    "mimod:dragonwood_leaves",
+    "mimod:sculkwood_leaves",
+    "mimod:coralwood_leaves"
   ]
 }

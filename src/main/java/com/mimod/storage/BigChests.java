@@ -43,7 +43,8 @@ public final class BigChests {
     public enum ChestWood implements net.minecraft.util.StringIdentifiable {
         OAK("minecraft"), SPRUCE("minecraft"), BIRCH("minecraft"), JUNGLE("minecraft"), ACACIA("minecraft"), DARK_OAK("minecraft"),
         MANGROVE("minecraft"), CHERRY("minecraft"), BAMBOO("minecraft"), CRIMSON("minecraft"), WARPED("minecraft"),
-        MAPLE("mimod"), REDWOOD("mimod"), WILLOW("mimod"), BAOBAB("mimod"), JACARANDA("mimod");
+        MAPLE("mimod"), REDWOOD("mimod"), WILLOW("mimod"), BAOBAB("mimod"), JACARANDA("mimod"),
+        DRAGONWOOD("mimod"), SCULKWOOD("mimod"), CORALWOOD("mimod");
 
         public final String id;
         public final Identifier planks;

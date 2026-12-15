@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "mimod:block/dragonwood_planks",
+    "top": "mimod:block/dragonwood_planks",
+    "side": "mimod:block/dragonwood_planks"
+  }
+}

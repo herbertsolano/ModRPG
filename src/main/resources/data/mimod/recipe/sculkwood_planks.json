@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "mimod:sculkwood_logs"
+    }
+  ],
+  "result": {
+    "id": "mimod:sculkwood_planks",
+    "count": 4
+  }
+}

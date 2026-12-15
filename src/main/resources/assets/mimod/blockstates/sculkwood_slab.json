@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mimod:block/sculkwood_slab"
+    },
+    "type=top": {
+      "model": "mimod:block/sculkwood_slab_top"
+    },
+    "type=double": {
+      "model": "mimod:block/sculkwood_planks"
+    }
+  }
+}

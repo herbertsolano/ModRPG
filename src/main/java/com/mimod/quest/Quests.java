@@ -364,6 +364,9 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:willow_planks", 64, "minecraft:emerald", 4, 60);
         add(c, Type.OBTAIN, "mimod:baobab_sapling", 4, "minecraft:bone_meal", 16, 60);
         add(c, Type.OBTAIN, "mimod:jacaranda_door", 3, "minecraft:emerald", 4, 60);
+        add(c, Type.OBTAIN, "mimod:dragonwood_log", 32, "minecraft:ender_pearl", 4, 120);
+        add(c, Type.OBTAIN, "mimod:sculkwood_log", 32, "minecraft:echo_shard", 2, 120);
+        add(c, Type.OBTAIN, "mimod:coralwood_log", 32, "minecraft:heart_of_the_sea", 1, 120);
         add(c, Type.OBTAIN, "mimod:jacaranda_planks", 32, "mimod:chest_upgrade_copper", 2, 50);
         add(c, Type.KILL, "minecraft:evoker", 3, "mimod:spell_book_shadow_wolves", 1, 400);
         add(c, Type.KILL, "minecraft:bogged", 8, "minecraft:experience_bottle", 10, 120);

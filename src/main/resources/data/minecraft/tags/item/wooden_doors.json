@@ -4,6 +4,9 @@
     "mimod:redwood_door",
     "mimod:willow_door",
     "mimod:baobab_door",
-    "mimod:jacaranda_door"
+    "mimod:jacaranda_door",
+    "mimod:dragonwood_door",
+    "mimod:sculkwood_door",
+    "mimod:coralwood_door"
   ]
 }

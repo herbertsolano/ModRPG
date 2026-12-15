@@ -801,6 +801,9 @@ Sueltan su carne ya cocinada (los cuece el Nether), cuero, lana, plumas o cuerno
 | Sauce | copa redonda con lianas | pantanos y ríos |
 | Baobab | tronco grueso y copa plana | sabanas |
 | Jacarandá | copa amplia de flores moradas | praderas, bosques de flores y llanuras |
+| Draconia | ramas en horquilla y hojas de brasa que brillan | Reino del Dragón (sobre piedra del End) |
+| Susurro | copa redonda de hojas sculk luminosas | Abismo Sculk (en cada piso de la caverna) |
+| Coralina | copa desordenada de hojas de coral | Abismo Marino (fondo del mar) |
 
 Cada una tiene tronco, tronco sin corteza (hacha), tablones, escaleras, losa, valla, puerta de valla, puerta, trampilla, hojas y brote. Las recetas son las de siempre.
 

@@ -6,6 +6,9 @@
     "mimod:redwood_sapling",
     "mimod:willow_sapling",
     "mimod:baobab_sapling",
-    "mimod:jacaranda_sapling"
+    "mimod:jacaranda_sapling",
+    "mimod:dragonwood_sapling",
+    "mimod:sculkwood_sapling",
+    "mimod:coralwood_sapling"
   ]
 }

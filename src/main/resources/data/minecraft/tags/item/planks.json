@@ -6,6 +6,9 @@
     "mimod:redwood_planks",
     "mimod:willow_planks",
     "mimod:baobab_planks",
-    "mimod:jacaranda_planks"
+    "mimod:jacaranda_planks",
+    "mimod:dragonwood_planks",
+    "mimod:sculkwood_planks",
+    "mimod:coralwood_planks"
   ]
 }

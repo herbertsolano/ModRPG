@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "mimod:coralwood_planks"
+    }
+  },
+  "result": {
+    "id": "mimod:coralwood_slab",
+    "count": 6
+  }
+}

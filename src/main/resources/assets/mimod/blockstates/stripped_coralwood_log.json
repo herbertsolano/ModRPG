@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mimod:block/stripped_coralwood_log"
+    },
+    "axis=z": {
+      "model": "mimod:block/stripped_coralwood_log_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mimod:block/stripped_coralwood_log_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}
