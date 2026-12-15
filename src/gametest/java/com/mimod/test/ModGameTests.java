@@ -3083,6 +3083,33 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void rarityRollsAffixesLootAndColor(TestContext ctx) {
+        var random = ctx.getWorld().getRandom();
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        com.mimod.item.CraftRarity.set(sword, com.mimod.item.CraftRarity.EPIC, random);
+        ctx.assertTrue(com.mimod.item.CraftRarity.affixCount(sword) == 3, "La espada épica no tiene 3 atributos: " + com.mimod.item.CraftRarity.affixCount(sword));
+        var mods = sword.get(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS);
+        ctx.assertTrue(mods.modifiers().stream().anyMatch(e -> e.attribute().equals(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE)
+                && !com.mimod.item.CraftRarity.isAffix(e.modifier())), "La espada perdió su daño base");
+        com.mimod.item.CraftRarity.upgrade(sword, random);
+        ctx.assertTrue(com.mimod.item.CraftRarity.affixCount(sword) == 4, "La espada mítica no tiene 4 atributos");
+        ctx.assertTrue(sword.getName().getStyle().getColor() != null
+                && sword.getName().getStyle().getColor().equals(net.minecraft.text.TextColor.fromFormatting(net.minecraft.util.Formatting.GOLD)), "El nombre no es dorado");
+        ItemStack helmet = new ItemStack(Items.DIAMOND_HELMET);
+        com.mimod.item.CraftRarity.set(helmet, com.mimod.item.CraftRarity.RARE, random);
+        ctx.assertTrue(helmet.get(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS).modifiers().stream()
+                .filter(e -> com.mimod.item.CraftRarity.isAffix(e.modifier())).allMatch(e -> e.slot() == net.minecraft.component.type.AttributeModifierSlot.HEAD),
+                "Los atributos del casco no van en la cabeza");
+        ItemStack loot = new ItemStack(Items.IRON_CHESTPLATE);
+        com.mimod.item.CraftRarity.rollLoot(loot, random);
+        ctx.assertTrue(loot.contains(com.mimod.item.CraftRarity.COMPONENT), "El botín no recibió rareza");
+        ItemStack bread = new ItemStack(Items.BREAD);
+        com.mimod.item.CraftRarity.rollLoot(bread, random);
+        ctx.assertFalse(bread.contains(com.mimod.item.CraftRarity.COMPONENT), "La comida no debería tener rareza");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void netherFarmAnimalsAttack(TestContext ctx) {
         var world = ctx.getWorld();
         java.util.function.Supplier<net.minecraft.entity.passive.PigEntity> victim = () -> ctx.spawnEntity(EntityType.PIG, new BlockPos(2, 2, 3));

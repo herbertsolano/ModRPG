@@ -148,6 +148,10 @@ Toda Ender Dragon (también la del End) suelta **1 corazón del dragón** al jug
 ### Rareza y habilidades de las espadas
 Todo objeto **no apilable** que fabricas (mesa de trabajo o herrería; armas, armaduras, herramientas…) recibe una rareza:
 **Común 50 %**, Poco común 28 %, Rara 14 %, Épica 6 %, **Mítica 2 %** (la herrería conserva la rareza del objeto base).
+
+- **Atributos al azar:** las armas, armaduras, herramientas, arcos y escudos ganan tantos atributos extra como su rareza (Poco común 1 … Mítica 4), más fuertes cuanto más rara: daño, velocidad de ataque, vida, armadura, dureza, velocidad, suerte, resistencia al empuje, eficiencia de minado o alcance. Al subir la rareza con el cristal se vuelven a tirar.
+- **Botín:** el equipo de cofres, monstruos y pesca también sale con rareza y atributos.
+- **Nombre en color:** verde (poco común), celeste (rara), morado (épica) y dorado (mítica).
 Se ve en la descripción y se sube con el **cristal de refinamiento**.
 
 Las espadas, hachas, tridentes, arcos y ballestas de rareza baja **no siempre traen habilidad**: Común 25 %, Poco común 45 %, Rara 70 %, Épica y Mítica 100 %.

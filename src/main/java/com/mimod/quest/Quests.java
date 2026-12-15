@@ -29,6 +29,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "minecraft:diamond_pickaxe", 1, "mimod:refining_crystal", 1, 60);
         add(c, Type.OBTAIN, "minecraft:iron_sword", 1, "mimod:refining_crystal", 1, 40);
         add(c, Type.OBTAIN, "minecraft:iron_axe", 1, "mimod:refining_crystal", 1, 40);
+        add(c, Type.OBTAIN, "mimod:refining_crystal", 3, "minecraft:diamond", 2, 100);
         add(c, Type.KILL, "minecraft:enderman", 5, "minecraft:ender_pearl", 4, 60);
         add(c, Type.KILL, "mimod:mini_skeleton", 5, "minecraft:arrow", 24, 40);
         add(c, Type.KILL, "mimod:mini_creeper", 5, "minecraft:gunpowder", 8, 40);
