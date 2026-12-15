@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mimod:block/jacaranda_slab"
+    },
+    "type=top": {
+      "model": "mimod:block/jacaranda_slab_top"
+    },
+    "type=double": {
+      "model": "mimod:block/jacaranda_planks"
+    }
+  }
+}

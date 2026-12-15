@@ -125,6 +125,7 @@ public class DragonRealmMod implements ModInitializer {
         com.mimod.world.QualityOfLife.init();
         com.mimod.world.Excavation.init();
         com.mimod.storage.BigChests.init();
+        com.mimod.world.Woods.init();
         com.mimod.magic.Magic.init();
         com.mimod.ore.OreApples.init();
     }

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mimod:block/redwood_slab"
+    },
+    "type=top": {
+      "model": "mimod:block/redwood_slab_top"
+    },
+    "type=double": {
+      "model": "mimod:block/redwood_planks"
+    }
+  }
+}

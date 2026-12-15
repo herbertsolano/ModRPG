@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "mimod:void_sapling",
-    "mimod:maple_sapling"
+    "mimod:maple_sapling",
+    "mimod:redwood_sapling",
+    "mimod:willow_sapling",
+    "mimod:baobab_sapling",
+    "mimod:jacaranda_sapling"
   ]
 }

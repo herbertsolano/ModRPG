@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:redwood_trapdoor",
+    "mimod:willow_trapdoor",
+    "mimod:baobab_trapdoor",
+    "mimod:jacaranda_trapdoor"
+  ]
+}

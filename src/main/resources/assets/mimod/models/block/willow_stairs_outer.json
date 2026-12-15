@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "mimod:block/willow_planks",
+    "top": "mimod:block/willow_planks",
+    "side": "mimod:block/willow_planks"
+  }
+}

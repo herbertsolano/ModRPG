@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:redwood_slab",
+    "mimod:willow_slab",
+    "mimod:baobab_slab",
+    "mimod:jacaranda_slab"
+  ]
+}

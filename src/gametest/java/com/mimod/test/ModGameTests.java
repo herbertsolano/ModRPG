@@ -3082,6 +3082,30 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 60)
+    public void newWoodTreesGrowAndStrip(TestContext ctx) {
+        ctx.runAtTick(10, () -> {
+        int i = 0;
+        List<String> failed = new java.util.ArrayList<>();
+        for (var wood : com.mimod.world.Woods.Wood.values()) {
+            BlockPos pos = new BlockPos(8, 2, 8);
+            ctx.assertTrue(ctx.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.CONFIGURED_FEATURE).containsId(Identifier.of("mimod", wood.id + "_tree")), "Falta el árbol " + wood.id);
+            i++;
+            for (BlockPos p : BlockPos.iterate(ctx.getAbsolutePos(pos).add(-6, 0, -6), ctx.getAbsolutePos(pos).add(6, 40, 6))) ctx.getWorld().setBlockState(p, Blocks.AIR.getDefaultState(), 2 | 16);
+            for (BlockPos d : BlockPos.iterate(pos.add(-1, -1, -1), pos.add(2, -1, 2))) ctx.setBlockState(d, Blocks.DIRT);
+            ctx.setBlockState(pos, wood.sapling);
+            var sapling = (net.minecraft.block.SaplingBlock) wood.sapling;
+            for (int t = 0; t < 6 && ctx.getBlockState(pos).isOf(wood.sapling); t++)
+                sapling.generate(ctx.getWorld(), ctx.getAbsolutePos(pos), ctx.getBlockState(pos), ctx.getWorld().getRandom());
+            if (!ctx.getBlockState(pos).isOf(wood.log)) failed.add(wood.id + "=" + ctx.getBlockState(pos));
+            ctx.assertTrue(wood.log.getDefaultState().isIn(net.minecraft.registry.tag.BlockTags.LOGS) && wood.planks.getDefaultState().isIn(net.minecraft.registry.tag.BlockTags.PLANKS),
+                    "La madera de " + wood.id + " no tiene sus etiquetas");
+        }
+        ctx.assertTrue(failed.isEmpty(), "No crecieron: " + failed);
+        ctx.complete();
+        });
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void bigChestsHoldMoreAndSort(TestContext ctx) {
         int[] sizes = {36, 45, 54, 72, 90};

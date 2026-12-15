@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "mimod:redwood_logs"
+    }
+  ],
+  "result": {
+    "id": "mimod:redwood_planks",
+    "count": 4
+  }
+}

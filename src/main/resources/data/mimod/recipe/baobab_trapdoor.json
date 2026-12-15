@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "mimod:baobab_planks"
+    }
+  },
+  "result": {
+    "id": "mimod:baobab_trapdoor",
+    "count": 2
+  }
+}

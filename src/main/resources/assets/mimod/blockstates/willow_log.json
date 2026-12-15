@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mimod:block/willow_log"
+    },
+    "axis=z": {
+      "model": "mimod:block/willow_log_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mimod:block/willow_log_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

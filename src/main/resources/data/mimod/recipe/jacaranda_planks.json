@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "mimod:jacaranda_logs"
+    }
+  ],
+  "result": {
+    "id": "mimod:jacaranda_planks",
+    "count": 4
+  }
+}

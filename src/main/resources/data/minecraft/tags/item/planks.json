@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "mimod:void_planks",
-    "mimod:maple_planks"
+    "mimod:maple_planks",
+    "mimod:redwood_planks",
+    "mimod:willow_planks",
+    "mimod:baobab_planks",
+    "mimod:jacaranda_planks"
   ]
 }

@@ -779,6 +779,16 @@ a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador
 derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
 Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
 
+### Maderas nuevas
+| Madera | Árbol | Dónde crece |
+|---|---|---|
+| Secuoya | gigante (tronco 2×2, muy alto) | taigas y taigas antiguas |
+| Sauce | copa redonda con lianas | pantanos y ríos |
+| Baobab | tronco grueso y copa plana | sabanas |
+| Jacarandá | copa amplia de flores moradas | praderas, bosques de flores y llanuras |
+
+Cada una tiene tronco, tronco sin corteza (hacha), tablones, escaleras, losa, valla, puerta de valla, puerta, trampilla, hojas y brote. Las recetas son las de siempre.
+
 ### Cofres grandes
 | Cofre | Huecos | Receta |
 |---|---|---|

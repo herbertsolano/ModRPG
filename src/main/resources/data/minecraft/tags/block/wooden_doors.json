@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:redwood_door",
+    "mimod:willow_door",
+    "mimod:baobab_door",
+    "mimod:jacaranda_door"
+  ]
+}

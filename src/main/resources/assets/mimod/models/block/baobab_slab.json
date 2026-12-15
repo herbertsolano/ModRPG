@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mimod:block/baobab_planks",
+    "top": "mimod:block/baobab_planks",
+    "side": "mimod:block/baobab_planks"
+  }
+}

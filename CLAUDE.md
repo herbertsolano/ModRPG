@@ -97,6 +97,7 @@
 - Encantamientos Leñador/Minero de vetas: `world/Excavation` (`onBreak`, `connected` BFS, `breakAll` con guardia `busy`); JSON `data/mimod/enchantment/timber|vein_miner.json` + tags de encantamiento.
 - Brújula del explorador: `Dungeons.ExplorerCompass` (`targets` por dimensión, `cycle` agachado, `locate`, objetivo en CUSTOM_DATA `Target`/`Found`, rumbo en `inventoryTick`).
 - Cofres grandes (cobre 9×4 … netherita 15×6; texturas `tools/gen_chests.py`): `storage/BigChests` (`BigChestBlock.cols/rows`, `BigChestEntity`, `BigChestHandler` con `ExtendedScreenHandlerType` dato cols*100+rows, kits `UpgradeKit.upgrade` en el sitio) + `client/BigChestScreen` (dibujada con `fill`).
+- Maderas nuevas (secuoya, sauce, baobab, jacarandá): `world/Woods` (enum `Wood` registra 11 bloques cada una, `init` = descortezar/fuego/compost/árboles por bioma) + `tools/gen_woods.py` (JSON de escaleras/puertas/trampillas/vallas, texturas, etiquetas, recetas, botines y `configured_feature`).
 - Saco de dormir/hamaca: `decor/SleepingBags` (`SleepingBagBlock` extiende `BedBlock` sin entidad de bloque; `keepSpawn` restaura el punto de reaparición tras `onUse`).
 - Dimensión nueva (ver Abismo Marino `sea_abyss`): clave en `DragonRealmMod`, `ModBlocks.*_PORTAL`, `PortalLink` en `ModPortals` (+`ALL`), corte en
   `DragonRealmClient`, `Adventures.treasureLoot`, JSON de dimensión/tipo/ruido/biomas, tag de marco, logro y su lista en el test, `Story` (test cuenta 9 arcos).
@@ -148,6 +149,7 @@
   destinos al azar no deben bajar sobre el vacío (ver `AbyssalDragonEntity.groundY`).
 - `FlightMoveControl` es lento (0,02 en el aire) y con inercia orbita su destino: el dragón abisal usa `SteeringMoveControl` (mezcla la velocidad hacia el destino y frena al llegar). Los proyectiles ignoran las partes de su dueño (`OwnPartsProjectileMixin`).
 - Botines: los libros encantados al azar se ponen como `minecraft:book` + `enchant_randomly` (sobre `enchanted_book` sale vacío).
+- Para hacer crecer árboles en un test, vacía antes el aire de alrededor (`setBlockState(AIR, 2|16)`): el área de prueba trae bloques que bloquean el primer árbol.
 - Recién aparecidas, las criaturas no pueden buscar camino (no están en el suelo): espera unos ticks (`runAtTick`).
 - `corruptedGolemGlowsAndWaveMobsStayNearTheCore` falla a veces (inestable): recompila una vez antes de buscar el fallo.
 - `initGoals` corre dentro del constructor padre: guarda los datos por tipo en mapas estáticos (`getType()` sí funciona ahí).

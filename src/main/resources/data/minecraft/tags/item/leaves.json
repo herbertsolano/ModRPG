@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "mimod:void_leaves",
-    "mimod:maple_leaves"
+    "mimod:maple_leaves",
+    "mimod:redwood_leaves",
+    "mimod:willow_leaves",
+    "mimod:baobab_leaves",
+    "mimod:jacaranda_leaves"
   ]
 }

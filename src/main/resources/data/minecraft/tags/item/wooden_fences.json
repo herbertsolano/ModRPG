@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:redwood_fence",
+    "mimod:willow_fence",
+    "mimod:baobab_fence",
+    "mimod:jacaranda_fence"
+  ]
+}

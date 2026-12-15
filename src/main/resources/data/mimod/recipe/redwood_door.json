@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PP",
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "P": {
+      "item": "mimod:redwood_planks"
+    }
+  },
+  "result": {
+    "id": "mimod:redwood_door",
+    "count": 3
+  }
+}

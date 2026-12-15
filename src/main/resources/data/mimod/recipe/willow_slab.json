@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "mimod:willow_planks"
+    }
+  },
+  "result": {
+    "id": "mimod:willow_slab",
+    "count": 6
+  }
+}

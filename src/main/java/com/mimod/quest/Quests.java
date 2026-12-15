@@ -354,6 +354,10 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:gold_chest", 1, "minecraft:diamond", 3, 150);
         add(c, Type.OBTAIN, "mimod:chest_upgrade_iron", 2, "minecraft:gold_ingot", 8, 80);
         add(c, Type.OBTAIN, "mimod:netherite_chest", 1, "minecraft:netherite_scrap", 2, 300);
+        add(c, Type.OBTAIN, "mimod:redwood_log", 64, "minecraft:emerald", 6, 80);
+        add(c, Type.OBTAIN, "mimod:willow_planks", 64, "minecraft:emerald", 4, 60);
+        add(c, Type.OBTAIN, "mimod:baobab_sapling", 4, "minecraft:bone_meal", 16, 60);
+        add(c, Type.OBTAIN, "mimod:jacaranda_door", 3, "minecraft:emerald", 4, 60);
         add(c, Type.KILL, "minecraft:evoker", 3, "mimod:spell_book_shadow_wolves", 1, 400);
         add(c, Type.KILL, "minecraft:bogged", 8, "minecraft:experience_bottle", 10, 120);
     }
