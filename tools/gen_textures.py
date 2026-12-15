@@ -1834,6 +1834,23 @@ WEAPON_COLORS = {"iron": ((60, 60, 64), (200, 200, 205), (250, 250, 255)), "gold
                  "garnet": ((50, 8, 10), (150, 25, 30), (240, 120, 90))}
 
 
+def gen_boss_fragments():
+    """Fragmentos de los 24 jefes (un color por jefe) y la armadura definitiva (item/BossFragments)."""
+    import colorsys, re
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/main/java/com/mimod/item/BossFragments.java")).read()
+    bosses = re.findall(r'"([a-z_]+)"', src[src.index("BOSSES = List.of("):src.index("public static final Map")])
+    for i, boss in enumerate(bosses):
+        r, g, b = (int(c * 255) for c in colorsys.hsv_to_rgb(i / len(bosses), 0.75, 0.95))
+        pal = {"O": (r // 5, g // 5, b // 5, 255), "L": (r, g, b, 255), "A": (min(255, r + 90), min(255, g + 90), min(255, b + 90), 255),
+               "D": (r // 2, g // 2, b // 2, 255)}
+        out(f"item/{boss}_fragment.png", item_from_art(SHARD, dict(pal, G=pal["A"], P=pal["A"], H=pal["D"])))
+    pal = {"O": (30, 10, 40, 255), "L": (120, 40, 160, 255), "A": (255, 210, 90, 255), "D": (70, 20, 90, 255)}
+    armor = dict(pal, H=shade(pal["O"], 1.4), G=pal["A"], P=pal["A"])
+    for piece, art, dy in (("helmet", HELMET, 2), ("chestplate", CHESTPLATE, 3), ("leggings", LEGGINGS, 3), ("boots", BOOTS, 2)):
+        out(f"item/ultimate_{piece}.png", item_from_art(shift(art, dy), armor))
+    gen_armor("ultimate", 1077, metal=(90, 30, 120), trim=(250, 200, 80), gem=(255, 90, 220, 255), slit=(20, 6, 26, 255))
+
+
 def gen_leviathan_gear():
     """Escama de leviatán, su armadura (objetos y capas), espada y herramientas, y el huevo de la cría."""
     rgba = lambda c: tuple(c) + (255,)
@@ -2450,6 +2467,7 @@ if __name__ == "__main__":
     gen_armor("umbrite", 960, metal=(110, 30, 100), trim=(240, 150, 230), gem=(255, 190, 250, 255), slit=(30, 6, 28, 255))
     gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
     gen_leviathan_gear()
+    gen_boss_fragments()
     gen_elemental_dragon_gear()
     gen_fishing()
     gen_magic()

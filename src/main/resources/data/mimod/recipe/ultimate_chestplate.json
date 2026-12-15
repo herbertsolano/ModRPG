@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ANB",
+    "CDE",
+    " F "
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_chestplate"
+    },
+    "A": {
+      "item": "mimod:castle_emperor_fragment"
+    },
+    "B": {
+      "item": "mimod:leviathan_fragment"
+    },
+    "C": {
+      "item": "mimod:abyssal_dragon_fragment"
+    },
+    "D": {
+      "item": "mimod:corrupted_golem_fragment"
+    },
+    "E": {
+      "item": "mimod:forge_lord_fragment"
+    },
+    "F": {
+      "item": "mimod:lich_king_fragment"
+    }
+  },
+  "result": {
+    "id": "mimod:ultimate_chestplate",
+    "count": 1
+  }
+}

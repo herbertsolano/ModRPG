@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    "DNE",
+    "F F"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_leggings"
+    },
+    "A": {
+      "item": "mimod:cherry_guardian_fragment"
+    },
+    "B": {
+      "item": "mimod:frost_queen_fragment"
+    },
+    "C": {
+      "item": "mimod:naga_fragment"
+    },
+    "D": {
+      "item": "mimod:dusk_lich_fragment"
+    },
+    "E": {
+      "item": "mimod:minotaur_king_fragment"
+    },
+    "F": {
+      "item": "mimod:hydra_fragment"
+    }
+  },
+  "result": {
+    "id": "mimod:ultimate_leggings",
+    "count": 1
+  }
+}

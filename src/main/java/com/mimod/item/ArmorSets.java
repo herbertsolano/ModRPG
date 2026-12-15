@@ -39,6 +39,9 @@ public final class ArmorSets {
     static {
         // Huesos del rey liche: fuerza y visión nocturna.
         BONUSES.put(com.mimod.adventure.LichKing.BONE_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.STRENGTH, 0), new Bonus(StatusEffects.NIGHT_VISION, 0)));
+        // Armadura definitiva (fragmentos de los 24 jefes): fuerza II, resistencia II, regeneración y resistencia al fuego.
+        BONUSES.put(BossFragments.ULTIMATE_MATERIAL, List.of(new Bonus(StatusEffects.STRENGTH, 1), new Bonus(StatusEffects.RESISTANCE, 1),
+                new Bonus(StatusEffects.REGENERATION, 0), new Bonus(StatusEffects.FIRE_RESISTANCE, 0)));
         // Escamas de dragón elemental: el bonus de cada elemento.
         com.mimod.entity.ElementalDragons.SET_BONUS.forEach((element, effects) ->
                 BONUSES.put(element.armorMaterial(), effects.stream().map(effect -> new Bonus(effect, 0)).toList()));

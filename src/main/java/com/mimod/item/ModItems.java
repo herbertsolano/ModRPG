@@ -320,6 +320,7 @@ public final class ModItems {
                         RESONITE_ARMOR.forEach(entries::add);
                         entries.add(LEVIATHAN_SCALE);
                         LEVIATHAN_ARMOR.forEach(entries::add);
+                        BossFragments.all().forEach(entries::add);
                         LEVIATHAN_TOOLS.forEach(entries::add);
                         entries.add(com.mimod.entity.Mounts.LEVIATHAN_EGG);
                         com.mimod.entity.ElementalDragons.items().forEach(entries::add);
@@ -421,6 +422,7 @@ public final class ModItems {
         CraftRarity.init();
         ModPotions.init();
         SwordAbilities.register();
+        BossFragments.init();
         ArmorSets.init();
         // El Wither suelta 1-2 esencias; el Warden, exactamente 1 lingote (sin bonus de botín).
         LootTableEvents.MODIFY.register((key, builder, source, registries) -> {

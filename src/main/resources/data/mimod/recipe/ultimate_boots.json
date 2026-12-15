@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ANB",
+    "CDE",
+    "F F"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_boots"
+    },
+    "A": {
+      "item": "mimod:snow_queen_fragment"
+    },
+    "B": {
+      "item": "mimod:dragon_matriarch_fragment"
+    },
+    "C": {
+      "item": "mimod:scale_herald_fragment"
+    },
+    "D": {
+      "item": "mimod:echo_guardian_fragment"
+    },
+    "E": {
+      "item": "mimod:sculk_weaver_fragment"
+    },
+    "F": {
+      "item": "mimod:abyssal_kraken_fragment"
+    }
+  },
+  "result": {
+    "id": "mimod:ultimate_boots",
+    "count": 1
+  }
+}

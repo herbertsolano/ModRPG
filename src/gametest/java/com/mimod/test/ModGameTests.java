@@ -4602,6 +4602,34 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void bossFragmentsAreBoundAndForgeUltimateArmor(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        ServerPlayerEntity player = survivalPlayer(ctx, 2), other = survivalPlayer(ctx, 2);
+        var boss = com.mimod.adventure.RealmBosses.ECHO_GUARDIAN.create(world);
+        boss.refreshPositionAndAngles(ctx.getAbsolute(new Vec3d(3, 2, 2)).x, ctx.getAbsolute(new Vec3d(3, 2, 2)).y, ctx.getAbsolute(new Vec3d(3, 2, 2)).z, 0, 0);
+        ctx.assertTrue(com.mimod.item.BossFragments.FRAGMENTS.size() == 24, "No hay 24 fragmentos");
+        var item = com.mimod.item.BossFragments.drop(world, boss, player, 0.1F);
+        ctx.assertTrue(item != null && player.getUuid().equals(com.mimod.item.BossFragments.owner(item.getStack())), "El fragmento no queda ligado");
+        ctx.assertTrue(com.mimod.item.BossFragments.drop(world, boss, player, 0.5F) == null, "Más del 20 %");
+        ctx.assertTrue(com.mimod.item.BossFragments.drop(world, boss, boss, 0.1F) == null, "Sin jugador no hay fragmento");
+        com.mimod.entity.BossBarSupport.weaken(boss);
+        ctx.assertTrue(com.mimod.item.BossFragments.drop(world, boss, player, 0.1F) == null, "Un jefe debilitado no suelta fragmento");
+        ItemStack stack = item.getStack().copy();
+        item.discard();
+        other.getInventory().setStack(0, stack);
+        stack.getItem().inventoryTick(stack, world, other, 0, false);
+        ctx.assertTrue(stack.isEmpty(), "Otro jugador puede guardar el fragmento");
+        ctx.assertTrue(world.getRecipeManager().get(Identifier.of(DragonRealmMod.MOD_ID, "ultimate_chestplate")).isPresent(), "Falta la receta");
+        for (Item piece : com.mimod.item.BossFragments.ULTIMATE_ARMOR) player.equipStack(((net.minecraft.item.ArmorItem) piece).getSlotType(), new ItemStack(piece));
+        ctx.assertTrue(com.mimod.item.BossFragments.wearsFullSet(player), "No detecta la armadura definitiva");
+        boss.discard();
+        world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, boss.getBoundingBox().expand(8), e -> true).forEach(net.minecraft.entity.Entity::discard);
+        removePlayer(ctx, player);
+        removePlayer(ctx, other);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void newChaptersHaveQuests(TestContext ctx) {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);

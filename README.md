@@ -1252,3 +1252,7 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 - **Abismo Sculk**: Guardián del Eco (Santuario del Eco: rayo sónico, pulso de oscuridad, rayos a todos) y Tejedor Sculk (Guarida del Tejedor: telarañas venenosas, salto por la espalda, robo de vida).
 - **Abismo Marino**: Kraken Abisal (Gruta del Kraken: tinta, tirón de tentáculos, golpe con ahogados).
 - Tres fases por vida: cada fase añade un ataque y ataca más seguido. Cada arena tiene un trono con 3 oleadas y el jefe.
+
+## Fragmentos de jefe y armadura definitiva
+- Cada uno de los 24 jefes suelta su fragmento con un 20 % de probabilidad, ligado a quien le dio el último golpe: solo esa persona puede recogerlo y en otro inventario se cae. Los jefes debilitados no sueltan fragmentos.
+- Armadura definitiva (yelmo, peto, grebas y botas): 6 fragmentos concretos + la pieza de netherita. Más defensa que la netherita, no arde y, con las 4 piezas, da fuerza II, resistencia II, regeneración y resistencia al fuego.

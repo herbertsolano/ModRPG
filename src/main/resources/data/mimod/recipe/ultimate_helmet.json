@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    "DNE",
+    "F F"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_helmet"
+    },
+    "A": {
+      "item": "mimod:void_titan_fragment"
+    },
+    "B": {
+      "item": "mimod:cyclops_king_fragment"
+    },
+    "C": {
+      "item": "mimod:sculk_queen_fragment"
+    },
+    "D": {
+      "item": "mimod:void_lord_fragment"
+    },
+    "E": {
+      "item": "mimod:archmage_fragment"
+    },
+    "F": {
+      "item": "mimod:piglin_king_fragment"
+    }
+  },
+  "result": {
+    "id": "mimod:ultimate_helmet",
+    "count": 1
+  }
+}
