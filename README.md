@@ -779,6 +779,17 @@ a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador
 derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
 Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
 
+### Animales del Nether (hostiles)
+| Criatura | Dónde | Cómo ataca |
+|---|---|---|
+| Toro de magma | Desiertos del Nether | embiste, lanza por los aires y quema |
+| Oveja carmesí | Bosque carmesí | debilita al morder; su lana espinosa hiere a quien la golpea |
+| Gallina de brasa | Desiertos del Nether y bosque carmesí | picotea y escupe bolas de fuego de lejos |
+| Conejo de ceniza | Valle de almas y bosque distorsionado | salta sobre ti y su mordisco marchita |
+| Cabra de basalto | Deltas de basalto | cornea con mucha fuerza y ralentiza |
+
+Sueltan su carne ya cocinada (los cuece el Nether), cuero, lana, plumas o cuernos.
+
 ### Maderas nuevas
 | Madera | Árbol | Dónde crece |
 |---|---|---|

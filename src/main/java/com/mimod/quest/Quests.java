@@ -78,6 +78,11 @@ public final class Quests {
         add(c, Type.KILL, "minecraft:ender_dragon", 1, "minecraft:elytra", 1, 500);
         add(c, Type.KILL, "minecraft:warden", 1, "minecraft:echo_shard", 8, 400);
         add(c, Type.KILL, "mimod:magma_hound", 5, "minecraft:magma_cream", 6, 70);
+        add(c, Type.KILL, "mimod:magma_bull", 3, "minecraft:cooked_beef", 12, 80);
+        add(c, Type.KILL, "mimod:crimson_sheep", 5, "minecraft:red_wool", 8, 60);
+        add(c, Type.KILL, "mimod:ember_hen", 8, "minecraft:blaze_powder", 4, 60);
+        add(c, Type.KILL, "mimod:ash_hare", 6, "minecraft:rabbit_foot", 1, 60);
+        add(c, Type.KILL, "mimod:basalt_goat", 4, "minecraft:goat_horn", 1, 90);
         add(c, Type.KILL, "mimod:soul_wisp", 5, "minecraft:soul_lantern", 4, 70);
         add(c, Type.KILL, "mimod:crimson_spider", 5, "minecraft:fermented_spider_eye", 4, 70);
         add(c, Type.EXPLORE, "mimod:piglin_fortress", 1, "minecraft:gold_block", 2, 150);

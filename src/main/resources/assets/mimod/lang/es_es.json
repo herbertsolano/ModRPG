@@ -2560,5 +2560,15 @@
   "wood.mimod.warped": "Distorsionada",
   "wood.mimod.maple": "Arce",
   "block.mimod.big_chest.wood": "Madera: %s",
-  "block.mimod.big_chest.repaint": "Clic con tablones sobre el cofre para cambiar su madera"
+  "block.mimod.big_chest.repaint": "Clic con tablones sobre el cofre para cambiar su madera",
+  "entity.mimod.magma_bull": "Toro de magma",
+  "item.mimod.magma_bull_spawn_egg": "Huevo de toro de magma",
+  "entity.mimod.crimson_sheep": "Oveja carmesí",
+  "item.mimod.crimson_sheep_spawn_egg": "Huevo de oveja carmesí",
+  "entity.mimod.ember_hen": "Gallina de brasa",
+  "item.mimod.ember_hen_spawn_egg": "Huevo de gallina de brasa",
+  "entity.mimod.ash_hare": "Conejo de ceniza",
+  "item.mimod.ash_hare_spawn_egg": "Huevo de conejo de ceniza",
+  "entity.mimod.basalt_goat": "Cabra de basalto",
+  "item.mimod.basalt_goat_spawn_egg": "Huevo de cabra de basalto"
 }

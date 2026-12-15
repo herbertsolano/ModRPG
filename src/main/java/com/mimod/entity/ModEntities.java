@@ -245,6 +245,7 @@ public final class ModEntities {
         com.mimod.ore.OreGolems.init();
         Mounts.init();
         com.mimod.nether.NetherMobs.init();
+        com.mimod.nether.NetherBeasts.init();
         com.mimod.adventure.AdventureMobs.init();
         com.mimod.adventure.SkyBosses.init();
         com.mimod.village.Townsfolk.init();

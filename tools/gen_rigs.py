@@ -1556,6 +1556,58 @@ def frost_queen():
                  lighting=True)
 
 
+def nether_beasts():
+    """Animales de granja del Nether (nether/NetherBeasts)."""
+    # Toro de magma: grande, cuernos y grietas de lava
+    face = ["......", ".EE.EE", "......"]
+    horn = box(-6, -4, -3, 3, 2, 2, "horn")
+    tip = box(-7, -7, -3, 1, 3, 2, "horn")
+    head = part("head", (0, 9, -9), [box(-4, -4, -6, 8, 8, 6, "hide", face=face), box(-3, 0, -8, 6, 4, 2, "snout", face=["......", ".N..N.", "......"]),
+                                    horn, mirror_box(horn), tip, mirror_box(tip)], anim="head")
+    body = part("body", (0, 11, 0), [box(-6, -5, -9, 12, 10, 18, "hide"), box(-2, -6, -7, 4, 1, 12, "magma")])
+    tail = part("tail", (0, 7, 9), [box(-0.5, 0, 0, 1, 9, 1, "hide"), box(-1, 8, -0.5, 2, 2, 2, "magma")], anim="tail", rot=(15, 0, 0))
+    build("magma_bull", [head, body, tail, quad_leg("leg_fr", -3.5, 16, -6, 0, 4, 8, "leg"), quad_leg("leg_fl", 3.5, 16, -6, 1, 4, 8, "leg"),
+                         quad_leg("leg_br", -3.5, 16, 6, 1, 4, 8, "leg"), quad_leg("leg_bl", 3.5, 16, 6, 0, 4, 8, "leg")],
+          {"hide": plates((52, 30, 26), 4, 3, (255, 110, 20, 255), 0.12), "magma": glow((255, 120, 30, 255)), "horn": solid((40, 36, 38), 6),
+           "snout": solid((90, 50, 40)), "leg": solid((40, 26, 22), 8)},
+          [(255, 110, 20, 255), (255, 120, 30, 255)], {"E": (255, 200, 40, 255), "N": (30, 10, 8, 255)}, shadow=0.8, seed=330, lighting=True)
+    # Oveja carmesí: lana de hongo carmesí con espinas
+    head = part("head", (0, 12, -7), [box(-2.5, -3, -5, 5, 5, 5, "face", face=[".....", "E...E", "....."]), box(-3.5, -4, -3, 7, 2, 3, "wool")], anim="head")
+    spike = lambda x, z: box(x, -7, z, 1, 2, 1, "spike")
+    body = part("body", (0, 14, 0), [box(-4.5, -5, -7, 9, 9, 14, "wool")] + [spike(x, z) for x in (-3, 0, 3) for z in (-5, 0, 5)])
+    build("crimson_sheep", [head, body, quad_leg("leg_fr", -2.5, 18, -5, 0, 3, 6, "leg"), quad_leg("leg_fl", 2.5, 18, -5, 1, 3, 6, "leg"),
+                            quad_leg("leg_br", -2.5, 18, 5, 1, 3, 6, "leg"), quad_leg("leg_bl", 2.5, 18, 5, 0, 3, 6, "leg")],
+          {"wool": fur((150, 24, 36), 0.7), "face": solid((50, 18, 22), 8), "spike": solid((230, 200, 120), 6), "leg": solid((44, 16, 20), 8)},
+          [], {"E": (255, 80, 60, 255)}, shadow=0.6, seed=331, lighting=True)
+    # Gallina de brasa: plumas de ceniza, cresta encendida
+    head = part("head", (0, 13, -3), [box(-1.5, -5, -2, 3, 5, 3, "feather", face=["...", "E.E", "..."]), box(-1, -3, -4, 2, 2, 2, "beak"),
+                                     box(-0.5, -7, -1.5, 1, 2, 3, "comb")], anim="head")
+    body = part("body", (0, 17, 0), [box(-3, -4, -3, 6, 6, 7, "feather"), box(-3.5, -3, -2, 1, 4, 5, "wing"), box(2.5, -3, -2, 1, 4, 5, "wing"),
+                                    box(-1, -6, 3, 2, 3, 2, "comb")])
+    leg = lambda n, x, ph: part(n, (x, 19, 1), [box(-0.5, 0, 0, 1, 5, 1, "leg"), box(-1, 4, -1, 2, 1, 2, "leg")], anim="leg", phase=ph)
+    build("ember_hen", [head, body, leg("leg_r", -1.5, 0), leg("leg_l", 1.5, 1)],
+          {"feather": fur((70, 50, 46), 0.75), "wing": fur((50, 36, 32), 0.7), "beak": solid((240, 170, 40)), "comb": glow((255, 140, 30, 255)),
+           "leg": solid((200, 120, 40))},
+          [(255, 140, 30, 255)], {"E": (255, 220, 80, 255)}, shadow=0.4, seed=332, lighting=True)
+    # Conejo de ceniza: gris, ojos rojos y dientes
+    ear = box(-2, -9, -1, 1, 5, 1, "fur")
+    head = part("head", (0, 17, -3), [box(-2, -4, -4, 4, 4, 4, "fur", face=["....", "E..E", ".TT."]), ear, mirror_box(ear)], anim="head")
+    body = part("body", (0, 20, 1), [box(-2.5, -3, -3, 5, 5, 7, "fur"), box(-1, -2, 4, 2, 2, 2, "tail")])
+    build("ash_hare", [head, body, quad_leg("leg_fr", -1.5, 21, -1, 0, 2, 3, "leg"), quad_leg("leg_fl", 1.5, 21, -1, 1, 2, 3, "leg"),
+                       quad_leg("leg_br", -2, 21, 4, 1, 2, 3, "leg"), quad_leg("leg_bl", 2, 21, 4, 0, 2, 3, "leg")],
+          {"fur": fur((74, 70, 74), 0.75), "tail": solid((170, 60, 40)), "leg": fur((56, 52, 56), 0.8)},
+          [], {"E": (230, 30, 30, 255), "T": (230, 225, 210, 255)}, shadow=0.4, seed=333, lighting=True)
+    # Cabra de basalto: cuernos curvos de hueso y pelaje de basalto
+    horn = part("horn_r", (-2, -4, -2), [box(-1, -5, 0, 2, 5, 2, "horn"), box(-1, -6, 2, 2, 2, 2, "horn")], rot=(-25, 0, 0))
+    head = part("head", (0, 9, -7), [box(-2.5, -3, -6, 5, 5, 6, "rock", face=[".....", "E...E", "....."]), box(-1, 2, -5, 2, 3, 2, "beard")],
+                [horn, mirror(horn, "horn_l")], anim="head")
+    body = part("body", (0, 13, 0), [box(-4.5, -5, -7, 9, 9, 14, "rock")])
+    build("basalt_goat", [head, body, quad_leg("leg_fr", -2.5, 17, -5, 0, 3, 7, "leg"), quad_leg("leg_fl", 2.5, 17, -5, 1, 3, 7, "leg"),
+                          quad_leg("leg_br", -2.5, 17, 5, 1, 3, 7, "leg"), quad_leg("leg_bl", 2.5, 17, 5, 0, 3, 7, "leg")],
+          {"rock": plates((48, 46, 52), 3, 2), "horn": solid((224, 214, 196), 6), "beard": fur((200, 190, 176), 0.8), "leg": solid((36, 34, 38), 8)},
+          [], {"E": (255, 150, 40, 255)}, shadow=0.6, seed=334, lighting=True)
+
+
 def main():
     dragon_knight()
     castle_emperor()
@@ -1611,6 +1663,7 @@ def main():
     piglin_king()
     crystal_golem()
     magma_hound()
+    nether_beasts()
     soul_wisp()
     crimson_spider()
     roc()

@@ -3082,6 +3082,32 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void netherFarmAnimalsAttack(TestContext ctx) {
+        var world = ctx.getWorld();
+        java.util.function.Supplier<net.minecraft.entity.passive.PigEntity> victim = () -> ctx.spawnEntity(EntityType.PIG, new BlockPos(2, 2, 3));
+        var bull = ctx.spawnEntity(com.mimod.nether.NetherBeasts.MAGMA_BULL, new BlockPos(2, 2, 2));
+        var pig = victim.get();
+        ctx.assertTrue(bull.tryAttack(pig) && pig.isOnFire(), "El toro de magma no quema");
+        var sheep = ctx.spawnEntity(com.mimod.nether.NetherBeasts.CRIMSON_SHEEP, new BlockPos(2, 2, 2));
+        pig = victim.get();
+        ctx.assertTrue(sheep.tryAttack(pig) && pig.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.WEAKNESS), "La oveja carmesí no debilita");
+        var hare = ctx.spawnEntity(com.mimod.nether.NetherBeasts.ASH_HARE, new BlockPos(2, 2, 2));
+        pig = victim.get();
+        ctx.assertTrue(hare.tryAttack(pig) && pig.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.WITHER), "El conejo de ceniza no marchita");
+        var goat = ctx.spawnEntity(com.mimod.nether.NetherBeasts.BASALT_GOAT, new BlockPos(2, 2, 2));
+        pig = victim.get();
+        ctx.assertTrue(goat.tryAttack(pig) && pig.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS), "La cabra de basalto no ralentiza");
+        var hen = ctx.spawnEntity(com.mimod.nether.NetherBeasts.EMBER_HEN, new BlockPos(2, 2, 2));
+        pig = victim.get();
+        ctx.assertTrue(hen.spit(pig).getOwner() == hen, "La gallina de brasa no escupe fuego");
+        for (var type : com.mimod.nether.NetherBeasts.ALL)
+            ctx.assertTrue(type.getSpawnGroup() == net.minecraft.entity.SpawnGroup.MONSTER && type.isFireImmune(), "No es un monstruo del Nether: " + type);
+        world.getEntitiesByClass(net.minecraft.entity.Entity.class, new net.minecraft.util.math.Box(ctx.getAbsolutePos(BlockPos.ORIGIN)).expand(12),
+                e -> !(e instanceof net.minecraft.entity.player.PlayerEntity)).forEach(net.minecraft.entity.Entity::discard);
+        ctx.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 60)
     public void newWoodTreesGrowAndStrip(TestContext ctx) {
         ctx.runAtTick(10, () -> {
