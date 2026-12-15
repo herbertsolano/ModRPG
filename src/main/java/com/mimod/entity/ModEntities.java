@@ -249,6 +249,7 @@ public final class ModEntities {
         com.mimod.adventure.AdventureMobs.init();
         com.mimod.adventure.SkyBosses.init();
         com.mimod.adventure.RealmBosses.init();
+        com.mimod.adventure.FinalBoss.init();
         com.mimod.village.Townsfolk.init();
         Wildlife.init();
         QuirkyFauna.init();

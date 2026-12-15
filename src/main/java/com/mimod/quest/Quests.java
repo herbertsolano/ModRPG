@@ -249,6 +249,8 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:ultimate_chestplate", 1, "minecraft:netherite_ingot", 2, 1000);
         add(c, Type.OBTAIN, "mimod:ultimate_leggings", 1, "minecraft:netherite_ingot", 2, 1000);
         add(c, Type.OBTAIN, "mimod:ultimate_boots", 1, "minecraft:netherite_ingot", 2, 1000);
+        add(c, Type.OBTAIN, "mimod:realm_sigil", 1, "minecraft:enchanted_golden_apple", 2, 1000);
+        add(c, Type.KILL, "mimod:realm_devourer", 1, "minecraft:nether_star", 2, 5000);
         add(c, Type.EXPLORE, "mimod:inn", 1, "minecraft:cake", 1, 80);
         add(c, Type.EXPLORE, "mimod:campsite", 1, "minecraft:cooked_beef", 8, 60);
         add(c, Type.EXPLORE, "mimod:farmstead", 1, "minecraft:golden_carrot", 6, 80);

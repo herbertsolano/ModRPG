@@ -4630,6 +4630,39 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void finalBossHasFivePhasesAndShield(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.adventure.FinalBoss.REALM_SIGIL));
+        com.mimod.adventure.FinalBoss.REALM_SIGIL.use(world, player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(player.getMainHandStack().isOf(com.mimod.adventure.FinalBoss.REALM_SIGIL), "El sello funciona sin la armadura definitiva");
+        for (Item piece : com.mimod.item.BossFragments.ULTIMATE_ARMOR) player.equipStack(((net.minecraft.item.ArmorItem) piece).getSlotType(), new ItemStack(piece));
+        com.mimod.adventure.FinalBoss.REALM_SIGIL.use(world, player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(player.getMainHandStack().isEmpty(), "El sello no se gasta con la armadura puesta");
+        var boss = world.getEntitiesByType(com.mimod.adventure.FinalBoss.REALM_DEVOURER, player.getBoundingBox().expand(12), e -> true);
+        ctx.assertTrue(boss.size() == 1, "El sello no invoca al Devorador");
+        var devourer = boss.get(0);
+        ctx.assertTrue(devourer.phase() == 0 && com.mimod.adventure.FinalBoss.summonCount(0) == 4 && com.mimod.adventure.FinalBoss.summonCount(4) == 12,
+                "Fases: 4 + 2 jefes por fase");
+        int spawned = devourer.startPhase(world, 0);
+        ctx.assertTrue(spawned == 4 && devourer.shielded(), "No invocó 4 jefes o no tiene escudo");
+        float health = devourer.getHealth();
+        devourer.damage(world.getDamageSources().playerAttack(player), 50F);
+        ctx.assertTrue(devourer.getHealth() == health, "El escudo no protege");
+        for (var id : List.copyOf(devourer.minions())) {
+            var minion = world.getEntity(id);
+            ctx.assertTrue(minion != null && minion.getCommandTags().contains(com.mimod.entity.BossBarSupport.WEAKENED), "Jefe invocado sin debilitar");
+            minion.discard();
+        }
+        ctx.assertTrue(!devourer.shielded(), "El escudo sigue sin jefes");
+        devourer.setHealth(devourer.getMaxHealth() * 0.1F);
+        ctx.assertTrue(devourer.phase() == 4, "No llega a la quinta fase");
+        devourer.discard();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void newChaptersHaveQuests(TestContext ctx) {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);

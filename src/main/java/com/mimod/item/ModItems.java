@@ -321,6 +321,7 @@ public final class ModItems {
                         entries.add(LEVIATHAN_SCALE);
                         LEVIATHAN_ARMOR.forEach(entries::add);
                         BossFragments.all().forEach(entries::add);
+                        entries.add(com.mimod.adventure.FinalBoss.REALM_SIGIL);
                         LEVIATHAN_TOOLS.forEach(entries::add);
                         entries.add(com.mimod.entity.Mounts.LEVIATHAN_EGG);
                         com.mimod.entity.ElementalDragons.items().forEach(entries::add);

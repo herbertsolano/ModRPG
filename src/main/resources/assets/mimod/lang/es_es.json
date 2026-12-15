@@ -2658,5 +2658,12 @@
   "item.mimod.ultimate_helmet": "Yelmo definitivo",
   "item.mimod.ultimate_chestplate": "Peto definitivo",
   "item.mimod.ultimate_leggings": "Grebas definitivas",
-  "item.mimod.ultimate_boots": "Botas definitivas"
+  "item.mimod.ultimate_boots": "Botas definitivas",
+  "entity.mimod.realm_devourer": "Devorador de Reinos",
+  "item.mimod.realm_devourer_spawn_egg": "Huevo de Devorador de Reinos",
+  "item.mimod.realm_sigil": "Sello de los Reinos",
+  "item.mimod.realm_sigil.desc": "Invoca al Devorador de Reinos. Solo funciona vistiendo la armadura definitiva completa",
+  "final.mimod.need_armor": "Solo quien viste la armadura definitiva completa puede romper el sello",
+  "final.mimod.phase": "¡Fase %s! El Devorador de Reinos invoca a %s jefes",
+  "final.mimod.shielded": "Su escudo aguanta mientras vivan los jefes que invocó"
 }

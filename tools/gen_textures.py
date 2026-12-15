@@ -1848,6 +1848,8 @@ def gen_boss_fragments():
     armor = dict(pal, H=shade(pal["O"], 1.4), G=pal["A"], P=pal["A"])
     for piece, art, dy in (("helmet", HELMET, 2), ("chestplate", CHESTPLATE, 3), ("leggings", LEGGINGS, 3), ("boots", BOOTS, 2)):
         out(f"item/ultimate_{piece}.png", item_from_art(shift(art, dy), armor))
+    out("item/realm_sigil.png", item_from_art(SOCKET_GEM, {"O": (20, 6, 28, 255), "L": (110, 30, 150, 255), "A": (255, 210, 90, 255),
+                                                          "D": (60, 14, 80, 255)}))
     gen_armor("ultimate", 1077, metal=(90, 30, 120), trim=(250, 200, 80), gem=(255, 90, 220, 255), slit=(20, 6, 26, 255))
 
 

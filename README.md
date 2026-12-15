@@ -1256,3 +1256,8 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 ## Fragmentos de jefe y armadura definitiva
 - Cada uno de los 24 jefes suelta su fragmento con un 20 % de probabilidad, ligado a quien le dio el último golpe: solo esa persona puede recogerlo y en otro inventario se cae. Los jefes debilitados no sueltan fragmentos.
 - Armadura definitiva (yelmo, peto, grebas y botas): 6 fragmentos concretos + la pieza de netherita. Más defensa que la netherita, no arde y, con las 4 piezas, da fuerza II, resistencia II, regeneración y resistencia al fuego.
+
+## Jefe final: Devorador de Reinos
+- Se invoca con el **Sello de los Reinos** (estrella del Nether, netherita y fragmentos de eco), solo vistiendo la armadura definitiva completa.
+- 5 fases (100, 80, 60, 40 y 20 % de vida). Al empezar cada una invoca jefes debilitados al azar: 4, 6, 8, 10 y 12. Mientras vivan, no recibe daño.
+- Cada fase suma un ataque: onda de choque, bolas de fuego, rugido sónico, rayos y salto por la espalda con marchitamiento.

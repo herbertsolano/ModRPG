@@ -1663,6 +1663,20 @@ def realm_bosses():
           [(100, 255, 210, 255)], {"E": (255, 230, 120, 255)}, scale=1.6, shadow=1.2, seed=95)
 
 
+def realm_devourer():
+    """Devorador de Reinos (jefe final): coloso oscuro con corona, alas rotas y núcleo dorado."""
+    crown = [box(-5, -11, -5, 10, 2, 10, "gold"), box(-5, -14, -5, 2, 3, 2, "gold"), box(3, -14, -5, 2, 3, 2, "gold"),
+             box(-1, -15, -5, 2, 4, 2, "gold"), box(-5, -14, 3, 2, 3, 2, "gold"), box(3, -14, 3, 2, 3, 2, "gold")]
+    head = part("head", (0, 0, 0), [box(-4, -9, -4, 8, 9, 8, "void", face=["........", "........", ".EE..EE.", "........", "..MMMM.."])] + crown, anim="head")
+    body = part("body", (0, 0, 0), [box(-6, 0, -3, 12, 12, 6, "void"), box(-2, 3, -4, 4, 4, 1, "core"), box(-7, -1, -4, 14, 3, 8, "gold")], anim="breathe")
+    wing = part("wing_r", (-3, 2, 3), [box(-18, -4, 0, 18, 14, 1, "wing")], anim="wing", phase=0, rot=(0, -20, 0))
+    cape = part("cape", (0, 1, 3), [box(-5, 0, 0, 10, 20, 1, "wing")], anim="cape")
+    build("realm_devourer", [head, body, wing, mirror(wing), cape] + arms(7, 2, 15, "void", w=5) + legs(12, 12, w=5, mat="void", x=2.5),
+          {"void": plates((26, 12, 36), 4, 3, (200, 90, 255, 255), 0.15), "gold": solid((240, 190, 60), 10), "core": glow((255, 210, 90, 255)),
+           "wing": solid((50, 16, 70), 12)}, [(200, 90, 255, 255), (255, 210, 90, 255)], {"E": (255, 80, 220, 255), "M": (10, 0, 14, 255)},
+          scale=2.0, shadow=1.0, seed=96)
+
+
 def main():
     dragon_knight()
     castle_emperor()
@@ -1719,6 +1733,7 @@ def main():
     crystal_golem()
     magma_hound()
     realm_bosses()
+    realm_devourer()
     nether_beasts()
     soul_wisp()
     crimson_spider()
