@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mimod:netherite_chest"
+          "name": "mimod:netherite_chest",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "mimod:netherite_chest",
+              "properties": [
+                "wood"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

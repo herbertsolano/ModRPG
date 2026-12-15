@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mimod:gold_chest"
+          "name": "mimod:gold_chest",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "mimod:gold_chest",
+              "properties": [
+                "wood"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

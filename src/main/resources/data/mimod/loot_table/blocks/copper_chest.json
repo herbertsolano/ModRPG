@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mimod:copper_chest"
+          "name": "mimod:copper_chest",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "mimod:copper_chest",
+              "properties": [
+                "wood"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

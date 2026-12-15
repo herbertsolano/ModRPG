@@ -800,6 +800,8 @@ Cada una tiene tronco, tronco sin corteza (hacha), tablones, escaleras, losa, va
 
 Funcionan con tolvas, comparadores y el botón de ordenar ⇅. Al romperlos sueltan lo que guardan.
 
+**Madera:** cada cofre grande puede ser de cualquier madera (roble, abeto, abedul, jungla, acacia, roble oscuro, mangle, cerezo, bambú, carmesí, distorsionada, arce, secuoya, sauce, baobab o jacarandá). Haz clic sobre el cofre con 1 tablón de esa madera para pintarlo; la madera se conserva al romperlo y al mejorarlo con un kit.
+
 **Mejoras de cofre:** clic derecho con el kit sobre el cofre lo convierte en el siguiente nivel sin vaciarlo ni romperlo (madera → cobre → hierro → oro → diamante → netherita). Kits: 8 lingotes de cobre + tablón; 8 de hierro + lingote de cobre; 8 de oro + lingote de hierro; 4 diamantes + 4 cristales + lingote de oro; netherita + obsidiana + diamante.
 
 ### Brújula del explorador mejorada

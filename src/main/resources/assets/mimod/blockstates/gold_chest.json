@@ -1,18 +1,243 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "mimod:block/gold_chest"
+    "facing=north,wood=oak": {
+      "model": "mimod:block/gold_chest_oak"
     },
-    "facing=east": {
-      "model": "mimod:block/gold_chest",
+    "facing=north,wood=spruce": {
+      "model": "mimod:block/gold_chest_spruce"
+    },
+    "facing=north,wood=birch": {
+      "model": "mimod:block/gold_chest_birch"
+    },
+    "facing=north,wood=jungle": {
+      "model": "mimod:block/gold_chest_jungle"
+    },
+    "facing=north,wood=acacia": {
+      "model": "mimod:block/gold_chest_acacia"
+    },
+    "facing=north,wood=dark_oak": {
+      "model": "mimod:block/gold_chest_dark_oak"
+    },
+    "facing=north,wood=mangrove": {
+      "model": "mimod:block/gold_chest_mangrove"
+    },
+    "facing=north,wood=cherry": {
+      "model": "mimod:block/gold_chest_cherry"
+    },
+    "facing=north,wood=bamboo": {
+      "model": "mimod:block/gold_chest_bamboo"
+    },
+    "facing=north,wood=crimson": {
+      "model": "mimod:block/gold_chest_crimson"
+    },
+    "facing=north,wood=warped": {
+      "model": "mimod:block/gold_chest_warped"
+    },
+    "facing=north,wood=maple": {
+      "model": "mimod:block/gold_chest_maple"
+    },
+    "facing=north,wood=redwood": {
+      "model": "mimod:block/gold_chest_redwood"
+    },
+    "facing=north,wood=willow": {
+      "model": "mimod:block/gold_chest_willow"
+    },
+    "facing=north,wood=baobab": {
+      "model": "mimod:block/gold_chest_baobab"
+    },
+    "facing=north,wood=jacaranda": {
+      "model": "mimod:block/gold_chest_jacaranda"
+    },
+    "facing=east,wood=oak": {
+      "model": "mimod:block/gold_chest_oak",
       "y": 90
     },
-    "facing=south": {
-      "model": "mimod:block/gold_chest",
+    "facing=east,wood=spruce": {
+      "model": "mimod:block/gold_chest_spruce",
+      "y": 90
+    },
+    "facing=east,wood=birch": {
+      "model": "mimod:block/gold_chest_birch",
+      "y": 90
+    },
+    "facing=east,wood=jungle": {
+      "model": "mimod:block/gold_chest_jungle",
+      "y": 90
+    },
+    "facing=east,wood=acacia": {
+      "model": "mimod:block/gold_chest_acacia",
+      "y": 90
+    },
+    "facing=east,wood=dark_oak": {
+      "model": "mimod:block/gold_chest_dark_oak",
+      "y": 90
+    },
+    "facing=east,wood=mangrove": {
+      "model": "mimod:block/gold_chest_mangrove",
+      "y": 90
+    },
+    "facing=east,wood=cherry": {
+      "model": "mimod:block/gold_chest_cherry",
+      "y": 90
+    },
+    "facing=east,wood=bamboo": {
+      "model": "mimod:block/gold_chest_bamboo",
+      "y": 90
+    },
+    "facing=east,wood=crimson": {
+      "model": "mimod:block/gold_chest_crimson",
+      "y": 90
+    },
+    "facing=east,wood=warped": {
+      "model": "mimod:block/gold_chest_warped",
+      "y": 90
+    },
+    "facing=east,wood=maple": {
+      "model": "mimod:block/gold_chest_maple",
+      "y": 90
+    },
+    "facing=east,wood=redwood": {
+      "model": "mimod:block/gold_chest_redwood",
+      "y": 90
+    },
+    "facing=east,wood=willow": {
+      "model": "mimod:block/gold_chest_willow",
+      "y": 90
+    },
+    "facing=east,wood=baobab": {
+      "model": "mimod:block/gold_chest_baobab",
+      "y": 90
+    },
+    "facing=east,wood=jacaranda": {
+      "model": "mimod:block/gold_chest_jacaranda",
+      "y": 90
+    },
+    "facing=south,wood=oak": {
+      "model": "mimod:block/gold_chest_oak",
       "y": 180
     },
-    "facing=west": {
-      "model": "mimod:block/gold_chest",
+    "facing=south,wood=spruce": {
+      "model": "mimod:block/gold_chest_spruce",
+      "y": 180
+    },
+    "facing=south,wood=birch": {
+      "model": "mimod:block/gold_chest_birch",
+      "y": 180
+    },
+    "facing=south,wood=jungle": {
+      "model": "mimod:block/gold_chest_jungle",
+      "y": 180
+    },
+    "facing=south,wood=acacia": {
+      "model": "mimod:block/gold_chest_acacia",
+      "y": 180
+    },
+    "facing=south,wood=dark_oak": {
+      "model": "mimod:block/gold_chest_dark_oak",
+      "y": 180
+    },
+    "facing=south,wood=mangrove": {
+      "model": "mimod:block/gold_chest_mangrove",
+      "y": 180
+    },
+    "facing=south,wood=cherry": {
+      "model": "mimod:block/gold_chest_cherry",
+      "y": 180
+    },
+    "facing=south,wood=bamboo": {
+      "model": "mimod:block/gold_chest_bamboo",
+      "y": 180
+    },
+    "facing=south,wood=crimson": {
+      "model": "mimod:block/gold_chest_crimson",
+      "y": 180
+    },
+    "facing=south,wood=warped": {
+      "model": "mimod:block/gold_chest_warped",
+      "y": 180
+    },
+    "facing=south,wood=maple": {
+      "model": "mimod:block/gold_chest_maple",
+      "y": 180
+    },
+    "facing=south,wood=redwood": {
+      "model": "mimod:block/gold_chest_redwood",
+      "y": 180
+    },
+    "facing=south,wood=willow": {
+      "model": "mimod:block/gold_chest_willow",
+      "y": 180
+    },
+    "facing=south,wood=baobab": {
+      "model": "mimod:block/gold_chest_baobab",
+      "y": 180
+    },
+    "facing=south,wood=jacaranda": {
+      "model": "mimod:block/gold_chest_jacaranda",
+      "y": 180
+    },
+    "facing=west,wood=oak": {
+      "model": "mimod:block/gold_chest_oak",
+      "y": 270
+    },
+    "facing=west,wood=spruce": {
+      "model": "mimod:block/gold_chest_spruce",
+      "y": 270
+    },
+    "facing=west,wood=birch": {
+      "model": "mimod:block/gold_chest_birch",
+      "y": 270
+    },
+    "facing=west,wood=jungle": {
+      "model": "mimod:block/gold_chest_jungle",
+      "y": 270
+    },
+    "facing=west,wood=acacia": {
+      "model": "mimod:block/gold_chest_acacia",
+      "y": 270
+    },
+    "facing=west,wood=dark_oak": {
+      "model": "mimod:block/gold_chest_dark_oak",
+      "y": 270
+    },
+    "facing=west,wood=mangrove": {
+      "model": "mimod:block/gold_chest_mangrove",
+      "y": 270
+    },
+    "facing=west,wood=cherry": {
+      "model": "mimod:block/gold_chest_cherry",
+      "y": 270
+    },
+    "facing=west,wood=bamboo": {
+      "model": "mimod:block/gold_chest_bamboo",
+      "y": 270
+    },
+    "facing=west,wood=crimson": {
+      "model": "mimod:block/gold_chest_crimson",
+      "y": 270
+    },
+    "facing=west,wood=warped": {
+      "model": "mimod:block/gold_chest_warped",
+      "y": 270
+    },
+    "facing=west,wood=maple": {
+      "model": "mimod:block/gold_chest_maple",
+      "y": 270
+    },
+    "facing=west,wood=redwood": {
+      "model": "mimod:block/gold_chest_redwood",
+      "y": 270
+    },
+    "facing=west,wood=willow": {
+      "model": "mimod:block/gold_chest_willow",
+      "y": 270
+    },
+    "facing=west,wood=baobab": {
+      "model": "mimod:block/gold_chest_baobab",
+      "y": 270
+    },
+    "facing=west,wood=jacaranda": {
+      "model": "mimod:block/gold_chest_jacaranda",
       "y": 270
     }
   }

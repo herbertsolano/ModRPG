@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mimod:iron_chest"
+          "name": "mimod:iron_chest",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "mimod:iron_chest",
+              "properties": [
+                "wood"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

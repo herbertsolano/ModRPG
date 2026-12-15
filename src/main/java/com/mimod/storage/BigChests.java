@@ -39,6 +39,62 @@ import java.util.List;
 public final class BigChests {
     private BigChests() {}
 
+    /** Madera del cofre: se elige pintándolo con tablones y se conserva al romperlo o mejorarlo. */
+    public enum ChestWood implements net.minecraft.util.StringIdentifiable {
+        OAK("minecraft"), SPRUCE("minecraft"), BIRCH("minecraft"), JUNGLE("minecraft"), ACACIA("minecraft"), DARK_OAK("minecraft"),
+        MANGROVE("minecraft"), CHERRY("minecraft"), BAMBOO("minecraft"), CRIMSON("minecraft"), WARPED("minecraft"),
+        MAPLE("mimod"), REDWOOD("mimod"), WILLOW("mimod"), BAOBAB("mimod"), JACARANDA("mimod");
+
+        public final String id;
+        public final Identifier planks;
+
+        ChestWood(String namespace) {
+            id = name().toLowerCase(java.util.Locale.ROOT);
+            planks = Identifier.of(namespace, id + "_planks");
+        }
+
+        @Override
+        public String asString() {
+            return id;
+        }
+
+        public static ChestWood of(ItemStack stack) {
+            for (ChestWood w : values()) if (Registries.ITEM.getId(stack.getItem()).equals(w.planks)) return w;
+            return null;
+        }
+    }
+
+    public static final net.minecraft.state.property.EnumProperty<ChestWood> WOOD = net.minecraft.state.property.EnumProperty.of("wood", ChestWood.class);
+
+    /** Pinta el cofre con la madera de los tablones; devuelve true si cambió. */
+    public static boolean repaint(World world, BlockPos pos, ItemStack planks) {
+        BlockState state = world.getBlockState(pos);
+        ChestWood wood = ChestWood.of(planks);
+        if (wood == null || !(state.getBlock() instanceof BigChestBlock) || state.get(WOOD) == wood) return false;
+        world.setBlockState(pos, state.with(WOOD, wood));
+        world.playSound(null, pos, SoundEvents.BLOCK_WOOD_PLACE, SoundCategory.BLOCKS, 1F, 1F);
+        return true;
+    }
+
+    /** Objeto del cofre: muestra su madera. */
+    public static class BigChestItem extends BlockItem {
+        public BigChestItem(Block block, Settings settings) {
+            super(block, settings);
+        }
+
+        public static ChestWood wood(ItemStack stack) {
+            var comp = stack.get(net.minecraft.component.DataComponentTypes.BLOCK_STATE);
+            ChestWood w = comp == null ? null : comp.getValue(WOOD);
+            return w == null ? ChestWood.OAK : w;
+        }
+
+        @Override
+        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, net.minecraft.item.tooltip.TooltipType type) {
+            tooltip.add(Text.translatable("block.mimod.big_chest.wood", Text.translatable("wood.mimod." + wood(stack).id)).formatted(net.minecraft.util.Formatting.GRAY));
+            tooltip.add(Text.translatable("block.mimod.big_chest.repaint").formatted(net.minecraft.util.Formatting.DARK_GRAY));
+        }
+    }
+
     public static class BigChestBlock extends BlockWithEntity {
         public final int cols, rows;
 
@@ -46,7 +102,7 @@ public final class BigChests {
             super(settings);
             this.cols = cols;
             this.rows = rows;
-            setDefaultState(getDefaultState().with(HorizontalFacingBlock.FACING, net.minecraft.util.math.Direction.NORTH));
+            setDefaultState(getDefaultState().with(HorizontalFacingBlock.FACING, net.minecraft.util.math.Direction.NORTH).with(WOOD, ChestWood.OAK));
         }
 
         @Override
@@ -56,7 +112,7 @@ public final class BigChests {
 
         @Override
         protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-            builder.add(HorizontalFacingBlock.FACING);
+            builder.add(HorizontalFacingBlock.FACING, WOOD);
         }
 
         @Override
@@ -67,6 +123,14 @@ public final class BigChests {
         @Override
         protected BlockRenderType getRenderType(BlockState state) {
             return BlockRenderType.MODEL;
+        }
+
+        @Override
+        protected net.minecraft.util.ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
+                net.minecraft.util.Hand hand, BlockHitResult hit) {
+            if (ChestWood.of(stack) == null || state.get(WOOD) == ChestWood.of(stack)) return net.minecraft.util.ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            if (!world.isClient && repaint(world, pos, stack) && !player.isCreative()) stack.decrement(1);
+            return net.minecraft.util.ItemActionResult.success(world.isClient);
         }
 
         @Override
@@ -231,7 +295,8 @@ public final class BigChests {
             old.generateLoot(player);
             List<ItemStack> items = new java.util.ArrayList<>();
             for (int i = 0; i < old.size(); i++) items.add(old.removeStack(i));
-            world.setBlockState(pos, to.get().getDefaultState().with(HorizontalFacingBlock.FACING, state.get(HorizontalFacingBlock.FACING)));
+            ChestWood wood = state.contains(WOOD) ? state.get(WOOD) : ChestWood.OAK;
+            world.setBlockState(pos, to.get().getDefaultState().with(HorizontalFacingBlock.FACING, state.get(HorizontalFacingBlock.FACING)).with(WOOD, wood));
             if (world.getBlockEntity(pos) instanceof BigChestEntity chest)
                 for (int i = 0; i < items.size() && i < chest.size(); i++) chest.setStack(i, items.get(i));
             world.playSound(null, pos, SoundEvents.BLOCK_SMITHING_TABLE_USE, SoundCategory.BLOCKS, 0.8F, 1.1F);
@@ -251,7 +316,7 @@ public final class BigChests {
         BigChestBlock block = new BigChestBlock(AbstractBlock.Settings.copy(Blocks.BARREL).strength(3.5F, resistance), cols, rows);
         Registry.register(Registries.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, name), block);
         Item.Settings settings = new Item.Settings();
-        Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name), new BlockItem(block, fireproof ? settings.fireproof() : settings));
+        Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name), new BigChestItem(block, fireproof ? settings.fireproof() : settings));
         return block;
     }
 

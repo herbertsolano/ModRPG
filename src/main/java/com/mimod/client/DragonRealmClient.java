@@ -155,6 +155,12 @@ public class DragonRealmClient implements ClientModInitializer {
                 ModBlocks.VOID_SAPLING, ModBlocks.VOID_BLOOM, ModBlocks.DRAGON_CRYSTAL_CLUSTER);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.VOID_LEAVES, RenderLayer.getCutoutMipped());
         BlockRenderLayerMap.INSTANCE.putBlock(com.mimod.farm.Farming.MAPLE_LEAVES, RenderLayer.getCutoutMipped());
+        for (var chest : java.util.List.of(com.mimod.storage.BigChests.COPPER, com.mimod.storage.BigChests.IRON, com.mimod.storage.BigChests.GOLD,
+                com.mimod.storage.BigChests.DIAMOND, com.mimod.storage.BigChests.NETHERITE)) {
+            BlockRenderLayerMap.INSTANCE.putBlock(chest, RenderLayer.getCutout());
+            net.minecraft.client.item.ModelPredicateProviderRegistry.register(chest.asItem(), Identifier.of(DragonRealmMod.MOD_ID, "wood"),
+                    (stack, world, entity, seed) -> com.mimod.storage.BigChests.BigChestItem.wood(stack).ordinal() / 100F);
+        }
         com.mimod.world.Woods.cutout().forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutoutMipped()));
         com.mimod.farm.Farming.cutoutBlocks().forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
 

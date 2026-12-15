@@ -3123,9 +3123,14 @@ public class ModGameTests implements FabricGameTest {
         BlockPos kit = new BlockPos(2, 1, 4);
         ctx.setBlockState(kit, Blocks.CHEST);
         ((net.minecraft.block.entity.ChestBlockEntity) ctx.getBlockEntity(kit)).setStack(5, new ItemStack(Items.EMERALD, 7));
-        for (var k : List.of(com.mimod.storage.BigChests.COPPER_KIT, com.mimod.storage.BigChests.IRON_KIT, com.mimod.storage.BigChests.GOLD_KIT,
+        ctx.assertTrue(com.mimod.storage.BigChests.COPPER_KIT.upgrade(ctx.getWorld(), ctx.getAbsolutePos(kit), null), "El kit de cobre no mejoró el cofre");
+        ctx.assertTrue(ctx.getBlockState(kit).get(com.mimod.storage.BigChests.WOOD) == com.mimod.storage.BigChests.ChestWood.OAK, "El cofre no empezó de roble");
+        ctx.assertTrue(com.mimod.storage.BigChests.repaint(ctx.getWorld(), ctx.getAbsolutePos(kit), new ItemStack(com.mimod.world.Woods.Wood.REDWOOD.planks))
+                && ctx.getBlockState(kit).get(com.mimod.storage.BigChests.WOOD) == com.mimod.storage.BigChests.ChestWood.REDWOOD, "No se pintó de secuoya");
+        for (var k : List.of( com.mimod.storage.BigChests.IRON_KIT, com.mimod.storage.BigChests.GOLD_KIT,
                 com.mimod.storage.BigChests.DIAMOND_KIT, com.mimod.storage.BigChests.NETHERITE_KIT))
             ctx.assertTrue(k.upgrade(ctx.getWorld(), ctx.getAbsolutePos(kit), null), "El kit no mejoró el cofre");
+        ctx.assertTrue(ctx.getBlockState(kit).get(com.mimod.storage.BigChests.WOOD) == com.mimod.storage.BigChests.ChestWood.REDWOOD, "La mejora perdió la madera");
         ctx.assertTrue(ctx.getBlockState(kit).isOf(com.mimod.storage.BigChests.NETHERITE)
                 && ((com.mimod.storage.BigChests.BigChestEntity) ctx.getBlockEntity(kit)).getStack(5).getCount() == 7, "Se perdió el contenido al mejorar");
         ctx.assertTrue(ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(ctx.getAbsolutePos(kit)).expand(3), e -> true).isEmpty(),

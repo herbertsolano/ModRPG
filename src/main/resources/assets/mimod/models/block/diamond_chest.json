@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "mimod:block/diamond_chest_front",
-    "side": "mimod:block/diamond_chest_side",
-    "top": "mimod:block/diamond_chest_top"
-  }
-}

@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mimod:diamond_chest"
+          "name": "mimod:diamond_chest",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "mimod:diamond_chest",
+              "properties": [
+                "wood"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

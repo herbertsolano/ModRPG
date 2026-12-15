@@ -2546,5 +2546,19 @@
   "block.mimod.jacaranda_trapdoor": "Trampilla de jacarandá",
   "block.mimod.jacaranda_leaves": "Hojas de jacarandá",
   "block.mimod.jacaranda_sapling": "Brote de jacarandá",
-  "wood.mimod.jacaranda": "Jacarandá"
+  "wood.mimod.jacaranda": "Jacarandá",
+  "wood.mimod.oak": "Roble",
+  "wood.mimod.spruce": "Abeto",
+  "wood.mimod.birch": "Abedul",
+  "wood.mimod.jungle": "Jungla",
+  "wood.mimod.acacia": "Acacia",
+  "wood.mimod.dark_oak": "Roble oscuro",
+  "wood.mimod.mangrove": "Mangle",
+  "wood.mimod.cherry": "Cerezo",
+  "wood.mimod.bamboo": "Bambú",
+  "wood.mimod.crimson": "Carmesí",
+  "wood.mimod.warped": "Distorsionada",
+  "wood.mimod.maple": "Arce",
+  "block.mimod.big_chest.wood": "Madera: %s",
+  "block.mimod.big_chest.repaint": "Clic con tablones sobre el cofre para cambiar su madera"
 }

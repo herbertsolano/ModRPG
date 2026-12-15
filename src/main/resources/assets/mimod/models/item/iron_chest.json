@@ -1,3 +1,95 @@
 {
-  "parent": "mimod:block/iron_chest"
+  "parent": "mimod:block/iron_chest_oak",
+  "overrides": [
+    {
+      "predicate": {
+        "mimod:wood": 0.01
+      },
+      "model": "mimod:block/iron_chest_spruce"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.02
+      },
+      "model": "mimod:block/iron_chest_birch"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.03
+      },
+      "model": "mimod:block/iron_chest_jungle"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.04
+      },
+      "model": "mimod:block/iron_chest_acacia"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.05
+      },
+      "model": "mimod:block/iron_chest_dark_oak"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.06
+      },
+      "model": "mimod:block/iron_chest_mangrove"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.07
+      },
+      "model": "mimod:block/iron_chest_cherry"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.08
+      },
+      "model": "mimod:block/iron_chest_bamboo"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.09
+      },
+      "model": "mimod:block/iron_chest_crimson"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.1
+      },
+      "model": "mimod:block/iron_chest_warped"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.11
+      },
+      "model": "mimod:block/iron_chest_maple"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.12
+      },
+      "model": "mimod:block/iron_chest_redwood"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.13
+      },
+      "model": "mimod:block/iron_chest_willow"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.14
+      },
+      "model": "mimod:block/iron_chest_baobab"
+    },
+    {
+      "predicate": {
+        "mimod:wood": 0.15
+      },
+      "model": "mimod:block/iron_chest_jacaranda"
+    }
+  ]
 }

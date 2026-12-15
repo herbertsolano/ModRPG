@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "mimod:block/iron_chest_front",
-    "side": "mimod:block/iron_chest_side",
-    "top": "mimod:block/iron_chest_top"
-  }
-}

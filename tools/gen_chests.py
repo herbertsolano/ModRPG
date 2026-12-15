@@ -1,5 +1,5 @@
 """Texturas de los cofres grandes y de los kits de mejora (storage/BigChests)."""
-import os, random
+import json, os, random
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "mimod", "textures")
@@ -71,24 +71,61 @@ def save(img, path):
     img.save(full)
 
 
+WOODS = [("oak", "minecraft"), ("spruce", "minecraft"), ("birch", "minecraft"), ("jungle", "minecraft"), ("acacia", "minecraft"),
+         ("dark_oak", "minecraft"), ("mangrove", "minecraft"), ("cherry", "minecraft"), ("bamboo", "minecraft"), ("crimson", "minecraft"),
+         ("warped", "minecraft"), ("maple", "mimod"), ("redwood", "mimod"), ("willow", "mimod"), ("baobab", "mimod"), ("jacaranda", "mimod")]
+ASSETS = os.path.join(ROOT, "..")
+DATA = os.path.join(ROOT, "..", "..", "..", "data", "mimod")
+
+
+def write(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(obj, f, indent=2)
+
+
 def chest(name, metal, wood_c, shine):
+    """Capa de metal transparente (marco, banda, cerradura) que va encima de los tablones de la madera elegida."""
     rng = random.Random(name)
     for face in ("side", "front", "top"):
-        img = Image.new("RGBA", (16, 16))
-        for y in range(16):
-            for x in range(16):
-                img.putpixel((x, y), wood(x, y, wood_c, rng, vertical=face == "top"))
+        img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        for x in range(2, 14):                  # sombra del marco sobre la madera
+            for (px, py) in ((x, 2), (2, x)):
+                img.putpixel((px, py), (0, 0, 0, 70))
         frame(img, metal, shine, rng, band_y=None if face == "top" else 5)
         if face == "front":
             lock(img, metal, shine)
-        if face == "top":                       # cinchas cruzadas
+        if face == "top":                       # cinchas
             for i in range(2, 14):
                 img.putpixel((7, i), noise(mul(metal, 1.05), rng, 4))
                 img.putpixel((8, i), noise(mul(metal, 0.8), rng, 4))
-        if name == "diamond":                   # destellos
-            for (x, y) in ((4, 3), (11, 11), (12, 4)):
+        if name == "diamond":
+            for (x, y) in ((1, 1), (14, 14), (14, 1)):
                 img.putpixel((x, y), shine)
-        save(img, f"block/{name}_chest_{face}")
+        save(img, f"block/{name}_chest_overlay_{face}")
+        for old in (f"block/{name}_chest_{face}",):
+            full = os.path.join(ROOT, old + ".png")
+            if os.path.exists(full):
+                os.remove(full)
+    n = f"{name}_chest"
+    o = lambda f: f"mimod:block/{n}_overlay_{f}"
+    faces = lambda tex: {d: {"texture": tex[d], "cullface": d} for d in ("north", "south", "east", "west", "up", "down")}
+    for wood, ns in WOODS:
+        planks = f"{ns}:block/{wood}_planks"
+        write(f"{ASSETS}/models/block/{n}_{wood}.json", {
+            "parent": "minecraft:block/block",
+            "textures": {"particle": planks, "planks": planks, "front": o("front"), "side": o("side"), "top": o("top")},
+            "elements": [
+                {"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces({d: "#planks" for d in ("north", "south", "east", "west", "up", "down")})},
+                {"from": [-0.01, -0.01, -0.01], "to": [16.01, 16.01, 16.01],
+                 "faces": faces({"north": "#front", "south": "#side", "east": "#side", "west": "#side", "up": "#top", "down": "#top"})}]})
+    write(f"{ASSETS}/blockstates/{n}.json", {"variants": {f"facing={f},wood={wood}": dict({"model": f"mimod:block/{n}_{wood}"}, **({"y": y} if y else {}))
+                                                         for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)) for wood, _ in WOODS}})
+    write(f"{ASSETS}/models/item/{n}.json", {"parent": f"mimod:block/{n}_oak", "overrides": [
+        {"predicate": {"mimod:wood": i / 100}, "model": f"mimod:block/{n}_{wood}"} for i, (wood, _) in enumerate(WOODS) if i]})
+    write(f"{DATA}/loot_table/blocks/{n}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"mimod:{n}",
+        "functions": [{"function": "minecraft:copy_state", "block": f"mimod:{n}", "properties": ["wood"]}]}],
+        "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 
 
 def kit(name, metal, wood_c, shine):
