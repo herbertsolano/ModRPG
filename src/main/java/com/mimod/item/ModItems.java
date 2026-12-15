@@ -340,6 +340,7 @@ public final class ModItems {
                         entries.add(com.mimod.world.Dungeons.CRYSTAL_HEART_ITEM);
                         entries.add(com.mimod.world.Dungeons.ARENA_CORE_ITEM);
                         entries.add(com.mimod.world.Dungeons.ABYSS_THRONE_ITEM);
+                        com.mimod.world.Dungeons.REALM_THRONES.forEach(entries::add);
                         com.mimod.farm.Fishing.ALL.forEach(entries::add);
                         entries.add(com.mimod.adventure.LichKing.LICH_BONE);
                         com.mimod.adventure.LichKing.BONE_ARMOR.forEach(entries::add);

@@ -1608,6 +1608,61 @@ def nether_beasts():
           [], {"E": (255, 150, 40, 255)}, shadow=0.6, seed=334, lighting=True)
 
 
+def realm_bosses():
+    """Jefes nuevos del Reino del Dragón, el Abismo Sculk y el Abismo Marino (adventure/RealmBosses)."""
+    eyes = ["......", ".E..E.", "......"]
+    # Matriarca Dracónica: dragona cuadrúpeda con alas, cuello y corona de cuernos
+    horn = box(-3, -7, -2, 1, 4, 1, "horn")
+    head = part("head", (0, -2, -5), [box(-3, -4, -6, 6, 5, 6, "scale", face=eyes), box(-2, -2, -10, 4, 3, 4, "scale"), horn, mirror_box(horn)], anim="head")
+    neck = part("neck", (0, 9, -7), [box(-2, -3, -6, 4, 4, 7, "scale")], [head], anim="neck", rot=(-25, 0, 0))
+    body = part("body", (0, 12, 0), [box(-5, -4, -8, 10, 8, 16, "scale"), box(-3, 3, -7, 6, 2, 14, "belly")])
+    wing = part("wing_r", (-4, 9, -3), [box(-16, -1, 0, 16, 1, 10, "wing")], anim="dragon_wing", phase=0)
+    tail = part("tail", (0, 11, 8), [box(-2, -2, 0, 4, 4, 12, "scale"), box(-1, -1, 12, 2, 2, 6, "horn")], anim="tail")
+    build("dragon_matriarch", [neck, body, wing, mirror(wing), tail, quad_leg("leg_fr", -4, 15, -5, 0, 4, 9, "scale"),
+                               quad_leg("leg_fl", 4, 15, -5, 1, 4, 9, "scale"), quad_leg("leg_br", -4, 15, 5, 1, 4, 9, "scale"),
+                               quad_leg("leg_bl", 4, 15, 5, 0, 4, 9, "scale")],
+          {"scale": plates((130, 34, 22), 4, 2, (255, 150, 40, 255), 0.12), "belly": belly((130, 34, 22), (230, 170, 60)), "horn": solid((240, 220, 170), 8),
+           "wing": solid((170, 60, 40), 10)}, [(255, 150, 40, 255)], {"E": (255, 230, 80, 255)}, scale=1.7, shadow=1.2, seed=91)
+    # Heraldo de Escamas: caballero dracónico con lanza y capa
+    helm = part("head", (0, 0, 0), [box(-4, -8, -4, 8, 8, 8, "armor", face=["........", "........", ".EEEEEE.", "........"]),
+                                    box(-1, -11, -1, 2, 3, 6, "gold")], anim="head")
+    torso = part("body", (0, 0, 0), [box(-4, 0, -2, 8, 12, 4, "armor"), box(-5, 0, -3, 10, 3, 6, "gold")])
+    cape = part("cape", (0, 1, 2), [box(-4, 0, 0, 8, 18, 1, "cloth")], anim="cape")
+    spear = box(-4, 8, -12, 1, 1, 22, "gold")
+    build("scale_herald", [helm, torso, cape] + arms(5, 2, 12, "armor", extra_r=[spear]) + legs(12, 12, mat="armor"),
+          {"armor": plates((110, 40, 34), 4, 2, (240, 190, 70, 255), 0.15), "gold": solid((230, 180, 60), 10), "cloth": solid((140, 20, 30), 12)},
+          [(240, 190, 70, 255)], {"E": (255, 120, 40, 255)}, scale=1.35, shadow=0.7, seed=92)
+    # Guardián del Eco: coloso de sculk con el pecho que late
+    ghead = part("head", (0, 0, 0), [box(-5, -9, -4, 10, 9, 8, "sculk", face=[".........", "..E...E..", "........."]),
+                                     box(-6, -13, 0, 2, 5, 1, "glow"), box(4, -13, 0, 2, 5, 1, "glow")], anim="head")
+    gbody = part("body", (0, 0, 0), [box(-6, 0, -3, 12, 12, 6, "sculk"), box(-2, 3, -4, 4, 4, 1, "glow")], anim="breathe")
+    build("echo_guardian", [ghead, gbody] + arms(7, 2, 15, "sculk", w=5) + legs(12, 12, w=5, mat="sculk", x=2.5),
+          {"sculk": spotted((14, 34, 44, 255), (40, 200, 210, 255), 0.08), "glow": glow((110, 255, 250, 255))},
+          [(110, 255, 250, 255), (40, 200, 210, 255)], {"E": (160, 255, 255, 255)}, scale=1.45, shadow=0.9, seed=93)
+    # Tejedor Sculk: araña enorme con abdomen de sculk brillante
+    shead = part("head", (0, 15, -5), [box(-4, -3, -6, 8, 6, 6, "shell", face=["........", ".E.EE.E.", "........"])], anim="head")
+    sbody = part("body", (0, 14, 4), [box(-6, -5, -2, 12, 9, 13, "abdomen")], anim="breathe")
+    slegs = []
+    for i in range(4):
+        slegs.append(part(f"leg_r{i}", (-4, 15, -3 + i * 2), [box(-16, -1, -1, 17, 2, 2, "shell")], anim="leg", phase=i % 2, rot=(0, (i - 1.5) * 22, -28)))
+        slegs.append(part(f"leg_l{i}", (4, 15, -3 + i * 2), [box(-1, -1, -1, 17, 2, 2, "shell")], anim="leg", phase=(i + 1) % 2, rot=(0, -(i - 1.5) * 22, 28)))
+    build("sculk_weaver", [shead, sbody] + slegs,
+          {"shell": solid((16, 28, 38), 8), "abdomen": spotted((12, 30, 44, 255), (120, 230, 255, 255), 0.12)},
+          [(120, 230, 255, 255)], {"E": (140, 255, 255, 255)}, scale=1.3, shadow=1.0, seed=94)
+    # Kraken Abisal: cabeza bulbosa y ocho tentáculos
+    khead = part("head", (0, 4, 0), [box(-6, -10, -6, 12, 14, 12, "skin", face=["............", "..EE....EE..", "............"])], anim="bob")
+    tents = []
+    for i in range(8):
+        ang = i * 45
+        import math
+        x, z = round(math.sin(math.radians(ang)) * 4), round(math.cos(math.radians(ang)) * 4)
+        tents.append(part(f"tentacle_{i}", (x, 8, z), [box(-1, 0, -1, 3, 16, 3, "skin"), box(-0.5, 16, -0.5, 2, 4, 2, "glow")],
+                          anim="tendril", phase=i / 8, rot=(z * 6, 0, -x * 6)))
+    build("abyssal_kraken", [khead] + tents,
+          {"skin": spotted((70, 26, 86, 255), (120, 255, 210, 255), 0.06), "glow": glow((100, 255, 210, 255))},
+          [(100, 255, 210, 255)], {"E": (255, 230, 120, 255)}, scale=1.6, shadow=1.2, seed=95)
+
+
 def main():
     dragon_knight()
     castle_emperor()
@@ -1663,6 +1718,7 @@ def main():
     piglin_king()
     crystal_golem()
     magma_hound()
+    realm_bosses()
     nether_beasts()
     soul_wisp()
     crimson_spider()

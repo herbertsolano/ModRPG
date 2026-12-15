@@ -1662,7 +1662,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 63, "La etiqueta mimod:explorable no tiene las 63 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 68, "La etiqueta mimod:explorable no tiene las 68 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -4578,11 +4578,35 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void realmBossesHavePhasesAndThrones(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        for (var type : com.mimod.adventure.RealmBosses.ALL) {
+            var boss = type.create(world);
+            boss.refreshPositionAndAngles(ctx.getAbsolute(new Vec3d(3, 2, 2)).x, ctx.getAbsolute(new Vec3d(3, 2, 2)).y, ctx.getAbsolute(new Vec3d(3, 2, 2)).z, 0, 0);
+            world.spawnEntity(boss);
+            ctx.assertTrue(boss.phase() == 0 && boss.getMaxHealth() >= 500, "Fase inicial o vida: " + type);
+            boss.setHealth(boss.getMaxHealth() * 0.5F);
+            ctx.assertTrue(boss.phase() == 1, "Fase 2: " + type);
+            boss.setHealth(boss.getMaxHealth() * 0.2F);
+            ctx.assertTrue(boss.phase() == 2, "Fase 3: " + type);
+            for (int i = 0; i < 3; i++) boss.ability(world, i, player);
+            boss.discard();
+        }
+        ctx.assertTrue(com.mimod.world.Dungeons.REALM_THRONES.size() == 5
+                && com.mimod.world.Dungeons.REALM_THRONES.stream().allMatch(t -> t.totalWaves() == 4), "Tronos sin 3 oleadas + jefe");
+        ctx.assertTrue(world.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE)
+                .containsId(Identifier.of(DragonRealmMod.MOD_ID, "kraken_grotto")), "Falta la gruta del kraken");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void newChaptersHaveQuests(TestContext ctx) {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 64, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 69, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

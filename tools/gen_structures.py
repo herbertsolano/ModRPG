@@ -2047,6 +2047,62 @@ def cursed_cemetery():
     t.save("cursed_cemetery")
 
 
+def realm_arena(name, throne, floor, wall, accent, light, mode, seed):
+    """Arena de los jefes nuevos de las dimensiones (adventure/RealmBosses): disco con columnas, estrado y trono (oleadas + jefe).
+    mode: float = flota sobre el vacío del Reino del Dragón; cave = sala cerrada en el Abismo Sculk; water = gruta llena de agua."""
+    import math
+    S, H = 27, 15
+    c = S // 2
+    rng = random.Random(seed)
+    t = Template((S, H, S))
+    pick = lambda opts: rng.choice(opts) if isinstance(opts, tuple) else opts
+    inside = lambda x, z, r: (x - c) ** 2 + (z - c) ** 2 <= r * r
+    fluid = "minecraft:water" if mode == "water" else AIR
+    for x in range(S):
+        for z in range(S):
+            if not inside(x, z, 13):
+                continue
+            t.set((x, 2, z), pick(floor))
+            if mode == "float":
+                for y in range(0, 2):
+                    if inside(x, z, 13 - (2 - y) * 4):
+                        t.set((x, y, z), pick(wall))
+            else:
+                t.set((x, 1, z), pick(wall))
+            edge = not inside(x, z, 12)
+            for y in range(3, H):
+                if mode == "cave" and (edge or y == H - 1):
+                    t.set((x, y, z), pick(wall) if (y + x + z) % 9 else light)
+                elif mode == "water" and edge and y < 8:
+                    t.set((x, y, z), pick(wall))
+                else:
+                    t.set((x, y, z), fluid)
+    # columnas en anillo con luz arriba
+    for i in range(8):
+        a = i * math.pi / 4
+        px, pz = c + round(math.cos(a) * 9), c + round(math.sin(a) * 9)
+        top = 8 + rng.randint(0, 3)
+        for y in range(3, top):
+            t.set((px, y, pz), pick(accent))
+        t.set((px, top, pz), light)
+    # entrada al sur (en la sala cerrada)
+    if mode == "cave":
+        for x in range(c - 2, c + 3):
+            for y in range(3, 8):
+                t.set((x, y, S - 2), AIR)
+                t.set((x, y, S - 1), AIR)
+    # estrado y trono al norte
+    for x in range(c - 3, c + 4):
+        for z in range(3, 8):
+            t.set((x, 3, z), pick(accent))
+    t.set((c, 4, 5), "mimod:" + throne)
+    for dx in (-2, 2):
+        t.set((c + dx, 4, 4), light)
+    put(t, (c - 7, 3, c + 4), chest(f"mimod:chests/{name}", "east", water=mode == "water"))
+    put(t, (c + 7, 3, c + 4), chest(f"mimod:chests/{name}", "west", water=mode == "water"))
+    t.save(name)
+
+
 def abyss_temple():
     """Templo del Abismo Marino: palacio sumergido de prismarina, lleno de agua, con el trono del leviatán (oleadas + jefe)."""
     S, H = 31, 17
@@ -3087,6 +3143,34 @@ if __name__ == "__main__":
              ["mimod:dragon_highlands"], height=96)
     register("sculk_cathedral", "none", 36, 14, 62034953, [("sculk_stalker", 40, 1, 3), ("echo_archer", 30, 1, 2), ("echo_wraith", 30, 1, 2)],
              ["mimod:sculk_caverns", "mimod:echo_hollows", "mimod:silent_depths"], height=16, step="underground_structures")
+    realm_arena("matriarch_nest", "dragon_matriarch_throne", ("minecraft:blackstone", "minecraft:polished_blackstone", "minecraft:magma_block"),
+                ("minecraft:end_stone", "minecraft:end_stone_bricks"), ("minecraft:gilded_blackstone", "minecraft:polished_blackstone_bricks"),
+                "minecraft:shroomlight", "float", 3101)
+    realm_arena("herald_bastion", "scale_herald_throne", ("minecraft:end_stone_bricks", "minecraft:purpur_block"),
+                ("minecraft:end_stone", "minecraft:end_stone_bricks"), ("minecraft:purpur_pillar", "minecraft:gold_block"),
+                "minecraft:end_rod", "float", 3102)
+    realm_arena("echo_sanctum", "echo_guardian_throne", ("minecraft:sculk", "minecraft:deepslate_tiles", "minecraft:sculk"),
+                ("minecraft:deepslate_bricks", "minecraft:cracked_deepslate_bricks", "minecraft:sculk"), ("minecraft:reinforced_deepslate",),
+                "minecraft:sea_lantern", "cave", 3103)
+    realm_arena("weaver_lair", "sculk_weaver_throne", ("minecraft:sculk", "minecraft:tuff", "minecraft:sculk"),
+                ("minecraft:tuff", "minecraft:deepslate", "minecraft:sculk"), ("minecraft:polished_tuff", "minecraft:sculk_catalyst"),
+                "minecraft:ochre_froglight", "cave", 3104)
+    realm_arena("kraken_grotto", "abyssal_kraken_throne", ("minecraft:dark_prismarine", "minecraft:gravel", "minecraft:sand"),
+                ("minecraft:prismarine", "minecraft:dark_prismarine"), ("minecraft:prismarine_bricks", "minecraft:purpur_pillar"),
+                "minecraft:sea_lantern", "water", 3105)
+    register("matriarch_nest", "none", 32, 12, 62034961, [("drake_warrior", 50, 1, 2), ("wyrmling", 50, 1, 3)], ["mimod:dragon_highlands"], height=84)
+    register("herald_bastion", "none", 32, 12, 62034962, [("drake_warrior", 60, 1, 2), ("scale_shaman", 40, 1, 1)], ["mimod:dragon_highlands"], height=104)
+    register("echo_sanctum", "none", 30, 12, 62034963, [("echo_crawler", 60, 1, 2), ("resonant_wisp", 40, 1, 2)],
+             ["mimod:sculk_caverns", "mimod:echo_hollows", "mimod:silent_depths"], height=30, step="underground_structures")
+    register("weaver_lair", "none", 30, 12, 62034964, [("echo_crawler", 50, 1, 3), ("sculk_horror", 50, 1, 1)],
+             ["mimod:sculk_caverns", "mimod:echo_hollows", "mimod:silent_depths"], height=44, step="underground_structures")
+    register("kraken_grotto", "none", 36, 14, 62034965, [("abyss_angler", 50, 1, 2), ("trench_crab", 50, 1, 2)],
+             ["mimod:abyssal_trench", "mimod:coral_depths"], heightmap="OCEAN_FLOOR_WG", avoid_villages=False)
+    for arena, extra in (("matriarch_nest", "mimod:draconite"), ("herald_bastion", "mimod:draconite"), ("echo_sanctum", "mimod:resonite"),
+                         ("weaver_lair", "mimod:resonite"), ("kraken_grotto", "minecraft:heart_of_the_sea")):
+        loot(arena, (5, 8), [("minecraft:diamond", 12, 2, 5), (extra, 10, 1, 3), ("minecraft:netherite_scrap", 4, 1, 2),
+                             ("minecraft:golden_apple", 6, 1, 2), ("minecraft:experience_bottle", 14, 3, 8), ("minecraft:diamond_sword", 4, 1, 1, "levels"),
+                             ("minecraft:gold_ingot", 20, 3, 9), ("minecraft:enchanted_golden_apple", 1, 1, 1)])
     # aventuras
     wind_temple()
     dwarf_city()

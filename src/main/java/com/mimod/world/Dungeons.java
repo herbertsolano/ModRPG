@@ -99,6 +99,24 @@ public final class Dungeons {
             ABYSS_TEMPLE_WAVES, List.of(ModEntities.LEVIATHAN), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/abyss_temple"))));
     public static final Item ABYSS_THRONE_ITEM = Registry.register(Registries.ITEM, id("abyss_throne"), new BlockItem(ABYSS_THRONE, new Item.Settings()));
 
+    /** Tronos de los jefes nuevos de las dimensiones (adventure/RealmBosses): 3 oleadas de criaturas de su dimensión y el jefe. */
+    public static final List<CoreBlock> REALM_THRONES = List.of(
+            realmThrone("dragon_matriarch", "dragon_realm", com.mimod.adventure.RealmBosses.DRAGON_MATRIARCH, "matriarch_nest"),
+            realmThrone("scale_herald", "dragon_realm", com.mimod.adventure.RealmBosses.SCALE_HERALD, "herald_bastion"),
+            realmThrone("echo_guardian", "sculk_abyss", com.mimod.adventure.RealmBosses.ECHO_GUARDIAN, "echo_sanctum"),
+            realmThrone("sculk_weaver", "sculk_abyss", com.mimod.adventure.RealmBosses.SCULK_WEAVER, "weaver_lair"),
+            realmThrone("abyssal_kraken", "sea_abyss", com.mimod.adventure.RealmBosses.ABYSSAL_KRAKEN, "kraken_grotto"));
+
+    private static CoreBlock realmThrone(String boss, String dimension, EntityType<? extends MobEntity> type, String structure) {
+        List<? extends EntityType<? extends MobEntity>> m = com.mimod.entity.DimensionMobs.BY_DIMENSION.get(dimension);
+        List<List<EntityType<? extends MobEntity>>> waves = List.of(List.of(m.get(0), m.get(0), m.get(1)),
+                List.of(m.get(1), m.get(1), m.get(0), m.get(2)), List.of(m.get(2), m.get(2), m.get(0), m.get(0), m.get(1)));
+        CoreBlock block = Registry.register(Registries.BLOCK, id(boss + "_throne"), new CoreBlock(coreSettings(), waves, List.of(type), false,
+                RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/" + structure))));
+        Registry.register(Registries.ITEM, id(boss + "_throne"), new BlockItem(block, new Item.Settings()));
+        return block;
+    }
+
     private static List<List<EntityType<? extends MobEntity>>> abyssWaves() {
         List<? extends EntityType<? extends MobEntity>> m = com.mimod.entity.DimensionMobs.BY_DIMENSION.get("sea_abyss");
         return List.of(List.of(m.get(2), m.get(2), m.get(0), EntityType.DROWNED), List.of(m.get(0), m.get(0), m.get(1), m.get(2)),
@@ -107,7 +125,8 @@ public final class Dungeons {
     public static final CoreBlock CASTLE_THRONE = Registry.register(Registries.BLOCK, id("castle_throne"), new GrandCastle.Throne(coreSettings()));
     public static final Item CASTLE_THRONE_ITEM = Registry.register(Registries.ITEM, id("castle_throne"), new BlockItem(CASTLE_THRONE, new Item.Settings()));
     public static final BlockEntityType<CoreEntity> CORE_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("dungeon_core"),
-            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART, CASTLE_THRONE, BiomeTowers.ALTAR, ARENA_CORE, ABYSS_THRONE).build());
+            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART, CASTLE_THRONE, BiomeTowers.ALTAR, ARENA_CORE, ABYSS_THRONE,
+                    REALM_THRONES.get(0), REALM_THRONES.get(1), REALM_THRONES.get(2), REALM_THRONES.get(3), REALM_THRONES.get(4)).build());
 
     private static AbstractBlock.Settings coreSettings() {
         return AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(-1F, 3600000F).sounds(BlockSoundGroup.STONE).luminance(s -> 7).dropsNothing();

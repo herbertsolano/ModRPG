@@ -234,6 +234,16 @@ public final class Quests {
         add(c, Type.KILL, "mimod:cemetery_ghost", 5, "minecraft:emerald", 5, 80);
         add(c, Type.EXPLORE, "mimod:abyss_shipwreck", 1, "minecraft:nautilus_shell", 2, 150);
         add(c, Type.EXPLORE, "mimod:coral_ruins", 1, "minecraft:prismarine_crystals", 8, 100);
+        add(c, Type.EXPLORE, "mimod:matriarch_nest", 1, "minecraft:diamond", 3, 250);
+        add(c, Type.EXPLORE, "mimod:herald_bastion", 1, "minecraft:diamond", 3, 250);
+        add(c, Type.EXPLORE, "mimod:echo_sanctum", 1, "minecraft:echo_shard", 3, 250);
+        add(c, Type.EXPLORE, "mimod:weaver_lair", 1, "minecraft:echo_shard", 3, 250);
+        add(c, Type.EXPLORE, "mimod:kraken_grotto", 1, "minecraft:heart_of_the_sea", 1, 250);
+        add(c, Type.KILL, "mimod:dragon_matriarch", 1, "minecraft:netherite_ingot", 1, 600);
+        add(c, Type.KILL, "mimod:scale_herald", 1, "minecraft:netherite_ingot", 1, 600);
+        add(c, Type.KILL, "mimod:echo_guardian", 1, "minecraft:netherite_ingot", 1, 600);
+        add(c, Type.KILL, "mimod:sculk_weaver", 1, "minecraft:netherite_ingot", 1, 600);
+        add(c, Type.KILL, "mimod:abyssal_kraken", 1, "minecraft:netherite_ingot", 1, 600);
         add(c, Type.EXPLORE, "mimod:inn", 1, "minecraft:cake", 1, 80);
         add(c, Type.EXPLORE, "mimod:campsite", 1, "minecraft:cooked_beef", 8, 60);
         add(c, Type.EXPLORE, "mimod:farmstead", 1, "minecraft:golden_carrot", 6, 80);

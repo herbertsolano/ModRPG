@@ -199,6 +199,7 @@ public class DragonRealmClient implements ClientModInitializer {
                 com.mimod.nether.NetherMobs.CRIMSON_SPIDER, com.mimod.nether.NetherMobs.PIGLIN_KING, com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM,
                 com.mimod.adventure.AdventureMobs.ROC, com.mimod.adventure.AdventureMobs.DWARF_SMITH).forEach(DragonRealmClient::registerRig);
         com.mimod.adventure.SkyBosses.ALL.forEach(DragonRealmClient::registerRig);
+        com.mimod.adventure.RealmBosses.ALL.forEach(DragonRealmClient::registerRig);
         com.mimod.nether.NetherBeasts.ALL.forEach(DragonRealmClient::registerRig);
         // Cañas mejoradas: modelo según el nivel (assets/minecraft/models/item/fishing_rod.json) y línea en la descripción.
         net.minecraft.client.item.ModelPredicateProviderRegistry.register(net.minecraft.item.Items.FISHING_ROD, Identifier.of(DragonRealmMod.MOD_ID, "rod_tier"),

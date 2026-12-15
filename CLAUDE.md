@@ -43,6 +43,7 @@
   domables: `entity/Mounts` + `MountEntity` (niveles: `addMountXp`, `applyLevel`, guardado en NBT `MountXp`). Monstruos del mundo normal y bandidos: `entity/OverworldMonsters`.
   Variantes de creeper: `entity/CreeperVariants` (`aftermath` = efecto al explotar; rigs con `creeper_variant` en `gen_rigs.py`).
   Criaturas por dimensión (3 × 8): `entity/DimensionMobs` (tabla `Spec`: cuerpo, poder, efecto, biomas; `BY_DIMENSION`; ataque propio por cuerpo `signature`; mini-jefes `MINI_BOSSES`; fantasma del cementerio `GHOST` con `add(null, …)` = sin dimensión ni bioma, `haunt`; rigs `dimension_mob` en `gen_rigs.py`).
+  Jefes nuevos de dimensión (3 fases, `phase`/`ability(world, i, objetivo)`): `adventure/RealmBosses`; tronos `Dungeons.REALM_THRONES` (`realmThrone`), arenas `realm_arena(..., mode float/cave/water)` en `gen_structures.py`, rigs `realm_bosses()`.
   Jefe con poses por fases: `adventure/ForgeLord` (`Pose` con duración, `start`/`tickPose`/`choose`, `healthPhase`; el rig anima la pose vía `entity/RigPoser` + `RigModel.pose`; invocación con `FORGE_EMBER` sobre alto horno). Jefes del cielo: `adventure/SkyBosses`. Torres de jefe: `world/BiomeTowers`. Jefes: `BossBarSupport` (barra, fase 2, `weaken`,
   `summon`; su `tick` también asusta y rompe bloques) y `BossAbilities` (onda, bolas de fuego). Criaturas grandes:
   `entity/BigCreatures` (`breathe` cono, `scare`, `smash`, partes con `tickParts`/`PartSpec`); cola con retraso: `client/ChainBuffer`.

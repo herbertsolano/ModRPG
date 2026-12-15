@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:sculk_caverns",
+    "mimod:echo_hollows",
+    "mimod:silent_depths"
+  ]
+}

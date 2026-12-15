@@ -248,6 +248,7 @@ public final class ModEntities {
         com.mimod.nether.NetherBeasts.init();
         com.mimod.adventure.AdventureMobs.init();
         com.mimod.adventure.SkyBosses.init();
+        com.mimod.adventure.RealmBosses.init();
         com.mimod.village.Townsfolk.init();
         Wildlife.init();
         QuirkyFauna.init();

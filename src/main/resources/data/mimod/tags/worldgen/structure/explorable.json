@@ -63,6 +63,11 @@
     "mimod:giant_ribcage",
     "mimod:quartz_spires",
     "mimod:anchor_altar",
-    "mimod:lava_shrine"
+    "mimod:lava_shrine",
+    "mimod:matriarch_nest",
+    "mimod:herald_bastion",
+    "mimod:echo_sanctum",
+    "mimod:weaver_lair",
+    "mimod:kraken_grotto"
   ]
 }

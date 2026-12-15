@@ -1246,3 +1246,9 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 
 ## Saco de dormir y hamaca (idea de Comforts)
 - Sirven para pasar la noche como una cama, pero **no cambian tu punto de reaparición**. Saco: lana blanca + 3 de lana verde; hamaca: cuerdas y lana blanca.
+
+## Jefes nuevos de las dimensiones
+- **Reino del Dragón**: Matriarca Dracónica (Nido de la Matriarca: aliento de fuego, crías de dragón, lluvia de bolas de fuego) y Heraldo de Escamas (Bastión del Heraldo: embestida ardiente, onda de choque, anillo de fuego).
+- **Abismo Sculk**: Guardián del Eco (Santuario del Eco: rayo sónico, pulso de oscuridad, rayos a todos) y Tejedor Sculk (Guarida del Tejedor: telarañas venenosas, salto por la espalda, robo de vida).
+- **Abismo Marino**: Kraken Abisal (Gruta del Kraken: tinta, tirón de tentáculos, golpe con ahogados).
+- Tres fases por vida: cada fase añade un ataque y ataca más seguido. Cada arena tiene un trono con 3 oleadas y el jefe.
