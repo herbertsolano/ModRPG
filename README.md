@@ -1258,6 +1258,16 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 - Armadura definitiva (yelmo, peto, grebas y botas): 6 fragmentos concretos + la pieza de netherita. Más defensa que la netherita, no arde y, con las 4 piezas, da fuerza II, resistencia II, regeneración y resistencia al fuego.
 
 ## Jefe final: Devorador de Reinos
+> Antes de los portales hubo un solo mundo, y un hambre sin forma que lo habitaba: el Devorador. Se comió el fuego del primer dragón,
+> el silencio de las profundidades, la marea del abismo, el cielo y el ocaso. Los 24 guardianes que hoy custodian los reinos nacieron
+> de lo que no pudo tragar, y entre todos lo encerraron. Su sello solo cede ante quien viste la armadura forjada con los pedazos de todos ellos.
+
 - Se invoca con el **Sello de los Reinos** (estrella del Nether, netherita y fragmentos de eco), solo vistiendo la armadura definitiva completa.
-- 5 fases (100, 80, 60, 40 y 20 % de vida). Al empezar cada una invoca jefes debilitados al azar: 4, 6, 8, 10 y 12. Mientras vivan, no recibe daño.
-- Cada fase suma un ataque: onda de choque, bolas de fuego, rugido sónico, rayos y salto por la espalda con marchitamiento.
+- Aspecto: coloso de armadura rúnica con yelmo-calavera, cuernos, corona con gema, halo de esquirlas, alas desgarradas, capa en tiras y
+  las 6 esquirlas de los reinos devorados girando a su alrededor.
+- 5 fases con título y diálogo propios (El Hambre, Las Llamas del Dragón, El Eco Silencioso, La Marea y la Escarcha, El Vacío Final).
+  Al empezar cada una invoca jefes debilitados al azar: 4, 6, 8, 10 y 12. Mientras vivan, no recibe daño.
+- 15 ataques (3 nuevos por fase), cada uno se anuncia en pantalla y se carga antes de lanzarse:
+  Temblor Devorador, Cadenas del Vacío, Tajo de Almas · Lluvia de Meteoros, Aliento del Primer Dragón, Anillo Infernal ·
+  Rugido Sónico, Eco de la Oscuridad, Púas de Sculk · Marea Abisal, Juicio de la Tormenta, Lanzas de Escarcha ·
+  Paso del Vacío, Singularidad, Devorar (roba tus efectos buenos y se cura).

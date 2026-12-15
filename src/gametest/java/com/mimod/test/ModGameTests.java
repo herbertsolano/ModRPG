@@ -4663,6 +4663,42 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void finalBossHasFifteenVariedAttacks(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.getAbilities().invulnerable = true;
+        var boss = com.mimod.adventure.FinalBoss.REALM_DEVOURER.create(world);
+        Vec3d at = ctx.getAbsolute(new Vec3d(4, 2, 4));
+        boss.refreshPositionAndAngles(at.x, at.y, at.z, 0, 0);
+        var attacks = com.mimod.adventure.FinalBoss.Attack.values();
+        ctx.assertTrue(attacks.length == 15, "No hay 15 ataques");
+        for (int phase = 0; phase < 5; phase++) {
+            ctx.assertTrue(com.mimod.adventure.FinalBoss.Attack.unlocked(phase).size() == 3 * (phase + 1), "Cada fase debe sumar 3 ataques");
+        }
+        for (var attack : attacks) {
+            if (attack == com.mimod.adventure.FinalBoss.Attack.DEVOUR) {
+                player.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(StatusEffects.SPEED, 200, 1));
+            }
+            boss.perform(world, attack, player);
+            switch (attack) {
+                case VOID_CHAINS -> ctx.assertTrue(player.hasStatusEffect(StatusEffects.SLOWNESS), "Las cadenas no ralentizan");
+                case DARK_ECHO -> ctx.assertTrue(player.hasStatusEffect(StatusEffects.DARKNESS), "El eco no oscurece");
+                case FROST_LANCES -> ctx.assertTrue(player.getFrozenTicks() > 0, "Las lanzas no congelan");
+                case ABYSSAL_TIDE -> ctx.assertTrue(player.hasStatusEffect(StatusEffects.MINING_FATIGUE), "La marea no cansa");
+                case DEVOUR -> ctx.assertTrue(!player.hasStatusEffect(StatusEffects.SPEED), "Devorar no roba los efectos buenos");
+                default -> {}
+            }
+        }
+        boss.begin(world, com.mimod.adventure.FinalBoss.Attack.SINGULARITY);
+        ctx.assertTrue(boss.pending() == com.mimod.adventure.FinalBoss.Attack.SINGULARITY, "El ataque no se carga antes de lanzarse");
+        boss.discard();
+        world.getEntitiesByClass(net.minecraft.entity.Entity.class, player.getBoundingBox().expand(24), e -> e instanceof net.minecraft.entity.LightningEntity
+                || e instanceof net.minecraft.entity.projectile.DragonFireballEntity).forEach(net.minecraft.entity.Entity::discard);
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void newChaptersHaveQuests(TestContext ctx) {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);

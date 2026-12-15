@@ -10,6 +10,7 @@ Animaciones por pieza: head, leg, arm_r, arm_l, wing, tail, cape, tendril, bob, 
 Uso: python3 tools/gen_rigs.py (también lo llama gen_textures.py).
 """
 import json
+import math
 import os
 import random
 
@@ -1664,17 +1665,109 @@ def realm_bosses():
 
 
 def realm_devourer():
-    """Devorador de Reinos (jefe final): coloso oscuro con corona, alas rotas y núcleo dorado."""
-    crown = [box(-5, -11, -5, 10, 2, 10, "gold"), box(-5, -14, -5, 2, 3, 2, "gold"), box(3, -14, -5, 2, 3, 2, "gold"),
-             box(-1, -15, -5, 2, 4, 2, "gold"), box(-5, -14, 3, 2, 3, 2, "gold"), box(3, -14, 3, 2, 3, 2, "gold")]
-    head = part("head", (0, 0, 0), [box(-4, -9, -4, 8, 9, 8, "void", face=["........", "........", ".EE..EE.", "........", "..MMMM.."])] + crown, anim="head")
-    body = part("body", (0, 0, 0), [box(-6, 0, -3, 12, 12, 6, "void"), box(-2, 3, -4, 4, 4, 1, "core"), box(-7, -1, -4, 14, 3, 8, "gold")], anim="breathe")
-    wing = part("wing_r", (-3, 2, 3), [box(-18, -4, 0, 18, 14, 1, "wing")], anim="wing", phase=0, rot=(0, -20, 0))
-    cape = part("cape", (0, 1, 3), [box(-5, 0, 0, 10, 20, 1, "wing")], anim="cape")
-    build("realm_devourer", [head, body, wing, mirror(wing), cape] + arms(7, 2, 15, "void", w=5) + legs(12, 12, w=5, mat="void", x=2.5),
-          {"void": plates((26, 12, 36), 4, 3, (200, 90, 255, 255), 0.15), "gold": solid((240, 190, 60), 10), "core": glow((255, 210, 90, 255)),
-           "wing": solid((50, 16, 70), 12)}, [(200, 90, 255, 255), (255, 210, 90, 255)], {"E": (255, 80, 220, 255), "M": (10, 0, 14, 255)},
-          scale=2.0, shadow=1.0, seed=96)
+    """Devorador de Reinos (jefe final): coloso de armadura rúnica con yelmo-calavera y mandíbula, cuernos, corona con gema,
+    halo de esquirlas, hombreras con púas, guanteletes con garras, alas desgarradas, capa en tiras y las 6 esquirlas
+    de los reinos que devoró orbitando a su alrededor."""
+    D, E, T = (10, 0, 14, 255), (255, 70, 220, 255), (222, 212, 186, 255)
+    RUNE = (205, 95, 255, 255)
+    visor = ["D.......D", "DD.....DD", ".EEE.EEE.", "..D...D..", "....D....", ".TDTDTDT.", "..TDTDT.."]
+
+    def runic(base):
+        def make(rng):
+            inner = plates(base, 4, 3)(rng)
+            def fn(f, x, y, fw, fh):
+                if f in ("front", "back", "left", "right") and fw >= 4 and fh >= 4 and 0 < x < fw - 1 and 0 < y < fh - 1:
+                    if (x == fw // 2 and y % 4 != 0) or (y % 4 == 2 and abs(x - fw // 2) == 1):
+                        return RUNE
+                return inner(f, x, y, fw, fh)
+            return fn
+        return make
+
+    def tattered(top, bottom, vein):
+        """Membrana con degradado, nervios y el borde de abajo roto (transparente)."""
+        def make(rng):
+            ragged = [rng.randint(0, 4) for _ in range(64)]
+            def fn(f, x, y, fw, fh):
+                if y >= fh - ragged[x % 64] or rng.random() < 0.03:
+                    return (0, 0, 0, 0)
+                if x % 6 == 0:
+                    return jitter(rng, vein, 6)
+                t = y / max(1, fh - 1)
+                return jitter(rng, tuple(clamp(top[i] + (bottom[i] - top[i]) * t) for i in range(3)) + (255,), 8)
+            return fn
+        return make
+
+    def torn_cloth(base, hem):
+        def make(rng):
+            inner = cloth(base)(rng)
+            ragged = [rng.randint(0, 3) for _ in range(32)]
+            def fn(f, x, y, fw, fh):
+                if f in ("front", "back") and y >= fh - ragged[x % 32]:
+                    return (0, 0, 0, 0)
+                if f in ("front", "back") and y in (0, 1):
+                    return jitter(rng, hem, 8)
+                return inner(f, x, y, fw, fh)
+            return fn
+        return make
+
+    # Cabeza: yelmo-calavera, mandíbula, cuernos en 3 tramos y corona con gema
+    horn = [box(-6.5, -9, -1, 3, 3, 3, "bone"), box(-9, -12, 0, 3, 4, 2, "bone"), box(-10, -16, 1, 2, 4, 2, "bone"), box(-10, -18, 1.5, 1, 2, 1, "claw")]
+    crown = [box(-5, -11, -5, 10, 2, 10, "gold"), box(-1, -16, -5.5, 2, 5, 1, "gold"), box(-0.5, -14, -6, 1, 1, 1, "gem"),
+             box(-4, -14, -5.5, 2, 3, 1, "gold"), box(2, -14, -5.5, 2, 3, 1, "gold"), box(-5.5, -14, -2, 1, 3, 2, "gold"),
+             box(4.5, -14, -2, 1, 3, 2, "gold"), box(-1, -15, 4.5, 2, 4, 1, "gold"), box(-4, -13, 4.5, 2, 2, 1, "gold"), box(2, -13, 4.5, 2, 2, 1, "gold")]
+    cheek = box(-5.5, -5, -4, 1, 5, 6, "armor")
+    jaw = part("jaw", (0, 0, -1), [box(-3.5, 0, -4, 7, 2, 5, "armor"), box(-3, -1, -4.5, 1, 2, 1, "bone"), box(2, -1, -4.5, 1, 2, 1, "bone")], anim="jaw")
+    head = part("head", (0, -2, 0), [box(-4.5, -9, -4.5, 9, 9, 9, "armor", face=visor), box(-5, -9, -5.5, 10, 1, 2, "gold_dark"),
+                                     cheek, mirror_box(cheek)] + horn + [mirror_box(b) for b in horn] + crown, [jaw], anim="head")
+    halo = part("halo", (0, -22, 0), [box(round(math.cos(a) * 7) - 0.5, -1.5, round(math.sin(a) * 7) - 0.5, 1, 3, 1, "halo")
+                                      for a in [i * math.pi / 4 for i in range(8)]], anim="spin")
+    # Torso: armadura rúnica, pectorales, núcleo, gorguera, cinturón con calavera, púas en la espalda, cadenas y faldones
+    pec = box(-6.5, 0.5, -4.5, 5, 5, 1, "armor")
+    tasset = box(-7.5, 10, -3, 2, 5, 6, "armor")
+    chain = box(-5, 12, -4.5, 1, 5, 1, "chain")
+    body = part("body", (0, 0, 0), [
+        box(-6, 0, -3.5, 12, 12, 7, "rune"), pec, mirror_box(pec), box(-1.5, 1, -5, 3, 4, 1, "core"),
+        box(-2, 0, -5, 4, 1, 1, "gold"), box(-2, 5, -5, 4, 1, 1, "gold"),
+        box(-4, 6.5, -4.2, 8, 1, 1, "armor"), box(-3.5, 8, -4.2, 7, 1, 1, "armor"),
+        box(-5, -1, -4, 10, 2, 8, "gold_dark"), box(-6.5, 10, -4.5, 13, 2, 9, "gold"),
+        box(-1.5, 9.5, -5.5, 3, 3, 1, "bone", face=["D.D", "...", "DDD"]),
+        box(-0.5, 1, 3.5, 1, 2, 3, "bone"), box(-0.5, 4, 3.5, 1, 2, 4, "bone"), box(-0.5, 7, 3.5, 1, 2, 3, "bone"),
+        tasset, mirror_box(tasset), chain, mirror_box(chain)], anim="breathe")
+    loin = part("loincloth", (0, 12, -4.6), [box(-3, 0, 0, 6, 9, 1, "cape")], anim="cape")
+    capes = [part(f"cape_{i}", (x, 0, 4.2), [box(-2, 0, 0, 4, length, 1, "cape")], anim="cape", phase=i * 0.3)
+             for i, (x, length) in enumerate(((-4, 21), (0, 23), (4, 21)))]
+    # Alas desgarradas (hueso, dedos y membrana) a la espalda
+    wing = part("wing_r", (-3, 2, 5), [box(-20, -1, -1, 20, 2, 2, "bone"), box(-21, -4, -0.5, 1, 4, 1, "claw"),
+                                       box(-20, 1, 0, 20, 16, 0, "membrane"), box(-14, 1, -0.5, 1, 12, 1, "bone"),
+                                       box(-7, 1, -0.5, 1, 9, 1, "bone")], anim="wing", phase=0, rot=(0, -25, 15))
+    # Brazos: hombrera con púas, brazo, guantelete rúnico con puño de oro y garras
+    arm = part("arm_r", (-7, 2, 0), [
+        box(-5.5, -4, -4.5, 8, 5, 9, "armor"), box(-6, -1, -5, 9, 1, 10, "gold"),
+        box(-4.5, -7, -2, 1, 3, 1, "bone"), box(-2.5, -8, -0.5, 1, 4, 1, "bone"), box(-4.5, -7, 1.5, 1, 3, 1, "bone"),
+        box(-4, -2, -2.5, 5, 8, 5, "armor"), box(-4.5, 6, -3, 6, 6, 6, "rune"), box(-5, 6, -3.5, 7, 1, 7, "gold"),
+        box(-6, 8, -0.5, 1, 2, 1, "bone"),
+        box(-4, 12, -2.5, 1, 4, 1, "claw"), box(-2, 12, -2.5, 1, 5, 1, "claw"), box(0, 12, -2.5, 1, 4, 1, "claw")], anim="arm_r")
+    # Piernas: muslo, rodillera con púa, greba rúnica y escarpe con garras
+    leg = part("leg_r", (-3.5, 12, 0), [
+        box(-3, 0, -3, 6, 6, 6, "armor"), box(-3.5, 5, -4, 7, 3, 2, "gold_dark"), box(-0.5, 5, -6, 1, 2, 2, "bone"),
+        box(-3, 6, -3, 6, 6, 6, "rune"), box(-3.5, 10, -5, 7, 2, 3, "armor"),
+        box(-3, 11, -6, 1, 1, 1, "claw"), box(-0.5, 11, -6, 1, 1, 1, "claw"), box(2, 11, -6, 1, 1, 1, "claw")], anim="leg", phase=0)
+    # Las esquirlas de los 6 reinos que devoró, girando alrededor
+    realms = ("shard_fire", "shard_sculk", "shard_sea", "shard_sky", "shard_dusk", "shard_void")
+    orbit = part("realm_shards", (0, 4, 0), [b for i, m in enumerate(realms) for b in (
+        box(round(math.cos(i * math.pi / 3) * 15) - 1, -2, round(math.sin(i * math.pi / 3) * 15) - 1, 2, 4, 2, m),
+        box(round(math.cos(i * math.pi / 3) * 15) - 0.5, 2, round(math.sin(i * math.pi / 3) * 15) - 0.5, 1, 1, 1, m))], anim="spin")
+    shard_colors = {"shard_fire": (255, 120, 40, 255), "shard_sculk": (60, 230, 230, 255), "shard_sea": (90, 255, 190, 255),
+                    "shard_sky": (250, 220, 240, 255), "shard_dusk": (140, 230, 90, 255), "shard_void": (190, 80, 255, 255)}
+    mats = {"armor": plates((44, 22, 58), 4, 3, (120, 55, 160, 255), 0.12), "rune": runic((36, 18, 48)),
+            "gold": solid((232, 182, 58), 12), "gold_dark": plates((150, 105, 30), 3, 2, (250, 210, 90, 255), 0.2),
+            "bone": solid((222, 212, 186), 8), "claw": gradient((215, 200, 230), (90, 30, 110)), "core": glow((255, 205, 90, 255)),
+            "gem": glow((255, 60, 90, 255)), "halo": glow((255, 240, 170, 255)), "chain": stripes((95, 95, 108), (45, 45, 55), 1),
+            "membrane": tattered((95, 28, 125), (18, 5, 28), (40, 12, 55)), "cape": torn_cloth((72, 12, 40), (232, 182, 58))}
+    mats.update({k: glow(c) for k, c in shard_colors.items()})
+    build("realm_devourer", [head, halo, body, loin] + capes + [wing, mirror(wing), arm, mirror(arm), leg, mirror(leg), orbit], mats,
+          [RUNE, E, (255, 205, 90, 255), (255, 60, 90, 255), (255, 240, 170, 255)] + list(shard_colors.values()),
+          {"E": E, "T": T, "D": D}, scale=2.0, shadow=1.4, seed=96)
 
 
 def main():
