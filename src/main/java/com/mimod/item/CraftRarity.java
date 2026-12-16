@@ -192,7 +192,7 @@ public enum CraftRarity {
 
     /** Da rareza al equipo de botín que aún no la tenga. */
     public static void rollLoot(ItemStack stack, Random random) {
-        if (isGear(stack) && !stack.contains(COMPONENT)) set(stack, roll(random), random);
+        if ((isGear(stack) || stack.getItem() instanceof com.mimod.artifact.ArtifactItem) && !stack.contains(COMPONENT)) set(stack, roll(random), random);
     }
 
     /** Sube un nivel; devuelve false si ya es mítica o no admite rareza. Una espada sin habilidad vuelve a tirarla; con habilidad

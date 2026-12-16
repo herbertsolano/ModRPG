@@ -245,6 +245,7 @@ public final class Quests {
         add(c, Type.KILL, "mimod:sculk_weaver", 1, "minecraft:netherite_ingot", 1, 600);
         add(c, Type.KILL, "mimod:abyssal_kraken", 1, "minecraft:netherite_ingot", 1, 600);
         add(c, Type.OBTAIN, "mimod:abyssal_kraken_fragment", 1, "minecraft:diamond", 5, 300);
+        add(c, Type.OBTAIN, "minecraft:experience_bottle", 10, "mimod:refining_crystal", 1, 150);
         add(c, Type.OBTAIN, "mimod:ultimate_helmet", 1, "minecraft:netherite_ingot", 2, 1000);
         add(c, Type.OBTAIN, "mimod:ultimate_chestplate", 1, "minecraft:netherite_ingot", 2, 1000);
         add(c, Type.OBTAIN, "mimod:ultimate_leggings", 1, "minecraft:netherite_ingot", 2, 1000);

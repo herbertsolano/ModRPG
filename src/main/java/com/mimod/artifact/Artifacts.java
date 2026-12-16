@@ -72,6 +72,28 @@ public final class Artifacts {
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
     }
 
+    /** Experiencia que gana cada artefacto puesto al matar: 1 + la vida máxima de la víctima / 20 (los jefes dan mucha más). */
+    public static int killXp(net.minecraft.entity.LivingEntity victim) {
+        return 1 + Math.min(40, (int) (victim.getMaxHealth() / 20));
+    }
+
+    /** Reparte la experiencia de una muerte entre los artefactos puestos. Devuelve cuántos niveles subieron en total. */
+    public static int onKill(ServerPlayerEntity player, net.minecraft.entity.LivingEntity victim) {
+        if (!player.hasAttached(INVENTORY) || victim instanceof PlayerEntity) return 0;
+        int ups = 0;
+        for (ItemStack stack : inventory(player).getHeldStacks()) {
+            int gained = ArtifactItem.addXp(stack, killXp(victim));
+            if (gained > 0) {
+                ups += gained;
+                player.sendMessage(Text.translatable("artifact.mimod.level_up", stack.getName(), ArtifactItem.level(stack))
+                        .formatted(net.minecraft.util.Formatting.GOLD), false);
+            }
+        }
+        if (ups > 0) player.getWorld().playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_PLAYER_LEVELUP,
+                net.minecraft.sound.SoundCategory.PLAYERS, 0.7F, 1.4F);
+        return ups;
+    }
+
     public static void init() {
         Mimic.init();
         PayloadTypeRegistry.playC2S().register(OpenPayload.ID, OpenPayload.CODEC);
@@ -83,6 +105,7 @@ public final class Artifacts {
             });
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (source.getAttacker() instanceof ServerPlayerEntity killer) onKill(killer, entity);
             if (!(entity instanceof ServerPlayerEntity player) || !player.hasAttached(INVENTORY)
                     || player.getServerWorld().getGameRules().getBoolean(GameRules.KEEP_INVENTORY)) return;
             ArtifactInventory inventory = inventory(player);

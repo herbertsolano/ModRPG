@@ -4699,6 +4699,43 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void artifactsLevelUpAndScaleWithRarity(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var gauntlet = com.mimod.artifact.Trinkets.ITEMS.stream().filter(t -> t.spec.power() == com.mimod.artifact.Trinkets.Power.STRENGTH).findFirst().orElseThrow();
+        ItemStack stack = new ItemStack(gauntlet);
+        int base = com.mimod.artifact.ArtifactItem.health(stack);
+        // nivel por frascos de experiencia
+        ItemStack bottles = new ItemStack(Items.EXPERIENCE_BOTTLE, 2);
+        ctx.assertTrue(gauntlet.onClicked(stack, bottles, null, net.minecraft.util.ClickType.RIGHT, player, net.minecraft.inventory.StackReference.EMPTY)
+                && bottles.getCount() == 1 && com.mimod.artifact.ArtifactItem.xp(stack) == com.mimod.artifact.ArtifactItem.BOTTLE_XP, "El frasco no da experiencia");
+        // nivel por matar con él puesto
+        int slot = java.util.stream.IntStream.range(0, com.mimod.artifact.ArtifactSlot.LAYOUT.length)
+                .filter(i -> com.mimod.artifact.ArtifactInventory.fits(i, stack)).findFirst().orElseThrow();
+        com.mimod.artifact.Artifacts.inventory(player).setStack(slot, stack);
+        var boss = com.mimod.adventure.RealmBosses.ECHO_GUARDIAN.create(world);
+        ctx.assertTrue(com.mimod.artifact.Artifacts.onKill(player, boss) == 1 && com.mimod.artifact.ArtifactItem.level(stack) == 1, "Matar no sube el nivel");
+        com.mimod.artifact.ArtifactItem.addXp(stack, 100000);
+        ctx.assertTrue(com.mimod.artifact.ArtifactItem.level(stack) == com.mimod.artifact.ArtifactItem.MAX_LEVEL, "No llega al nivel máximo");
+        ctx.assertTrue(com.mimod.artifact.ArtifactItem.health(stack) > base, "El nivel no sube la vida");
+        // el poder de la baratija crece con nivel y rareza
+        stack.set(com.mimod.item.CraftRarity.COMPONENT, com.mimod.item.CraftRarity.MYTHIC.ordinal());
+        com.mimod.artifact.Trinkets.apply(player);
+        var mod = player.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE)
+                .getModifier(Identifier.of(DragonRealmMod.MOD_ID, "trinket_strength"));
+        ctx.assertTrue(mod != null && Math.abs(mod.value() - 3 * com.mimod.artifact.ArtifactItem.power(stack)) < 1e-4 && mod.value() > 3, "La baratija no escala");
+        ctx.assertTrue(com.mimod.artifact.RelicItem.bonusAmplifier(stack) == 2, "La reliquia no sube su efecto");
+        // los artefactos del botín salen con rareza
+        ItemStack loot = new ItemStack(gauntlet);
+        com.mimod.item.CraftRarity.rollLoot(loot, world.random);
+        ctx.assertTrue(loot.contains(com.mimod.item.CraftRarity.COMPONENT), "El artefacto del botín no tiene rareza");
+        com.mimod.artifact.Artifacts.inventory(player).clear();
+        com.mimod.artifact.Trinkets.apply(player);
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void newChaptersHaveQuests(TestContext ctx) {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);

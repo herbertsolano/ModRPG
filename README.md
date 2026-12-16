@@ -1271,3 +1271,10 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
   Temblor Devorador, Cadenas del Vacío, Tajo de Almas · Lluvia de Meteoros, Aliento del Primer Dragón, Anillo Infernal ·
   Rugido Sónico, Eco de la Oscuridad, Púas de Sculk · Marea Abisal, Juicio de la Tormenta, Lanzas de Escarcha ·
   Paso del Vacío, Singularidad, Devorar (roba tus efectos buenos y se cura).
+
+## Niveles y rareza de los artefactos
+- Cada artefacto (también baratijas y reliquias) tiene **nivel 0–10**: gana experiencia al matar con él puesto (los jefes dan mucha más)
+  o haciendo clic derecho sobre él con un frasco de experiencia en el cursor.
+- **Poder** = +15 % por rareza y +10 % por nivel: sube la vida que da, la fuerza de las baratijas (daño, velocidad, alcance, robo de vida,
+  espinas, rayos, fuego…) y, al llegar alto, el nivel del efecto de las reliquias.
+- Los artefactos de cofres y botines ahora también salen con rareza al azar (de Común a Mítico).

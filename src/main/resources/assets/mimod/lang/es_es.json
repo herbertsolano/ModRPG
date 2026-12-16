@@ -2697,5 +2697,10 @@
   "final.mimod.attack.frost_lances": "Lanzas de Escarcha",
   "final.mimod.attack.void_step": "Paso del Vacío",
   "final.mimod.attack.singularity": "Singularidad",
-  "final.mimod.attack.devour": "Devorar"
+  "final.mimod.attack.devour": "Devorar",
+  "artifact.mimod.level": "Nivel %s/%s · experiencia %s/%s",
+  "artifact.mimod.level_max": "Nivel %s (máximo)",
+  "artifact.mimod.power": "Poder: %s %%",
+  "artifact.mimod.level_hint": "Sube matando con él puesto o con clic derecho usando un frasco de experiencia",
+  "artifact.mimod.level_up": "¡%s sube a nivel %s!"
 }

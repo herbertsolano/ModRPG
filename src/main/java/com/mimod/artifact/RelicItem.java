@@ -28,11 +28,16 @@ public class RelicItem extends ArtifactItem {
         int applied = 0;
         for (int i = 0; i < inventory.size(); i++) {
             if (inventory.getStack(i).getItem() instanceof RelicItem relic) {
-                player.addStatusEffect(new StatusEffectInstance(relic.effect, 220, relic.amplifier, true, false, true));
+                player.addStatusEffect(new StatusEffectInstance(relic.effect, 220, relic.amplifier + bonusAmplifier(inventory.getStack(i)), true, false, true));
                 applied++;
             }
         }
         return applied;
+    }
+
+    /** Nivel extra del efecto: +1 por cada 7 puntos de rareza + nivel (hasta +2 con rareza mítica y nivel 10). */
+    public static int bonusAmplifier(net.minecraft.item.ItemStack stack) {
+        return (com.mimod.item.CraftRarity.of(stack).ordinal() + level(stack)) / 7;
     }
 
     @Override

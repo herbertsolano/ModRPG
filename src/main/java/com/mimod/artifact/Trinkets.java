@@ -102,13 +102,22 @@ public final class Trinkets {
         }
     }
 
+    /** Poder de cada baratija puesta (el multiplicador de rareza y nivel, {@link ArtifactItem#power}; la más fuerte si se repite). */
+    public static java.util.Map<Power, Float> strengths(PlayerEntity player) {
+        java.util.Map<Power, Float> map = new java.util.EnumMap<>(Power.class);
+        if (!player.hasAttached(Artifacts.INVENTORY)) return map;
+        ArtifactInventory inventory = Artifacts.inventory(player);
+        for (int i = 0; i < inventory.size(); i++) {
+            ItemStack stack = inventory.getStack(i);
+            if (stack.getItem() instanceof TrinketItem t) map.merge(t.spec.power(), ArtifactItem.power(stack), Math::max);
+        }
+        return map;
+    }
+
     /** Poderes de las baratijas que lleva puestas. */
     public static Set<Power> powers(PlayerEntity player) {
         Set<Power> set = EnumSet.noneOf(Power.class);
-        if (!player.hasAttached(Artifacts.INVENTORY)) return set;
-        ArtifactInventory inventory = Artifacts.inventory(player);
-        for (int i = 0; i < inventory.size(); i++)
-            if (inventory.getStack(i).getItem() instanceof TrinketItem t) set.add(t.spec.power());
+        set.addAll(strengths(player).keySet());
         return set;
     }
 
@@ -116,16 +125,21 @@ public final class Trinkets {
         return powers(player).contains(power);
     }
 
-    record Attr(Power power, RegistryEntry<EntityAttribute> attribute, double value, EntityAttributeModifier.Operation op) {}
+    /** scales = el valor crece con la rareza y el nivel de la baratija. */
+    record Attr(Power power, RegistryEntry<EntityAttribute> attribute, double value, EntityAttributeModifier.Operation op, boolean scales) {
+        Attr(Power power, RegistryEntry<EntityAttribute> attribute, double value, EntityAttributeModifier.Operation op) {
+            this(power, attribute, value, op, true);
+        }
+    }
 
     static final List<Attr> ATTRIBUTES = List.of(
             new Attr(Power.STRENGTH, EntityAttributes.GENERIC_ATTACK_DAMAGE, 3, EntityAttributeModifier.Operation.ADD_VALUE),
             new Attr(Power.SWIFT, EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.2, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE),
             new Attr(Power.STEP, EntityAttributes.GENERIC_STEP_HEIGHT, 0.5, EntityAttributeModifier.Operation.ADD_VALUE),
             new Attr(Power.DIGGING, EntityAttributes.PLAYER_BLOCK_BREAK_SPEED, 0.4, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE),
-            new Attr(Power.STEADFAST, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1, EntityAttributeModifier.Operation.ADD_VALUE),
+            new Attr(Power.STEADFAST, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1, EntityAttributeModifier.Operation.ADD_VALUE, false),
             new Attr(Power.LUCK, EntityAttributes.GENERIC_LUCK, 2, EntityAttributeModifier.Operation.ADD_VALUE),
-            new Attr(Power.SHRINK, EntityAttributes.GENERIC_SCALE, -0.5, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+            new Attr(Power.SHRINK, EntityAttributes.GENERIC_SCALE, -0.5, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, false),
             new Attr(Power.REACH, EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE, 1.5, EntityAttributeModifier.Operation.ADD_VALUE),
             new Attr(Power.REACH, EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE, 1.5, EntityAttributeModifier.Operation.ADD_VALUE));
 
@@ -139,14 +153,21 @@ public final class Trinkets {
 
     /** Aplica atributos y efectos (cada 10 ticks). */
     public static void apply(PlayerEntity player) {
-        Set<Power> powers = powers(player);
+        java.util.Map<Power, Float> strengths = strengths(player);
+        Set<Power> powers = strengths.keySet();
         for (Attr a : ATTRIBUTES) {
             EntityAttributeInstance instance = player.getAttributeInstance(a.attribute());
             if (instance == null) continue;
-            boolean want = powers.contains(a.power());
-            if (want && !instance.hasModifier(modifierId(a)))
-                instance.addTemporaryModifier(new EntityAttributeModifier(modifierId(a), a.value(), a.op()));
-            else if (!want) instance.removeModifier(modifierId(a));
+            Float strength = strengths.get(a.power());
+            if (strength == null) {
+                instance.removeModifier(modifierId(a));
+                continue;
+            }
+            double value = a.scales() ? a.value() * strength : a.value();
+            EntityAttributeModifier current = instance.getModifier(modifierId(a));
+            if (current != null && current.value() == value) continue;
+            instance.removeModifier(modifierId(a));
+            instance.addTemporaryModifier(new EntityAttributeModifier(modifierId(a), value, a.op()));
         }
         if (powers.isEmpty()) return;
         if (powers.contains(Power.NIGHT_VISION)) effect(player, StatusEffects.NIGHT_VISION, 0);
@@ -194,17 +215,18 @@ public final class Trinkets {
 
     /** Reacciones cuando el que lleva baratijas golpea ({@code attacker}) o recibe un golpe ({@code victim}). */
     public static void onHit(PlayerEntity attacker, LivingEntity target, float damage) {
-        Set<Power> powers = powers(attacker);
-        if (powers.contains(Power.LEECH)) attacker.heal(damage * 0.2F);
-        if (powers.contains(Power.EMBER)) target.setOnFireFor(4);
+        java.util.Map<Power, Float> powers = strengths(attacker);
+        if (powers.containsKey(Power.LEECH)) attacker.heal(damage * 0.2F * powers.get(Power.LEECH));
+        if (powers.containsKey(Power.EMBER)) target.setOnFireFor(4 * powers.get(Power.EMBER));
     }
 
     public static void onHurt(PlayerEntity victim, DamageSource source, float damage) {
-        Set<Power> powers = powers(victim);
+        java.util.Map<Power, Float> strengths = strengths(victim);
+        Set<Power> powers = strengths.keySet();
         if (powers.isEmpty()) return;
         if (source.getAttacker() instanceof LivingEntity attacker && attacker != victim) {
-            if (powers.contains(Power.THORNS)) attacker.damage(victim.getDamageSources().thorns(victim), Math.max(1, damage * 0.3F));
-            if (powers.contains(Power.SPARK) && victim.getWorld() instanceof ServerWorld world && victim.getRandom().nextFloat() < 0.2F) {
+            if (powers.contains(Power.THORNS)) attacker.damage(victim.getDamageSources().thorns(victim), Math.max(1, damage * 0.3F * strengths.get(Power.THORNS)));
+            if (powers.contains(Power.SPARK) && victim.getWorld() instanceof ServerWorld world && victim.getRandom().nextFloat() < 0.2F * strengths.get(Power.SPARK)) {
                 LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
                 if (bolt != null) {
                     bolt.refreshPositionAfterTeleport(attacker.getPos());
@@ -214,7 +236,7 @@ public final class Trinkets {
                 }
             }
         }
-        if (powers.contains(Power.PANIC)) victim.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 100, 1, true, false, true));
+        if (powers.contains(Power.PANIC)) victim.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 100, strengths.get(Power.PANIC) >= 2 ? 2 : 1, true, false, true));
         if (powers.contains(Power.HOLY)) victim.timeUntilRegen = 40;
         if (powers.contains(Power.MAGMA) && source.isIn(DamageTypeTags.IS_FIRE))
             victim.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 200, 0, true, false, true));
