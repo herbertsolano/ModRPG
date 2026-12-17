@@ -4755,6 +4755,16 @@ public class ModGameTests implements FabricGameTest {
                 .findPath(path).orElse(null);
     }
 
+    private static void uniqueParts(String rig, com.google.gson.JsonArray parts, List<String> errors) {
+        if (parts == null) return;
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (var e : parts) {
+            var part = e.getAsJsonObject();
+            if (!seen.add(part.get("name").getAsString())) errors.add("rig " + rig + " con partes repetidas: " + part.get("name").getAsString());
+            uniqueParts(rig, part.getAsJsonArray("children"), errors);
+        }
+    }
+
     private static boolean exists(String path) {
         return res(path) != null;
     }
@@ -4898,6 +4908,8 @@ public class ModGameTests implements FabricGameTest {
             }
         }
 
+        // Partes con el mismo nombre se pisan en el modelo (el dragón perdía dos patas).
+        for (var rig : files(a + "rigs", ".json")) uniqueParts(rig.getFileName().toString(), json(rig).getAsJsonArray("parts"), errors);
         if (!errors.isEmpty()) throw new AssertionError(errors.size() + " problemas:\n" + String.join("\n", errors));
         ctx.complete();
     }

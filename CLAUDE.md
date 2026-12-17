@@ -122,7 +122,7 @@
 - Aldeanos: oficios en `village/ModVillagers`, `village/Townsfolk`. Jornaleros: `Townsfolk.HirelingEntity` (aspecto: `townsfolk()` en `gen_rigs.py`, variantes `skinN`/`fN` de mujer con material `CLEAR` para ocultar; el cliente elige con `townsfolkSkin`) (`act` FOLLOW/WORK_HERE/EXTEND/FIRE, panel `menu`/`openMenu` + `client/HirelingScreen`). Pantallas cliente en `client/*Screen`; ganchos en `mixin/` (yunque sin límite: `AnvilNoLimitMixin` + `AnvilScreenNoLimitMixin`).
 
 ## Generadores (`tools/`)
-- `gen_rigs.py`: `part(nombre, pivote, cajas, hijos, anim, fase, rot)`; pivotes de hijos relativos al padre; tamaños enteros.
+- `gen_rigs.py` (nombres de partes únicos entre hermanos: `mirror` cambia `_r`→`_l` y `_fr`→`_fl`; lo revisa el test de recursos): `part(nombre, pivote, cajas, hijos, anim, fase, rot)`; pivotes de hijos relativos al padre; tamaños enteros.
   Bípedo: cabeza -8..0, cuerpo 0..12, piernas desde 12, suelo y=24. Ayudas: `arms`, `legs`, `quad_leg`, `mirror`, `mirror_box`.
   Materiales: `solid`, `fur`, `belly`, `plates`, `cloth`, `scales`, `gradient`, `spotted`, `glow`. `build(..., lighting=True)` da luz
   y sombra; `held_items=True` muestra el objeto en la mano. Se ejecuta con `cd tools && python3 gen_rigs.py`.

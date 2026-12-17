@@ -41,7 +41,9 @@ def mirror_box(b):
 def mirror(p, name=None):
     """Copia simétrica en X (pivote, cajas y giros Y/Z); intercambia _r/_l y la fase de alas/patas."""
     swap = {"arm_r": "arm_l", "arm_l": "arm_r"}
-    return {"name": name or p["name"].replace("_r", "_l"), "pivot": [-p["pivot"][0]] + p["pivot"][1:],
+    n = p["name"]
+    n = n.replace("_r", "_l") if "_r" in n else (n[:-1] + "l" if len(n) > 3 and n[-3] == "_" and n[-1] == "r" else n)
+    return {"name": name or n, "pivot": [-p["pivot"][0]] + p["pivot"][1:],
             "rot": [p["rot"][0], -p["rot"][1], -p["rot"][2]], "anim": swap.get(p["anim"], p["anim"]),
             "phase": 1.0 - p["phase"] if p["anim"] in ("wing", "leg", "crawl", "dragon_wing", "dragon_tip") else p["phase"],
             "boxes": [mirror_box(b) for b in p["boxes"]],
