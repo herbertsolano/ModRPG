@@ -76,7 +76,8 @@ public final class BiomePalette extends StructureProcessor {
 
     /** Bioma sin salir de los chunks que se están generando (una pieza grande puede pasarse; {@code getBiome} se cerraba). */
     public static RegistryEntry<Biome> biomeAt(WorldView world, BlockPos pos) {
-        if (!world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4) && world instanceof net.minecraft.world.ChunkRegion region)
+        // En la generación solo los chunks a distancia ≤ 1 del centro tienen biomas garantizados.
+        if (world instanceof net.minecraft.world.ChunkRegion region && region.getCenterPos().getChebyshevDistance(pos.getX() >> 4, pos.getZ() >> 4) > 1)
             pos = region.getCenterPos().getCenterAtY(pos.getY());
         return world.getBiomeForNoiseGen(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
     }

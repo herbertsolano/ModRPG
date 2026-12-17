@@ -160,4 +160,4 @@
 - `initGoals` corre dentro del constructor padre: guarda los datos por tipo en mapas estáticos (`getType()` sí funciona ahí).
 - Junto al área de prueba hay chunks sin cargar que frenan a las criaturas como un muro: las entidades se congelan al entrar en un chunk que no se actualiza: el dragón abisal elige destinos con `ServerWorld.shouldTickEntity` (`ticks`) y suelta el destino si se atasca (`SteeringMoveControl.stuck`).
 - Los GameTests no ejecutan el cliente: un fallo en `DragonRealmClient.onInitializeClient` solo se ve al abrir el juego. Dos entidades con el mismo rig (p. ej. `hired_guard`) comparten capa; `registerRig` la registra una sola vez (`REGISTERED_LAYERS`).
-- En procesadores de estructura (`world` = `ChunkRegion`) no uses `world.getBiome`: una pieza grande cae en chunks sin generar y el juego se cierra; usa `BiomePalette.biomeAt`.
+- En procesadores de estructura (`world` = `ChunkRegion`) no uses `world.getBiome`: una pieza grande cae en chunks sin generar y el juego se cierra; usa `BiomePalette.biomeAt` (solo chunks a distancia ≤ 1 del centro; `isChunkLoaded` no basta).
