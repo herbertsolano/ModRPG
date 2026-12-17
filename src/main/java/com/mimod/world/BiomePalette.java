@@ -74,12 +74,19 @@ public final class BiomePalette extends StructureProcessor {
         return copy(state, bed.getDefaultState());
     }
 
+    /** Bioma sin salir de los chunks que se están generando (una pieza grande puede pasarse; {@code getBiome} se cerraba). */
+    public static RegistryEntry<Biome> biomeAt(WorldView world, BlockPos pos) {
+        if (!world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4) && world instanceof net.minecraft.world.ChunkRegion region)
+            pos = region.getCenterPos().getCenterAtY(pos.getY());
+        return world.getBiomeForNoiseGen(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
+    }
+
     @Override
     public StructureTemplate.StructureBlockInfo process(WorldView world, BlockPos pos, BlockPos pivot, StructureTemplate.StructureBlockInfo original,
                                                          StructureTemplate.StructureBlockInfo current, StructurePlacementData data) {
         BlockState state = current.state();
         BlockState result = recolorBed(state, current.pos());
-        if (result == state) result = swapWood(state, wood(world.getBiome(current.pos())));
+        if (result == state) result = swapWood(state, wood(biomeAt(world, current.pos())));
         return result == state ? current : new StructureTemplate.StructureBlockInfo(current.pos(), result, current.nbt());
     }
 

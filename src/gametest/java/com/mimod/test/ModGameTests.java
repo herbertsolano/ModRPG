@@ -3425,6 +3425,7 @@ public class ModGameTests implements FabricGameTest {
                 "No cambió la madera conservando la forma");
         ctx.assertTrue(com.mimod.world.BiomePalette.swapWood(Blocks.STRIPPED_OAK_LOG.getDefaultState(), "dark_oak").isOf(Blocks.STRIPPED_DARK_OAK_LOG)
                 && com.mimod.world.BiomePalette.swapWood(Blocks.STONE.getDefaultState(), "jungle").isOf(Blocks.STONE), "Madera mal");
+        ctx.assertTrue(com.mimod.world.BiomePalette.biomeAt(ctx.getWorld(), ctx.getAbsolutePos(BlockPos.ORIGIN)) != null, "Sin bioma");
         BlockPos head = new BlockPos(10, 64, 10);
         var headState = Blocks.RED_BED.getDefaultState().with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.NORTH)
                 .with(net.minecraft.state.property.Properties.BED_PART, net.minecraft.block.enums.BedPart.HEAD);
