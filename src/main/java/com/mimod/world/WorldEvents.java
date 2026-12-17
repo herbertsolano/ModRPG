@@ -65,9 +65,22 @@ public final class WorldEvents {
     /** Elige el evento de esta noche (o ninguno): 10 % sangre, 10 % meteoritos, 8 % invasión, 6 % asedio, 2 % eclipse, 6 % bandidos.
      *  (Las caravanas pasan de día: {@link Caravans}.) */
     public static Type roll(Random random) {
-        float r = random.nextFloat();
-        return r < 0.10F ? Type.BLOOD_MOON : r < 0.20F ? Type.METEOR_SHOWER : r < 0.28F ? Type.VOID_INVASION : r < 0.34F ? Type.VILLAGE_SIEGE
-                : r < 0.36F ? Type.ECLIPSE : r < 0.42F ? Type.BANDIT_RAID : null;
+        return roll(random, 0);
+    }
+
+    /** Los eventos con monstruos se vuelven más comunes con los días: ×(1 + 0,3·nivel), nivel = {@link MobProgression#tier} (0..5). */
+    public static Type roll(Random random, int tier) {
+        float m = mobEventFactor(tier), r = random.nextFloat(), c;
+        if (r < (c = 0.10F * m)) return Type.BLOOD_MOON;
+        if (r < (c += 0.10F)) return Type.METEOR_SHOWER;
+        if (r < (c += 0.08F * m)) return Type.VOID_INVASION;
+        if (r < (c += 0.06F * m)) return Type.VILLAGE_SIEGE;
+        if (r < (c += 0.02F)) return Type.ECLIPSE;
+        return r < c + 0.06F * m ? Type.BANDIT_RAID : null;
+    }
+
+    public static float mobEventFactor(int tier) {
+        return 1 + 0.3F * Math.max(0, tier);
     }
 
     public static void start(MinecraftServer server, Type type) {
@@ -116,7 +129,7 @@ public final class WorldEvents {
             long time = world.getTimeOfDay() % 24000, day = world.getTimeOfDay() / 24000;
             if (time >= 13000 && time < 14000 && rolledDay != day) {
                 rolledDay = day;
-                Type type = active == null && com.mimod.config.ServerConfig.on(com.mimod.config.ServerConfig.Option.WORLD_EVENTS) ? roll(world.random) : null;
+                Type type = active == null && com.mimod.config.ServerConfig.on(com.mimod.config.ServerConfig.Option.WORLD_EVENTS) ? roll(world.random, MobProgression.tier(world)) : null;
                 if (type != null) start(world.getServer(), type);
             }
             tickMeteors(world);

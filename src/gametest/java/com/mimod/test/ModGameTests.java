@@ -1638,6 +1638,16 @@ public class ModGameTests implements FabricGameTest {
         var random = net.minecraft.util.math.random.Random.create(3);
         for (int i = 0; i < 2000; i++) counts.merge(String.valueOf(com.mimod.world.WorldEvents.roll(random)), 1, Integer::sum);
         ctx.assertTrue(counts.size() == 7 && counts.get("null") > 1050, "Reparto de eventos raro: " + counts);
+        int early = 0, late = 0;
+        for (int i = 0; i < 2000; i++) {
+            var a = com.mimod.world.WorldEvents.roll(random, 0);
+            var b = com.mimod.world.WorldEvents.roll(random, 5);
+            if (a == com.mimod.world.WorldEvents.Type.BLOOD_MOON || a == com.mimod.world.WorldEvents.Type.VOID_INVASION) early++;
+            if (b == com.mimod.world.WorldEvents.Type.BLOOD_MOON || b == com.mimod.world.WorldEvents.Type.VOID_INVASION) late++;
+        }
+        ctx.assertTrue(late > early * 2, "Los eventos con monstruos no aumentan con los días: " + early + " → " + late);
+        ctx.assertTrue(com.mimod.world.DimensionEvents.odds("overworld", 5) < com.mimod.world.DimensionEvents.odds("overworld", 0)
+                && com.mimod.world.DimensionEvents.odds("void_lands", 5) >= 4, "Las hordas de dimensión no aumentan con los días");
         ServerWorld world = ctx.getWorld();
         var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 1, 2, 1);
         com.mimod.world.WorldEvents.bloodMoon(zombie);

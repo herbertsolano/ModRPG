@@ -1115,6 +1115,8 @@ Además cada monstruo tiene un 5 % de probabilidad de traer cada efecto (fuerza,
 **Luna de sangre**: 15 % por efecto y todos salen con el nivel máximo de su etapa.
 
 ## Eventos de cada dimensión
+
+**Con los días, más monstruos:** según el nivel de dificultad del mundo (0–5, sube con los días), la luna de sangre, la invasión del vacío, el asedio y el asalto de bandidos son hasta 2,5 veces más frecuentes, y los eventos de dimensión llegan más a menudo (en el mundo normal, de 1 entre 40 a 1 entre 16 por minuto).
 Cada minuto, en una dimensión con jugadores, puede empezar un evento propio (3 minutos). Al acabar, quien haya matado criaturas del evento (o aguantado un peligro) recibe un botín del tesoro de esa dimensión. Comando: `/eventodim <nombre>` y `/eventodim fin`.
 - **Mundo normal**: Temblores (sale el **gusano colosal**).
 - **Nether**: Tormenta de ceniza (quema sin resistencia al fuego) · Cacería de almas (horda).

@@ -108,6 +108,11 @@ public final class DimensionEvents {
         return world.getRegistryKey().getValue().getPath();
     }
 
+    /** 1 entre N cada minuto; con los días (nivel de {@link MobProgression}) llegan más a menudo. */
+    public static int odds(String dimension, int tier) {
+        return Math.max(4, Math.round((dimension.equals("overworld") ? 40 : 15) / WorldEvents.mobEventFactor(tier)));
+    }
+
     public static void start(ServerWorld world, Event event) {
         ACTIVE.put(world.getRegistryKey(), new Active(event, world.getTime() + DURATION));
         broadcast(world, Text.translatable("dimevent.mimod." + event.key() + ".start").formatted(event.color, Formatting.BOLD));
@@ -310,7 +315,7 @@ public final class DimensionEvents {
                 if (world.getTime() % 1200 != 0 || world.getTime() < NEXT.getOrDefault(world.getRegistryKey(), 0L)) return;
                 var events = Event.of(dimension(world));
                 if (events.isEmpty() || world.getPlayers(p -> !p.isSpectator()).isEmpty()) return;
-                int odds = dimension(world).equals("overworld") ? 40 : 15;
+                int odds = odds(dimension(world), MobProgression.tier(world));
                 if (world.random.nextInt(odds) == 0) start(world, events.get(world.random.nextInt(events.size())));
                 return;
             }
