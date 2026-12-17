@@ -105,10 +105,13 @@ public class DragonRealmClient implements ClientModInitializer {
         registerRig(type, Registries.ENTITY_TYPE.getId(type).getPath(), texture);
     }
 
+    /** Varias entidades pueden compartir rig: la capa solo se registra una vez (si no, el cliente se cierra al arrancar). */
+    private static final java.util.Set<String> REGISTERED_LAYERS = new java.util.HashSet<>();
+
     private static <T extends MobEntity> void registerRig(EntityType<T> type, String name, java.util.function.Function<T, Identifier> texture) {
         RigDefinition definition = RigDefinition.load(name);
         EntityModelLayer layer = new EntityModelLayer(Identifier.of(DragonRealmMod.MOD_ID, name), "main");
-        EntityModelLayerRegistry.registerModelLayer(layer, definition::texturedModelData);
+        if (REGISTERED_LAYERS.add(name)) EntityModelLayerRegistry.registerModelLayer(layer, definition::texturedModelData);
         EntityRendererRegistry.register(type, ctx -> new RigRenderer<>(ctx, definition, layer) {
             @Override
             public Identifier getTexture(T entity) {
