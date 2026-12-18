@@ -101,6 +101,7 @@ public class DragonPetEntity extends TameableEntity {
 
     public void addXp(int amount) {
         if (getLevel() >= MAX_LEVEL) return;
+        int before = getLevel();
         xp += amount;
         while (getLevel() < MAX_LEVEL && xp >= xpToNext()) {
             xp -= xpToNext();
@@ -115,6 +116,7 @@ public class DragonPetEntity extends TameableEntity {
                 }
             }
         }
+        PetAbilities.announceNew(this, before, getLevel(), MAX_LEVEL, true);
     }
 
     @Override
@@ -188,6 +190,7 @@ public class DragonPetEntity extends TameableEntity {
     protected void mobTick() {
         super.mobTick();
         if (!(getWorld() instanceof ServerWorld world)) return;
+        if (isTamed()) PetAbilities.tick(this, getLevel(), MAX_LEVEL, true);
         if (age % 600 == 0) hunger = Math.max(0, hunger - 2);
         if (age % 1200 == 0 && hunger > 30) addXp(4);
         if (hunger == 0 && age % 100 == 0) addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.WEAKNESS, 120));

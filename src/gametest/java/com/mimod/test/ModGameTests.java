@@ -1651,6 +1651,18 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void petsLearnAbilitiesWithLevel(TestContext ctx) {
+        ctx.assertTrue(com.mimod.entity.PetAbilities.known(1, 5, false).isEmpty(), "Nivel 1 ya sabe algo");
+        ctx.assertTrue(com.mimod.entity.PetAbilities.known(5, 5, false).size() == 3, "Al máximo no sabe todo");
+        ctx.assertTrue(!com.mimod.entity.PetAbilities.known(10, 10, true).contains(com.mimod.entity.PetAbilities.Ability.BREATH), "El dragón repite aliento");
+        var all = com.mimod.entity.PetAbilities.known(5, 5, false);
+        ctx.assertTrue(com.mimod.entity.PetAbilities.choose(all, 4) == com.mimod.entity.PetAbilities.Ability.ROAR, "Con muchos enemigos no ruge");
+        ctx.assertTrue(com.mimod.entity.PetAbilities.choose(all, 1) == com.mimod.entity.PetAbilities.Ability.BREATH, "Con uno no usa aliento");
+        ctx.assertTrue(com.mimod.entity.PetAbilities.choose(com.mimod.entity.PetAbilities.known(2, 5, false), 1) == com.mimod.entity.PetAbilities.Ability.CHARGE, "No embiste");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void endlessTowerGetsHarderAndHasBosses(TestContext ctx) {
         ctx.assertTrue(com.mimod.world.EndlessTower.mobCount(1) == 3 && com.mimod.world.EndlessTower.mobCount(15) > 3
                 && com.mimod.world.EndlessTower.mobCount(999) == 12, "Número de monstruos raro");

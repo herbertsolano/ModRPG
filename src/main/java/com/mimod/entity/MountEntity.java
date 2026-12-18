@@ -102,6 +102,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
         if (level() == before) return;
         applyLevel();
         setHealth(getMaxHealth());
+        PetAbilities.announceNew(this, before, level(), MAX_LEVEL, false);
         if (getOwner() instanceof PlayerEntity owner) owner.sendMessage(net.minecraft.text.Text.translatable("message.mimod.mount_level",
                 getDisplayName(), level()).formatted(net.minecraft.util.Formatting.GREEN), true);
     }
@@ -251,6 +252,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
     @Override
     protected void mobTick() {
         super.mobTick();
+        if (isTamed()) PetAbilities.tick(this, level(), MAX_LEVEL, false);
         if (kind() == Kind.OWL && isTamed() && age % 40 == 0 && getOwner() instanceof net.minecraft.server.network.ServerPlayerEntity owner
                 && owner.squaredDistanceTo(this) < 32 * 32) {
             int seen = warn(owner);

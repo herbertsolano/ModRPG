@@ -1124,6 +1124,9 @@ El **tablón de recompensas** ofrece cada día, además de las cacerías y entre
 ## Torre infinita
 Con el **sello de la torre infinita** (obsidiana, ojos de ender, llave de mazmorra y diamante) entras en una sala de la dimensión de mazmorras. Cada piso es una oleada: empieza con 3 monstruos y sale uno más cada 2 pisos (hasta 12), con más nivel según subes; **cada 5 pisos aparece uno de los jefes** del mod. Al limpiar un piso recibes esmeraldas y experiencia (en pisos de jefe, también diamantes; cada 20, chatarra de netherita) y subes al siguiente. Al morir o abandonar (agachado + sello) se guarda tu **récord**; `/torre` muestra los récords de los jugadores conectados.
 
+## Habilidades de mascota
+Las monturas domadas y las crías de dragón aprenden ataques al subir de nivel: **embestida** (desde nivel 2), **rugido** (60 %: empuja y debilita a los monstruos cercanos) y **aliento de fuego** (nivel máximo; los dragones ya tienen el suyo). Atacan solas a su objetivo o a quien hiera a su dueño; rugen si hay 3 enemigos o más. Misiones: conseguir los huevos de dragón de hielo y de rayo.
+
 ## Eventos de cada dimensión
 
 **Con los días, más monstruos:** según el nivel de dificultad del mundo (0–5, sube con los días), la luna de sangre, la invasión del vacío, el asedio y el asalto de bandidos son hasta 2,5 veces más frecuentes, y los eventos de dimensión llegan más a menudo (en el mundo normal, de 1 entre 40 a 1 entre 16 por minuto).
