@@ -1651,6 +1651,30 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void bossTexturesAreHighResolution(TestContext ctx) {
+        List<String> low = new java.util.ArrayList<>();
+        java.util.List<String> bosses = new java.util.ArrayList<>(com.mimod.item.BossFragments.BOSSES);
+        bosses.addAll(List.of("realm_devourer", "great_worm", "highland_troll", "sculk_horror", "crystal_golem"));
+        for (String boss : bosses) {
+            java.nio.file.Path rig = res("assets/mimod/rigs/" + boss + ".json");
+            java.nio.file.Path png = res("assets/mimod/textures/entity/" + boss + ".png");
+            if (png == null) {
+                low.add(boss + " (sin textura)");
+                continue;
+            }
+            try {
+                int width = java.nio.ByteBuffer.wrap(java.nio.file.Files.readAllBytes(png), 16, 4).getInt();
+                int model = rig == null ? 128 : json(rig).getAsJsonArray("texture").get(0).getAsInt();   // dragón abisal: modelo propio de 128
+                if (width != 2 * model) low.add(boss + " " + width + "/" + model);
+            } catch (java.io.IOException e) {
+                low.add(boss + " " + e.getMessage());
+            }
+        }
+        ctx.assertTrue(low.isEmpty(), "Jefes sin textura doble: " + low);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void skillTreeAndArmorRequirements(TestContext ctx) {
         ItemStack ultimateStack = new ItemStack(com.mimod.item.BossFragments.ULTIMATE_ARMOR.get(1));
         int iron = com.mimod.rpg.ArmorRequirements.requirement(new ItemStack(Items.IRON_CHESTPLATE));

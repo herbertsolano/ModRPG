@@ -787,17 +787,16 @@ def gen_big_hammers():
 
 # ------------------------------------------------------------------------------------------- cajas UV
 
+def face_rects(u, v, w, h, d):
+    """Rectángulos (x, y, ancho, alto) de las 6 caras de una caja con la distribución UV estándar de Minecraft."""
+    return {"top": (u + d, v, w, d), "bottom": (u + d + w, v, w, d), "right": (u, v + d, d, h),
+            "front": (u + d, v + d, w, h), "left": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}
+
+
 def paint_box(img, u, v, w, h, d, fn):
     """Pinta las 6 caras de una caja con la distribución UV estándar de Minecraft.
     fn(face, x, y, fw, fh) -> color (o None para dejar transparente)."""
-    faces = {
-        "top": (u + d, v, w, d),
-        "bottom": (u + d + w, v, w, d),
-        "right": (u, v + d, d, h),
-        "front": (u + d, v + d, w, h),
-        "left": (u + d + w, v + d, d, h),
-        "back": (u + 2 * d + w, v + d, w, h),
-    }
+    faces = face_rects(u, v, w, h, d)
     W, H = img.size
     for face, (fx, fy, fw, fh) in faces.items():
         for y in range(fh):
@@ -830,6 +829,120 @@ def scales(rng, a, b, glow=None, glow_chance=0.0):
             c = shade(c, 0.8)
         return c
     return fn
+
+
+# ---------------------------------------------------------------- acabado de los jefes (doble resolución)
+FACE_LIGHT = {"top": 1.12, "bottom": 0.72, "front": 1.0, "back": 0.9, "left": 0.92, "right": 0.92}
+
+
+def hue_shade(c, k):
+    """Como shade, pero las sombras tiran a frío (azul) y las luces a cálido: da más vida que oscurecer sin más."""
+    d = k - 1
+    m = ((k * (1 + 0.3 * d), k * (1 + 0.05 * d), k * (1 - 0.35 * d)) if d < 0
+         else (k * (1 + 0.15 * d), k * (1 + 0.05 * d), k * (1 - 0.25 * d)))
+    return tuple(clamp(c[i] * m[i]) for i in range(3)) + (c[3],)
+
+
+def _hash(x, y, seed):
+    n = (x * 374761393 + y * 668265263 + seed * 1442695041) & 0xFFFFFFFF
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
+
+
+def _vnoise(x, y, seed):
+    """Ruido de valor suave (0..1): manchas grandes que rompen el color plano."""
+    xi, yi = math.floor(x), math.floor(y)
+    fx, fy = x - xi, y - yi
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a, b = _hash(xi, yi, seed), _hash(xi + 1, yi, seed)
+    c, e = _hash(xi, yi + 1, seed), _hash(xi + 1, yi + 1, seed)
+    return (a + (b - a) * fx) * (1 - fy) + (c + (e - c) * fx) * fy
+
+
+def _lum(c):
+    return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+
+
+def _detail(kind, X, Y, i, j, S, seed):
+    """Detalle fino por material, en píxeles de la textura doble."""
+    h = _hash(X, Y, seed)
+    if kind == "metal":   # arañazos en diagonal y destellos
+        return 1.25 if _hash(X - Y, (X + Y) // 6, seed) > 0.97 else (1.08 if h > 0.96 else 1.0)
+    if kind == "fur":     # mechones verticales
+        return 1 + 0.16 * (_hash(X, Y // 3, seed) - 0.5)
+    if kind == "cloth":   # trama
+        return 1.04 if (X + Y) % 2 == 0 else 0.96
+    if kind == "scales":  # cada escama redondeada: brillo arriba a la izquierda, sombra abajo a la derecha
+        return 1.14 if i == 0 and j == 0 else 0.88 if i == S - 1 and j == S - 1 else 1.0
+    if kind == "bone":    # poros
+        return 0.8 if h > 0.95 else 1.0
+    return (1.12 if h > 0.97 else 0.88 if h < 0.03 else 1.0) * (1 + 0.08 * (_hash(Y, X, seed + 3) - 0.5))   # grano y motas
+
+
+def hd_finish(img, boxes, keep=(), seed=1, scale=2):
+    """Acabado de jefe: la textura al doble de resolución (las UV del modelo se normalizan, así que el modelo no cambia)
+    con luz por cara en tonos fríos/cálidos, manchas suaves, relieve entre colores distintos (juntas, escamas, pliegues),
+    detalle por material y el brillo de lo que brilla derramado sobre sus vecinos.
+    boxes: (u, v, w, h, d, kind); kind None = caja que no se toca. Los colores de keep (capa brillante) quedan exactos."""
+    S = scale
+    W, H = img.size
+    big = img.resize((W * S, H * S), Image.NEAREST)
+    src, dst = img.load(), big.load()
+    keep = {c[:3] for c in keep}
+    sides = ((0, -1), (-1, 0), (1, 0), (0, 1))
+    for n, (u, v, w, h, d, kind) in enumerate(boxes):
+        if kind is None:
+            continue
+        for face, (fx, fy, fw, fh) in face_rects(u, v, w, h, d).items():
+            fs = seed * 131 + n * 17 + len(face)
+
+            def at(x, y):
+                inside = 0 <= x < fw and 0 <= y < fh and 0 <= fx + x < W and 0 <= fy + y < H
+                return src[fx + x, fy + y] if inside else None
+            for y in range(fh):
+                for x in range(fw):
+                    c = at(x, y)
+                    if c is None or c[3] == 0 or c[:3] in keep:
+                        continue
+                    L = _lum(c)
+                    near = [(dx, dy, at(x + dx, y + dy)) for dx, dy in sides]
+                    for j in range(S):
+                        for i in range(S):
+                            X, Y = x * S + i, y * S + j
+                            k = FACE_LIGHT[face]
+                            if face not in ("top", "bottom"):
+                                k *= 1.06 - 0.2 * Y / max(1, fh * S - 1)
+                            k *= 1 + 0.2 * (_vnoise(X / 7.0, Y / 7.0, fs) - 0.5)
+                            if face not in ("top", "bottom"):   # suciedad que se acumula abajo
+                                k *= 1 - 0.5 * max(0.0, _vnoise(X / 5.0, Y / 5.0, fs + 7) - 0.5) * (0.3 + 0.7 * Y / max(1, fh * S - 1))
+                            k *= _detail(kind, X, Y, i, j, S, fs)
+                            spill = None
+                            for dx, dy, o in near:
+                                if not ((dx == -1 and i == 0) or (dx == 1 and i == S - 1) or (dy == -1 and j == 0) or (dy == 1 and j == S - 1)):
+                                    continue
+                                if o is None:      # borde de la cara: canto iluminado arriba, sombra de contacto abajo
+                                    if face == "top":
+                                        k *= 1.12
+                                    elif face == "bottom":
+                                        k *= 0.9
+                                    else:
+                                        k *= 1.2 if dy == -1 else 0.72 if dy == 1 else 0.86
+                                elif o[3] == 0:    # contorno de los huecos
+                                    k *= 0.78
+                                elif o[:3] in keep:
+                                    spill = o
+                                else:              # relieve: lo más claro sobresale (luz de arriba a la izquierda)
+                                    diff = L - _lum(o)
+                                    s = min(0.28, max(0.0, abs(diff) - 20) / 255 * 1.4)
+                                    if dx == -1 or dy == -1:
+                                        k *= 1 + s if diff > 0 else 1 - s
+                                    else:
+                                        k *= 1 - 0.8 * s if diff > 0 else 1 + 0.5 * s
+                            col = hue_shade(c, k)
+                            if spill:
+                                col = tuple(clamp(col[t] * 0.65 + spill[t] * 0.35) for t in range(3)) + (c[3],)
+                            dst[(fx + x) * S + i, (fy + y) * S + j] = col
+    return big
 
 
 def glow_layer(img, colors):
@@ -1024,6 +1137,8 @@ def gen_abyssal_dragon():
     ]
     for u, v, w, h, d, painter in boxes:
         paint_box(img, u, v, w, h, d, painter)
+    kinds = {membrane: "generic", wing_bone: "bone", hornish: "bone", clawed: "bone", spade: "bone"}
+    img = hd_finish(img, [(u, v, w, h, d, kinds.get(p, "scales")) for u, v, w, h, d, p in boxes], DRAGON_GLOW, seed=900)
     out("entity/abyssal_dragon.png", img)
     out("entity/abyssal_dragon_glow.png", glow_layer(img, DRAGON_GLOW))
 

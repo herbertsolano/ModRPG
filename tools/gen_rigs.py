@@ -16,9 +16,14 @@ import random
 
 from PIL import Image
 
-from gen_textures import ROOT, clamp, glow_layer, jitter, out, paint_box, plated, shade, surface
+from gen_textures import ROOT, clamp, glow_layer, hd_finish, jitter, out, paint_box, plated, shade, surface
 
 RIG_DIR = os.path.join(ROOT, "..", "rigs")
+# Jefes: su textura sale al doble de resolución con el acabado hd_finish (luz, relieve, detalle por material).
+BOSS_RIGS = {"void_titan", "cyclops_king", "sculk_queen", "void_lord", "archmage", "piglin_king", "castle_emperor", "leviathan",
+             "corrupted_golem", "forge_lord", "lich_king", "cherry_guardian", "frost_queen", "naga", "dusk_lich", "minotaur_king",
+             "hydra", "snow_queen", "dragon_matriarch", "scale_herald", "echo_guardian", "sculk_weaver", "abyssal_kraken",
+             "realm_devourer", "great_worm", "highland_troll", "sculk_horror", "crystal_golem"}
 
 
 # ------------------------------------------------------------------------------------------- DSL
@@ -80,12 +85,18 @@ def pack(boxes):
 
 # ------------------------------------------------------------------------------------------- pinturas
 
+def kind(name, make):
+    """Marca un material para el acabado de jefe: metal, fur, cloth, scales, bone (sin marca = generic)."""
+    make.kind = name
+    return make
+
+
 def solid(base, amount=10, border=0.75):
     return lambda rng: surface(rng, base, amount, border)
 
 
 def plates(base, tw=4, th=3, vein=None, chance=0.0):
-    return lambda rng: plated(rng, base, tw, th, vein=vein, vein_chance=chance, vein_seed=rng.random() * 9)
+    return kind("metal", lambda rng: plated(rng, base, tw, th, vein=vein, vein_chance=chance, vein_seed=rng.random() * 9))
 
 
 def glow(color):
@@ -121,7 +132,7 @@ def belly(base, under, dark=0.8):
                 return jitter(rng, under, 10)
             return top(f, x, y, fw, fh)
         return fn
-    return make
+    return kind("fur", make)
 
 
 def scales(base, line):
@@ -132,7 +143,7 @@ def scales(base, line):
                 return jitter(rng, line, 6)
             return jitter(rng, base, 8)
         return fn
-    return make
+    return kind("scales", make)
 
 
 def cloth(base, fold=0.82, every=3):
@@ -146,7 +157,7 @@ def cloth(base, fold=0.82, every=3):
                 c = shade(c, 0.75)
             return c
         return fn
-    return make
+    return kind("cloth", make)
 
 
 def fur(base, dark=0.8):
@@ -157,7 +168,7 @@ def fur(base, dark=0.8):
                 c = shade(c, dark)
             return shade(c, 0.8) if f == "bottom" else c
         return fn
-    return make
+    return kind("fur", make)
 
 
 def spotted(base, spot, chance):
@@ -178,13 +189,13 @@ def ribs(bone, gap):
                 return jitter(rng, gap, 4)
             return jitter(rng, bone, 10)
         return fn
-    return make
+    return kind("bone", make)
 
 
 def stripes(a, b, every=3):
     def make(rng):
         return lambda f, x, y, fw, fh: jitter(rng, a if (y // every) % 2 == 0 else b, 8)
-    return make
+    return kind("fur", make)
 
 
 def gradient(top, bottom, trim=None):
@@ -195,7 +206,7 @@ def gradient(top, bottom, trim=None):
             t = y / max(1, fh - 1)
             return jitter(rng, tuple(clamp(top[i] + (bottom[i] - top[i]) * t) for i in range(3)) + (255,), 8)
         return fn
-    return make
+    return kind("cloth", make)
 
 
 def paint_face(img, b, legend):
@@ -219,17 +230,24 @@ def build(name, parts, mats, glow_colors=(), legend=None, scale=1.0, shadow=0.5,
     boxes = [b for p in walk(parts) for b in p["boxes"]]
     W, H = pack(boxes)
 
+    boss = name in BOSS_RIGS
+
     def paint(materials, faces):
         rng = random.Random(seed)
         image = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         for b in boxes:
             w, h, d = b["s"]
             fn = materials[b["mat"]](rng)
-            if lighting and not getattr(materials[b["mat"]], "glow", False):
+            if lighting and not boss and not getattr(materials[b["mat"]], "glow", False):
                 fn = lit(fn)
             paint_box(image, b["uv"][0], b["uv"][1], w, h, d, fn)
             if b["face"]:
                 paint_face(image, b, faces or {})
+        if boss:
+            glowing = [b for b in boxes if getattr(materials[b["mat"]], "glow", False)]
+            keep = list(glow_colors) + [materials[b["mat"]](None)("front", 0, 0, 1, 1) for b in glowing]
+            image = hd_finish(image, [(*b["uv"], *b["s"], None if b in glowing else getattr(materials[b["mat"]], "kind", "generic"))
+                                      for b in boxes], keep, seed=seed)
         return image
     img = paint(mats, legend)
     out(f"entity/{name}.png", img)

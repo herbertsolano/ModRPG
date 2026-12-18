@@ -130,6 +130,7 @@
   Bípedo: cabeza -8..0, cuerpo 0..12, piernas desde 12, suelo y=24. Ayudas: `arms`, `legs`, `quad_leg`, `mirror`, `mirror_box`.
   Materiales: `solid`, `fur`, `belly`, `plates`, `cloth`, `scales`, `gradient`, `spotted`, `glow`. `build(..., lighting=True)` da luz
   y sombra; `held_items=True` muestra el objeto en la mano. Se ejecuta con `cd tools && python3 gen_rigs.py`.
+- Texturas de jefes: `BOSS_RIGS` en `gen_rigs.py` → doble resolución con `hd_finish` de `gen_textures.py` (luz fría/cálida `hue_shade`, relieve entre colores, suciedad, brillo derramado; detalle por `kind` del material: metal/fur/cloth/scales/bone); dragón abisal en `gen_abyssal_dragon`. Jefe nuevo = añadirlo a `BOSS_RIGS` (lo revisa `bossTexturesAreHighResolution`).
 - `gen_textures.py`: después ejecuta `git checkout -q tools/__pycache__ src/main/resources/assets/mimod/textures/block/runic_enchanter_top.png`.
 - Técnicas de estructuras (aprendidas de Explorify; licencia ARR, no copiar sus archivos): piezas jigsaw con varias variantes
   por pool (`size` > 1, `use_expansion_hack`), `processor_list` con reglas `random_block_match` (envejecer: musgo, grietas,

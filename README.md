@@ -1124,6 +1124,9 @@ El **tablón de recompensas** ofrece cada día, además de las cacerías y entre
 ## Torre infinita
 Con el **sello de la torre infinita** (obsidiana, ojos de ender, llave de mazmorra y diamante) entras en una sala de la dimensión de mazmorras. Cada piso es una oleada: empieza con 3 monstruos y sale uno más cada 2 pisos (hasta 12), con más nivel según subes; **cada 5 pisos aparece uno de los jefes** del mod. Al limpiar un piso recibes esmeraldas y experiencia (en pisos de jefe, también diamantes; cada 20, chatarra de netherita) y subes al siguiente. Al morir o abandonar (agachado + sello) se guarda tu **récord**; `/torre` muestra los récords de los jugadores conectados.
 
+## Texturas de los jefes
+Los 29 jefes (los 24 de los fragmentos, el Devorador, el gusano colosal, el gólem de cristal y los mini-jefes) llevan textura al **doble de resolución**: luz desde arriba con sombras frías y brillos cálidos, relieve en juntas y escamas, arañazos en el metal, mechones en el pelaje, trama en la tela, suciedad en las partes bajas y el resplandor de sus partes brillantes derramado alrededor.
+
 ## Árbol de habilidades
 En la pantalla de clases (Y) hay un botón **Árbol de habilidades** (también `/arbol`, `/arbol aprender <nodo>`). Cada nivel que subes en cualquier habilidad (combate, magia, comercio…) da **1 punto**. Tres ramas de 5 nodos con rangos; cada nodo pide el anterior:
 - **Guerrero**: Fuerza (+daño) → Vitalidad (+corazones) → Furia (+velocidad de ataque) → Berserker (+10 % de daño); Portador (requisitos de armadura −4 por rango).
