@@ -1651,6 +1651,33 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void skillTreeAndArmorRequirements(TestContext ctx) {
+        ItemStack ultimateStack = new ItemStack(com.mimod.item.BossFragments.ULTIMATE_ARMOR.get(1));
+        int iron = com.mimod.rpg.ArmorRequirements.requirement(new ItemStack(Items.IRON_CHESTPLATE));
+        int diamond = com.mimod.rpg.ArmorRequirements.requirement(new ItemStack(Items.DIAMOND_CHESTPLATE));
+        int netherite = com.mimod.rpg.ArmorRequirements.requirement(new ItemStack(Items.NETHERITE_HELMET));
+        int ultimate = com.mimod.rpg.ArmorRequirements.requirement(ultimateStack);
+        ctx.assertTrue(iron == 0 && diamond > 0 && netherite > diamond && ultimate > netherite,
+                "Requisitos raros: " + iron + " " + diamond + " " + netherite + " " + ultimate);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.equipStack(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
+        ctx.assertTrue(com.mimod.rpg.ArmorRequirements.penalize(player) == 1 && player.hasStatusEffect(StatusEffects.SLOWNESS), "La armadura no pesa");
+        ctx.assertTrue(com.mimod.rpg.SkillTree.points(player) == 0 && !com.mimod.rpg.SkillTree.learn(player, "strength"), "Aprende sin puntos");
+        com.mimod.rpg.Skills.add(player, com.mimod.rpg.Skills.Line.COMBAT, 20000);
+        ctx.assertTrue(com.mimod.rpg.ArmorRequirements.unmet(player) == 0, "Con nivel sigue pesando");
+        int points = com.mimod.rpg.SkillTree.points(player);
+        ctx.assertTrue(!com.mimod.rpg.SkillTree.learn(player, "vitality"), "Aprende sin el nodo anterior");
+        ctx.assertTrue(com.mimod.rpg.SkillTree.learn(player, "strength") && com.mimod.rpg.SkillTree.points(player) == points - 1, "No gasta el punto");
+        ctx.assertTrue(player.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE)
+                .getModifier(Identifier.of("mimod", "tree_strength")) != null, "Fuerza sin modificador");
+        ctx.assertTrue(com.mimod.rpg.SkillTree.learn(player, "vitality") && com.mimod.rpg.SkillTree.learn(player, "bearer")
+                && com.mimod.rpg.ArmorRequirements.requirement(player, ultimateStack) == ultimate - com.mimod.rpg.SkillTree.BEARER_REDUCTION,
+                "El portador no baja el requisito");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void petsLearnAbilitiesWithLevel(TestContext ctx) {
         ctx.assertTrue(com.mimod.entity.PetAbilities.known(1, 5, false).isEmpty(), "Nivel 1 ya sabe algo");
         ctx.assertTrue(com.mimod.entity.PetAbilities.known(5, 5, false).size() == 3, "Al máximo no sabe todo");

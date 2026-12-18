@@ -46,6 +46,8 @@ public class ClassScreen extends Screen {
             button.active = id != chosen;
             addDrawableChild(button);
         }
+        addDrawableChild(ButtonWidget.builder(Text.translatable("skill_tree.mimod.title"), b -> client.setScreen(new SkillTreeScreen()))
+                .dimensions(width / 2 - 60, height / 2 + 36, 120, 20).build());
     }
 
     @Override

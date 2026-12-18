@@ -195,6 +195,7 @@ public final class Skills {
             int steps = perk(player, perk.line()) / perk.every();
             if (steps > 0) instance.addPersistentModifier(new EntityAttributeModifier(perk.id(), perk.perLevel() * steps, perk.op()));
         }
+        SkillTree.apply(player);
     }
 
     // ---------------------------------------------------------------- de dónde sale la experiencia

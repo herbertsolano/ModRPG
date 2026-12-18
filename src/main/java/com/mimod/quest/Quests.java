@@ -254,6 +254,8 @@ public final class Quests {
         add(c, Type.KILL, "mimod:realm_devourer", 1, "minecraft:nether_star", 2, 5000);
         add(c, Type.OBTAIN, "mimod:tower_sigil", 1, "minecraft:diamond", 4, 300);
         add(c, Type.OBTAIN, "mimod:appearance_mirror", 1, "minecraft:amethyst_shard", 8, 80);
+        add(c, Type.OBTAIN, "minecraft:diamond_chestplate", 1, "minecraft:experience_bottle", 16, 150);
+        add(c, Type.OBTAIN, "minecraft:netherite_chestplate", 1, "minecraft:experience_bottle", 32, 400);
         add(c, Type.OBTAIN, "mimod:ice_dragon_egg", 1, "minecraft:saddle", 1, 400);
         add(c, Type.OBTAIN, "mimod:lightning_dragon_egg", 1, "minecraft:golden_carrot", 16, 400);
         add(c, Type.EXPLORE, "mimod:inn", 1, "minecraft:cake", 1, 80);

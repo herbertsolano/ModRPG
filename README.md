@@ -1124,6 +1124,16 @@ El **tablón de recompensas** ofrece cada día, además de las cacerías y entre
 ## Torre infinita
 Con el **sello de la torre infinita** (obsidiana, ojos de ender, llave de mazmorra y diamante) entras en una sala de la dimensión de mazmorras. Cada piso es una oleada: empieza con 3 monstruos y sale uno más cada 2 pisos (hasta 12), con más nivel según subes; **cada 5 pisos aparece uno de los jefes** del mod. Al limpiar un piso recibes esmeraldas y experiencia (en pisos de jefe, también diamantes; cada 20, chatarra de netherita) y subes al siguiente. Al morir o abandonar (agachado + sello) se guarda tu **récord**; `/torre` muestra los récords de los jugadores conectados.
 
+## Árbol de habilidades
+En la pantalla de clases (Y) hay un botón **Árbol de habilidades** (también `/arbol`, `/arbol aprender <nodo>`). Cada nivel que subes en cualquier habilidad (combate, magia, comercio…) da **1 punto**. Tres ramas de 5 nodos con rangos; cada nodo pide el anterior:
+- **Guerrero**: Fuerza (+daño) → Vitalidad (+corazones) → Furia (+velocidad de ataque) → Berserker (+10 % de daño); Portador (requisitos de armadura −4 por rango).
+- **Explorador**: Celeridad → Caída suave → Alcance → Pulmones; Fortuna (+suerte).
+- **Guardián**: Pico ágil → Eficiencia; Coraza (+armadura) → Firmeza (empuje) → Baluarte (+dureza).
+Reiniciar devuelve todos los puntos por 5 niveles de experiencia.
+
+## Requisitos de armadura
+Las armaduras fuertes piden **nivel de combate** (lo dice su descripción): hierro nada, diamante 5, netherita 9, las de gema más y la definitiva ~23. Si no llegas, cada pieza pesa: lentitud y fatiga de minería; con 2 piezas, debilidad; con 3 o más, lentitud II. El nodo Portador baja el requisito. Misiones: conseguir un peto de diamante y uno de netherita.
+
 ## Habilidades de mascota
 Las monturas domadas y las crías de dragón aprenden ataques al subir de nivel: **embestida** (desde nivel 2), **rugido** (60 %: empuja y debilita a los monstruos cercanos) y **aliento de fuego** (nivel máximo; los dragones ya tienen el suyo). Atacan solas a su objetivo o a quien hiera a su dueño; rugen si hay 3 enemigos o más. Misiones: conseguir los huevos de dragón de hielo y de rayo.
 

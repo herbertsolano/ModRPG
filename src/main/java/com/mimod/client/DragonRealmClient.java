@@ -212,6 +212,9 @@ public class DragonRealmClient implements ClientModInitializer {
             Identifier look = stack.get(com.mimod.item.Appearance.COMPONENT);
             if (look != null) lines.add(net.minecraft.text.Text.translatable("appearance.mimod.tooltip", Registries.ITEM.get(look).getName())
                     .formatted(net.minecraft.util.Formatting.LIGHT_PURPLE));
+            int need = com.mimod.rpg.ArmorRequirements.requirement(stack);
+            if (need > 0) need = Math.max(1, need - com.mimod.rpg.SkillTree.BEARER_REDUCTION * SkillTreeScreen.ranks.getOrDefault("bearer", 0));
+            if (need > 0) lines.add(net.minecraft.text.Text.translatable("armor_req.mimod.tooltip", need).formatted(net.minecraft.util.Formatting.RED));
         });
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
             int tier = com.mimod.farm.Fishing.tier(stack);
@@ -446,6 +449,7 @@ public class DragonRealmClient implements ClientModInitializer {
             if (client.currentScreen == null || client.currentScreen instanceof HirelingScreen) client.setScreen(new HirelingScreen(payload));
         });
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.rpg.Classes.SyncPayload.ID, (payload, context) -> ClassScreen.onSync(payload));
+        ClientPlayNetworking.registerGlobalReceiver(com.mimod.rpg.SkillTree.SyncPayload.ID, (payload, context) -> SkillTreeScreen.onSync(payload));
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.magic.Magic.SyncPayload.ID, (payload, context) -> {
             ClassScreen.mana = payload.mana();
             ClassScreen.maxMana = payload.max();

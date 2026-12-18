@@ -91,6 +91,8 @@ public class DragonRealmMod implements ModInitializer {
         com.mimod.waystone.Waystones.init();
         com.mimod.gem.Gems.init();
         com.mimod.rpg.Skills.init();
+        com.mimod.rpg.SkillTree.init();
+        com.mimod.rpg.ArmorRequirements.init();
         com.mimod.rpg.Reputation.init();
         com.mimod.village.VillagerLife.init();
         com.mimod.rpg.Titles.init();
