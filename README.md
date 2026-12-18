@@ -151,6 +151,7 @@ Todo objeto **no apilable** que fabricas (mesa de trabajo o herrería; armas, ar
 
 - **Atributos al azar:** las armas, armaduras, herramientas, arcos y escudos ganan tantos atributos extra como su rareza (Poco común 1 … Mítica 4), más fuertes cuanto más rara: daño, velocidad de ataque, vida, armadura, dureza, velocidad, suerte, resistencia al empuje, eficiencia de minado o alcance. Al subir la rareza con el cristal se vuelven a tirar.
 - **Botín:** el equipo de cofres, monstruos y pesca también sale con rareza y atributos.
+- **Vida desde el inventario:** las armas y herramientas que dan vida (atributo de rareza o zafiro engastado) te la dan también guardadas en el inventario, no solo en la mano.
 - **Nombre en color:** verde (poco común), celeste (rara), morado (épica) y dorado (mítica).
 Se ve en la descripción y se sube con el **cristal de refinamiento**.
 

@@ -208,5 +208,37 @@ public enum CraftRarity {
 
     static void init() {
         net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY.register((key, builder, source, registries) -> builder.apply(() -> LOOT_RARITY));
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTicks() % 20 == 0) for (var player : server.getPlayerManager().getPlayerList()) applyCarriedHealth(player);
+        });
+    }
+
+    public static final Identifier CARRIED_HEALTH = Identifier.of(DragonRealmMod.MOD_ID, "carried_health");
+
+    /** Vida extra de armas y herramientas que llevas en el inventario (la de la mano ya cuenta sola). */
+    public static double carriedHealth(net.minecraft.entity.player.PlayerEntity player) {
+        double total = 0;
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.main.size(); i++) {
+            if (i == inv.selectedSlot) continue;
+            ItemStack stack = inv.main.get(i);
+            if (stack.isEmpty() || stack.getItem() instanceof ArmorItem) continue;
+            for (var entry : stack.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT).modifiers())
+                if (entry.attribute().equals(EntityAttributes.GENERIC_MAX_HEALTH) && entry.slot().matches(net.minecraft.entity.EquipmentSlot.MAINHAND)
+                        && entry.modifier().operation() == EntityAttributeModifier.Operation.ADD_VALUE)
+                    total += entry.modifier().value();
+        }
+        return total;
+    }
+
+    public static void applyCarriedHealth(net.minecraft.entity.player.PlayerEntity player) {
+        var attr = player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
+        if (attr == null) return;
+        double amount = carriedHealth(player);
+        var current = attr.getModifier(CARRIED_HEALTH);
+        if (current != null && current.value() == amount) return;
+        attr.removeModifier(CARRIED_HEALTH);
+        if (amount > 0) attr.addTemporaryModifier(new EntityAttributeModifier(CARRIED_HEALTH, amount, EntityAttributeModifier.Operation.ADD_VALUE));
+        if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
     }
 }

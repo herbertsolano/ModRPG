@@ -1633,6 +1633,27 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void healthWeaponsCountFromTheInventory(TestContext ctx) {
+        var player = survivalPlayer(ctx, 2);
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.set(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS, net.minecraft.component.type.AttributeModifiersComponent.builder()
+                .add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH, new net.minecraft.entity.attribute.EntityAttributeModifier(
+                        Identifier.of("mimod", "test_hp"), 4, net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_VALUE),
+                        net.minecraft.component.type.AttributeModifierSlot.MAINHAND).build());
+        player.getInventory().selectedSlot = 0;
+        player.getInventory().main.set(5, sword);
+        float base = player.getMaxHealth();
+        com.mimod.item.CraftRarity.applyCarriedHealth(player);
+        ctx.assertTrue(player.getMaxHealth() == base + 4, "La vida del arma no cuenta en el inventario: " + player.getMaxHealth());
+        player.getInventory().main.set(5, ItemStack.EMPTY);
+        player.getInventory().main.set(0, sword);
+        com.mimod.item.CraftRarity.applyCarriedHealth(player);
+        ctx.assertTrue(player.getMaxHealth() == base, "Cuenta doble el arma de la mano");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void worldEventsRollAndApplyTheirEffects(TestContext ctx) {
         var counts = new java.util.HashMap<String, Integer>();
         var random = net.minecraft.util.math.random.Random.create(3);
