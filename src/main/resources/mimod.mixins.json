@@ -24,6 +24,7 @@
   ],
   "client": [
     "EntityRendererMixin",
+    "ArmorAppearanceMixin",
     "HandledScreenAccessor",
     "AnvilScreenNoLimitMixin"
   ],

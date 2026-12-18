@@ -1115,6 +1115,9 @@ Cada nivel da +6 % de vida y +4 % de daño, y al matarlo sueltan experiencia ext
 Además cada monstruo tiene un 5 % de probabilidad de traer cada efecto (fuerza, velocidad, resistencia, resistencia al fuego, regeneración, salto).
 **Luna de sangre**: 15 % por efecto y todos salen con el nivel máximo de su etapa.
 
+## Apariencia de armadura
+El **espejo de apariencia** (oro, amatista, panel de cristal y palo) cambia cómo se ve tu armadura sin cambiar su protección: con una pieza de armadura en la otra mano, la que llevas puesta en ese mismo hueco toma su aspecto (la pieza de la mano no se gasta). Agachado, el espejo quita todos los aspectos. La descripción de la pieza muestra el aspecto que lleva.
+
 ## Torre infinita
 Con el **sello de la torre infinita** (obsidiana, ojos de ender, llave de mazmorra y diamante) entras en una sala de la dimensión de mazmorras. Cada piso es una oleada: empieza con 3 monstruos y sale uno más cada 2 pisos (hasta 12), con más nivel según subes; **cada 5 pisos aparece uno de los jefes** del mod. Al limpiar un piso recibes esmeraldas y experiencia (en pisos de jefe, también diamantes; cada 20, chatarra de netherita) y subes al siguiente. Al morir o abandonar (agachado + sello) se guarda tu **récord**; `/torre` muestra los récords de los jugadores conectados.
 

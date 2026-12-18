@@ -1633,6 +1633,24 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void appearanceMirrorChangesTheArmorLook(TestContext ctx) {
+        var player = survivalPlayer(ctx, 2);
+        ItemStack chest = new ItemStack(Items.NETHERITE_CHESTPLATE);
+        player.equipStack(net.minecraft.entity.EquipmentSlot.CHEST, chest);
+        ctx.assertTrue(com.mimod.item.Appearance.use(player, new ItemStack(Items.IRON_HELMET)) == 0, "Acepta una pieza de otro hueco");
+        ctx.assertTrue(com.mimod.item.Appearance.use(player, new ItemStack(Items.GOLDEN_CHESTPLATE)) == 1
+                && com.mimod.item.Appearance.visible(player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST)).isOf(Items.GOLDEN_CHESTPLATE),
+                "No toma el aspecto");
+        ctx.assertTrue(player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST).isOf(Items.NETHERITE_CHESTPLATE), "Cambia la pieza de verdad");
+        player.setSneaking(true);
+        ctx.assertTrue(com.mimod.item.Appearance.use(player, ItemStack.EMPTY) == 1
+                && com.mimod.item.Appearance.visible(player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST)).isOf(Items.NETHERITE_CHESTPLATE),
+                "Agachado no quita el aspecto");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void endlessTowerGetsHarderAndHasBosses(TestContext ctx) {
         ctx.assertTrue(com.mimod.world.EndlessTower.mobCount(1) == 3 && com.mimod.world.EndlessTower.mobCount(15) > 3
                 && com.mimod.world.EndlessTower.mobCount(999) == 12, "Número de monstruos raro");

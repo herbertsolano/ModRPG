@@ -209,6 +209,11 @@ public class DragonRealmClient implements ClientModInitializer {
         net.minecraft.client.item.ModelPredicateProviderRegistry.register(net.minecraft.item.Items.FISHING_ROD, Identifier.of(DragonRealmMod.MOD_ID, "rod_tier"),
                 (stack, world, entity, seed) -> com.mimod.farm.Fishing.tier(stack) / 3.0F);
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+            Identifier look = stack.get(com.mimod.item.Appearance.COMPONENT);
+            if (look != null) lines.add(net.minecraft.text.Text.translatable("appearance.mimod.tooltip", Registries.ITEM.get(look).getName())
+                    .formatted(net.minecraft.util.Formatting.LIGHT_PURPLE));
+        });
+        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
             int tier = com.mimod.farm.Fishing.tier(stack);
             if (tier > 0) lines.add(net.minecraft.text.Text.translatable("fishing.mimod.rod_tier", tier,
                     net.minecraft.text.Text.translatable(tier >= 2 ? "fishing.mimod.legendary" : "")).formatted(net.minecraft.util.Formatting.AQUA));

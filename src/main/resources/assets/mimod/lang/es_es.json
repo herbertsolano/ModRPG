@@ -2712,5 +2712,12 @@
   "tower.mimod.new_best": "¡Nuevo récord en la torre: %s pisos! (récord: %s)",
   "tower.mimod.leave_hint": "Agáchate y usa el sello para abandonar la torre",
   "tower.mimod.busy": "No puedes entrar en la torre desde una mazmorra",
-  "tower.mimod.records": "Récords de la torre infinita:"
+  "tower.mimod.records": "Récords de la torre infinita:",
+  "item.mimod.appearance_mirror": "Espejo de apariencia",
+  "item.mimod.appearance_mirror.desc": "Con una armadura en la otra mano, la que llevas puesta en ese hueco toma su aspecto. Agachado: quita los aspectos.",
+  "appearance.mimod.applied": "Tu armadura toma un aspecto nuevo",
+  "appearance.mimod.cleared": "Tu armadura recupera su aspecto",
+  "appearance.mimod.none": "Tu armadura no tiene ningún aspecto puesto",
+  "appearance.mimod.hint": "Pon en la otra mano una pieza de armadura del hueco que quieras cambiar",
+  "appearance.mimod.tooltip": "Aspecto: %s"
 }
