@@ -123,12 +123,14 @@ public final class QuestManager {
         return structure != null && world.getStructureAccessor().getStructureContaining(player.getBlockPos(), structure).hasChildren();
     }
 
-    static void advance(ServerPlayerEntity player, Quest quest, int value) {
+    public static void advance(ServerPlayerEntity player, Quest quest, int value) {
         QuestProgress before = progress(player);
         if (before.isDone(quest)) return;
         player.setAttached(PROGRESS, before.with(quest, value));
         if (value < quest.count()) return;
-        player.getInventory().offerOrDrop(quest.rewardStack());
+        ItemStack prize = quest.rewardStack();
+        if (prize.getItem() instanceof com.mimod.item.BossFragments.FragmentItem) prize = com.mimod.item.BossFragments.bound(prize.getItem(), player);
+        player.getInventory().offerOrDrop(prize);
         player.addExperience(quest.xp());
         com.mimod.rpg.Skills.add(player, com.mimod.rpg.Skills.Line.forQuest(quest.type()), quest.xp());
         com.mimod.rpg.Reputation.add(player, 5);

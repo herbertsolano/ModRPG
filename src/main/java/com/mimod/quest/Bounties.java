@@ -77,9 +77,15 @@ public final class Bounties {
                 q.rewardCount(), q.xp())).toList();
     }
 
-    /** Las recompensas del día: primero las cacerías y luego las entregas. */
+    /** Contratos de jefe: matar al jefe da su fragmento (ligado a ti), esmeraldas aparte en experiencia. */
+    static final List<Quest> BOSS_POOL = com.mimod.item.BossFragments.BOSSES.stream()
+            .map(id -> new Quest("contract_" + id, Quest.Chapter.DAILY, Quest.Type.KILL, Identifier.of(DragonRealmMod.MOD_ID, id), 1,
+                    Identifier.of(DragonRealmMod.MOD_ID, id + "_fragment"), 1, 600)).toList();
+
+    /** Las recompensas del día: primero el contrato de jefe y las cacerías, luego las entregas. */
     public static List<Quest> today(long day) {
-        List<Quest> list = new ArrayList<>(pick(HUNT_POOL, HUNTS, day * 131 + 11, "bounty_" + day + "_"));
+        List<Quest> list = new ArrayList<>(pick(BOSS_POOL, 1, day * 977 + 3, "bounty_" + day + "_"));
+        list.addAll(pick(HUNT_POOL, HUNTS, day * 131 + 11, "bounty_" + day + "_"));
         list.addAll(pick(DELIVERY_POOL, DELIVERIES, day * 17 + 5, "bounty_" + day + "_"));
         return list;
     }

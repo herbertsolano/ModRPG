@@ -3365,18 +3365,27 @@ public class ModGameTests implements FabricGameTest {
     public void bountyBoardAcceptsHuntsAndPaysDeliveries(TestContext ctx) {
         long day = com.mimod.quest.Quests.day(ctx.getWorld());
         var bounties = com.mimod.quest.Bounties.today(day);
-        ctx.assertTrue(bounties.size() == 4 && bounties.equals(com.mimod.quest.Bounties.today(day))
+        ctx.assertTrue(bounties.size() == 5 && bounties.equals(com.mimod.quest.Bounties.today(day))
                 && !bounties.equals(com.mimod.quest.Bounties.today(day + 1)), "Las recompensas no cambian por día");
         var player = survivalPlayer(ctx, 1);
-        var delivery = bounties.get(2);
+        var delivery = bounties.get(3);
         Item item = net.minecraft.registry.Registries.ITEM.get(delivery.target());
         player.getInventory().clear();
         player.getInventory().offerOrDrop(new ItemStack(item, delivery.count()));
         com.mimod.quest.Bounties.use(player);
         ctx.assertTrue(player.getInventory().count(item) == 0 && player.getInventory().count(delivery.rewardStack().getItem()) >= delivery.rewardCount(),
                 "La entrega no se cobró");
-        ctx.assertTrue(com.mimod.quest.Bounties.tracked(player).size() == com.mimod.quest.Bounties.HUNTS, "No aceptó las cacerías");
+        ctx.assertTrue(com.mimod.quest.Bounties.tracked(player).size() == com.mimod.quest.Bounties.HUNTS + 1, "No aceptó las cacerías");
         ctx.assertTrue(!com.mimod.quest.Bounties.deliver(player, delivery), "Se cobró dos veces");
+        var contract = bounties.get(0);
+        ctx.assertTrue(com.mimod.item.BossFragments.BOSSES.contains(contract.target().getPath()), "El primer encargo no es un jefe");
+        player.getInventory().clear();
+        com.mimod.quest.QuestManager.advance(player, contract, 1);
+        var fragment = com.mimod.item.BossFragments.FRAGMENTS.get(contract.target().getPath());
+        int slot = player.getInventory().getSlotWithStack(new ItemStack(fragment));
+        ctx.assertTrue(player.getInventory().count(fragment) == 1 && player.getUuid().equals(com.mimod.item.BossFragments.owner(
+                player.getInventory().main.stream().filter(st -> st.isOf(fragment)).findFirst().orElse(ItemStack.EMPTY))),
+                "El contrato no da el fragmento ligado al jugador");
         player.getInventory().clear();
         removePlayer(ctx, player);
         ctx.complete();

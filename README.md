@@ -1118,6 +1118,9 @@ Además cada monstruo tiene un 5 % de probabilidad de traer cada efecto (fuerza,
 ## Apariencia de armadura
 El **espejo de apariencia** (oro, amatista, panel de cristal y palo) cambia cómo se ve tu armadura sin cambiar su protección: con una pieza de armadura en la otra mano, la que llevas puesta en ese mismo hueco toma su aspecto (la pieza de la mano no se gasta). Agachado, el espejo quita todos los aspectos. La descripción de la pieza muestra el aspecto que lleva.
 
+## Contratos de jefe
+El **tablón de recompensas** ofrece cada día, además de las cacerías y entregas, un **contrato de jefe**: uno de los 24 jefes del mod. Al usar el tablón queda aceptado; al matar a ese jefe recibes **su fragmento** (ya ligado a ti, como si lo hubiera soltado) y 600 de experiencia. Así puedes completar la armadura definitiva sin depender solo del 20 %.
+
 ## Torre infinita
 Con el **sello de la torre infinita** (obsidiana, ojos de ender, llave de mazmorra y diamante) entras en una sala de la dimensión de mazmorras. Cada piso es una oleada: empieza con 3 monstruos y sale uno más cada 2 pisos (hasta 12), con más nivel según subes; **cada 5 pisos aparece uno de los jefes** del mod. Al limpiar un piso recibes esmeraldas y experiencia (en pisos de jefe, también diamantes; cada 20, chatarra de netherita) y subes al siguiente. Al morir o abandonar (agachado + sello) se guarda tu **récord**; `/torre` muestra los récords de los jugadores conectados.
 
