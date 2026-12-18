@@ -1115,6 +1115,9 @@ Cada nivel da +6 % de vida y +4 % de daño, y al matarlo sueltan experiencia ext
 Además cada monstruo tiene un 5 % de probabilidad de traer cada efecto (fuerza, velocidad, resistencia, resistencia al fuego, regeneración, salto).
 **Luna de sangre**: 15 % por efecto y todos salen con el nivel máximo de su etapa.
 
+## Torre infinita
+Con el **sello de la torre infinita** (obsidiana, ojos de ender, llave de mazmorra y diamante) entras en una sala de la dimensión de mazmorras. Cada piso es una oleada: empieza con 3 monstruos y sale uno más cada 2 pisos (hasta 12), con más nivel según subes; **cada 5 pisos aparece uno de los jefes** del mod. Al limpiar un piso recibes esmeraldas y experiencia (en pisos de jefe, también diamantes; cada 20, chatarra de netherita) y subes al siguiente. Al morir o abandonar (agachado + sello) se guarda tu **récord**; `/torre` muestra los récords de los jugadores conectados.
+
 ## Eventos de cada dimensión
 
 **Con los días, más monstruos:** según el nivel de dificultad del mundo (0–5, sube con los días), la luna de sangre, la invasión del vacío, el asedio y el asalto de bandidos son hasta 2,5 veces más frecuentes, y los eventos de dimensión llegan más a menudo (en el mundo normal, de 1 entre 40 a 1 entre 16 por minuto).

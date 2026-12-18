@@ -1633,6 +1633,28 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void endlessTowerGetsHarderAndHasBosses(TestContext ctx) {
+        ctx.assertTrue(com.mimod.world.EndlessTower.mobCount(1) == 3 && com.mimod.world.EndlessTower.mobCount(15) > 3
+                && com.mimod.world.EndlessTower.mobCount(999) == 12, "Número de monstruos raro");
+        ctx.assertTrue(com.mimod.world.EndlessTower.mobLevel(30) > com.mimod.world.EndlessTower.mobLevel(1), "El nivel no sube");
+        ctx.assertTrue(com.mimod.world.EndlessTower.isBossFloor(5) && !com.mimod.world.EndlessTower.isBossFloor(4), "Pisos de jefe mal");
+        ServerWorld world = ctx.getWorld();
+        BlockPos origin = ctx.getAbsolutePos(new BlockPos(0, 2, 0));
+        com.mimod.world.EndlessTower.buildFloor(world, origin, 5);
+        ctx.assertTrue(!world.getBlockState(origin.down()).isAir() && world.getBlockState(origin.add(2, 1, 2)).isAir(), "La sala no se construye");
+        var mobs = com.mimod.world.EndlessTower.spawnFloor(world, origin, 5, world.random);
+        ctx.assertTrue(mobs.size() == com.mimod.world.EndlessTower.mobCount(5) + 1, "El piso 5 no trae jefe: " + mobs.size());
+        ctx.assertTrue(mobs.stream().allMatch(m -> m.getCommandTags().contains(com.mimod.world.EndlessTower.TAG)), "Monstruos sin marca");
+        mobs.forEach(net.minecraft.entity.Entity::discard);
+        ctx.assertTrue(com.mimod.world.EndlessTower.reward(10).size() >= 2, "El piso de jefe no da premio extra");
+        var player = survivalPlayer(ctx, 2);
+        ctx.assertTrue(com.mimod.world.EndlessTower.record(player, 7) && !com.mimod.world.EndlessTower.record(player, 3)
+                && player.getAttachedOrElse(com.mimod.world.EndlessTower.BEST, 0) == 7, "El récord no se guarda");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void healthWeaponsCountFromTheInventory(TestContext ctx) {
         var player = survivalPlayer(ctx, 2);
         ItemStack sword = new ItemStack(Items.IRON_SWORD);

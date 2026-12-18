@@ -2702,5 +2702,15 @@
   "artifact.mimod.level_max": "Nivel %s (máximo)",
   "artifact.mimod.power": "Poder: %s %%",
   "artifact.mimod.level_hint": "Sube matando con él puesto o con clic derecho usando un frasco de experiencia",
-  "artifact.mimod.level_up": "¡%s sube a nivel %s!"
+  "artifact.mimod.level_up": "¡%s sube a nivel %s!",
+  "item.mimod.tower_sigil": "Sello de la torre infinita",
+  "item.mimod.tower_sigil.desc": "Clic derecho: subir la torre infinita. Dentro, agachado: abandonar.",
+  "tower.mimod.enter": "Entras en la torre infinita. Limpia cada piso para subir.",
+  "tower.mimod.floor": "Piso %s",
+  "tower.mimod.boss_floor": "Piso %s: ¡jefe!",
+  "tower.mimod.end": "Subida terminada: %s pisos. Tu récord: %s.",
+  "tower.mimod.new_best": "¡Nuevo récord en la torre: %s pisos! (récord: %s)",
+  "tower.mimod.leave_hint": "Agáchate y usa el sello para abandonar la torre",
+  "tower.mimod.busy": "No puedes entrar en la torre desde una mazmorra",
+  "tower.mimod.records": "Récords de la torre infinita:"
 }

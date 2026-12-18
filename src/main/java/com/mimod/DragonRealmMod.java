@@ -112,6 +112,7 @@ public class DragonRealmMod implements ModInitializer {
         com.mimod.adventure.GreatWorm.init();
         com.mimod.world.DimensionEvents.init();
         com.mimod.world.RandomDungeons.init();
+        com.mimod.world.EndlessTower.init();
         com.mimod.dusk.DuskForest.init();
         com.mimod.rpg.Classes.init();
         com.mimod.config.ServerConfig.init();

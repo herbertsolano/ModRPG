@@ -58,6 +58,7 @@
   y misión EXPLORE (test `newChaptersHaveQuests` cuenta 64). Sin monstruos dentro: `register(..., safe=True)` (`spawn_overrides` vacío). Bloque-núcleo: textura en la lista de `boss_altar` de `gen_textures.py`.
 - Aldeanos vanilla con aspecto de persona: rig `village_person` (`VILLAGE_PEOPLE` en `gen_rigs.py`, una textura por oficio/tono/sexo) y `villagePersonTexture` en `DragonRealmClient`.
   Piezas nuevas en aldeas vanilla: `world/VillagePieces` (añade a `minecraft:village/<bioma>/houses` vía `mixin/StructurePoolAccessor`; plantillas `village_piece` en `gen_structures.py`, entrada = jigsaw `building_entrance` en z=0).
+- Torre infinita: `world/EndlessTower` (`RUNS` por jugador, `buildFloor`/`spawnFloor`/`nextFloor`, `mobCount`/`mobLevel`/`isBossFloor`, jefes de `BossFragments.BOSSES`, récord en el adjunto `BEST`, `/torre`, objeto `SIGIL`; usa la dimensión y `RETURN` de `RandomDungeons`).
 - Mazmorras al azar: `world/RandomDungeons` (dimensión vacía `mimod:dungeon`; `plan` = rejilla 4×4 y árbol al azar, `build`, `enter`/`leave` con el adjunto `RETURN`, reja `LOCK` + `BOSS_KEY`, `onBossDeath` pone `EXIT`).
 - Pesca: `farm/Fishing` (peces por `Water` = dimensión/bioma, `LEGENDARY`, función de botín `LocalFish` añadida a `gameplay/fishing/fish`;
   nivel de caña = componente `mimod:rod_tier` en la caña vanilla, recetas `smithing_transform`, modelo en `assets/minecraft/models/item/fishing_rod.json`; espera vía `mixin/FishingBobberAccessor`).
