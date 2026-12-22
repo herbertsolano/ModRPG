@@ -1214,6 +1214,9 @@ DIMENSION_MOBS = {
     "abyss_angler": ("stalker", (16, 32, 42), (10, 20, 26), (96, 255, 208), "lure"),
     "coral_brute": ("brute", (192, 64, 96), (240, 160, 64), (255, 200, 120), "coral"),
     "cemetery_ghost": ("floater", (216, 232, 240), (150, 190, 205), (200, 255, 250), "tendrils"),
+    "lodestone_brute": ("brute", (74, 84, 104), (44, 48, 60), (150, 190, 240), "horns"),
+    "toxic_crawler": ("crawler", (66, 84, 44), (40, 50, 26), (190, 255, 70), "crystal"),
+    "primal_stalker": ("stalker", (160, 120, 64), (214, 190, 150), (255, 190, 60), "tusks"),
     "trench_crab": ("crawler", (106, 42, 26), (240, 112, 64), (255, 220, 120), "claws"),
 }
 
@@ -1307,6 +1310,23 @@ def abyssal_manta():
     build("abyssal_manta", [body, horn, mirror(horn), wing, mirror(wing), tail],
           {"skin": spotted((20, 48, 107), (43, 196, 184), 0.05), "belly": solid((200, 230, 235))},
           glow_colors=[(43, 196, 184)], scale=1.6, shadow=0.6, seed=73)
+
+
+def raptor():
+    """Raptor de las cuevas primitivas: dos patas, cola larga de contrapeso, hocico con dientes y plumas en la nuca."""
+    face = ["......", "E....E", "......", "......", "......"]
+    jaw = part("jaw", (0, -1, -5), [box(-1.5, 0, -5, 3, 1, 5, "belly"), box(-1.5, -1, -5, 3, 1, 1, "claw")], anim="jaw")
+    head = part("head", (0, -7, -3), [box(-2.5, -4, -5, 5, 5, 6, "skin", face=face), box(-1.5, -3, -10, 3, 2, 5, "skin"), box(-1, -6, -2, 2, 2, 5, "crest")],
+                [jaw], anim="head")
+    neck = part("neck", (0, 9, -7), [box(-1.5, -8, -3, 3, 9, 4, "skin"), box(-0.5, -8, 1, 1, 6, 2, "crest")], [head], rot=(20, 0, 0))
+    body = part("body", (0, 11, 0), [box(-3.5, -4, -8, 7, 8, 14, "skin"), box(-2.5, 4, -7, 5, 1, 11, "belly")])
+    tip = part("tail_tip", (0, 0, 9), [box(-1, -1, 0, 2, 2, 9, "skin"), box(-2, -0.5, 6, 4, 1, 5, "crest")], anim="tail")
+    tail = part("tail", (0, 9, 6), [box(-2, -2, 0, 4, 4, 9, "skin")], [tip], anim="tail")
+    arm = part("arm_r", (-3.5, 12, -7), [box(-1, 0, -1, 1, 5, 2, "skin"), box(-1, 5, -2, 1, 2, 2, "claw")])
+    leg = part("leg_r", (-3, 12, 2), [box(-2, 0, -2, 3, 6, 5, "skin"), box(-1.5, 6, 1, 2, 5, 2, "skin"), box(-2, 11, -3, 3, 1, 5, "claw")], anim="leg")
+    build("raptor", [neck, body, tail, arm, mirror(arm), leg, mirror(leg)],
+          {"skin": scales((90, 120, 60), (60, 84, 40)), "belly": solid((214, 196, 150), 8), "crest": gradient((224, 120, 40), (150, 50, 30)), "claw": solid((50, 44, 40), 6)},
+          legend={"E": (255, 200, 40, 255)}, scale=1.35, shadow=0.7, follow_pitch=True, seed=340, lighting=True)
 
 
 def griffin():
@@ -1831,6 +1851,7 @@ def main():
     giant_wolf()
     void_beetle()
     griffin()
+    raptor()
     abyssal_manta()
     leviathan()
     leviathan_hatchling()

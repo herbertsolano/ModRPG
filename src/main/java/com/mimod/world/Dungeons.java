@@ -143,6 +143,7 @@ public final class Dungeons {
         Guideposts.init();
         BiomePalette.init();
         Shapes.init();
+        StrangeCaves.init();
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
                 !source.isOf(net.minecraft.entity.damage.DamageTypes.IN_WALL)
                         || entity.getCommandTags().stream().noneMatch(t -> t.startsWith("mimod_dungeon_")));

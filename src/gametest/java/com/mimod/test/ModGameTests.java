@@ -2583,7 +2583,7 @@ public class ModGameTests implements FabricGameTest {
     public void dimensionMobsCemeteryAndAbyssTemple(TestContext ctx) {
         var dims = com.mimod.entity.DimensionMobs.BY_DIMENSION;
         ctx.assertTrue(dims.size() == 8 && dims.values().stream().allMatch(l -> l.size() == 3)
-                && com.mimod.entity.DimensionMobs.ALL.size() == 25, "Deben ser 3 criaturas en cada una de las 8 dimensiones (y el fantasma)");
+                && com.mimod.entity.DimensionMobs.ALL.size() == 28, "Deben ser 3 criaturas en cada una de las 8 dimensiones (y el fantasma y las 3 de las cuevas raras)");
         for (var type : com.mimod.entity.DimensionMobs.ALL) {
             var spec = com.mimod.entity.DimensionMobs.spec(type);
             var mob = ctx.spawnEntity(type, 1, 2, 1);
@@ -5383,6 +5383,41 @@ public class ModGameTests implements FabricGameTest {
                 .isOf(com.mimod.machine.Processing.DUST.get(iron)), "el polvo sucio se enriquece");
         var be = (com.mimod.machine.Processing.MachineEntity) ctx.getWorld().getBlockEntity(ctx.getAbsolutePos(new BlockPos(1 + com.mimod.machine.Processing.Process.CRUSHING.ordinal(), 1, 1)));
         ctx.assertTrue(be.processTime() == com.mimod.machine.Processing.BASE_TIME / 3, "2 mejoras = 3 veces más rápido");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void strangeCavesHaveBiomesResourcesAndMount(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        var biomes = world.getRegistryManager().get(RegistryKeys.BIOME);
+        var placed = new java.util.HashSet<net.minecraft.registry.RegistryKey<net.minecraft.world.biome.Biome>>();
+        world.getRegistryManager().get(RegistryKeys.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).get(net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterLists.OVERWORLD)
+                .getEntries().getEntries().forEach(p -> placed.add(p.getSecond().getKey().orElseThrow()));
+        for (var cave : com.mimod.world.StrangeCaves.ALL) {
+            ctx.assertTrue(biomes.contains(cave) && placed.contains(cave), "No se genera " + cave.getValue());
+            ctx.assertTrue(biomes.getEntry(cave).orElseThrow().isIn(net.minecraft.registry.tag.BiomeTags.IS_OVERWORLD), "Falta la etiqueta de " + cave.getValue());
+        }
+        for (BlockPos p : BlockPos.iterate(0, 1, 0, 6, 6, 6)) ctx.setBlockState(p, p.getY() == 1 ? net.minecraft.block.Blocks.STONE : net.minecraft.block.Blocks.AIR);
+        var config = new com.mimod.world.StrangeCaves.PatchConfig(com.mimod.world.StrangeCaves.TOXIC_ROCK.getDefaultState(),
+                com.mimod.world.StrangeCaves.TOXIC_ORE.getDefaultState(), List.of());
+        int changed = com.mimod.world.StrangeCaves.patch(world, ctx.getAbsolutePos(new BlockPos(3, 2, 3)), world.getRandom(), config, 3);
+        ctx.assertTrue(changed >= 9, "La cueva no cambia la piedra: " + changed);
+        var pig = ctx.spawnEntity(EntityType.PIG, 3, 2, 3);
+        BlockPos floor = ctx.getAbsolutePos(new BlockPos(3, 1, 3));
+        com.mimod.world.StrangeCaves.TOXIC_ROCK.onSteppedOn(world, floor, com.mimod.world.StrangeCaves.TOXIC_ROCK.getDefaultState(), pig);
+        ctx.assertTrue(pig.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.POISON), "La roca tóxica no envenena");
+        pig.discard();
+        var player = ctx.createMockPlayer(net.minecraft.world.GameMode.SURVIVAL);
+        player.refreshPositionAndAngles(ctx.getAbsolute(new net.minecraft.util.math.Vec3d(1.5, 2, 3.5)), 0, 0);
+        var item = ctx.spawnItem(net.minecraft.item.Items.IRON_INGOT, 5.5F, 2, 3.5F);
+        com.mimod.world.StrangeCaves.pulse(world, player, false);
+        ctx.assertTrue(item.getVelocity().x < 0, "El guantelete no atrae");
+        com.mimod.world.StrangeCaves.pulse(world, player, true);
+        ctx.assertTrue(item.getVelocity().x > 0, "El guantelete no empuja");
+        item.discard();
+        var raptor = ctx.spawnEntity(com.mimod.entity.Mounts.RAPTOR, new BlockPos(3, 2, 3));
+        ctx.assertTrue(raptor.kind().rideable() && raptor.canJump(), "El raptor no se puede montar");
+        raptor.discard();
         ctx.complete();
     }
 }

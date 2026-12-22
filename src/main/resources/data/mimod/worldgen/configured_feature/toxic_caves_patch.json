@@ -1,0 +1,12 @@
+{
+  "type": "mimod:cave_patch",
+  "config": {
+    "rock": {
+      "Name": "mimod:toxic_rock"
+    },
+    "ore": {
+      "Name": "mimod:toxic_ore"
+    },
+    "plants": []
+  }
+}

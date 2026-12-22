@@ -43,6 +43,11 @@
     "mimod:storage_exporter",
     "mimod:drawer_controller",
     "mimod:cooking_pot",
-    "mimod:urn"
+    "mimod:urn",
+    "mimod:magnetite",
+    "mimod:magnetite_ore",
+    "mimod:toxic_rock",
+    "mimod:toxic_ore",
+    "mimod:amber_ore"
   ]
 }

@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "mimod:crystal_forest"
+    "mimod:crystal_forest",
+    "mimod:magnetic_caves",
+    "mimod:toxic_caves",
+    "mimod:primal_caves"
   ]
 }

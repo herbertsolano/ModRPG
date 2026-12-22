@@ -151,6 +151,12 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:explorer_compass", 1, "minecraft:emerald", 6, 80);
         add(c, Type.EXPLORE, "mimod:dungeon", 1, "minecraft:golden_apple", 2, 150);
         add(c, Type.VISIT, "mimod:crystal_forest", 1, "minecraft:amethyst_shard", 8, 60);
+        for (String cave : new String[] {"magnetic_caves", "toxic_caves", "primal_caves"}) add(c, Type.VISIT, "mimod:" + cave, 1, "minecraft:emerald", 6, 80);
+        add(c, Type.KILL, "mimod:lodestone_brute", 3, "minecraft:emerald", 5, 70);
+        add(c, Type.KILL, "mimod:toxic_crawler", 4, "minecraft:emerald", 5, 70);
+        add(c, Type.KILL, "mimod:primal_stalker", 4, "minecraft:emerald", 5, 70);
+        add(c, Type.OBTAIN, "mimod:magnetic_gauntlet", 1, "minecraft:emerald", 8, 100);
+        add(c, Type.OBTAIN, "mimod:amber", 8, "mimod:raptor_egg", 1, 150);
         add(c, Type.KILL, "minecraft:pillager", 10, "minecraft:emerald", 8, 100);
         add(c, Type.KILL, "minecraft:vindicator", 5, "minecraft:emerald", 10, 120);
         add(c, Type.KILL, "minecraft:ravager", 1, "mimod:enchanted_emerald_apple", 1, 200);

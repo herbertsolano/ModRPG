@@ -187,7 +187,7 @@ public class DragonRealmClient implements ClientModInitializer {
         com.mimod.entity.CreeperVariants.ALL.forEach(DragonRealmClient::registerRig);
         List.of(com.mimod.entity.Mounts.GIANT_WOLF, com.mimod.entity.Mounts.VOID_BEETLE, com.mimod.entity.Mounts.GRIFFIN,
                 com.mimod.entity.Mounts.FIRE_FOX, com.mimod.entity.Mounts.OWL, com.mimod.entity.Mounts.ABYSSAL_MANTA,
-                com.mimod.entity.Mounts.LEVIATHAN_HATCHLING).forEach(DragonRealmClient::registerRig);
+                com.mimod.entity.Mounts.LEVIATHAN_HATCHLING, com.mimod.entity.Mounts.RAPTOR).forEach(DragonRealmClient::registerRig);
         com.mimod.entity.ElementalDragons.TYPES.values().forEach(DragonRealmClient::registerRig);
         com.mimod.entity.DimensionMobs.ALL.forEach(DragonRealmClient::registerRig);
         registerRig(com.mimod.adventure.LichKing.LICH_KING);

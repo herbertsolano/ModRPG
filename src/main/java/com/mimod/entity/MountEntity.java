@@ -53,7 +53,9 @@ public class MountEntity extends TameableEntity implements JumpingMount {
                 SoundEvents.ENTITY_DOLPHIN_AMBIENT_WATER, SoundEvents.ENTITY_DOLPHIN_HURT),
         // Cría de leviatán (sale del huevo que suelta el leviatán): pegada a su dueño le da respiración y fuerza.
         LEVIATHAN_HATCHLING(stack -> stack.isOf(Items.COD) || stack.isOf(Items.SALMON) || stack.isOf(Items.TROPICAL_FISH), 36, 0.3, 5, 4, 0,
-                SoundEvents.ENTITY_GUARDIAN_AMBIENT, SoundEvents.ENTITY_GUARDIAN_HURT);
+                SoundEvents.ENTITY_GUARDIAN_AMBIENT, SoundEvents.ENTITY_GUARDIAN_HURT),
+        // Raptor de las cuevas primitivas: el corredor más rápido.
+        RAPTOR(stack -> stack.isIn(ItemTags.MEAT), 34, 0.38, 7, 3, 0.8, SoundEvents.ENTITY_PARROT_AMBIENT, SoundEvents.ENTITY_RAVAGER_HURT);
 
         public final Predicate<ItemStack> food;
         final double health, speed, damage, armor, jump;
@@ -71,7 +73,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
         }
 
         public boolean rideable() {
-            return this == GIANT_WOLF || this == VOID_BEETLE || this == GRIFFIN || this == ABYSSAL_MANTA;
+            return this == GIANT_WOLF || this == VOID_BEETLE || this == GRIFFIN || this == ABYSSAL_MANTA || this == RAPTOR;
         }
 
         public DefaultAttributeContainer.Builder attributes() {
@@ -238,7 +240,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
 
     @Override
     public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
-        return (kind() == Kind.GIANT_WOLF || kind() == Kind.FIRE_FOX) && super.handleFallDamage(fallDistance - 4, damageMultiplier, damageSource);
+        return (kind() == Kind.GIANT_WOLF || kind() == Kind.FIRE_FOX || kind() == Kind.RAPTOR) && super.handleFallDamage(fallDistance - 4, damageMultiplier, damageSource);
     }
 
     @Override

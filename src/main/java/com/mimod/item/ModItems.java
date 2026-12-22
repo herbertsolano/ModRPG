@@ -384,6 +384,7 @@ public final class ModItems {
                         entries.add(DUSK_CROWN_RING);
                         com.mimod.artifact.Trinkets.ITEMS.forEach(entries::add);
                         com.mimod.farm.Ecology.items().forEach(entries::add);
+                        com.mimod.world.StrangeCaves.items().forEach(entries::add);
                         com.mimod.farm.Cooking.items().forEach(entries::add);
                         com.mimod.decor.SleepingBags.items().forEach(entries::add);
                         entries.add(LIGHTHOUSE_LENS);

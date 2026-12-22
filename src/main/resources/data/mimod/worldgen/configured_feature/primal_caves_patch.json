@@ -1,0 +1,28 @@
+{
+  "type": "mimod:cave_patch",
+  "config": {
+    "rock": {
+      "Name": "minecraft:moss_block"
+    },
+    "ore": {
+      "Name": "mimod:amber_ore"
+    },
+    "plants": [
+      {
+        "Name": "minecraft:fern"
+      },
+      {
+        "Name": "minecraft:short_grass"
+      },
+      {
+        "Name": "minecraft:moss_carpet"
+      },
+      {
+        "Name": "minecraft:azalea"
+      },
+      {
+        "Name": "minecraft:brown_mushroom"
+      }
+    ]
+  }
+}

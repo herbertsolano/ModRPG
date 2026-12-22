@@ -1326,3 +1326,9 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 - **Poder** = +15 % por rareza y +10 % por nivel: sube la vida que da, la fuerza de las baratijas (daño, velocidad, alcance, robo de vida,
   espinas, rayos, fuego…) y, al llegar alto, el nivel del efecto de las reliquias.
 - Los artefactos de cofres y botines ahora también salen con rareza al azar (de Común a Mítico).
+
+## Cuevas raras (idea de Alex's Caves)
+Tres biomas de cueva nuevos en el mundo normal (solo en zonas sin generar):
+- **Imantadas** (zonas frías): magnetita y brutos imantados. Con sus esquirlas se hace el **guantelete imantado**: atrae objetos y monstruos; agachado, los empuja.
+- **Tóxicas** (zonas secas): su roca envenena si vas sin botas; hay reptadores tóxicos. Con sus cristales se hace el **frasco tóxico**, que deja una nube venenosa.
+- **Primitivas** (zonas cálidas): musgo, helechos, colmillos de sable y **raptores** que se doman con carne y se montan. La mena de ámbar a veces guarda un huevo de raptor (también se fabrica con 8 de ámbar y un huevo).

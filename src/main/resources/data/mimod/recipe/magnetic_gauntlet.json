@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "ILI",
+    " I "
+  ],
+  "key": {
+    "M": {
+      "item": "mimod:magnetite_shard"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "id": "mimod:magnetic_gauntlet",
+    "count": 1
+  }
+}

@@ -39,10 +39,15 @@ public final class Mounts {
     public static final net.minecraft.item.Item LEVIATHAN_EGG = net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.ITEM,
             Identifier.of("mimod", "leviathan_egg"), new PetEggItem(LEVIATHAN_HATCHLING, new net.minecraft.item.Item.Settings().maxCount(1)
                     .rarity(net.minecraft.util.Rarity.EPIC)));
+    /** Raptor de las cuevas primitivas (world/StrangeCaves); el huevo en ámbar lo hace nacer domado. */
+    public static final EntityType<MountEntity> RAPTOR = ModEntities.register("raptor", EntityType.Builder.create(MountEntity::new,
+            SpawnGroup.CREATURE).dimensions(1.1F, 1.7F).eyeHeight(1.5F).passengerAttachments(1.35F).maxTrackingRange(10), 0x5A783C, 0xE0A040);
+    public static final net.minecraft.item.Item RAPTOR_EGG = net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.ITEM,
+            Identifier.of("mimod", "raptor_egg"), new PetEggItem(RAPTOR, new net.minecraft.item.Item.Settings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
     public static final Map<EntityType<?>, MountEntity.Kind> KIND_OF = Map.of(
             GIANT_WOLF, MountEntity.Kind.GIANT_WOLF, VOID_BEETLE, MountEntity.Kind.VOID_BEETLE, GRIFFIN, MountEntity.Kind.GRIFFIN,
             FIRE_FOX, MountEntity.Kind.FIRE_FOX, OWL, MountEntity.Kind.OWL, ABYSSAL_MANTA, MountEntity.Kind.ABYSSAL_MANTA,
-            LEVIATHAN_HATCHLING, MountEntity.Kind.LEVIATHAN_HATCHLING);
+            LEVIATHAN_HATCHLING, MountEntity.Kind.LEVIATHAN_HATCHLING, RAPTOR, MountEntity.Kind.RAPTOR);
 
     public static void init() {
         KIND_OF.forEach((type, kind) -> {
@@ -55,7 +60,7 @@ public final class Mounts {
             }
             SpawnRestriction.register(mount, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
                     (t, world, reason, pos, random) -> world.getBlockState(pos.down()).isIn(BlockTags.ANIMALS_SPAWNABLE_ON)
-                            || world.getBlockState(pos.down()).isIn(BlockTags.SAND)
+                            || world.getBlockState(pos.down()).isIn(BlockTags.SAND) || world.getBlockState(pos.down()).isOf(net.minecraft.block.Blocks.MOSS_BLOCK)
                             || world.getBlockState(pos.down()).isIn(ModEntities.FAUNA_SPAWNABLE_ON));
         });
         BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_TAIGA).or(BiomeSelectors.includeByKey(BiomeKeys.SNOWY_PLAINS,
@@ -64,6 +69,7 @@ public final class Mounts {
                 SpawnGroup.CREATURE, VOID_BEETLE, 8, 1, 2);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(CrystalForest.KEY, BiomeKeys.MEADOW, BiomeKeys.WINDSWEPT_HILLS),
                 SpawnGroup.CREATURE, GRIFFIN, 5, 1, 1);
+        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(com.mimod.world.StrangeCaves.PRIMAL), SpawnGroup.CREATURE, RAPTOR, 10, 1, 3);
         BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_SAVANNA).or(BiomeSelectors.tag(BiomeTags.IS_BADLANDS)),
                 SpawnGroup.CREATURE, FIRE_FOX, 6, 1, 2);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.DARK_FOREST, BiomeKeys.OLD_GROWTH_PINE_TAIGA,

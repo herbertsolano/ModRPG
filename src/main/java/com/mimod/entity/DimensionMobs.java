@@ -116,6 +116,13 @@ public final class DimensionMobs {
         // Fantasma: solo en los cementerios malditos (sin aparición por bioma).
         add(null, new Spec("cemetery_ghost", F, Power.AURA, StatusEffects.WEAKNESS, 0, false, ParticleTypes.SOUL, 20, 4, 0.25, 0, 0xD8E8F0, 0x80C0D0,
                 ctx -> false, false, false, true));
+        // Cuevas raras del mundo normal (ver world/StrangeCaves).
+        add(null, new Spec("lodestone_brute", B, Power.MELEE, StatusEffects.SLOWNESS, 1, false, ParticleTypes.ELECTRIC_SPARK, 50, 8, 0.23, 10, 0x4A5468, 0x96BEF0,
+                keys(List.of(mod("magnetic_caves"))), false, false, true));
+        add(null, new Spec("toxic_crawler", C, Power.BOLT, StatusEffects.POISON, 0, false, ParticleTypes.ITEM_SLIME, 28, 5, 0.3, 3, 0x42542C, 0xBEFF46,
+                keys(List.of(mod("toxic_caves"))), false, false, true));
+        add(null, new Spec("primal_stalker", S, Power.LEAP, StatusEffects.WEAKNESS, 0, false, ParticleTypes.CRIT, 34, 7, 0.33, 3, 0xA07840, 0xF0E8D0,
+                keys(List.of(mod("primal_caves"))), false, false, true));
         add("sea_abyss", new Spec("trench_crab", C, Power.MELEE, StatusEffects.WEAKNESS, 1, false, ParticleTypes.BUBBLE, 40, 8, 0.27, 12, 0x6A2A1A, 0xF07040, keys(List.of(mod("abyssal_trench"), mod("coral_depths"))), true, false, false));
     }
 

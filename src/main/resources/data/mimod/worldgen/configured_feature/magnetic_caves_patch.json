@@ -1,0 +1,12 @@
+{
+  "type": "mimod:cave_patch",
+  "config": {
+    "rock": {
+      "Name": "mimod:magnetite"
+    },
+    "ore": {
+      "Name": "mimod:magnetite_ore"
+    },
+    "plants": []
+  }
+}
