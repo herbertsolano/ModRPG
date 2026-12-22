@@ -420,6 +420,17 @@ public final class Quests {
 
     /** Las misiones diarias del día dado (su id lleva el día, así el progreso empieza de cero cada día). */
     public static List<Quest> daily(long day) {
+        Daily cached = lastDaily;
+        if (cached == null || cached.day() != day) lastDaily = cached = new Daily(day, rollDaily(day));
+        return cached.quests();
+    }
+
+    /** Las del último día pedido: se consultan cada segundo por jugador. */
+    private record Daily(long day, List<Quest> quests) {}
+
+    private static volatile Daily lastDaily;
+
+    private static List<Quest> rollDaily(long day) {
         List<Quest> pool = new ArrayList<>(DAILY_POOL);
         Collections.shuffle(pool, new java.util.Random(day * 31 + 7));
         return pool.subList(0, DAILY_COUNT).stream().map(q -> new Quest("daily_" + day + "_" + q.id(), q.chapter(), q.type(),

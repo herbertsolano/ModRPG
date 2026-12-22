@@ -45,7 +45,8 @@ public final class QuestManager {
         });
         // Conseguir objetos y visitar dimensiones se comprueba una vez por segundo.
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTicks() % 20 == 0) server.getPlayerManager().getPlayerList().forEach(QuestManager::checkPlayer);
+            // cada jugador en un tick distinto, para no juntar todo el trabajo en uno
+            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) if ((server.getTicks() + player.getId()) % 20 == 0) checkPlayer(player);
         });
         // Primera vez en el mundo: libro de misiones.
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -78,17 +79,24 @@ public final class QuestManager {
     public static void checkPlayer(ServerPlayerEntity player) {
         Identifier dimension = player.getWorld().getRegistryKey().getValue();
         pruneOldDailies(player);
+        // el inventario se cuenta una sola vez, no una por misión
+        var counts = new java.util.HashMap<net.minecraft.item.Item, Integer>();
+        for (int i = 0; i < player.getInventory().size(); i++) {
+            ItemStack stack = player.getInventory().getStack(i);
+            if (!stack.isEmpty()) counts.merge(stack.getItem(), stack.getCount(), Integer::sum);
+        }
+        boolean structures = player.getServerWorld().getStructureAccessor().hasStructureReferences(player.getBlockPos());
         for (Quest quest : tracked(player)) {
             if (progress(player).isDone(quest)) continue;
             switch (quest.type()) {
                 case OBTAIN -> {
-                    int have = player.getInventory().count(Registries.ITEM.get(quest.target()));
+                    int have = counts.getOrDefault(Registries.ITEM.get(quest.target()), 0);
                     if (have > progress(player).get(quest)) advance(player, quest, Math.min(have, quest.count()));
                 }
                 case VISIT -> { // dimensión o bioma
                     if (quest.target().equals(dimension) || player.getWorld().getBiome(player.getBlockPos()).matchesId(quest.target())) advance(player, quest, 1);
                 }
-                case EXPLORE -> { if (insideStructure(player, quest.target())) advance(player, quest, 1); }
+                case EXPLORE -> { if (structures && insideStructure(player, quest.target())) advance(player, quest, 1); }
                 case KILL -> {}
             }
         }

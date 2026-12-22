@@ -154,6 +154,11 @@
   Mundo normal (2): `lighthouse`, `abandoned_mine` (variantes por `MINE_PALETTES`, 2 pisos), `witch_tower`, `mountain_monastery`, `pirate_ship`, `gladiator_arena` (núcleo `Dungeons.ARENA_CORE`, oleadas `ARENA_WAVES`), `cursed_cemetery`; Abismo Marino: `abyss_temple`, `abyss_shipwreck` (`sink()` hunde una plantilla), `coral_ruins` (`Dungeons.ABYSS_THRONE`, `totalWaves` cuenta el jefe).
   Estructuras de dragones: `dragon_roost(element)`, `dragon_hoard_cave(variant)`, `dragon_hunter_camp()` (aldeano con `Offers` fijas en NBT).
 
+## Rendimiento
+- Medido con 20 jugadores y 300 criaturas (muestreo del hilo del servidor en un test temporal): lo caro era contar el inventario por misión
+  (`QuestManager.checkPlayer`, ahora una vez y repartido por jugador) y buscar camino en `BigCreatures.scare` (tope `MAX_PATHS`).
+  Trabajo por jugador: repártelo con `(ticks + player.getId()) % N`; nada de `Inventory.count` ni `getStructureContaining` dentro de un bucle.
+
 ## Trampas de los GameTests
 - El mundo de prueba es plano, sin suelo (pon bloques tú) y en pacífico (los hostiles desaparecen al tick siguiente).
 - La vida máxima de cualquier criatura está limitada a 1024 (usa Resistencia para hacerla más dura).

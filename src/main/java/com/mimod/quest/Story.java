@@ -75,8 +75,11 @@ public final class Story {
         ARCS.add(new Arc(key, List.copyOf(list)));
     }
 
+    private static List<Quest> steps;
+
     public static List<Quest> all() {
-        return ARCS.stream().flatMap(a -> a.steps().stream()).toList();
+        if (steps == null) steps = ARCS.stream().flatMap(a -> a.steps().stream()).toList();
+        return steps;
     }
 
     private static Quest accepted(Quest step) {

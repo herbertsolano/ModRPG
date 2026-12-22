@@ -83,11 +83,20 @@ public final class BigCreatures {
 
     // ------------------------------------------------------------------ miedo
 
+    /** Rutas nuevas por susto: buscar camino es lo más caro del mod cuando hay muchos animales cerca. */
+    public static final int MAX_PATHS = 12;
+
     /** Aldeanos y animales cercanos huyen de {@code source} (cada vez que se llama, unos 1-2 s de huida). */
     public static int scare(MobEntity source, double radius) {
-        int fled = 0;
+        int fled = 0, paths = 0;
         for (PathAwareEntity e : source.getWorld().getEntitiesByClass(PathAwareEntity.class, source.getBoundingBox().expand(radius),
                 e -> (e instanceof MerchantEntity || e instanceof AnimalEntity && !(e instanceof Tameable t && t.getOwner() != null)) && e != source)) {
+            var going = e.getNavigation().getTargetPos();
+            if (!e.getNavigation().isIdle() && going != null && going.getSquaredDistance(source.getPos()) > e.squaredDistanceTo(source) + 4) {
+                fled++; // ya va alejándose
+                continue;
+            }
+            if (++paths > MAX_PATHS) break;
             Vec3d away = e.getPos().subtract(source.getPos()).multiply(1, 0, 1);
             if (away.lengthSquared() < 0.01) away = new Vec3d(1, 0, 0);
             Vec3d to = e.getPos().add(away.normalize().multiply(4)); // se recalcula cada segundo: sigue huyendo

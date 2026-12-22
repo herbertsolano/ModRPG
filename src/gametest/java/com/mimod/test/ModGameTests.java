@@ -1674,6 +1674,23 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+    /** Lo que más costaba por tick: el susto de los jefes tiene un tope de rutas y las diarias se calculan una vez al día. */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void costlySystemsAreLimited(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        BlockPos o = ctx.getAbsolutePos(new BlockPos(0, 1, 0));
+        for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) world.setBlockState(o.add(x, 0, z), Blocks.STONE.getDefaultState(), 2);
+        for (int i = 0; i < 30; i++) ctx.spawnEntity(EntityType.COW, 1 + i % 6, 2, 1 + i / 6);
+        var golem = ctx.spawnEntity(EntityType.IRON_GOLEM, 3, 2, 3);
+        ctx.runAtTick(5, () -> {
+            int walking = (int) ctx.getWorld().getEntitiesByClass(net.minecraft.entity.passive.CowEntity.class, golem.getBoundingBox().expand(8), c -> !c.getNavigation().isIdle()).size();
+            int fled = com.mimod.entity.BigCreatures.scare(golem, 8);
+            ctx.assertTrue(fled > 0 && fled <= com.mimod.entity.BigCreatures.MAX_PATHS + walking, "Huyen " + fled + " de una vez");
+            ctx.assertTrue(Quests.daily(500) == Quests.daily(500) && !Quests.daily(501).equals(Quests.daily(500)), "Las diarias se recalculan o no cambian de día");
+            ctx.complete();
+        });
+    }
+
     /** La guía se da una vez, cada capítulo tiene texto con sus teclas e icono, y los primeros pasos se marcan solos. */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void guideBookTracksTheFirstSteps(TestContext ctx) throws java.io.IOException {
@@ -2693,7 +2710,8 @@ public class ModGameTests implements FabricGameTest {
         var player = survivalPlayer(ctx, 2);
         var boss = ctx.spawnEntity(ModEntities.LEVIATHAN, new BlockPos(6, 2, 1));
         ctx.assertTrue(boss.getMaxHealth() >= 900 && boss.getScale() >= 3, "El leviatán no es un jefe: " + boss.getMaxHealth() + " / " + boss.getScale());
-        ctx.assertTrue(boss.whirlpool(ctx.getWorld()) == 1 && player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.MINING_FATIGUE)
+        int caught = boss.whirlpool(ctx.getWorld()); // puede haber jugadores de tests vecinos a menos de 16 bloques
+        ctx.assertTrue(caught >= 1 && player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.MINING_FATIGUE)
                 && player.getVelocity().x > 0, "El remolino no arrastra al jugador");
         ctx.assertTrue(!boss.usesGuardianBeam(), "El leviatán aún usa el rayo del guardián");
         ctx.assertTrue(!com.mimod.entity.LeviathanEntity.canSpawn(ModEntities.LEVIATHAN, ctx.getWorld(), net.minecraft.entity.SpawnReason.NATURAL,
