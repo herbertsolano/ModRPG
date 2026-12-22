@@ -5481,4 +5481,78 @@ public class ModGameTests implements FabricGameTest {
         }
         ctx.complete();
     }
+
+    /** Los barcos flotan y avanzan, las aeronaves suben con carbón y bajan sin él, y la bodega se guarda y cae al romperlas. */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void vesselsFloatFlyAndCarryCargo(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        for (BlockPos p : BlockPos.iterate(0, 1, 0, 7, 7, 7)) {
+            boolean wall = p.getX() == 0 || p.getX() == 7 || p.getZ() == 0 || p.getZ() == 7 || p.getY() == 1;
+            ctx.setBlockState(p, p.getY() > 3 ? Blocks.AIR : wall ? Blocks.GLASS : Blocks.WATER);
+        }
+        double surface = ctx.getAbsolutePos(new BlockPos(0, 3, 0)).getY() + 0.89;
+        var center = ctx.getAbsolute(new net.minecraft.util.math.Vec3d(4, 4, 3));
+        for (var kind : com.mimod.entity.Vessels.Kind.values()) {
+            var vessel = com.mimod.entity.Vessels.TYPES.get(kind).create(world);
+            ctx.assertTrue(vessel.kind() == kind && vessel.size() == kind.cols * kind.rows && vessel.hasNoGravity() == kind.flies, "Nave mal creada: " + kind);
+            for (int i = 0; i < kind.seats; i++) ctx.assertTrue(EntityType.PIG.create(world).startRiding(vessel, true), "Falta sitio en " + kind);
+            ctx.assertTrue(!EntityType.PIG.create(world).startRiding(vessel), "Cabe de más en " + kind);
+            vessel.removeAllPassengers();
+        }
+        var sloop = com.mimod.entity.Vessels.ITEMS.get(com.mimod.entity.Vessels.Kind.SLOOP).place(world, center, 0);
+        ctx.assertTrue(sloop != null, "La balandra no cabe");
+        for (int i = 0; i < 80; i++) sloop.drive(0, 0, 0, false);
+        ctx.assertTrue(Math.abs(surface - sloop.getY() - 0.5) < 0.25, "La balandra no flota: " + (surface - sloop.getY()));
+        double z = sloop.getZ();
+        for (int i = 0; i < 8; i++) sloop.drive(1, 0, 0, true);
+        ctx.assertTrue(sloop.getZ() > z + 0.4, "La balandra no avanza: " + (sloop.getZ() - z));
+        sloop.drive(0, 1, 0, true);
+        ctx.assertTrue(sloop.getYaw() < 0, "A no gira a la izquierda");
+
+        var player = ctx.createMockPlayer(net.minecraft.world.GameMode.SURVIVAL);
+        player.refreshPositionAndAngles(sloop.getX(), sloop.getY() + 1, sloop.getZ(), 0, 0);
+        var pig = ctx.spawnEntity(EntityType.PIG, 4, 4, 3);
+        pig.attachLeash(player, true);
+        sloop.interact(player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(pig.getVehicle() == sloop && !pig.isLeashed() && sloop.getControllingPassenger() == null, "El cerdo no subió");
+        sloop.interact(player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(player.getVehicle() == sloop && sloop.getControllingPassenger() == player, "El jugador no lleva el timón");
+        player.stopRiding();
+        pig.discard();
+
+        sloop.setStack(53, new ItemStack(Items.DIAMOND, 5));
+        var menu = sloop.createMenu(1, player.getInventory(), player);
+        ctx.assertTrue(menu.slots.size() == 54 + 36 && menu.getSlot(53).getStack().isOf(Items.DIAMOND), "La bodega no se abre bien");
+        var nbt = new net.minecraft.nbt.NbtCompound();
+        sloop.writeNbt(nbt);
+        var copy = com.mimod.entity.Vessels.TYPES.get(com.mimod.entity.Vessels.Kind.SLOOP).create(world);
+        copy.readNbt(nbt);
+        ctx.assertTrue(copy.getStack(53).getCount() == 5, "La bodega no se guarda");
+        for (int i = 0; i < 20 && !sloop.isRemoved(); i++) sloop.damage(world.getDamageSources().playerAttack(player), 4);
+        var drops = world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(BlockPos.ofFloored(center)).expand(6), e -> true);
+        int diamonds = drops.stream().filter(e -> e.getStack().isOf(Items.DIAMOND)).mapToInt(e -> e.getStack().getCount()).sum();
+        ctx.assertTrue(sloop.isRemoved() && diamonds == 5 && drops.stream().anyMatch(e -> e.getStack().isOf(com.mimod.entity.Vessels.ITEMS.get(com.mimod.entity.Vessels.Kind.SLOOP))),
+                "Al romperla no cae todo: " + diamonds);
+        drops.forEach(net.minecraft.entity.Entity::discard);
+
+        var gyro = com.mimod.entity.Vessels.ITEMS.get(com.mimod.entity.Vessels.Kind.GYROCOPTER).place(world, center, 0);
+        gyro.setStack(0, new ItemStack(Items.OAK_PLANKS, 4));
+        gyro.burn(true);
+        ctx.assertTrue(!gyro.burning() && gyro.getStack(0).getCount() == 4, "Quema la carga de madera");
+        gyro.setStack(1, new ItemStack(Items.COAL, 2));
+        gyro.burn(true);
+        ctx.assertTrue(gyro.burning() && gyro.getStack(1).getCount() == 1, "No quema el carbón");
+        double y = gyro.getY();
+        for (int i = 0; i < 10; i++) gyro.drive(1, 0, -80, true);
+        ctx.assertTrue(gyro.getY() > y + 1, "El girocóptero no sube: " + (gyro.getY() - y));
+        for (int i = 0; i < 30; i++) gyro.drive(0, 0, 0, true);
+        y = gyro.getY();
+        for (int i = 0; i < 10; i++) gyro.drive(0, 0, 0, true);
+        ctx.assertTrue(Math.abs(gyro.getY() - y) < 0.05, "No se queda quieto en el aire");
+        for (int i = 0; i < 20; i++) gyro.drive(0, 0, 0, false);
+        ctx.assertTrue(gyro.getY() < y - 0.5, "Sin piloto no baja");
+        gyro.resetInventory();
+        gyro.discard();
+        ctx.complete();
+    }
 }

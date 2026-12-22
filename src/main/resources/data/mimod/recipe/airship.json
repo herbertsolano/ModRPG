@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "LEL",
+    "PBP"
+  ],
+  "key": {
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "E": {
+      "item": "minecraft:blast_furnace"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "B": {
+      "tag": "minecraft:chest_boats"
+    }
+  },
+  "result": {
+    "id": "mimod:airship"
+  }
+}

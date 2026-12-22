@@ -1341,3 +1341,17 @@ Tres biomas de cueva nuevos en el mundo normal (solo en zonas sin generar):
 - **Bebidas**: vino tinto (fuerza), vino blanco (velocidad), sidra de manzana (prisa), cerveza de trigo (resistencia), hidromiel (regeneración),
   licor de bayas (resistencia al fuego), vino luminoso de bayas luminosas (visión nocturna) y chicha de maíz (absorción).
   Cada añada alarga el efecto un 50 % y desde reserva sube a nivel II. Más de 3 seguidas marean.
+
+## Barcos y aeronaves con carga (idea de Small Ships e Immersive Aircraft)
+| Nave | Plazas | Huecos | Velocidad |
+|---|---|---|---|
+| Balandra | 4 | 54 | 10 bloques/s |
+| Galeón | 8 | 90 | 8 bloques/s |
+| Dirigible | 4 | 54 | 9 bloques/s |
+| Girocóptero | 2 | 9 | 16 bloques/s |
+
+- **Control**: W/S avanza y frena, A/D gira. Los barcos se ponen en el agua y con lluvia van un 20 % más rápido.
+- **Aeronaves**: avanzando, suben o bajan hacia donde miras; sin acelerar se quedan quietas en el aire. Queman carbón, bloques de carbón o de algas secas, varas de blaze
+  o lava de su bodega; sin combustible o sin piloto bajan despacio.
+- **Bodega**: agachado + clic derecho, o la tecla de inventario a bordo. Al romper la nave cae la carga.
+- **Animales**: llévalos atados con riendas y haz clic en la nave para subirlos; con una rienda en la mano, bajan.

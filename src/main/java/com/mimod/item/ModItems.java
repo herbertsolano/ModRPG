@@ -387,6 +387,7 @@ public final class ModItems {
                         com.mimod.world.StrangeCaves.items().forEach(entries::add);
                         com.mimod.farm.Cooking.items().forEach(entries::add);
                         com.mimod.farm.Winery.items().forEach(entries::add);
+                        com.mimod.entity.Vessels.ITEMS.values().forEach(entries::add);
                         com.mimod.decor.SleepingBags.items().forEach(entries::add);
                         entries.add(LIGHTHOUSE_LENS);
                         entries.add(FOREMAN_LAMP);

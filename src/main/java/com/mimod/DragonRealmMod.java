@@ -108,6 +108,7 @@ public class DragonRealmMod implements ModInitializer {
         com.mimod.adventure.Adventures.init();
         com.mimod.world.BiomeTowers.init();
         com.mimod.farm.Farming.init();
+        com.mimod.entity.Vessels.init();
         com.mimod.world.WorldEvents.init();
         com.mimod.world.StructureNights.init();
         com.mimod.world.VillagePieces.init();

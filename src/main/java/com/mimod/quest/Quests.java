@@ -148,6 +148,10 @@ public final class Quests {
         add(c, Type.EXPLORE, "mimod:stone_ruin", 1, "minecraft:emerald", 4, 50);
         add(c, Type.EXPLORE, "mimod:abandoned_cabin", 1, "minecraft:experience_bottle", 8, 50);
         add(c, Type.OBTAIN, "mimod:waystone", 1, "minecraft:ender_pearl", 4, 60);
+        add(c, Type.OBTAIN, "mimod:sloop", 1, "minecraft:cooked_cod", 8, 80);
+        add(c, Type.OBTAIN, "mimod:galleon", 1, "minecraft:emerald", 12, 160);
+        add(c, Type.OBTAIN, "mimod:airship", 1, "minecraft:coal_block", 4, 160);
+        add(c, Type.OBTAIN, "mimod:gyrocopter", 1, "minecraft:coal_block", 4, 160);
         add(c, Type.OBTAIN, "mimod:explorer_compass", 1, "minecraft:emerald", 6, 80);
         add(c, Type.EXPLORE, "mimod:dungeon", 1, "minecraft:golden_apple", 2, 150);
         add(c, Type.VISIT, "mimod:crystal_forest", 1, "minecraft:amethyst_shard", 8, 60);

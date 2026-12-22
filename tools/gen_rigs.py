@@ -1329,6 +1329,43 @@ def raptor():
           legend={"E": (255, 200, 40, 255)}, scale=1.35, shadow=0.7, follow_pitch=True, seed=340, lighting=True)
 
 
+def vessels():
+    """Barcos y aeronaves (no son criaturas: los dibuja VesselRenderer). Proa hacia -z, quilla en y=24; 1 px = scale/16 bloques."""
+    wood = {"hull": plates((112, 76, 44), 8, 3), "deck": plates((150, 112, 68), 4, 6), "trim": solid((78, 52, 30), 8), "sail": cloth((232, 224, 204)),
+            "crate": plates((160, 120, 70), 5, 5), "flag": cloth((150, 34, 40))}
+
+    def mast(name, z, height, width):
+        return part(name, (0, 18, z), [box(-1, -height, -1, 2, height, 2, "trim"), box(-width // 2, -height + 4, -2, width, 1, 1, "trim"),
+                                       box(-width // 2 + 1, -height + 5, -2, width - 2, height - 16, 1, "sail"), box(0, -height - 3, 1, 1, 3, 7, "flag")])
+
+    def ship(name, w, length, scale, masts, shadow, seed, castle):
+        h, half = w // 2, length // 2
+        hull = part("hull", (0, 24, 0), [
+            box(-h + 2, -3, -half, w - 4, 3, length, "hull"), box(-h, -10, -half + 2, 2, 7, length - 2, "hull"), box(h - 2, -10, -half + 2, 2, 7, length - 2, "hull"),
+            box(-h + 2, -6, -half + 2, w - 4, 1, length - 4, "deck"), box(-h + 2, -11, -half - 2, w - 4, 8, 4, "hull"), box(-h + 5, -12, -half - 6, w - 10, 7, 4, "trim"),
+            box(-1, -13, -half - 14, 2, 2, 9, "trim"), box(-h, -10 - castle, half - 4, w, 7 + castle, 4, "trim"), box(-4, -10, half - 10, 8, 4, 5, "crate")])
+        build(name, [hull] + [mast(f"mast_{i}", z, tall, wide) for i, (z, tall, wide) in enumerate(masts)], wood, scale=scale, shadow=shadow, seed=seed, lighting=True)
+
+    ship("sloop", 18, 38, 2.0, [(-4, 42, 28)], 1.6, 401, 2)
+    ship("galleon", 22, 54, 2.8, [(-16, 40, 28), (2, 50, 36), (14, 34, 22)], 2.6, 402, 7)
+
+    basket = part("basket", (0, 24, 0), [box(-7, -2, -12, 14, 2, 24, "hull"), box(-8, -8, -12, 1, 7, 24, "hull"), box(7, -8, -12, 1, 7, 24, "hull"),
+                                         box(-7, -8, -13, 14, 7, 1, "hull"), box(-7, -8, 12, 14, 7, 1, "hull"), box(-4, -7, 7, 8, 5, 5, "crate")])
+    ropes = part("ropes", (0, 16, 0), [box(x, -15, z, 1, 15, 1, "trim") for x in (-8, 7) for z in (-11, 10)])
+    balloon = part("balloon", (0, 2, 0), [box(-10, -18, -20, 20, 16, 40, "sail"), box(-7, -21, -17, 14, 22, 34, "flag"), box(-7, -15, -25, 14, 10, 50, "sail"),
+                                          box(-1, -24, 18, 2, 26, 9, "trim"), box(-13, -11, 18, 26, 2, 9, "trim")])
+    build("airship", [basket, ropes, balloon, part("prop", (0, 19, 15), [box(-1, -1, -2, 2, 2, 3, "trim"), box(-7, -1, 0, 14, 2, 1, "deck"), box(-1, -7, 0, 2, 14, 1, "deck")])],
+          wood, scale=2.0, shadow=1.4, seed=403, lighting=True)
+
+    metal = {"body": plates((150, 60, 44), 6, 5), "seat": cloth((90, 60, 40)), "steel": plates((140, 146, 152), 5, 4), "blade": solid((190, 194, 200), 8), "tire": solid((40, 38, 40), 6)}
+    cockpit = part("body", (0, 22, 0), [box(-5, -4, -10, 10, 3, 24, "body"), box(-5, -10, -14, 10, 9, 5, "body"), box(-6, -8, -10, 1, 5, 22, "steel"), box(5, -8, -10, 1, 5, 22, "steel"),
+                                        box(-4, -5, -4, 8, 1, 6, "seat"), box(-4, -5, 6, 8, 1, 6, "seat"), box(-2, -6, 14, 4, 4, 14, "steel"), box(-1, -14, 24, 2, 10, 5, "body"),
+                                        box(-1, -30, 2, 2, 26, 2, "steel"), box(-6, 0, -8, 2, 2, 4, "tire"), box(4, 0, -8, 2, 2, 4, "tire"), box(-1, 0, 10, 2, 2, 4, "tire")])
+    build("gyrocopter", [cockpit, part("rotor", (0, -9, 3), [box(-28, 0, -2, 56, 1, 3, "blade"), box(-2, -1, -2, 4, 3, 4, "steel")]),
+                         part("prop", (0, 12, -15), [box(-9, -1, 0, 18, 2, 1, "blade"), box(-1, -1, -2, 2, 2, 3, "steel")])],
+          metal, scale=1.5, shadow=1.1, seed=404, lighting=True)
+
+
 def griffin():
     """Grifo: cabeza y alas de águila, cuerpo de león; montura voladora."""
     face = ["......", ".E..E.", "......", "......", "......"]
@@ -1852,6 +1889,7 @@ def main():
     void_beetle()
     griffin()
     raptor()
+    vessels()
     abyssal_manta()
     leviathan()
     leviathan_hatchling()
