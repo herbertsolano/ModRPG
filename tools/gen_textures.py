@@ -714,6 +714,8 @@ def gen_items():
     crystal = {"O": (60, 24, 90, 255), "L": (200, 140, 255, 255), "A": (255, 240, 255, 255), "D": (130, 70, 200, 255),
                "H": (90, 40, 140, 255), "G": (255, 210, 90, 255), "P": (255, 230, 140, 255)}
     out(i + "refining_crystal.png", item_from_art(SHARD, crystal))
+    out(i + "guide_book.png", item_from_art(QUEST_BOOK, {"O": (12, 24, 44, 255), "L": (44, 96, 168, 255), "D": (28, 62, 120, 255),
+                                                         "A": (240, 230, 200, 255), "G": (240, 190, 60, 255)}))
     out(i + "quest_book.png", item_from_art(QUEST_BOOK, {"O": (40, 20, 10, 255), "L": (150, 70, 30, 255), "D": (100, 45, 20, 255),
                                                          "A": (240, 230, 200, 255), "G": (240, 190, 60, 255)}))
     out(i + "warden_sword.png", item_from_art(SWORD, warden))

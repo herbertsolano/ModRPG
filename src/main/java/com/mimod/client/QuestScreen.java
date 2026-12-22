@@ -33,6 +33,10 @@ public class QuestScreen extends Screen {
         panelH = Math.min(height - 16, 240);
         left = (width - panelW) / 2;
         top = (height - panelH) / 2;
+        // A la derecha del título: abre la guía
+        addDrawableChild(net.minecraft.client.gui.widget.ButtonWidget.builder(Text.translatable("guide.mimod.button"),
+                b -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.mimod.quest.Guide.RequestPayload()))
+                .dimensions(left + 8 + textRenderer.getWidth(title.copy().formatted(Formatting.BOLD)) + 8, top + 3, 44, 14).build());
     }
 
     private QuestProgress progress() {

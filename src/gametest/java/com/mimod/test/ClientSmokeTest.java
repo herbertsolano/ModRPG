@@ -184,6 +184,16 @@ public class ClientSmokeTest implements ClientModInitializer {
         screen("habilidades", SkillsScreen::new);
         screen("grimorio", GrimoireScreen::new);
         screen("misiones", QuestScreen::new);
+        for (int i = 0; i < com.mimod.quest.Guide.CHAPTERS.size(); i++) {
+            int chapter = i;
+            step("guía: " + com.mimod.quest.Guide.CHAPTERS.get(i).id(), 2, () -> {
+                com.mimod.client.GuideScreen.selected = chapter;
+                client.setScreen(new com.mimod.client.GuideScreen(5));
+            }, () -> client.textRenderer.getWidth(Text.translatable(com.mimod.quest.Guide.CHAPTERS.get(chapter).key())) > com.mimod.client.GuideScreen.NAME_WIDTH
+                    ? "el nombre del capítulo no cabe" : screenOpen());
+        }
+        closeScreen();
+        server("abrir la guía desde el libro", 6, (world, player) -> com.mimod.quest.Guide.open(player), this::screenOpen);
         screen("diario", JournalScreen::new);
         screen("opciones", ModOptionsScreen::new);
         screen("mapa", () -> new WorldMapScreen(client.player.getBlockPos()));

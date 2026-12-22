@@ -1674,6 +1674,33 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+    /** La guía se da una vez, cada capítulo tiene texto con sus teclas e icono, y los primeros pasos se marcan solos. */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void guideBookTracksTheFirstSteps(TestContext ctx) throws java.io.IOException {
+        var lang = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(res("assets/mimod/lang/es_es.json"))).getAsJsonObject();
+        for (var chapter : com.mimod.quest.Guide.CHAPTERS) {
+            ctx.assertTrue(lang.has(chapter.key()) && lang.has(chapter.key() + ".text"), "Capítulo sin texto: " + chapter.id());
+            int slots = lang.get(chapter.key() + ".text").getAsString().split("%s", -1).length - 1;
+            ctx.assertTrue(slots == chapter.keys().size(), chapter.id() + ": " + slots + " huecos y " + chapter.keys().size() + " teclas");
+            ctx.assertTrue(chapter.keys().stream().allMatch(k -> lang.has("key.mimod." + k)), "Tecla sin nombre en " + chapter.id());
+            ctx.assertTrue(Registries.ITEM.containsId(Identifier.of(chapter.icon())), "Icono inexistente: " + chapter.icon());
+        }
+        for (var step : com.mimod.quest.Guide.FirstStep.values()) ctx.assertTrue(lang.has(step.key()), "Paso sin texto: " + step);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.getInventory().clear();
+        com.mimod.quest.Guide.give(player);
+        int before = player.getInventory().count(com.mimod.item.ModItems.GUIDE_BOOK);
+        ctx.assertTrue(!com.mimod.quest.Guide.give(player) && player.getInventory().count(com.mimod.item.ModItems.GUIDE_BOOK) == before, "La guía se da dos veces");
+        ctx.assertTrue(com.mimod.quest.Guide.doneBits(player) == 0, "Pasos hechos de fábrica: " + com.mimod.quest.Guide.doneBits(player));
+        com.mimod.artifact.Artifacts.inventory(player).setStack(0, new ItemStack(Items.STICK));
+        com.mimod.magic.Magic.learn(player, com.mimod.magic.Magic.Spell.FIREBALL);
+        int bits = com.mimod.quest.Guide.doneBits(player);
+        ctx.assertTrue(com.mimod.quest.Guide.FirstStep.ARTIFACT.in(bits) && com.mimod.quest.Guide.FirstStep.SPELL.in(bits)
+                && !com.mimod.quest.Guide.FirstStep.BOSS.in(bits), "Los pasos no se marcan: " + bits);
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void skillTreeAndArmorRequirements(TestContext ctx) {
         ItemStack ultimateStack = new ItemStack(com.mimod.item.BossFragments.ULTIMATE_ARMOR.get(1));

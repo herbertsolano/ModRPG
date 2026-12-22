@@ -1130,6 +1130,9 @@ Con el **sello de la torre infinita** (obsidiana, ojos de ender, llave de mazmor
 ## Texturas de los jefes
 Los 29 jefes (los 24 de los fragmentos, el Devorador, el gusano colosal, el gólem de cristal y los mini-jefes) llevan textura al **doble de resolución**: luz desde arriba con sombras frías y brillos cálidos, relieve en juntas y escamas, arañazos en el metal, mechones en el pelaje, trama en la tela, suciedad en las partes bajas y el resplandor de sus partes brillantes derramado alrededor.
 
+## Guía del aventurero
+Libro azul que recibes al entrar por primera vez (también si ya jugabas antes de que existiera). Se fabrica con libro + pluma y se abre además con el botón **Guía** de la pantalla de misiones (J). Tiene 13 capítulos cortos, uno por sistema, con las teclas que tengas puestas, y una lista de 8 **primeros pasos** que se marcan solos.
+
 ## Árbol de habilidades
 En la pantalla de clases (Y) hay un botón **Árbol de habilidades** (también `/arbol`, `/arbol aprender <nodo>`). Cada nivel que subes en cualquier habilidad (combate, magia, comercio…) da **1 punto**. Tres ramas de 5 nodos con rangos; cada nodo pide el anterior:
 - **Guerrero**: Fuerza (+daño) → Vitalidad (+corazones) → Furia (+velocidad de ataque) → Berserker (+10 % de daño); Portador (requisitos de armadura −4 por rango).

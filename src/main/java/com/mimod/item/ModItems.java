@@ -65,6 +65,7 @@ public final class ModItems {
     /** Lo suelta la Ender Dragon (1 por muerte). */
     public static final Item DRAGON_HEART = register("dragon_heart", new Item(new Item.Settings().rarity(Rarity.EPIC).fireproof()));
     /** Clic derecho: lista de misiones (se da al entrar por primera vez). */
+    public static final Item GUIDE_BOOK = register("guide_book", new com.mimod.quest.Guide.GuideItem(new Item.Settings().maxCount(1)));
     public static final Item QUEST_BOOK = register("quest_book", new QuestBookItem(new Item.Settings().maxCount(1)));
     /** Sube un nivel la rareza de fabricación del objeto de la otra mano. */
     public static final Item REFINING_CRYSTAL = register("refining_crystal", new RefiningCrystalItem(new Item.Settings().rarity(Rarity.RARE)));
@@ -285,6 +286,7 @@ public final class ModItems {
                         entries.add(WITHER_ESSENCE);
                         entries.add(DRAGON_HEART);
                         entries.add(WARDEN_INGOT);
+                        entries.add(GUIDE_BOOK);
                         entries.add(QUEST_BOOK);
                         entries.add(EXPLORER_JOURNAL);
                         entries.add(com.mimod.rpg.WeaponUpgrade.FORGE_ITEM);
