@@ -449,6 +449,13 @@ public class DragonRealmClient implements ClientModInitializer {
             if (client.currentScreen == null || client.currentScreen instanceof HirelingScreen) client.setScreen(new HirelingScreen(payload));
         });
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.rpg.Classes.SyncPayload.ID, (payload, context) -> ClassScreen.onSync(payload));
+        // Cambio de estación: vuelve a colorear la hierba y las hojas
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (com.mimod.world.Seasons.clientTick(client.world) && client.worldRenderer != null) {
+                client.world.reloadColor();
+                client.worldRenderer.reload();
+            }
+        });
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.quest.Guide.OpenPayload.ID, (payload, context) -> context.client().setScreen(new GuideScreen(payload.done())));
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.rpg.SkillTree.SyncPayload.ID, (payload, context) -> SkillTreeScreen.onSync(payload));
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.magic.Magic.SyncPayload.ID, (payload, context) -> {

@@ -111,8 +111,9 @@ public final class GuardianTorch {
         return false;
     }
 
-    /** Las apariciones naturales de monstruos se cancelan cerca de una antorcha. */
+    /** Las apariciones naturales de monstruos se cancelan cerca de una antorcha o de la casa de un jugador. */
     public static boolean blocks(Entity entity, WorldAccess world, net.minecraft.entity.SpawnReason reason) {
-        return reason == net.minecraft.entity.SpawnReason.NATURAL && entity instanceof Monster && protects(world, entity.getBlockPos());
+        return reason == net.minecraft.entity.SpawnReason.NATURAL && entity instanceof Monster
+                && (protects(world, entity.getBlockPos()) || PlayerHome.protects(world, entity.getBlockPos()));
     }
 }

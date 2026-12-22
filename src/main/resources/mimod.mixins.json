@@ -5,6 +5,10 @@
   "mixins": [
     "ItemStackNameMixin",
     "NaturalSpawnMixin",
+    "HomeExplosionMixin",
+    "SeasonBiomeMixin",
+    "SeasonCropMixin",
+    "SeasonSnowMixin",
     "PlayerEatMixin",
     "PlayerDropMixin",
     "CarvedPumpkinBlockMixin",

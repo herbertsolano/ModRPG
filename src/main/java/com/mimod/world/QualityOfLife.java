@@ -70,6 +70,7 @@ public final class QualityOfLife {
                 break;
             }
         drops.forEach(s -> Block.dropStack(world, pos, s));
+        Seasons.autumnCrop(world, pos, state);
         BlockState replanted = state.getBlock() instanceof CropBlock crop ? crop.withAge(0) : state.with(NetherWartBlock.AGE, 0);
         world.setBlockState(pos, replanted, Block.NOTIFY_LISTENERS);
         world.playSound(null, pos, SoundEvents.BLOCK_CROP_BREAK, SoundCategory.BLOCKS, 1F, 1F);

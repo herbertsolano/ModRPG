@@ -116,6 +116,7 @@ public final class BigCreatures {
         for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(box.minX, box.minY + 0.5, box.minZ), BlockPos.ofFloored(box.maxX, box.maxY, box.maxZ))) {
             BlockState state = world.getBlockState(p);
             float hardness = state.getHardness(world, p);
+            if (com.mimod.world.PlayerHome.protects(world, p)) continue;
             if (state.isAir() || hardness < 0 || hardness > 2.0F || world.getBlockEntity(p) != null || !state.getFluidState().isEmpty()) continue;
             world.breakBlock(p, true, mob);
             if (++broken >= 6) break;

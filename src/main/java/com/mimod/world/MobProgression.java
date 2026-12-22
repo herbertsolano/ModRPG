@@ -62,6 +62,7 @@ public final class MobProgression {
             if (automatic && com.mimod.config.ServerConfig.on(com.mimod.config.ServerConfig.Option.MOB_LEVELS) && entity instanceof HostileEntity mob && applies(mob) && mob.addCommandTag(TAG)) {
                 boolean blood = WorldEvents.active() == WorldEvents.Type.BLOOD_MOON && world.getRegistryKey() == net.minecraft.world.World.OVERWORLD;
                 apply(mob, tier(world), world, blood);
+                if (Seasons.current(world) == Seasons.Season.WINTER) setLevel(mob, level(mob) + 1);
             }
         });
         // Más experiencia cuanto más nivel tenga.

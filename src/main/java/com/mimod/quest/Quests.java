@@ -276,6 +276,8 @@ public final class Quests {
         add(c, Type.OBTAIN, "minecraft:skeleton_skull", 1, "minecraft:candle", 4, 50);
         add(c, Type.OBTAIN, "mimod:forge_ember", 1, "minecraft:magma_block", 4, 60);
         add(c, Type.OBTAIN, "mimod:large_food_bag", 1, "minecraft:cooked_beef", 8, 50);
+        add(c, Type.OBTAIN, "mimod:home_stone", 1, "mimod:oak_chair", 2, 80);
+        add(c, Type.OBTAIN, "mimod:calendar", 1, "minecraft:bone_meal", 32, 40);
         add(c, Type.OBTAIN, "mimod:guardian_torch", 1, "minecraft:glowstone_dust", 8, 50);
         add(c, Type.OBTAIN, "mimod:jar", 1, "minecraft:cookie", 8, 30);
         add(c, Type.KILL, "mimod:forge_lord", 1, "minecraft:netherite_scrap", 2, 400);

@@ -33,7 +33,9 @@ public final class ServerConfig {
         GOBLINS("goblins", 1, 0, 1, 1), WORLD_EVENTS("worldEvents", 1, 0, 1, 1), MOB_LEVELS("mobLevels", 1, 0, 1, 1),
         DRAWER_STACKS("drawerStacks", 32, 8, 128, 8), GUARDS("guards", 1, 0, 1, 1), HAND_LIGHT("handLight", 1, 0, 1, 1),
         /** Tope de corazones que dan las armas guardadas en el inventario (0 = no dan). */
-        CARRIED_HEARTS("carriedHearts", 10, 0, 40, 5), ARMOR_REQUIREMENTS("armorRequirements", 1, 0, 1, 1);
+        CARRIED_HEARTS("carriedHearts", 10, 0, 40, 5), ARMOR_REQUIREMENTS("armorRequirements", 1, 0, 1, 1),
+        /** Días que dura cada estación (0 = sin estaciones). */
+        SEASON_DAYS("seasonDays", 10, 0, 60, 5);
 
         public final String key;
         public final int def, min, max, step;

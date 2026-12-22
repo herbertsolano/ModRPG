@@ -292,6 +292,9 @@ public class ClientSmokeTest implements ClientModInitializer {
     }
 
     private void dimensions() {
+        for (var season : com.mimod.world.Seasons.Season.values())
+            server("estación " + season, 30, (world, player) -> com.mimod.world.Seasons.skipTo(player.getServer().getOverworld(), season),
+                    () -> com.mimod.world.Seasons.clientSeason() == season ? null : "el cliente ve " + com.mimod.world.Seasons.clientSeason());
         for (var key : client.getServer().getWorldRegistryKeys()) {
             if (!key.getValue().getNamespace().equals(DragonRealmMod.MOD_ID)) continue;
             server("dimensión " + key.getValue(), 100, (world, player) ->

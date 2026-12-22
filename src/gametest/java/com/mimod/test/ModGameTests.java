@@ -1691,6 +1691,109 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    /** Casa propia: dueño único, nivel por variedad de muebles, terreno protegido, ventajas y /casa con espera. */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void playerHomeProtectsAndRewards(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        BlockPos stone = ctx.getAbsolutePos(new BlockPos(4, 2, 4)), second = stone.add(2, 0, 0);
+        for (int x = -4; x < 4; x++) for (int z = -4; z < 4; z++) world.setBlockState(stone.add(x, -1, z), Blocks.STONE.getDefaultState(), 2);
+        ctx.assertTrue(com.mimod.world.PlayerHome.goHome(player) != null, "Vuelve a casa sin tenerla");
+        for (BlockPos p : java.util.List.of(second, stone)) {
+            world.setBlockState(p, com.mimod.world.PlayerHome.HOME_STONE.getDefaultState());
+            com.mimod.world.PlayerHome.claim(player, p);
+        }
+        var home = com.mimod.world.PlayerHome.of(player);
+        ctx.assertTrue(home != null && home.getPos().equals(stone)
+                && ((com.mimod.world.PlayerHome.HomeEntity) world.getBlockEntity(second)).owner() == null, "Tiene dos casas o ninguna");
+        world.removeBlock(second, false);
+        var before = home.rescan(); // los tests vecinos pueden tener muebles a menos de 8 bloques
+        var furniture = java.util.List.of(Blocks.CHEST, Blocks.FURNACE, Blocks.BOOKSHELF, Blocks.CRAFTING_TABLE, Blocks.GLASS, Blocks.GLOWSTONE,
+                Blocks.ENCHANTING_TABLE, Blocks.CAMPFIRE, Blocks.OAK_STAIRS, Blocks.WHITE_CARPET, Blocks.POTTED_POPPY, com.mimod.decor.Supplies.JAR);
+        for (int i = 0; i < furniture.size(); i++) world.setBlockState(stone.add(-3 + i % 6, 0, i < 6 ? -3 : -2), furniture.get(i).getDefaultState(), 2 | 16);
+        var after = home.rescan();
+        var placed = java.util.EnumSet.complementOf(java.util.EnumSet.of(com.mimod.world.PlayerHome.Comfort.BED, com.mimod.world.PlayerHome.Comfort.DOOR,
+                com.mimod.world.PlayerHome.Comfort.GARDEN));
+        ctx.assertTrue(before.size() < 12 && after.containsAll(placed) && home.level() == com.mimod.world.PlayerHome.MAX_LEVEL, "Comodidades: " + before + " -> " + after);
+        // protección: el creeper no rompe dentro, sí fuera
+        BlockPos out = stone.up(com.mimod.world.PlayerHome.RADIUS + 6), in = stone.up(6);
+        for (BlockPos p : java.util.List.of(in, out)) {
+            world.setBlockState(p, Blocks.DIRT.getDefaultState(), 2);
+            world.createExplosion(null, p.getX() + 0.5, p.getY() + 1.2, p.getZ() + 0.5, 2F, net.minecraft.world.World.ExplosionSourceType.BLOCK);
+        }
+        ctx.assertTrue(world.getBlockState(in).isOf(Blocks.DIRT) && world.getBlockState(out).isAir(), "La explosión rompe dentro de casa o no rompe fuera");
+        var zombie = EntityType.ZOMBIE.create(world);
+        zombie.refreshPositionAndAngles(in, 0, 0);
+        ctx.assertFalse(zombie.canSpawn(world, net.minecraft.entity.SpawnReason.NATURAL), "Aparecen monstruos en casa");
+        // ventajas y vuelta
+        com.mimod.world.PlayerHome.comfort(player);
+        ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.RESISTANCE) && com.mimod.world.PlayerHome.rest(player)
+                && player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.ABSORPTION), "La casa no da ventajas");
+        player.teleport(world, stone.getX(), stone.getY() + 60, stone.getZ(), 0, 0);
+        ctx.assertTrue(com.mimod.world.PlayerHome.goHome(player) == null && player.getBlockPos().isWithinDistance(stone, 4), "/casa no lleva a casa");
+        ctx.assertTrue(com.mimod.world.PlayerHome.goHome(player) != null, "/casa sin espera");
+        world.removeBlock(stone, false);
+        ctx.assertTrue(com.mimod.world.PlayerHome.of(player) == null && !com.mimod.world.PlayerHome.protects(world, stone), "La casa sigue tras romper la piedra");
+        world.removeBlock(in, false);
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    /** Estaciones: orden y duración, cultivos, nieve de invierno que cuaja y se derrite, y colores. */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void seasonsChangeCropsSnowAndColors(TestContext ctx) {
+        var spring = com.mimod.world.Seasons.Season.SPRING;
+        ctx.assertTrue(com.mimod.world.Seasons.at(0, 10) == spring && com.mimod.world.Seasons.at(10 * 24000L, 10) == com.mimod.world.Seasons.Season.SUMMER
+                && com.mimod.world.Seasons.at(39 * 24000L, 10) == com.mimod.world.Seasons.Season.WINTER && com.mimod.world.Seasons.at(40 * 24000L, 10) == spring
+                && com.mimod.world.Seasons.at(5, 0) == null && com.mimod.world.Seasons.daysLeft(9 * 24000L, 10) == 1, "Orden o duración de las estaciones");
+        ServerWorld world = ctx.getWorld();
+        long time = world.getTimeOfDay();
+        BlockPos farm = ctx.getAbsolutePos(new BlockPos(2, 1, 2)), crop = farm.up();
+        var wheat = (net.minecraft.block.CropBlock) Blocks.WHEAT;
+        for (int y = 2; y < 12; y++) world.setBlockState(farm.up(y), Blocks.AIR.getDefaultState(), 2 | 16);
+        try {
+            int[] grown = new int[4];
+            for (var season : com.mimod.world.Seasons.Season.values()) {
+                com.mimod.world.Seasons.skipTo(world, season);
+                ctx.assertTrue(com.mimod.world.Seasons.current(world) == season, "skipTo no llega a " + season);
+                for (int i = 0; i < 3000; i++) {
+                    world.setBlockState(farm, Blocks.FARMLAND.getDefaultState().with(net.minecraft.block.FarmlandBlock.MOISTURE, 7), 2 | 16);
+                    world.setBlockState(crop, wheat.getDefaultState(), 2 | 16);
+                    world.getBlockState(crop).randomTick(world, crop, world.random);
+                    grown[season.ordinal()] += wheat.getAge(world.getBlockState(crop));
+                }
+            }
+            ctx.assertTrue(grown[0] > grown[1] && grown[1] > grown[2] && grown[2] > grown[3] * 1.4, "Crecimiento por estación: " + java.util.Arrays.toString(grown));
+            // otoño: cerca de la mitad de las cosechas dan un trigo de más; en las demás, ninguna
+            com.mimod.world.Seasons.skipTo(world, com.mimod.world.Seasons.Season.AUTUMN);
+            int extra = 0;
+            for (int i = 0; i < 200; i++) if (com.mimod.world.Seasons.autumnCrop(world, crop, wheat.withAge(7)).isOf(Items.WHEAT)) extra++;
+            ctx.assertTrue(extra > 60 && extra < 140 && com.mimod.world.Seasons.autumnCrop(world, crop, wheat.withAge(3)).isEmpty(), "Extra de otoño: " + extra);
+            com.mimod.world.Seasons.skipTo(world, spring);
+            ctx.assertTrue(com.mimod.world.Seasons.autumnCrop(world, crop, wheat.withAge(7)).isEmpty(), "Extra fuera de otoño");
+            // nieve
+            world.setBlockState(farm, Blocks.STONE.getDefaultState(), 2);
+            world.setBlockState(crop, Blocks.AIR.getDefaultState(), 2);
+            ctx.assertTrue(com.mimod.world.Seasons.settles(world, crop) && !com.mimod.world.Seasons.settles(world, farm), "La nieve no cuaja donde debe");
+            var plains = world.getRegistryManager().get(RegistryKeys.BIOME).get(net.minecraft.world.biome.BiomeKeys.PLAINS);
+            var desert = world.getRegistryManager().get(RegistryKeys.BIOME).get(net.minecraft.world.biome.BiomeKeys.DESERT);
+            ctx.assertTrue(com.mimod.world.Seasons.isTemperate(plains) && !com.mimod.world.Seasons.isTemperate(desert), "Biomas templados mal elegidos");
+            world.setBlockState(crop, Blocks.SNOW.getDefaultState().with(net.minecraft.block.SnowBlock.LAYERS, 2), 2);
+            boolean temperateHere = com.mimod.world.Seasons.isTemperate(world.getBiome(crop).value());
+            world.getBlockState(crop).randomTick(world, crop, world.random);
+            world.getBlockState(crop).randomTick(world, crop, world.random);
+            ctx.assertTrue(world.getBlockState(crop).isAir() == temperateHere, "La nieve no se derrite en primavera");
+        } finally {
+            world.setTimeOfDay(time);
+            world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(crop).expand(4), e -> true).forEach(net.minecraft.entity.Entity::discard);
+        }
+        for (var season : com.mimod.world.Seasons.Season.values())
+            ctx.assertTrue(com.mimod.world.Seasons.tint(season, 0x59AE30, true) >>> 24 == 0, "Color fuera de rango en " + season);
+        ctx.assertTrue(com.mimod.world.Seasons.tint(com.mimod.world.Seasons.Season.SUMMER, 0x59AE30, true) == 0x59AE30
+                && (com.mimod.world.Seasons.tint(com.mimod.world.Seasons.Season.AUTUMN, 0x59AE30, true) >> 16) > 0xA0, "Las hojas de otoño no son naranjas");
+        ctx.complete();
+    }
+
     /** La guía se da una vez, cada capítulo tiene texto con sus teclas e icono, y los primeros pasos se marcan solos. */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void guideBookTracksTheFirstSteps(TestContext ctx) throws java.io.IOException {

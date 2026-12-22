@@ -311,6 +311,8 @@ public final class ModItems {
                         entries.add(com.mimod.farm.FoodBagItem.SMALL);
                         entries.add(com.mimod.farm.FoodBagItem.LARGE);
                         entries.add(com.mimod.world.GuardianTorch.TORCH_ITEM);
+                        entries.add(com.mimod.world.Seasons.CALENDAR);
+                        entries.add(com.mimod.world.PlayerHome.HOME_STONE_ITEM);
                         com.mimod.decor.Supplies.items().forEach(entries::add);
                         com.mimod.storage.BigChests.items().forEach(entries::add);
                         com.mimod.world.Woods.items().forEach(entries::add);

@@ -44,13 +44,13 @@ public class ModOptionsScreen extends Screen {
         }).dimensions(left, y + 72, 150, 20).build());
         // servidor
         boolean op = client != null && client.player != null && client.player.hasPermissionLevel(2);
-        int row = 0;
+        int row = 0, step = Math.min(24, (height - 34 - y) / ServerConfig.Option.values().length); // que quepan todas sobre «Hecho»
         for (ServerConfig.Option option : ServerConfig.Option.values()) {
             ButtonWidget button = ButtonWidget.builder(serverLabel(option, ServerConfig.get(option)), b -> {
                 int value = option.next(ServerConfig.get(option));
                 ClientPlayNetworking.send(new ServerConfig.SetPayload(option.ordinal(), value));
                 b.setMessage(serverLabel(option, value));
-            }).dimensions(right, y + 20 * row++, 150, 18).build();
+            }).dimensions(right, y + step * row++, 150, Math.min(20, step - 1)).build();
             button.active = op;
             addDrawableChild(button);
         }

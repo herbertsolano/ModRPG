@@ -1133,6 +1133,20 @@ Los 29 jefes (los 24 de los fragmentos, el Devorador, el gusano colosal, el gól
 ## Guía del aventurero
 Libro azul que recibes al entrar por primera vez (también si ya jugabas antes de que existiera). Se fabrica con libro + pluma y se abre además con el botón **Guía** de la pantalla de misiones (J). Tiene 13 capítulos cortos, uno por sistema, con las teclas que tengas puestas, y una lista de 8 **primeros pasos** que se marcan solos.
 
+## Casa propia
+La **piedra del hogar** (farol, esmeralda, cama y ladrillos de piedra) marca tu casa; solo puedes tener una y solo tú (o un operador) puedes romperla.
+- **Terreno protegido** (24 bloques): no aparecen monstruos de forma natural y las explosiones de criaturas y los jefes no rompen bloques.
+- **Nivel 1–5**: sube cada 3 comodidades *distintas* a 8 bloques de la piedra (cama, puerta, luz, ventana, almacén, cocina, chimenea, asiento, alfombra, maceta, libros, taller, encantamientos, huerto y adornos). Clic derecho dice cuáles tienes y cuántas faltan.
+- **Ventajas en casa**: nivel 2 regeneración si estás herido y sin pelear, 3 suerte, 4 prisa, 5 resistencia. Dormir en casa da 2, 4 o 6 corazones extra durante 10 minutos.
+- **`/casa`** te lleva desde cualquier dimensión (no en combate ni desde una mazmorra); la espera baja de 10 a 2 minutos con el nivel.
+
+## Estaciones
+El mundo normal pasa por **primavera, verano, otoño e invierno**, 10 días cada una (opción «Días por estación», 0–60; 0 las apaga). El minimapa muestra la actual y el **calendario** (reloj rodeado de papel) o `/estacion` dicen cuánto queda; un operador puede saltar con `/estacion primavera|verano|otono|invierno`.
+- **Primavera**: los cultivos crecen un 50 % más. **Verano**: un 20 %.
+- **Otoño**: la mitad de las cosechas maduras dan uno más; hojas naranjas.
+- **Invierno**: en los biomas templados nieva en vez de llover y la nieve cuaja (se derrite sola en primavera, también la nieve en capas que pongas al aire libre), los cultivos sin techo crecen a la mitad y los monstruos nacen con un nivel más.
+Desiertos, selvas, biomas ya fríos y las demás dimensiones no cambian.
+
 ## Árbol de habilidades
 En la pantalla de clases (Y) hay un botón **Árbol de habilidades** (también `/arbol`, `/arbol aprender <nodo>`). Cada nivel que subes en cualquier habilidad (combate, magia, comercio…) da **1 punto**. Tres ramas de 5 nodos con rangos; cada nodo pide el anterior:
 - **Guerrero**: Fuerza (+daño) → Vitalidad (+corazones) → Furia (+velocidad de ataque) → Berserker (+10 % de daño); Portador (requisitos de armadura −4 por rango).

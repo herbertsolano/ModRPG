@@ -1358,6 +1358,45 @@ def gen_dusk_bosses():
                                                           "D": (120, 90, 30, 255), "P": (250, 160, 90, 255)}))
 
 
+def gen_seasons_home():
+    """Calendario: hoja con cabecera roja, anillas y una casilla de cada estación."""
+    img = Image.new("RGBA", (16, 16))
+    for y in range(2, 15):
+        for x in range(2, 14):
+            c = (70, 60, 50) if x in (2, 13) or y in (2, 14) else (196, 52, 44) if y < 6 else (240, 234, 214)
+            if y == 5 and 2 < x < 13: c = (150, 34, 30)
+            img.putpixel((x, y), c + (255,))
+    for x in (5, 10):
+        for y in (1, 2, 3): img.putpixel((x, y), (190, 190, 200, 255) if y < 3 else (90, 90, 100, 255))
+    for (x0, y0), c in zip(((4, 7), (8, 7), (4, 11), (8, 11)), ((110, 200, 80), (240, 200, 70), (214, 120, 40), (120, 180, 230))):
+        for x in range(4):
+            for y in range(3 if y0 == 7 else 2): img.putpixel((x0 + x, y0 + y), (c if x < 3 else shade(c + (255,), 0.75)[:3]) + (255,))
+    out("item/calendar.png", img)
+    # Piedra del hogar: ladrillo de piedra con una casita de ventanas encendidas
+    rng = random.Random(77)
+    def stone():
+        img = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                joint = y % 8 == 7 or (x + (4 if y // 8 else 0)) % 8 == 7
+                img.putpixel((x, y), jitter(rng, ((92, 92, 96) if joint else (134, 134, 138)) + (255,), 7))
+        return img
+    side, top = stone(), stone()
+    for y in range(2, 14):
+        half = min(y - 1, 6) if y < 8 else 5
+        for x in range(8 - half, 8 + half):
+            c = (150, 62, 44) if y < 8 else (178, 134, 84)
+            if y >= 9 and y <= 10 and x in (4, 5, 10, 11): c = (255, 214, 110)
+            if y >= 10 and x in (7, 8): c = (92, 58, 32)
+            side.putpixel((x, y), jitter(rng, c + (255,), 6))
+    for y in range(3, 13):
+        for x in range(3, 13):
+            d = abs(x - 7.5) + abs(y - 7.5)
+            if d <= 5: top.putpixel((x, y), jitter(rng, ((255, 214, 110) if d <= 2 else (214, 150, 60) if d <= 3.5 else (120, 84, 44)) + (255,), 6))
+    out("block/home_stone_side.png", side)
+    out("block/home_stone_top.png", top)
+
+
 def gen_drawers():
     """Cajones (marcadores): madera con marco, frentes por niveles, controlador, mejoras y llaves."""
     rgba = lambda c: tuple(c) + (255,)
@@ -2592,6 +2631,7 @@ if __name__ == "__main__":
     gen_magic()
     gen_processing()
     gen_dusk()
+    gen_seasons_home()
     gen_drawers()
     gen_trinkets()
     gen_lich_gear()

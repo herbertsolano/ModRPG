@@ -64,5 +64,7 @@ public final class MiniMapHud {
         ctx.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0xFFFFFFFF);
         ctx.drawText(client.textRenderer, "N", x0 + SIZE / 2 - 2, y0 + 1, 0xFFFFFFFF, true);
         ctx.drawText(client.textRenderer, px + ", " + pz, x0 + 1, y0 + SIZE - 9, 0xFFE0E0E0, true);
+        var season = com.mimod.world.Seasons.clientSeason();
+        if (season != null) ctx.drawText(client.textRenderer, season.text(), x0 + SIZE - client.textRenderer.getWidth(season.text()), y0 + SIZE + 3, 0xFFFFFFFF, true);
     }
 }
