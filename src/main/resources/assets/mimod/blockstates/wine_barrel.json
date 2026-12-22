@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sealed=false": {
+      "model": "mimod:block/wine_barrel"
+    },
+    "sealed=true": {
+      "model": "mimod:block/wine_barrel_sealed"
+    }
+  }
+}

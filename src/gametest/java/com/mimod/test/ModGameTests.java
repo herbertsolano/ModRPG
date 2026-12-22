@@ -5397,6 +5397,9 @@ public class ModGameTests implements FabricGameTest {
             ctx.assertTrue(biomes.contains(cave) && placed.contains(cave), "No se genera " + cave.getValue());
             ctx.assertTrue(biomes.getEntry(cave).orElseThrow().isIn(net.minecraft.registry.tag.BiomeTags.IS_OVERWORLD), "Falta la etiqueta de " + cave.getValue());
         }
+        // Un ciclo en el orden de los rasgos cerraría el juego al generar el mundo
+        net.minecraft.world.gen.feature.util.PlacedFeatureIndexer.collectIndexedFeatures(List.copyOf(placed),
+                key -> biomes.getEntry(key).orElseThrow().value().getGenerationSettings().getFeatures(), false);
         for (BlockPos p : BlockPos.iterate(0, 1, 0, 6, 6, 6)) ctx.setBlockState(p, p.getY() == 1 ? net.minecraft.block.Blocks.STONE : net.minecraft.block.Blocks.AIR);
         var config = new com.mimod.world.StrangeCaves.PatchConfig(com.mimod.world.StrangeCaves.TOXIC_ROCK.getDefaultState(),
                 com.mimod.world.StrangeCaves.TOXIC_ORE.getDefaultState(), List.of());
@@ -5418,6 +5421,64 @@ public class ModGameTests implements FabricGameTest {
         var raptor = ctx.spawnEntity(com.mimod.entity.Mounts.RAPTOR, new BlockPos(3, 2, 3));
         ctx.assertTrue(raptor.kind().rideable() && raptor.canJump(), "El raptor no se puede montar");
         raptor.discard();
+        ctx.complete();
+    }
+
+    /** La vid duerme en invierno, trepa y se vendimia; el barril envejece la bebida, más deprisa en otoño y en bodega, y pasarse marea. */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void vineyardsGrowBySeasonAndBarrelsAgeDrinks(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        long time = world.getTimeOfDay();
+        BlockPos dirt = ctx.getAbsolutePos(new BlockPos(2, 1, 2)), low = dirt.up(), high = low.up(), cask = ctx.getAbsolutePos(new BlockPos(5, 2, 5));
+        var grape = com.mimod.farm.Winery.TrellisBlock.GRAPE;
+        var age = com.mimod.farm.Winery.TrellisBlock.AGE;
+        var player = ctx.createMockPlayer(net.minecraft.world.GameMode.SURVIVAL);
+        try {
+            world.setBlockState(dirt, Blocks.DIRT.getDefaultState());
+            world.setBlockState(low, com.mimod.farm.Winery.TRELLIS.getDefaultState());
+            world.setBlockState(high, com.mimod.farm.Winery.TRELLIS.getDefaultState());
+            var grapes = new ItemStack(com.mimod.farm.Winery.RED_GRAPES, 2);
+            player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, grapes);
+            for (BlockPos p : List.of(high, low)) world.getBlockState(p).onUseWithItem(grapes, world, player, net.minecraft.util.Hand.MAIN_HAND,
+                    new net.minecraft.util.hit.BlockHitResult(p.toCenterPos(), Direction.NORTH, p, false));
+            ctx.assertTrue(grapes.getCount() == 1 && world.getBlockState(high).get(grape) == com.mimod.farm.Winery.Grape.NONE
+                    && world.getBlockState(low).get(grape) == com.mimod.farm.Winery.Grape.RED, "La vid solo se planta sobre tierra");
+            ctx.assertTrue(!com.mimod.farm.Winery.TrellisBlock.advance(world.getBlockState(low), world, low, com.mimod.world.Seasons.Season.WINTER), "La vid crece en invierno");
+            for (int i = 0; i < 4; i++) com.mimod.farm.Winery.TrellisBlock.advance(world.getBlockState(low), world, low, com.mimod.world.Seasons.Season.SPRING);
+            ctx.assertTrue(world.getBlockState(low).get(age) == 2, "Las uvas maduran en primavera");
+            ctx.assertTrue(world.getBlockState(high).get(grape) == com.mimod.farm.Winery.Grape.RED, "La vid no trepa");
+            com.mimod.farm.Winery.TrellisBlock.advance(world.getBlockState(low), world, low, com.mimod.world.Seasons.Season.SUMMER);
+            ctx.assertTrue(world.getBlockState(low).get(age) == 3, "Las uvas no maduran en verano");
+            com.mimod.world.Seasons.skipTo(world, com.mimod.world.Seasons.Season.AUTUMN);
+            ctx.assertTrue(com.mimod.farm.Winery.TrellisBlock.pick(world, low, world.getBlockState(low)) >= 4 && world.getBlockState(low).get(age) == 1, "Vendimia de otoño");
+
+            world.setBlockState(cask, com.mimod.farm.Winery.BARREL.getDefaultState());
+            world.setBlockState(cask.up(), Blocks.STONE.getDefaultState());
+            var barrel = (com.mimod.farm.Winery.BarrelEntity) world.getBlockEntity(cask);
+            ctx.assertTrue(!barrel.add(Items.SUGAR) && !barrel.add(Items.DIAMOND), "El barril acepta lo que no debe");
+            for (int i = 0; i < 4; i++) ctx.assertTrue(barrel.add(com.mimod.farm.Winery.RED_GRAPES), "No entra la uva " + i);
+            ctx.assertTrue(!barrel.add(com.mimod.farm.Winery.RED_GRAPES) && barrel.add(Items.SUGAR) && barrel.sealed()
+                    && world.getBlockState(cask).get(com.mimod.farm.Winery.BarrelBlock.SEALED) && barrel.speed >= 1.25F, "El barril no se cierra: " + barrel.speed);
+            ctx.assertTrue(barrel.pour().isEmpty(), "Sale vino sin fermentar");
+            barrel.speed = 1F;
+            world.setTimeOfDay(barrel.sealedAt + 7 * 24000L);
+            var copy = new com.mimod.farm.Winery.BarrelEntity(cask, world.getBlockState(cask));
+            copy.read(barrel.createNbt(world.getRegistryManager()), world.getRegistryManager());
+            ctx.assertTrue(copy.brew == barrel.brew && copy.servings == 4 && copy.sealedAt == barrel.sealedAt, "El barril no se guarda");
+            ItemStack wine = barrel.pour();
+            ctx.assertTrue(wine.isOf(com.mimod.farm.Winery.Brew.RED_WINE.drink) && wine.getOrDefault(com.mimod.farm.Winery.VINTAGE, 0) == 2, "A los 7 días no es reserva");
+            for (int i = 0; i < 3; i++) ctx.assertTrue(!barrel.pour().isEmpty(), "Faltan botellas");
+            ctx.assertTrue(!barrel.sealed() && barrel.pour().isEmpty() && !world.getBlockState(cask).get(com.mimod.farm.Winery.BarrelBlock.SEALED), "El barril no se vacía");
+            for (int i = 1; i <= 4; i++) {
+                ItemStack rest = wine.copy().finishUsing(world, player);
+                ctx.assertTrue(rest.isOf(Items.GLASS_BOTTLE), "No devuelve la botella");
+                ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.NAUSEA) == (i > com.mimod.farm.Winery.LIMIT), "Mareo en la copa " + i);
+            }
+            ctx.assertTrue(player.getStatusEffect(net.minecraft.entity.effect.StatusEffects.STRENGTH).getAmplifier() == 1, "La reserva no da fuerza II");
+            for (var brew : com.mimod.farm.Winery.Brew.values()) ctx.assertTrue(com.mimod.farm.Winery.Brew.of(brew.base()) == brew, "Ingrediente repetido: " + brew);
+        } finally {
+            world.setTimeOfDay(time);
+        }
         ctx.complete();
     }
 }

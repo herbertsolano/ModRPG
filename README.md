@@ -1332,3 +1332,12 @@ Tres biomas de cueva nuevos en el mundo normal (solo en zonas sin generar):
 - **Imantadas** (zonas frías): magnetita y brutos imantados. Con sus esquirlas se hace el **guantelete imantado**: atrae objetos y monstruos; agachado, los empuja.
 - **Tóxicas** (zonas secas): su roca envenena si vas sin botas; hay reptadores tóxicos. Con sus cristales se hace el **frasco tóxico**, que deja una nube venenosa.
 - **Primitivas** (zonas cálidas): musgo, helechos, colmillos de sable y **raptores** que se doman con carne y se montan. La mena de ámbar a veces guarda un huevo de raptor (también se fabrica con 8 de ámbar y un huevo).
+
+## Viñedos y bebidas (idea de Vinery y Brewery)
+- **Vides**: hay vides silvestres tintas y blancas en bosques y llanuras. Planta una uva en un **enrejado** puesto sobre tierra: trepa a los enrejados
+  de al lado y de arriba. Brota más en primavera, madura en verano y otoño y duerme en invierno. Clic derecho para vendimiar (2 uvas más en otoño).
+- **Barril de crianza**: 4 frutos iguales y 1 de azúcar para cerrarlo; da 4 botellas. Joven al día 1, crianza al 3, reserva al 7 y gran reserva al 14.
+  Envejece un 25 % más rápido si se cierra en otoño y otro 25 % en una bodega (sin ver el cielo). Dormir también cuenta.
+- **Bebidas**: vino tinto (fuerza), vino blanco (velocidad), sidra de manzana (prisa), cerveza de trigo (resistencia), hidromiel (regeneración),
+  licor de bayas (resistencia al fuego), vino luminoso de bayas luminosas (visión nocturna) y chicha de maíz (absorción).
+  Cada añada alarga el efecto un 50 % y desde reserva sube a nivel II. Más de 3 seguidas marean.

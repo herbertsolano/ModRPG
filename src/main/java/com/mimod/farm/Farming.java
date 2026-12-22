@@ -356,6 +356,7 @@ public final class Farming {
     public static void init() {
         Ecology.init();
         Cooking.init();
+        Winery.init();
         Predicate<BiomeSelectionContext> plains = BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW);
         Predicate<BiomeSelectionContext> forest = BiomeSelectors.tag(BiomeTags.IS_FOREST);
         Predicate<BiomeSelectionContext> warm = BiomeSelectors.tag(BiomeTags.IS_SAVANNA).or(BiomeSelectors.tag(BiomeTags.IS_JUNGLE));
@@ -371,6 +372,8 @@ public final class Farming {
         WILD.put(Crop.BELL_PEPPER, warm.or(plains));
         WILD.put(Crop.PEANUT, BiomeSelectors.tag(BiomeTags.IS_SAVANNA).or(BiomeSelectors.tag(BiomeTags.IS_JUNGLE)));
         WILD.forEach((crop, biomes) -> vegetation(biomes, "wild_" + crop.key()));
+        vegetation(forest.or(plains), "wild_red_vine");
+        vegetation(plains.or(BiomeSelectors.tag(BiomeTags.IS_RIVER)), "wild_white_vine");
         vegetation(forest.or(plains).or(BiomeSelectors.tag(BiomeTags.IS_TAIGA)), "healing_herb_patch");
         vegetation(plains.or(BiomeSelectors.includeByKey(BiomeKeys.FLOWER_FOREST)), "chamomile_patch");
         vegetation(BiomeSelectors.includeByKey(BiomeKeys.DESERT).or(BiomeSelectors.tag(BiomeTags.IS_SAVANNA)).or(BiomeSelectors.tag(BiomeTags.IS_BADLANDS)),

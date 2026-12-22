@@ -91,6 +91,8 @@
     "mimod:coralwood_fence",
     "mimod:coralwood_fence_gate",
     "mimod:coralwood_door",
-    "mimod:coralwood_trapdoor"
+    "mimod:coralwood_trapdoor",
+    "mimod:trellis",
+    "mimod:wine_barrel"
   ]
 }

@@ -1,0 +1,132 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "mimod:block/trellis",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "grape": "red|white",
+        "age": "0"
+      },
+      "apply": {
+        "model": "mimod:block/grape_vine_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "grape": "red|white",
+        "age": "1"
+      },
+      "apply": {
+        "model": "mimod:block/grape_vine_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "grape": "red|white",
+        "age": "2"
+      },
+      "apply": {
+        "model": "mimod:block/grape_vine_2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "grape": "red",
+        "age": "3"
+      },
+      "apply": {
+        "model": "mimod:block/grape_vine_red",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "grape": "white",
+        "age": "3"
+      },
+      "apply": {
+        "model": "mimod:block/grape_vine_white",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "mimod:block/trellis",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "grape": "red|white",
+        "age": "0"
+      },
+      "apply": {
+        "model": "mimod:block/grape_vine_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "grape": "red|white",
+        "age": "1"
+      },
+      "apply": {
+        "model": "mimod:block/grape_vine_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "grape": "red|white",
+        "age": "2"
+      },
+      "apply": {
+        "model": "mimod:block/grape_vine_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "grape": "red",
+        "age": "3"
+      },
+      "apply": {
+        "model": "mimod:block/grape_vine_red",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "grape": "white",
+        "age": "3"
+      },
+      "apply": {
+        "model": "mimod:block/grape_vine_white",
+        "y": 90
+      }
+    }
+  ]
+}

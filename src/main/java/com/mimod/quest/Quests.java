@@ -287,6 +287,10 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:guardian_torch", 1, "minecraft:glowstone_dust", 8, 50);
         add(c, Type.OBTAIN, "mimod:jar", 1, "minecraft:cookie", 8, 30);
         add(c, Type.KILL, "mimod:forge_lord", 1, "minecraft:netherite_scrap", 2, 400);
+        add(c, Type.OBTAIN, "mimod:red_grapes", 16, "mimod:trellis", 8, 60);
+        add(c, Type.OBTAIN, "mimod:wine_barrel", 1, "minecraft:sugar", 8, 60);
+        add(c, Type.OBTAIN, "mimod:red_wine", 4, "minecraft:emerald", 6, 100);
+        add(c, Type.OBTAIN, "mimod:mead", 4, "minecraft:honeycomb", 8, 100);
         add(c, Type.OBTAIN, "mimod:maple_syrup", 4, "minecraft:egg", 8, 60);
         add(c, Type.OBTAIN, "mimod:seashell", 8, "minecraft:prismarine_shard", 6, 50);
         add(c, Type.OBTAIN, "mimod:prickly_pear", 4, "minecraft:cactus", 8, 40);
