@@ -50,3 +50,18 @@ fabricApi {
         eula = true // Aceptada por el autor del mod (https://aka.ms/MinecraftEULA)
     }
 }
+
+// Prueba de arranque del cliente (sin capturas): tools/smoke.sh
+loom {
+    runs {
+        clientSmoke {
+            client()
+            configName = "Prueba de arranque"
+            source sourceSets.gametest
+            runDir "build/run/smoke"
+            property "mimod.smoke", "true"
+            programArgs "--quickPlaySingleplayer", "smoke", "--width", "854", "--height", "480"
+            ideConfigGenerated false
+        }
+    }
+}

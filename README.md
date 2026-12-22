@@ -151,7 +151,7 @@ Todo objeto **no apilable** que fabricas (mesa de trabajo o herrería; armas, ar
 
 - **Atributos al azar:** las armas, armaduras, herramientas, arcos y escudos ganan tantos atributos extra como su rareza (Poco común 1 … Mítica 4), más fuertes cuanto más rara: daño, velocidad de ataque, vida, armadura, dureza, velocidad, suerte, resistencia al empuje, eficiencia de minado o alcance. Al subir la rareza con el cristal se vuelven a tirar.
 - **Botín:** el equipo de cofres, monstruos y pesca también sale con rareza y atributos.
-- **Vida desde el inventario:** las armas y herramientas que dan vida (atributo de rareza o zafiro engastado) te la dan también guardadas en el inventario, no solo en la mano.
+- **Vida desde el inventario:** las armas y herramientas que dan vida (atributo de rareza o zafiro engastado) te la dan también guardadas en el inventario, no solo en la mano, hasta un tope de **10 corazones** (opción «Corazones del inventario», 0–40).
 - **Nombre en color:** verde (poco común), celeste (rara), morado (épica) y dorado (mítica).
 Se ve en la descripción y se sube con el **cristal de refinamiento**.
 
@@ -1079,6 +1079,9 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
+`tools/smoke.sh` (necesita `xvfb-run`, unos 2 minutos) abre el cliente en una pantalla virtual y comprueba que no se cierra al abrir las
+pantallas, dibujar todas las criaturas, bloques, objetos y armaduras y visitar las dimensiones. No hace capturas.
+
 `./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 127 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
@@ -1135,7 +1138,7 @@ En la pantalla de clases (Y) hay un botón **Árbol de habilidades** (también `
 Reiniciar devuelve todos los puntos por 5 niveles de experiencia.
 
 ## Requisitos de armadura
-Las armaduras fuertes piden **nivel de combate** (lo dice su descripción): hierro nada, diamante 5, netherita 9, las de gema más y la definitiva ~23. Si no llegas, cada pieza pesa: lentitud y fatiga de minería; con 2 piezas, debilidad; con 3 o más, lentitud II. El nodo Portador baja el requisito. Misiones: conseguir un peto de diamante y uno de netherita.
+Las armaduras fuertes piden **nivel de combate** (lo dice su descripción): hierro nada, diamante 5, jade y ópalo 5, granate y vacío 7, netherita, umbrita, hueso y escamas de dragón 9, draconita, wither y leviatán 11, resonita y guardián 13 y la definitiva 20. Un operador puede apagarlo en las opciones (X). Si no llegas, cada pieza pesa: lentitud y fatiga de minería; con 2 piezas, debilidad; con 3 o más, lentitud II. El nodo Portador baja el requisito. Misiones: conseguir un peto de diamante y uno de netherita.
 
 ## Habilidades de mascota
 Las monturas domadas y las crías de dragón aprenden ataques al subir de nivel: **embestida** (desde nivel 2), **rugido** (60 %: empuja y debilita a los monstruos cercanos) y **aliento de fuego** (nivel máximo; los dragones ya tienen el suyo). Atacan solas a su objetivo o a quien hiera a su dueño; rugen si hay 3 enemigos o más. Misiones: conseguir los huevos de dragón de hielo y de rayo.

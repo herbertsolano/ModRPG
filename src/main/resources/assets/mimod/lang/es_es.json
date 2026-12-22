@@ -2460,6 +2460,8 @@
   "food_bag.mimod.single": "Un solo tipo: repetir cuenta, pero menos",
   "block.mimod.guardian_torch": "Antorcha guardiana",
   "block.mimod.guardian_torch.desc": "Mientras esté cargada, no aparecen monstruos a 32 bloques.",
+  "options.mimod.carriedHearts": "Corazones del inventario",
+  "options.mimod.armorRequirements": "Requisitos de armadura",
   "options.mimod.handLight": "Luz en la mano",
   "block.mimod.jar": "Frasco",
   "block.mimod.jar.desc": "Clic derecho con un objeto para guardarlo (un montón); con la mano vacía, para sacarlo.",

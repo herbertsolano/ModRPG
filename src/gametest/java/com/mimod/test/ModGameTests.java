@@ -1683,6 +1683,11 @@ public class ModGameTests implements FabricGameTest {
         int ultimate = com.mimod.rpg.ArmorRequirements.requirement(ultimateStack);
         ctx.assertTrue(iron == 0 && diamond > 0 && netherite > diamond && ultimate > netherite,
                 "Requisitos raros: " + iron + " " + diamond + " " + netherite + " " + ultimate);
+        var option = com.mimod.config.ServerConfig.Option.ARMOR_REQUIREMENTS;
+        com.mimod.config.ServerConfig.set(ctx.getWorld().getServer(), option, 0);
+        int off = com.mimod.rpg.ArmorRequirements.requirement(ultimateStack);
+        com.mimod.config.ServerConfig.set(ctx.getWorld().getServer(), option, 1);
+        ctx.assertTrue(off == 0, "La opción no apaga los requisitos");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.equipStack(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
         ctx.assertTrue(com.mimod.rpg.ArmorRequirements.penalize(player) == 1 && player.hasStatusEffect(StatusEffects.SLOWNESS), "La armadura no pesa");
@@ -1752,6 +1757,10 @@ public class ModGameTests implements FabricGameTest {
         player.getInventory().main.set(0, sword);
         com.mimod.item.CraftRarity.applyCarriedHealth(player);
         ctx.assertTrue(player.getMaxHealth() == base, "Cuenta doble el arma de la mano");
+        for (int i = 1; i < 36; i++) player.getInventory().main.set(i, sword.copy());
+        com.mimod.item.CraftRarity.applyCarriedHealth(player);
+        int cap = 2 * com.mimod.config.ServerConfig.get(com.mimod.config.ServerConfig.Option.CARRIED_HEARTS);
+        ctx.assertTrue(player.getMaxHealth() == base + cap, "La vida del inventario no tiene tope: " + player.getMaxHealth());
         removePlayer(ctx, player);
         ctx.complete();
     }

@@ -1,5 +1,6 @@
 package com.mimod.rpg;
 
+import com.mimod.config.ServerConfig;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -21,9 +22,9 @@ public final class ArmorRequirements {
 
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
-    /** Nivel de combate que pide la pieza según su material: hierro 0, diamante 5, netherita 9, definitiva ~23. */
+    /** Nivel de combate que pide la pieza según su material: hierro 0, diamante 5, netherita 9, resonita y guardián 13, definitiva 20. */
     public static int requirement(ItemStack stack) {
-        if (!(stack.getItem() instanceof ArmorItem armor)) return 0;
+        if (!(stack.getItem() instanceof ArmorItem armor) || !ServerConfig.on(ServerConfig.Option.ARMOR_REQUIREMENTS)) return 0;
         ArmorMaterial m = armor.getMaterial().value();
         double score = m.getProtection(ArmorItem.Type.CHESTPLATE) + 2 * m.toughness() + 10 * m.knockbackResistance();
         return (int) Math.max(0, Math.round((score - 9) * 1.5));

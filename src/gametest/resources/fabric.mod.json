@@ -7,6 +7,9 @@
   "entrypoints": {
     "fabric-gametest": [
       "com.mimod.test.ModGameTests"
+    ],
+    "client": [
+      "com.mimod.test.ClientSmokeTest"
     ]
   },
   "depends": {

@@ -234,7 +234,8 @@ public enum CraftRarity {
     public static void applyCarriedHealth(net.minecraft.entity.player.PlayerEntity player) {
         var attr = player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
         if (attr == null) return;
-        double amount = carriedHealth(player);
+        double amount = Math.min(carriedHealth(player),
+                2 * com.mimod.config.ServerConfig.get(com.mimod.config.ServerConfig.Option.CARRIED_HEARTS));
         var current = attr.getModifier(CARRIED_HEALTH);
         if (current != null && current.value() == amount) return;
         attr.removeModifier(CARRIED_HEALTH);
