@@ -21,6 +21,7 @@
     }
   },
   "result": {
-    "id": "mimod:gyrocopter"
+    "id": "mimod:gyrocopter",
+    "count": 1
   }
 }

@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "lair=none": { "model": "mimod:block/boss_altar" },
-    "lair=crypt": { "model": "mimod:block/boss_altar" },
-    "lair=temple": { "model": "mimod:block/boss_altar" },
-    "lair=city": { "model": "mimod:block/boss_altar" }
-  }
-}

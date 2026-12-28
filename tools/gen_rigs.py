@@ -252,7 +252,9 @@ def build(name, parts, mats, glow_colors=(), legend=None, scale=1.0, shadow=0.5,
     img = paint(mats, legend)
     out(f"entity/{name}.png", img)
     for suffix, (variant_mats, variant_legend) in (variants or {}).items():
-        out(f"entity/{name}_{suffix}.png", paint(variant_mats, variant_legend))
+        skin = paint(variant_mats, variant_legend)
+        if skin.tobytes() != img.tobytes():         # la que es igual que la de base no se repite
+            out(f"entity/{name}_{suffix}.png", skin)
     if glow_colors:
         out(f"entity/{name}_glow.png", glow_layer(img, list(glow_colors)))
 

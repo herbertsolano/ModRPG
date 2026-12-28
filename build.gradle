@@ -19,14 +19,12 @@ dependencies {
 
 processResources {
     inputs.property "version", project.version
-    // El mod está solo en español: es_es.json se copia a inglés y a las demás variantes de español,
-    // así los textos salen en español sea cual sea el idioma del juego.
-    ['en_us', 'es_mx', 'es_ar', 'es_cl', 'es_ec', 'es_uy', 'es_ve'].each { lang ->
-        from('src/main/resources/assets/mimod/lang/es_es.json') {
-            into 'assets/mimod/lang'
-            rename { "${lang}.json" }
-        }
-    }
+    // Solo hay textos en español (es_es.json) y van al jar como en_us.json: el juego carga siempre el inglés como base,
+    // así salen en español con cualquier idioma y sin repetir el archivo.
+    filesMatching("assets/mimod/lang/es_es.json") { name = "en_us.json" }
+    // JSON sin sangrías
+    filteringCharset = "UTF-8"
+    filesMatching("**/*.json") { filter { it.trim() } }
     filesMatching("fabric.mod.json") {
         expand "version": project.version
     }
@@ -34,6 +32,7 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 21
+    it.options.debugOptions.debugLevel = "source,lines" // sin nombres de variables: los informes de error siguen dando la línea
 }
 
 java {

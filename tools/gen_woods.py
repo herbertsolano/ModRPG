@@ -1,8 +1,6 @@
 """JSON, texturas, etiquetas, recetas, botines y árboles de las maderas nuevas (world/Woods)."""
-import json, os, random
-from PIL import Image
+from res import *
 import gen_textures as g
-from gen_ecology import A, D, w, tag_add, shade
 
 # id: (nombre, corteza, línea corteza, anillo claro, anillo oscuro, tablón, hojas, flor de hoja o None)
 WOODS = {
@@ -22,10 +20,6 @@ DIRS = ["north", "east", "south", "west"]
 YROT = {"north": 0, "east": 90, "south": 180, "west": 270}
 
 
-def model(name, parent, **tex):
-    w(f"{A}/models/block/{name}.json", {"parent": parent, "textures": tex})
-
-
 def variants(name, table):
     w(f"{A}/blockstates/{name}.json", {"variants": table})
 
@@ -36,26 +30,6 @@ def var(model_name, x=0, y=0, uvlock=False):
     if y % 360: v["y"] = y % 360
     if uvlock: v["uvlock"] = True
     return v
-
-
-def item_block(name, model_name=None):
-    w(f"{A}/models/item/{name}.json", {"parent": f"mimod:block/{model_name or name}"})
-
-
-def item_flat(name, tex=None):
-    w(f"{A}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": tex or f"mimod:item/{name}"}})
-
-
-def loot(name, pool_extra=None, entry=None):
-    e = entry or {"type": "minecraft:item", "name": f"mimod:{name}"}
-    pool = {"rolls": 1, "entries": [e], "conditions": [{"condition": "minecraft:survives_explosion"}]}
-    if pool_extra: pool.update(pool_extra)
-    w(f"{D}/loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [pool]})
-
-
-def recipe(name, pattern, key, count=1, result=None):
-    w(f"{D}/recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "building", "pattern": pattern, "key": key,
-                                   "result": {"id": f"mimod:{result or name}", "count": count}})
 
 
 # ------------------------------------------------------------------ texturas
@@ -181,51 +155,15 @@ def wood(wid, spec):
     g.out(f"block/{wid}_sapling.png", sapling_sprite(leaf, bark, flower))
     door_textures(wid, plank, bark)
     trapdoor_texture(wid, plank)
-    # troncos
-    for log in (f"{wid}_log", f"stripped_{wid}_log"):
-        model(log, "minecraft:block/cube_column", end=f"mimod:block/{log}_top", side=f"mimod:block/{log}")
-        model(log + "_horizontal", "minecraft:block/cube_column_horizontal", end=f"mimod:block/{log}_top", side=f"mimod:block/{log}")
-        variants(log, {"axis=y": var(log), "axis=z": var(log + "_horizontal", 90), "axis=x": var(log + "_horizontal", 90, 90)})
-        item_block(log)
-    model(f"{wid}_planks", "minecraft:block/cube_all", all=p)
-    variants(f"{wid}_planks", {"": var(f"{wid}_planks")}); item_block(f"{wid}_planks")
-    model(f"{wid}_leaves", "minecraft:block/leaves", all=f"mimod:block/{wid}_leaves")
-    variants(f"{wid}_leaves", {"": var(f"{wid}_leaves")}); item_block(f"{wid}_leaves")
-    model(f"{wid}_sapling", "minecraft:block/cross", cross=f"mimod:block/{wid}_sapling")
-    variants(f"{wid}_sapling", {"": var(f"{wid}_sapling")}); item_flat(f"{wid}_sapling", f"mimod:block/{wid}_sapling")
-    # escaleras y losas
-    s = f"{wid}_stairs"
-    for suf, par in (("", "stairs"), ("_inner", "inner_stairs"), ("_outer", "outer_stairs")):
-        model(s + suf, f"minecraft:block/{par}", bottom=p, top=p, side=p)
-    stairs_states(s); item_block(s)
-    sl = f"{wid}_slab"
-    model(sl, "minecraft:block/slab", bottom=p, top=p, side=p)
-    model(sl + "_top", "minecraft:block/slab_top", bottom=p, top=p, side=p)
-    variants(sl, {"type=bottom": var(sl), "type=top": var(sl + "_top"), "type=double": var(f"{wid}_planks")}); item_block(sl)
-    # valla y puerta de valla
-    fe = f"{wid}_fence"
-    model(fe + "_post", "minecraft:block/fence_post", texture=p)
-    model(fe + "_side", "minecraft:block/fence_side", texture=p)
-    model(fe + "_inventory", "minecraft:block/fence_inventory", texture=p)
+    # estados (los modelos son los del abeto: DefaultModels)
+    s, sl, fe, fg, do, td = (f"{wid}_{kind}" for kind in ("stairs", "slab", "fence", "fence_gate", "door", "trapdoor"))
+    stairs_states(s)
+    variants(sl, {"type=bottom": var(sl), "type=top": var(sl + "_top"), "type=double": var(f"{wid}_planks")})
     w(f"{A}/blockstates/{fe}.json", {"multipart": [{"apply": {"model": f"mimod:block/{fe}_post"}}] + [
         {"when": {d: "true"}, "apply": dict(var(fe + "_side", 0, YROT[d]), uvlock=True)} for d in DIRS]})
-    item_block(fe, fe + "_inventory")
-    fg = f"{wid}_fence_gate"
-    for suf, par in (("", "template_fence_gate"), ("_open", "template_fence_gate_open"), ("_wall", "template_fence_gate_wall"), ("_wall_open", "template_fence_gate_wall_open")):
-        model(fg + suf, f"minecraft:block/{par}", texture=p)
-    fence_gate_states(fg); item_block(fg)
-    # puerta y trampilla
-    do = f"{wid}_door"
-    for part in ("bottom", "top"):
-        for hinge in ("left", "right"):
-            for op in ("", "_open"):
-                model(f"{do}_{part}_{hinge}{op}", f"minecraft:block/door_{part}_{hinge}{op}",
-                      bottom=f"mimod:block/{do}_bottom", top=f"mimod:block/{do}_top")
-    door_states(do); item_flat(do)
-    td = f"{wid}_trapdoor"
-    for suf in ("bottom", "top", "open"):
-        model(f"{td}_{suf}", f"minecraft:block/template_orientable_trapdoor_{suf}", texture=f"mimod:block/{td}")
-    trapdoor_states(td); item_block(td, td + "_bottom")
+    fence_gate_states(fg)
+    door_states(do)
+    trapdoor_states(td)
     # botines
     for n in (f"{wid}_log", f"stripped_{wid}_log", f"{wid}_planks", s, fe, fg, td, f"{wid}_sapling"):
         loot(n)
@@ -233,25 +171,16 @@ def wood(wid, spec):
          "conditions": [{"condition": "minecraft:block_state_property", "block": f"mimod:{sl}", "properties": {"type": "double"}}]}]})
     loot(do, entry={"type": "minecraft:item", "name": f"mimod:{do}", "conditions": [{"condition": "minecraft:block_state_property",
          "block": f"mimod:{do}", "properties": {"half": "lower"}}]})
-    shears = {"condition": "minecraft:any_of", "terms": [{"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}},
-              {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]}
-    w(f"{D}/loot_table/blocks/{wid}_leaves.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [
-        {"type": "minecraft:item", "name": f"mimod:{wid}_leaves", "conditions": [shears]},
-        {"type": "minecraft:item", "name": f"mimod:{wid}_sapling", "conditions": [{"condition": "minecraft:survives_explosion"},
-         {"condition": "minecraft:table_bonus", "enchantment": "minecraft:fortune", "chances": [0.05, 0.0625, 0.083333336, 0.1]}]},
-        {"type": "minecraft:item", "name": "minecraft:stick", "conditions": [{"condition": "minecraft:random_chance", "chance": 0.04}]}]}]}]})
+    leaves_loot(f"{wid}_leaves", 0.04, {"type": "minecraft:item", "name": f"mimod:{wid}_sapling", "conditions": [{"condition": "minecraft:survives_explosion"},
+        {"condition": "minecraft:table_bonus", "enchantment": "minecraft:fortune", "chances": [0.05, 0.0625, 0.083333336, 0.1]}]})
     # recetas
     logs_tag = f"mimod:{wid}_logs"
     w(f"{D}/tags/item/{wid}_logs.json", {"values": [f"mimod:{wid}_log", f"mimod:stripped_{wid}_log"]})
     w(f"{D}/recipe/{wid}_planks.json", {"type": "minecraft:crafting_shapeless", "category": "building", "group": "planks",
                                         "ingredients": [{"tag": logs_tag}], "result": {"id": f"mimod:{wid}_planks", "count": 4}})
-    P, S = {"item": f"mimod:{wid}_planks"}, {"item": "minecraft:stick"}
-    recipe(s, ["P  ", "PP ", "PPP"], {"P": P}, 4)
-    recipe(sl, ["PPP"], {"P": P}, 6)
-    recipe(fe, ["PSP", "PSP"], {"P": P, "S": S}, 3)
-    recipe(fg, ["SPS", "SPS"], {"P": P, "S": S})
-    recipe(do, ["PP", "PP", "PP"], {"P": P}, 3)
-    recipe(td, ["PPP", "PPP"], {"P": P}, 2)
+    P, S = f"mimod:{wid}_planks", "minecraft:stick"
+    for name, pattern, count in ((s, ["P  ", "PP ", "PPP"], 4), (sl, ["PPP"], 6), (fe, ["PSP", "PSP"], 3), (fg, ["SPS", "SPS"], 1), (do, ["PP", "PP", "PP"], 3), (td, ["PPP", "PPP"], 2)):
+        shaped(name, pattern, {k: v for k, v in {"P": P, "S": S}.items() if k in "".join(pattern)}, count, "building")
     # etiquetas
     ids = lambda *n: [f"mimod:{x}" for x in n]
     for kind in ("block", "item"):
@@ -336,12 +265,8 @@ def trees():
 
 
 if __name__ == "__main__":
-    lang = {}
+    texts = {}
     for wid, spec in WOODS.items():
-        lang.update(wood(wid, spec))
+        texts.update(wood(wid, spec))
     trees()
-    lp = os.path.join(os.path.dirname(A), "mimod", "lang", "es_es.json")
-    data = json.load(open(lp))
-    data.update(lang)
-    with open(lp, "w") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+    lang(texts)

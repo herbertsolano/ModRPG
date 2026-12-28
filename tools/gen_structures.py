@@ -11,13 +11,13 @@ data/mimod/loot_table/chests/*.json (armadura: cuanto más rara, menos probable)
 Uso (desde la raíz del proyecto): python3 tools/gen_structures.py
 """
 import gzip
-import json
 import math
 import os
 import random
 import struct
 
-DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "data", "mimod")
+import res
+
 DATA_VERSION = 3955  # Minecraft 1.21.1
 
 
@@ -58,9 +58,14 @@ def _payload(tag):
 
 
 def write_nbt(path, root):
+    data = struct.pack(">bH", 10, 0) + _payload(root)
+    if os.path.exists(path):
+        with gzip.open(path) as f:
+            if f.read() == data:            # igual: no se toca el archivo
+                return
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with gzip.open(path, "wb") as f:
-        f.write(struct.pack(">bH", 10, 0) + _payload(root))
+    with open(path, "wb") as f:
+        f.write(gzip.compress(data, 9, mtime=0))
 
 
 def nbt(value):
@@ -120,7 +125,7 @@ class Template:
             "blocks": List(10, blocks),
             "entities": List(10, self.entities),
         })
-        write_nbt(os.path.join(DATA, "structure", name + ".nbt"), root)
+        write_nbt(os.path.join(res.D, "structure", name + ".nbt"), root)
 
 
 def chest(loot, facing="north", water=False):
@@ -2780,14 +2785,6 @@ def lava_shrine():
 FORMATIONS_NETHER = ("basalt_hut", "blackstone_ruin", "nether_camp", "wart_farm", "giant_ribcage", "quartz_spires", "anchor_altar", "lava_shrine")
 
 
-def write_json(rel, obj):
-    path = os.path.join(DATA, rel)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(obj, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-
-
 VOID_BIOMES = ["mimod:void_forest", "mimod:ashen_wastes", "mimod:crystal_fields"]
 OVERWORLD_BIOMES = ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_savanna", "minecraft:plains",
                     "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:snowy_plains"]
@@ -2808,7 +2805,7 @@ def write_weathering():
         return {"location_predicate": {"predicate_type": "minecraft:always_true"},
                 "input_predicate": {"predicate_type": "minecraft:random_block_match", "block": block, "probability": chance},
                 "output_state": {"Name": out}}
-    write_json("worldgen/processor_list/weathering.json", {"processors": [{"processor_type": "minecraft:rule", "rules": [
+    res.w("worldgen/processor_list/weathering.json", {"processors": [{"processor_type": "minecraft:rule", "rules": [
         rule("minecraft:stone_bricks", "minecraft:mossy_stone_bricks", 0.12),
         rule("minecraft:stone_bricks", "minecraft:cracked_stone_bricks", 0.08),
         rule("minecraft:cobblestone", "minecraft:mossy_cobblestone", 0.15),
@@ -2822,7 +2819,7 @@ def register(name, adaptation, spacing, separation, salt, spawns, biomes=VOID_BI
     """height=None: sobre la superficie; un número: altura fija (flotante o enterrada).
     variants: plantillas name, name_2, ... elegidas al azar. Todas pasan por el procesador mimod:weathering (musgo y grietas).
     avoid_villages: por defecto, las de superficie del mundo normal no salen a menos de 8 chunks de una aldea."""
-    write_json(f"worldgen/template_pool/{name}/start.json", {
+    res.w(f"worldgen/template_pool/{name}/start.json", {
         "fallback": "minecraft:empty",
         "elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": f"mimod:{variant_name(name, v)}",
                                                "projection": "rigid", "processors": "mimod:weathering"}} for v in range(variants)]})
@@ -2841,12 +2838,12 @@ def register(name, adaptation, spacing, separation, salt, spawns, biomes=VOID_BI
         "use_expansion_hack": False}
     if height is None:
         structure["project_start_to_heightmap"] = heightmap
-    write_json(f"worldgen/structure/{name}.json", structure)
-    write_json(f"worldgen/structure_set/{name}.json", {
+    res.w(f"worldgen/structure/{name}.json", structure)
+    res.w(f"worldgen/structure_set/{name}.json", {
         "structures": [{"structure": f"mimod:{name}", "weight": 1}],
         "placement": placement(spacing, separation, salt, frequency,
                                height is None and biomes is not VOID_BIOMES if avoid_villages is None else avoid_villages)})
-    write_json(f"tags/worldgen/biome/has_structure/{name}.json", {"replace": False, "values": biomes})
+    res.w(f"tags/worldgen/biome/has_structure/{name}.json", {"replace": False, "values": biomes})
 
 
 # ------------------------------------------------------------------------------------------- botín de los cofres nuevos
@@ -2861,7 +2858,10 @@ def valuable(entry):
 
 
 def loot(name, rolls, entries):
-    """entries: (objeto, peso, mín, máx[, encantar]). Lo valioso sale la mitad de veces; lo común, igual que antes."""
+    """entries: (objeto, peso, mín, máx[, encantar]). Lo valioso sale la mitad de veces; lo común, igual que antes.
+    Un botín que ya existe no se toca (varios tienen retoques a mano): para rehacerlo, borra antes su JSON."""
+    if os.path.exists(os.path.join(res.D, f"loot_table/chests/{name}.json")):
+        return
     pool_entries = []
     for e in entries:
         item, weight, lo, hi = e[:4]
@@ -2882,7 +2882,7 @@ def loot(name, rolls, entries):
         pool_entries.append(entry)
     # tirada vacía con el peso de lo valioso: cada tirada da algo valioso la mitad de veces que antes
     pool_entries.append({"type": "minecraft:empty", "weight": sum(e[1] for e in entries if valuable(e))})
-    write_json(f"loot_table/chests/{name}.json", {"type": "minecraft:chest", "pools": [
+    res.w(f"loot_table/chests/{name}.json", {"type": "minecraft:chest", "pools": [
         {"rolls": {"type": "minecraft:uniform", "min": rolls[0], "max": rolls[1]}, "entries": pool_entries}]})
 
 
@@ -3293,4 +3293,4 @@ if __name__ == "__main__":
     register("lava_shrine", "beard_box", 30, 11, 98090408, [("minecraft:magma_cube", 100, 1, 2)], ["minecraft:nether_wastes", "minecraft:basalt_deltas"],
              height=33)
     write_loot()
-    print("Estructuras generadas en", os.path.normpath(DATA))
+    print("Estructuras generadas en", res.D)

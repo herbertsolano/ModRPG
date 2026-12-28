@@ -14,6 +14,7 @@
     }
   },
   "result": {
-    "id": "mimod:long_arm_ring"
+    "id": "mimod:long_arm_ring",
+    "count": 1
   }
 }

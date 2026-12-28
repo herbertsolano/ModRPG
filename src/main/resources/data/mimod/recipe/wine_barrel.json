@@ -18,6 +18,7 @@
     }
   },
   "result": {
-    "id": "mimod:wine_barrel"
+    "id": "mimod:wine_barrel",
+    "count": 1
   }
 }

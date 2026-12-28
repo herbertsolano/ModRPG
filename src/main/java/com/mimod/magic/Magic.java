@@ -192,6 +192,11 @@ public final class Magic {
             return name.toLowerCase();
         }
 
+        /** Tapa del libro: una por escuela y rango. */
+        public String look() {
+            return school.name().toLowerCase() + "_" + tier.ordinal();
+        }
+
         public Text title() {
             return Text.translatable("spell.mimod." + key());
         }

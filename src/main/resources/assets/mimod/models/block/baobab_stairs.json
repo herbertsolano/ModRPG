@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "mimod:block/baobab_planks",
-    "top": "mimod:block/baobab_planks",
-    "side": "mimod:block/baobab_planks"
-  }
-}

@@ -1,22 +1,8 @@
 """Bosque del Ocaso (dimensión mimod:dusk_forest): genera dimensión, biomas, rasgos, bloques, botines, recetas y textos.
 Se ejecuta con `cd tools && python3 gen_dusk.py` (idempotente)."""
-import json, os, collections
+from res import *
 
-RES = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources")
-D, A = os.path.join(RES, "data", "mimod"), os.path.join(RES, "assets", "mimod")
 LANG = {}
-
-
-def w(rel, obj, base=D):
-    path = os.path.join(base, rel)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
-        f.write(json.dumps(obj, indent=2, ensure_ascii=False) + "\n")
-
-
-def drop_self(name):
-    w(f"loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [
-        {"type": "minecraft:item", "name": f"mimod:{name}"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 
 
 def entity_loot(name, entries):
@@ -27,13 +13,8 @@ def entity_loot(name, entries):
 
 
 def spawn_egg(name, es, egg_es):
-    w(f"models/item/{name}_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"}, A)
     LANG[f"entity.mimod.{name}"] = es
     LANG[f"item.mimod.{name}_spawn_egg"] = egg_es
-
-
-def item_model(name, parent="minecraft:item/generated"):
-    w(f"models/item/{name}.json", {"parent": parent, "textures": {"layer0": f"mimod:item/{name}"}}, A)
 
 
 # ------------------------------------------------------------------ dimensión y biomas
@@ -119,8 +100,7 @@ def dimension():
     w("blockstates/dusk_portal.json", {"variants": {"axis=x": {"model": "mimod:block/dusk_portal_ns"},
                                                     "axis=z": {"model": "mimod:block/dusk_portal_ew"}}}, A)
     for suffix in ("ns", "ew"):
-        with open(os.path.join(A, f"models/block/sea_portal_{suffix}.json")) as f:
-            model = json.load(f)
+        model = read(os.path.join(A, f"models/block/sea_portal_{suffix}.json"))
         w(f"models/block/dusk_portal_{suffix}.json", json.loads(json.dumps(model).replace("sea_portal", "dusk_portal")), A)
     LANG["block.mimod.dusk_portal"] = "Portal del Ocaso"
     w("advancement/dusk_forest.json", {
@@ -133,8 +113,7 @@ def dimension():
         {"type": "minecraft:item", "name": "mimod:jerky", "functions": [{"function": "minecraft:set_count", "count": 6}]}]}]})
     LANG["advancements.mimod.dusk_forest.title"] = "Atardecer eterno"
     LANG["advancements.mimod.dusk_forest.description"] = "Entra en el Bosque del Ocaso (marco de musgo + bayas luminosas)"
-    with open(os.path.join(D, "loot_table/chests/treasure_sea_abyss.json")) as f:
-        treasure = json.load(f)
+    treasure = read(os.path.join(D, "loot_table/chests/treasure_sea_abyss.json"))
     w("loot_table/chests/treasure_dusk_forest.json", json.loads(json.dumps(treasure)
         .replace("minecraft:heart_of_the_sea", "minecraft:glow_berries").replace("minecraft:nautilus_shell", "mimod:copper_nugget")))
 
@@ -158,17 +137,13 @@ def farm():
         for suffix in ("", "_ripe", "_young"):
             w(f"models/block/{name}{suffix}.json", {"parent": "minecraft:block/cross", "textures": {"cross": f"mimod:block/{name}{suffix}"}}, A)
         w(f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"mimod:block/{name}_ripe"}}, A)
-        drop_self(name)
+        loot(name)
         patch(f"{name}_patch", {"Name": f"mimod:{name}", "Properties": {"age": "3"}}, 6 if metal == "copper" else 8, 6)
         LANG[f"block.mimod.{name}"] = f"Arbusto de bayas de {es}"
-    item_model("copper_nugget")
-    item_model("jerky")
     LANG["item.mimod.copper_nugget"] = "Pepita de cobre"
     LANG["item.mimod.jerky"] = "Cecina"
-    w("recipe/copper_ingot_from_nuggets.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["NNN", "NNN", "NNN"],
-        "key": {"N": {"item": "mimod:copper_nugget"}}, "result": {"id": "minecraft:copper_ingot", "count": 1}})
-    w("recipe/copper_nugget.json", {"type": "minecraft:crafting_shapeless", "category": "misc",
-        "ingredients": [{"item": "minecraft:copper_ingot"}], "result": {"id": "mimod:copper_nugget", "count": 9}})
+    shaped("copper_ingot_from_nuggets", ["NNN", "NNN", "NNN"], {"N": "mimod:copper_nugget"}, result="minecraft:copper_ingot")
+    shapeless("copper_nugget", ["minecraft:copper_ingot"], 9)
     # tendedero: dos postes y un travesaño
     wood = "minecraft:block/spruce_planks"
     posts = [{"from": [0, 0, 7], "to": [2, 16, 9]}, {"from": [14, 0, 7], "to": [16, 16, 9]}, {"from": [2, 13, 7.5], "to": [14, 14, 8.5]},
@@ -176,10 +151,7 @@ def farm():
     for e in posts:
         e["faces"] = {f: {"texture": "#wood"} for f in ("north", "south", "east", "west", "up", "down")}
     w("models/block/drying_rack.json", {"textures": {"wood": wood, "particle": wood}, "elements": posts}, A)
-    w("blockstates/drying_rack.json", {"variants": {f"facing={d}": {"model": "mimod:block/drying_rack", **({"y": r} if r else {})}
-                                                    for d, r in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}}, A)
-    w("models/item/drying_rack.json", {"parent": "mimod:block/drying_rack"}, A)
-    drop_self("drying_rack")
+    loot("drying_rack")
     w("recipe/drying_rack.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["SSS", "S S"],
         "key": {"S": {"item": "minecraft:stick"}}, "result": {"id": "mimod:drying_rack", "count": 1}})
     LANG["block.mimod.drying_rack"] = "Tendedero de secado"
@@ -188,14 +160,12 @@ def farm():
            {"from": [5, 9, 5], "to": [11, 11, 11], "faces": {f: {"texture": "#lid"} for f in ("north", "south", "east", "west", "up", "down")}}]
     w("models/block/firefly_jar.json", {"textures": {"jar": "mimod:block/firefly_jar", "lid": "minecraft:block/spruce_planks",
                                                      "particle": "mimod:block/firefly_jar"}, "elements": jar}, A)
-    w("blockstates/firefly_jar.json", {"variants": {"": {"model": "mimod:block/firefly_jar"}}}, A)
-    w("models/item/firefly_jar.json", {"parent": "mimod:block/firefly_jar"}, A)
-    drop_self("firefly_jar")
+    loot("firefly_jar")
     LANG["block.mimod.firefly_jar"] = "Frasco de luciérnagas"
-    for name, es, loot in (("squirrel", "Ardilla", [("minecraft:rabbit_hide", 0, 1)]), ("penguin", "Pingüino", [("minecraft:feather", 0, 2), ("minecraft:cod", 0, 1)]),
+    for name, es, drops in (("squirrel", "Ardilla", [("minecraft:rabbit_hide", 0, 1)]), ("penguin", "Pingüino", [("minecraft:feather", 0, 2), ("minecraft:cod", 0, 1)]),
                            ("raven", "Cuervo", [("minecraft:feather", 1, 2)]), ("firefly", "Luciérnaga", [("minecraft:glow_berries", 0, 1)])):
         spawn_egg(name, es, f"Huevo de {es.lower()}")
-        entity_loot(name, loot)
+        entity_loot(name, drops)
 
 
 BOSSES = [("naga", "Naga", "dusk_woods"), ("dusk_lich", "Liche del Ocaso", "dusk_ruins"), ("minotaur_king", "Rey minotauro", None),
@@ -215,10 +185,7 @@ def bosses():
         w(f"models/block/{name}_trophy.json", {"textures": {"head": tex, "base": "minecraft:block/polished_deepslate", "particle": tex},
             "elements": [{"from": [3, 0, 3], "to": [13, 2, 13], "faces": faces("#base")},
                          {"from": [4, 2, 4], "to": [12, 10, 12], "faces": faces("#head")}]}, A)
-        w(f"blockstates/{name}_trophy.json", {"variants": {f"facing={d}": {"model": f"mimod:block/{name}_trophy", **({"y": r} if r else {})}
-                                                         for d, r in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}}, A)
-        w(f"models/item/{name}_trophy.json", {"parent": f"mimod:block/{name}_trophy"}, A)
-        drop_self(f"{name}_trophy")
+        loot(f"{name}_trophy")
         LANG[f"block.mimod.{name}_trophy"] = f"Trofeo: {es}"
         if biome is None:
             continue
@@ -227,7 +194,6 @@ def bosses():
             w(f"models/block/{altar}{'_used' if used else ''}.json", {"parent": "minecraft:block/cube_bottom_top", "textures": {
                 "top": f"mimod:block/{altar}_top{'_used' if used else ''}", "side": "mimod:block/dusk_altar_side", "bottom": "minecraft:block/mossy_stone_bricks"}}, A)
         w(f"blockstates/{altar}.json", {"variants": {"used=false": {"model": f"mimod:block/{altar}"}, "used=true": {"model": f"mimod:block/{altar}_used"}}}, A)
-        w(f"models/item/{altar}.json", {"parent": f"mimod:block/{altar}"}, A)
         w(f"loot_table/blocks/{altar}.json", {"type": "minecraft:block", "pools": []})
         w(f"worldgen/configured_feature/{altar}.json", {"type": "minecraft:simple_block", "config": {"to_place": {
             "type": "minecraft:simple_state_provider", "state": {"Name": f"mimod:{altar}", "Properties": {"used": "false"}}}}})
@@ -241,19 +207,17 @@ def bosses():
     entity_loot("ice_shield", [("minecraft:packed_ice", 0, 1)])
     spawn_egg("minotaur", "Minotauro", "Huevo de minotauro")
     entity_loot("minotaur", [("minecraft:beef", 1, 3), ("minecraft:leather", 0, 2)])
-    for name, parent in (("naga_scale", "generated"), ("labyrinth_key", "generated"), ("lich_scepter", "handheld"), ("death_tome", "generated"),
-                         ("frost_scepter", "handheld"), ("chain_ball", "handheld")):
-        item_model(name, "minecraft:item/" + parent)
-    item_model("dusk_crown_ring")
+    for name in ("lich_scepter", "frost_scepter", "chain_ball"):
+        w(f"models/item/{name}.json", {"parent": "minecraft:item/handheld", "textures": {"layer0": f"mimod:item/{name}"}}, A)
     LANG.update({
         "item.mimod.naga_scale": "Escama de naga", "item.mimod.labyrinth_key": "Llave del laberinto",
         "item.mimod.lich_scepter": "Cetro del liche", "item.mimod.death_tome": "Tomo de muerte",
         "item.mimod.frost_scepter": "Cetro de escarcha", "item.mimod.chain_ball": "Bola de cadena",
-        "tooltip.mimod.lich_charged": "Clic derecho: rayo arcano",
-        "tooltip.mimod.death_charged": "Clic derecho: roba vida",
-        "tooltip.mimod.frost_charged": "Clic derecho: rayo helado que congela",
+        "item.mimod.lich_scepter.desc": "Clic derecho: rayo arcano",
+        "item.mimod.death_tome.desc": "Clic derecho: roba vida",
+        "item.mimod.frost_scepter.desc": "Clic derecho: rayo helado que congela",
         "tooltip.mimod.charges": "Cargas: %s / %s (recarga en el yunque con escamas de naga)",
-        "tooltip.mimod.chain_ball": "Clic derecho: barrido que golpea todo lo que tienes delante",
+        "item.mimod.chain_ball.desc": "Clic derecho: barrido que golpea todo lo que tienes delante",
         "dusk.mimod.altar_used": "El altar está apagado",
         "dusk.mimod.shielded": "Los escudos de hielo la protegen: rómpelos primero",
         "dusk.mimod.key_wrong_place": "La llave solo funciona en el Bosque del Ocaso",
@@ -269,15 +233,6 @@ def bosses():
     })
 
 
-def lang():
-    path = os.path.join(A, "lang", "es_es.json")
-    with open(path) as f:
-        d = json.load(f, object_pairs_hook=collections.OrderedDict)
-    d.update(LANG)
-    with open(path, "w") as f:
-        f.write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
-
-
 if __name__ == "__main__":
     dimension()
     farm()
@@ -287,4 +242,4 @@ if __name__ == "__main__":
         "dusk.mimod.unlocked": "Se abre el camino hacia %s",
         "dusk.mimod.completed": "Has vencido a todos los guardianes del Bosque del Ocaso",
     })
-    lang()
+    lang(LANG)

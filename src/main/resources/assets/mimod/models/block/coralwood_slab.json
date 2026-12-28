@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "mimod:block/coralwood_planks",
-    "top": "mimod:block/coralwood_planks",
-    "side": "mimod:block/coralwood_planks"
-  }
-}

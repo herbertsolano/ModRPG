@@ -24,6 +24,7 @@
     }
   },
   "result": {
-    "id": "mimod:galleon"
+    "id": "mimod:galleon",
+    "count": 1
   }
 }

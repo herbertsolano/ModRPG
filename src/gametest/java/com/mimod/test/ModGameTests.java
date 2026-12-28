@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mimod.DefaultModels;
 import com.mimod.DragonRealmMod;
 import com.mimod.ModBlocks;
 import com.mimod.adventure.AdventureMobs;
@@ -301,6 +302,7 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -1677,7 +1679,7 @@ public class ModGameTests implements FabricGameTest {
             ctx.assertTrue(!drops.isEmpty() && WorldEvents.fallingMeteors() == 0, "El meteorito no dejó su mineral al caer");
             drops.forEach(Entity::discard);
             for (var herb : List.of(Farming.CHAMOMILE_ITEM, Farming.HEALING_HERB_ITEM, Farming.ALOE_ITEM, Farming.HERBAL_REMEDY)) {
-                ctx.assertTrue(json(res("assets/mimod/lang/es_es.json")).has(herb.getTranslationKey() + ".desc"), "Falta la descripción de " + herb);
+                ctx.assertTrue(json(res("assets/mimod/lang/en_us.json")).has(herb.getTranslationKey() + ".desc"), "Falta la descripción de " + herb);
             }
             ctx.complete();
         });
@@ -2100,7 +2102,7 @@ public class ModGameTests implements FabricGameTest {
     /** La guía se da una vez, cada capítulo tiene texto con sus teclas e icono, y los primeros pasos se marcan solos. */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void guideBookTracksTheFirstSteps(TestContext ctx) throws IOException {
-        var lang = JsonParser.parseString(Files.readString(res("assets/mimod/lang/es_es.json"))).getAsJsonObject();
+        var lang = JsonParser.parseString(Files.readString(res("assets/mimod/lang/en_us.json"))).getAsJsonObject();
         for (var chapter : Guide.CHAPTERS) {
             ctx.assertTrue(lang.has(chapter.key()) && lang.has(chapter.key() + ".text"), "Capítulo sin texto: " + chapter.id());
             int slots = lang.get(chapter.key() + ".text").getAsString().split("%s", -1).length - 1;
@@ -2758,7 +2760,7 @@ public class ModGameTests implements FabricGameTest {
         // 1. Aldeanos normales como personas: textura por oficio, tono y hombre/mujer.
         for (String job : List.of("none", "farmer", "librarian", "cleric", "armorer", "tavern_keeper"))
             for (String v : List.of("0m", "0f", "1m", "1f"))
-                ctx.assertTrue(ModGameTests.class.getResource("/assets/mimod/textures/entity/village_person_" + job + "_" + v + ".png") != null,
+                ctx.assertTrue(exists("assets/mimod/textures/entity/village_person" + ((job + v).equals("none0m") ? "" : "_" + job + "_" + v) + ".png"),
                         "Falta el aspecto de aldeano " + job + "_" + v);
         // 3. Noches con evento: el cementerio saca a sus muertos (con un espectro de tumba).
         BlockPos center = ctx.getAbsolutePos(new BlockPos(1, 2, 1));
@@ -4328,7 +4330,7 @@ public class ModGameTests implements FabricGameTest {
     public void cyclopsStompsAndLooksLikeItsDimension(TestContext ctx) {
         var cyclops = ModEntities.CYCLOPS.spawn(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(1, 2, 1)), SpawnReason.NATURAL);
         ctx.assertTrue(cyclops != null && cyclops.getVariant() == DimensionVariant.OVERWORLD, "Variante del cíclope");
-        ctx.assertTrue(cyclops.texture().getPath().equals("textures/entity/cyclops_overworld.png"), "Textura " + cyclops.texture());
+        ctx.assertTrue(cyclops.texture().getPath().equals("textures/entity/cyclops.png"), "Textura " + cyclops.texture());
         cyclops.setAiDisabled(true);
         PigEntity pig = ctx.spawnMob(EntityType.PIG, new BlockPos(3, 2, 1));
         cyclops.stomp();
@@ -5413,21 +5415,22 @@ public class ModGameTests implements FabricGameTest {
     public void assetsAndTranslationsAreComplete(TestContext ctx) {
         List<String> errors = new ArrayList<>();
         String a = "assets/mimod/";
-        JsonObject lang = json(res(a + "lang/es_es.json"));
+        JsonObject lang = json(res(a + "lang/en_us.json"));
         Consumer<String> translated = key -> {
             if (!lang.has(key)) errors.add("falta traducción: " + key);
         };
 
+        Set<String> models = new TreeSet<>();
         for (Item item : Registries.ITEM) {
             Identifier id = Registries.ITEM.getId(item);
             if (!id.getNamespace().equals(DragonRealmMod.MOD_ID)) continue;
-            if (!exists(a + "models/item/" + id.getPath() + ".json")) errors.add("objeto sin modelo: " + id);
+            models.add("item/" + id.getPath());
             translated.accept(item.getTranslationKey());
         }
         for (Block block : Registries.BLOCK) {
             Identifier id = Registries.BLOCK.getId(block);
             if (id.getNamespace().equals(DragonRealmMod.MOD_ID) && !exists(a + "blockstates/" + id.getPath() + ".json")) {
-                errors.add("bloque sin blockstate: " + id);
+                DefaultModels.variants(block).forEach(v -> models.add(v.model()));
             }
         }
         for (EntityType<?> type : Registries.ENTITY_TYPE) {
@@ -5448,12 +5451,13 @@ public class ModGameTests implements FabricGameTest {
         }
         for (EntityType<?> type : List.of(ModEntities.MINE_WORM, ModEntities.CYCLOPS)) {
             for (var variant : DimensionVariant.values()) {
+                if (variant == DimensionVariant.OVERWORLD) continue; // usa la textura de base
                 String tex = "textures/entity/" + Registries.ENTITY_TYPE.getId(type).getPath() + "_" + variant.id() + ".png";
                 if (!exists(a + tex)) errors.add("falta variante: " + tex);
             }
         }
         for (var ore : CorruptedGolemEntity.ORES) {
-            if (!exists(a + "textures/entity/corrupted_golem_" + ore.id + ".png")) errors.add("falta variante del gólem corrupto: " + ore.id);
+            if (ore != CorruptedGolemEntity.ORES.getFirst() && !exists(a + "textures/entity/corrupted_golem_" + ore.id + ".png")) errors.add("falta variante del gólem corrupto: " + ore.id);
         }
         for (var material : Registries.ARMOR_MATERIAL) {
             for (var layer : material.layers()) {
@@ -5480,19 +5484,24 @@ public class ModGameTests implements FabricGameTest {
                     && enchantment.description().getContent() instanceof TranslatableTextContent t) translated.accept(t.getKey());
         }
 
-        // Modelos y blockstates: cada textura, padre o modelo "mimod:..." existe.
-        for (var model : files(a + "models", ".json")) {
+        // Modelos y blockstates: cada textura, padre o modelo "mimod:..." existe (en un archivo o deducido por DefaultModels).
+        for (var state : files(a + "blockstates", ".json")) collect(json(state), "model", "", models);
+        Path root = res(a + "models");
+        for (var file : files(a + "models", ".json")) models.add(root.relativize(file).toString().replace('\\', '/').replace(".json", ""));
+        for (var pending = new ArrayDeque<>(models); !pending.isEmpty(); ) {
+            String name = pending.poll();
+            Path file = res(a + "models/" + name + ".json");
+            String inferred = file == null ? DefaultModels.model(name, p -> exists(a + p)) : null;
+            if (file == null && inferred == null) {
+                errors.add("falta modelo " + name);
+                continue;
+            }
+            JsonObject model = file == null ? JsonParser.parseString(inferred).getAsJsonObject() : json(file);
             Set<String> textures = new TreeSet<>(), parents = new TreeSet<>();
-            var root = json(model);
-            if (root.has("textures")) root.getAsJsonObject("textures").entrySet().forEach(t -> collect(t.getValue(), t.getKey(), t.getKey(), textures));
-            collect(root, "parent", "", parents);
-            textures.forEach(t -> { if (!exists(a + "textures/" + t + ".png")) errors.add(model.getFileName() + ": falta textura " + t); });
-            parents.forEach(p -> { if (!exists(a + "models/" + p + ".json")) errors.add(model.getFileName() + ": falta modelo padre " + p); });
-        }
-        for (var state : files(a + "blockstates", ".json")) {
-            Set<String> models = new TreeSet<>();
-            collect(json(state), "model", "", models);
-            models.forEach(m -> { if (!exists(a + "models/" + m + ".json")) errors.add(state.getFileName() + ": falta modelo " + m); });
+            if (model.has("textures")) model.getAsJsonObject("textures").entrySet().forEach(t -> collect(t.getValue(), t.getKey(), t.getKey(), textures));
+            collect(model, "parent", "", parents);
+            textures.forEach(t -> { if (!exists(a + "textures/" + t + ".png")) errors.add(name + ": falta textura " + t); });
+            parents.forEach(p -> { if (models.add(p)) pending.add(p); });
         }
 
         // Recetas y botines: un archivo que no carga (objeto mal escrito, formato viejo) no rompe la compilación.
@@ -5504,9 +5513,9 @@ public class ModGameTests implements FabricGameTest {
             if (!recipes.contains(id)) errors.add("receta que no carga: " + id);
         }
         for (String ns : List.of(DragonRealmMod.MOD_ID, "minecraft")) {
-            Path root = res("data/" + ns + "/loot_table");
+            Path tables = res("data/" + ns + "/loot_table");
             for (var file : files("data/" + ns + "/loot_table", ".json")) {
-                String path = root.relativize(file).toString().replace('\\', '/').replace(".json", "");
+                String path = tables.relativize(file).toString().replace('\\', '/').replace(".json", "");
                 var key = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(ns, path));
                 if (server.getReloadableRegistries().getLootTable(key) == LootTable.EMPTY
                         && !json(file).getAsJsonArray("pools").isEmpty()) {

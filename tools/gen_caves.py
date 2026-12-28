@@ -1,5 +1,5 @@
 """Cuevas raras (idea de Alex's Caves): biomas, generación, bloques, objetos, botines, recetas, texturas y textos. Idempotente."""
-from gen_ecology import A, D, blob, drop_self, flat_item, json, os, shade, simple, tag_add, texture, w
+from res import *
 
 # bioma: (niebla, agua, hierba, partícula, probabilidad, roca, mena, cristal, plantas)
 CAVES = {
@@ -33,7 +33,7 @@ def textures():
 
 
 def main():
-    base = json.load(open(f"{D}/worldgen/biome/crystal_forest.json"))
+    base = read(f"{D}/worldgen/biome/crystal_forest.json")
     WG = f"{D}/worldgen/"
     for name, (fog, water, grass, particle, chance, rock, ore, gem, plants) in CAVES.items():
         biome = json.loads(json.dumps(base))
@@ -52,7 +52,6 @@ def main():
             {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": -56}, "max_inclusive": {"absolute": 60}}},
             {"type": "minecraft:biome"}]})
         tag_add("minecraft/tags/worldgen/biome/is_overworld.json", f"mimod:{name}")
-        flat_item(gem)
         silk = {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}
         pools = [{"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [
             {"type": "minecraft:item", "name": f"mimod:{ore}", "conditions": [silk]},
@@ -64,29 +63,21 @@ def main():
                           "conditions": [{"condition": "minecraft:random_chance", "chance": 0.03}, {"condition": "minecraft:inverted", "term": silk}]})
         w(f"{D}/loot_table/blocks/{ore}.json", {"type": "minecraft:block", "pools": pools})
         for b in filter(None, (rock, ore)):
-            simple(b, {"parent": "minecraft:block/cube_all", "textures": {"all": f"mimod:block/{b}"}})
             tag_add("minecraft/tags/block/mineable/pickaxe.json", f"mimod:{b}")
         if rock:
-            drop_self(rock)
+            loot(rock)
         tag_add("minecraft/tags/block/needs_iron_tool.json", f"mimod:{ore}")
-    for item in ("raptor_egg", "toxic_flask", "magnetic_gauntlet"):
-        flat_item(item)
     drops = {"lodestone_brute": ("mimod:magnetite_shard", "minecraft:raw_iron"), "toxic_crawler": ("mimod:toxic_crystal", "minecraft:slime_ball"),
              "primal_stalker": ("minecraft:leather", "minecraft:bone"), "raptor": ("minecraft:chicken", "minecraft:bone")}
     for mob, (first, second) in drops.items():
-        w(f"{A}/models/item/{mob}_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})
         w(f"{D}/loot_table/entities/{mob}.json", {"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": item, "functions": [
             {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0, "max": 2}},
             {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]}
             for item in (first, second)]})
-    shaped = lambda name, pattern, key, count=1: w(f"{D}/recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern,
-        "key": {k: {"item": v} for k, v in key.items()}, "result": {"id": f"mimod:{name}", "count": count}})
     shaped("magnetic_gauntlet", ["MMM", "ILI", " I "], {"M": "mimod:magnetite_shard", "I": "minecraft:iron_ingot", "L": "minecraft:leather"})
     shaped("toxic_flask", ["T", "B"], {"T": "mimod:toxic_crystal", "B": "minecraft:glass_bottle"})
     shaped("raptor_egg", ["AAA", "AEA", "AAA"], {"A": "mimod:amber", "E": "minecraft:egg"})
-    lang = os.path.join(A, "lang", "es_es.json")
-    L = json.load(open(lang))
-    L.update({"biome.mimod.magnetic_caves": "Cuevas imantadas", "biome.mimod.toxic_caves": "Cuevas tóxicas", "biome.mimod.primal_caves": "Cuevas primitivas",
+    lang({"biome.mimod.magnetic_caves": "Cuevas imantadas", "biome.mimod.toxic_caves": "Cuevas tóxicas", "biome.mimod.primal_caves": "Cuevas primitivas",
               "block.mimod.magnetite": "Magnetita", "block.mimod.magnetite_ore": "Mena de magnetita", "block.mimod.toxic_rock": "Roca tóxica",
               "block.mimod.toxic_ore": "Mena de cristal tóxico", "block.mimod.amber_ore": "Mena de ámbar",
               "item.mimod.magnetite_shard": "Esquirla de magnetita", "item.mimod.toxic_crystal": "Cristal tóxico", "item.mimod.amber": "Ámbar",
@@ -97,7 +88,6 @@ def main():
               "entity.mimod.toxic_crawler": "Reptador tóxico", "item.mimod.toxic_crawler_spawn_egg": "Huevo de reptador tóxico",
               "entity.mimod.primal_stalker": "Colmillos de sable", "item.mimod.primal_stalker_spawn_egg": "Huevo de colmillos de sable",
               "entity.mimod.raptor": "Raptor", "item.mimod.raptor_spawn_egg": "Huevo de raptor"})
-    json.dump(L, open(lang, "w"), ensure_ascii=False, indent=2)
     textures()
 
 

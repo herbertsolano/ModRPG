@@ -211,7 +211,8 @@ final class Renderers {
 
     /** Aldeano normal como persona: ropa de su oficio, hombre o mujer y tono de piel fijos según su UUID. */
     private static String villagePerson(String profession, int hash) {
-        return "village_person_" + (VILLAGE_JOBS.contains(profession) ? profession : "none") + "_" + Math.floorMod(hash >> 1, 2) + (Math.floorMod(hash, 2) == 0 ? "m" : "f");
+        String look = (VILLAGE_JOBS.contains(profession) ? profession : "none") + "_" + Math.floorMod(hash >> 1, 2) + (Math.floorMod(hash, 2) == 0 ? "m" : "f");
+        return look.equals("none_0m") ? "village_person" : "village_person_" + look; // el primero es la textura de base
     }
 
     /** Gente de la aldea: 4 tonos de piel en hombres y 4 en mujeres (_f0.._f3), fijos para cada uno según su UUID. */

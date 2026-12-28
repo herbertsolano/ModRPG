@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "mimod:block/jacaranda_planks",
-    "top": "mimod:block/jacaranda_planks",
-    "side": "mimod:block/jacaranda_planks"
-  }
-}

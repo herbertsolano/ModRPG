@@ -13,6 +13,7 @@
     }
   ],
   "result": {
-    "id": "mimod:burger"
+    "id": "mimod:burger",
+    "count": 1
   }
 }

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/inner_stairs",
-  "textures": {
-    "bottom": "mimod:block/sculkwood_planks",
-    "top": "mimod:block/sculkwood_planks",
-    "side": "mimod:block/sculkwood_planks"
-  }
-}

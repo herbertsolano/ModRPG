@@ -1,72 +1,5 @@
 """Ecología (ideas de Ecologics): JSON de bloques, objetos, botines, etiquetas, recetas, generación y textos. Idempotente."""
-import json, os, random
-from PIL import Image
-
-ROOT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources")
-A, D = os.path.join(ROOT, "assets", "mimod"), os.path.join(ROOT, "data", "mimod")
-
-
-def w(path, obj):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
-        json.dump(obj, f, indent=2)
-
-
-def tag_add(path, *values):
-    full = os.path.join(ROOT, "data", path)
-    data = json.load(open(full)) if os.path.exists(full) else {"replace": False, "values": []}
-    for v in values:
-        if v not in data["values"]:
-            data["values"].append(v)
-    w(full, data)
-
-
-def simple(name, model):
-    w(f"{A}/blockstates/{name}.json", {"variants": {"": {"model": f"mimod:block/{name}"}}})
-    w(f"{A}/models/block/{name}.json", model)
-    w(f"{A}/models/item/{name}.json", {"parent": f"mimod:block/{name}"})
-
-
-def flat_item(name):
-    w(f"{A}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"mimod:item/{name}"}})
-
-
-def drop_self(name):
-    w(f"{D}/loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"mimod:{name}"}],
-                                                                                   "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-
-
-def leaves_loot(name):
-    shears = {"condition": "minecraft:any_of", "terms": [{"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}},
-             {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]}
-    w(f"{D}/loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [
-        {"type": "minecraft:item", "name": f"mimod:{name}", "conditions": [shears]},
-        {"type": "minecraft:item", "name": "minecraft:stick", "conditions": [{"condition": "minecraft:random_chance", "chance": 0.05}]}]}]}]})
-
-
-def texture(name, fn):
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    rng = random.Random(hash(name) & 0xFFFF)
-    for y in range(16):
-        for x in range(16):
-            c = fn(x, y, rng)
-            if c:
-                img.putpixel((x, y), c)
-    path = os.path.join(A, "textures", name + ".png")
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    img.save(path)
-
-
-def shade(c, rng, a=18):
-    return tuple(max(0, min(255, v + rng.randint(-a, a))) for v in c) + (255,)
-
-
-def blob(cx, cy, r, color, rim=None):
-    def fn(x, y, rng):
-        d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-        if d <= r:
-            return shade(rim if rim and d > r - 1.2 else color, rng, 12)
-    return fn
+from res import *
 
 
 def textures():
@@ -94,35 +27,22 @@ def main():
     simple("seashell", {"parent": "minecraft:block/block", "textures": {"particle": "mimod:block/seashell", "s": "mimod:block/seashell"},
                         "elements": [{"from": [5, 0, 4], "to": [11, 2, 12], "faces": {d: {"texture": "#s"} for d in ("north", "south", "east", "west", "up", "down")}}]})
     for name in ("coconut", "seashell"):
-        flat_item(name)
-    for name in ("coconut", "seashell"):
-        drop_self(name)
+        loot(name)
     w(f"{D}/loot_table/blocks/thin_ice.json", {"type": "minecraft:block", "pools": []})
     tag_add("minecraft/tags/block/mineable/axe.json", "mimod:coconut")
-    for item in ("coconut_slice", "maple_syrup", "pancakes", "crab_meat", "cooked_crab", "crab_claw", "prickly_pear", "cooked_prickly_pear"):
-        flat_item(item)
     # botín del cangrejo
     w(f"{D}/loot_table/entities/coconut_crab.json", {"type": "minecraft:entity", "pools": [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "mimod:crab_meat", "functions": [
             {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}},
             {"function": "minecraft:furnace_smelt", "conditions": [{"condition": "minecraft:entity_properties", "entity": "this", "predicate": {"flags": {"is_on_fire": True}}}]}]}]},
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "mimod:crab_claw"}], "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}]}]})
-    w(f"{A}/models/item/coconut_crab_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})
     # recetas
-    R = f"{D}/recipe/"
-    w(R + "coconut_slice.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "mimod:coconut"}],
-                                 "result": {"id": "mimod:coconut_slice", "count": 2}})
-    w(R + "pancakes.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:wheat"}, {"item": "minecraft:wheat"},
-                            {"item": "minecraft:egg"}, {"item": "mimod:maple_syrup"}], "result": {"id": "mimod:pancakes", "count": 2}})
-    for raw, cooked in (("crab_meat", "cooked_crab"), ("prickly_pear", "cooked_prickly_pear")):
-        for kind, time in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
-            w(R + f"{cooked}_{kind}.json", {"type": f"minecraft:{kind}", "category": "food", "ingredient": {"item": f"mimod:{raw}"},
-                                            "result": {"id": f"mimod:{cooked}"}, "experience": 0.35, "cookingtime": time})
-    w(R + "long_arm_ring_from_claws.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["C C", " G "],
-                                            "key": {"C": {"item": "mimod:crab_claw"}, "G": {"item": "minecraft:gold_ingot"}}, "result": {"id": "mimod:long_arm_ring"}})
-    w(R + "diving_mask_from_shells.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["SSS", "GLG"],
-                                           "key": {"S": {"item": "mimod:seashell"}, "G": {"item": "minecraft:glass_pane"}, "L": {"item": "minecraft:leather"}},
-                                           "result": {"id": "mimod:diving_mask"}})
+    shapeless("coconut_slice", ["mimod:coconut"], 2)
+    shapeless("pancakes", ["minecraft:wheat", "minecraft:wheat", "minecraft:egg", "mimod:maple_syrup"], 2)
+    cook("crab_meat", "cooked_crab")
+    cook("prickly_pear", "cooked_prickly_pear")
+    shaped("long_arm_ring_from_claws", ["C C", " G "], {"C": "mimod:crab_claw", "G": "minecraft:gold_ingot"}, result="long_arm_ring")
+    shaped("diving_mask_from_shells", ["SSS", "GLG"], {"S": "mimod:seashell", "G": "minecraft:glass_pane", "L": "minecraft:leather"}, result="diving_mask")
     # generación
     WG = f"{D}/worldgen/"
     state = lambda name, props=None: {"type": "minecraft:simple_state_provider", "state": dict({"Name": name}, **({"Properties": props} if props else {}))}
@@ -154,14 +74,11 @@ def main():
             {"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"},
             {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]})
     # textos
-    lang = os.path.join(A, "lang", "es_es.json")
-    L = json.load(open(lang))
-    L.update({"block.mimod.coconut": "Coco", "block.mimod.seashell": "Concha", "block.mimod.thin_ice": "Hielo fino",
+    lang({"block.mimod.coconut": "Coco", "block.mimod.seashell": "Concha", "block.mimod.thin_ice": "Hielo fino",
               "item.mimod.coconut_slice": "Trozo de coco", "item.mimod.maple_syrup": "Jarabe de arce", "item.mimod.pancakes": "Tortitas con jarabe",
               "item.mimod.crab_meat": "Carne de cangrejo", "item.mimod.cooked_crab": "Cangrejo cocinado", "item.mimod.crab_claw": "Pinza de cangrejo",
               "item.mimod.prickly_pear": "Higo chumbo", "item.mimod.cooked_prickly_pear": "Higo chumbo asado",
               "entity.mimod.coconut_crab": "Cangrejo cocotero", "item.mimod.coconut_crab_spawn_egg": "Huevo de cangrejo cocotero"})
-    json.dump(L, open(lang, "w"), ensure_ascii=False, indent=2)
     textures()
 
 

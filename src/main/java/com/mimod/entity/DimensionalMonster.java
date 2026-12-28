@@ -56,8 +56,8 @@ public abstract class DimensionalMonster extends Brawler {
         for (DimensionVariant v : DimensionVariant.values()) if (v.id().equals(nbt.getString("Variant"))) setVariant(v);
     }
 
-    /** textures/entity/&lt;tipo&gt;_&lt;variante&gt;.png */
+    /** textures/entity/&lt;tipo&gt;_&lt;variante&gt;.png (la del mundo normal es la de base, sin variante). */
     public Identifier texture() {
-        return id("textures/entity/" + Registries.ENTITY_TYPE.getId(getType()).getPath() + "_" + getVariant().id() + ".png");
+        return id("textures/entity/" + Registries.ENTITY_TYPE.getId(getType()).getPath() + (getVariant() == DimensionVariant.OVERWORLD ? "" : "_" + getVariant().id()) + ".png");
     }
 }

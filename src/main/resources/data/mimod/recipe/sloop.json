@@ -21,6 +21,7 @@
     }
   },
   "result": {
-    "id": "mimod:sloop"
+    "id": "mimod:sloop",
+    "count": 1
   }
 }

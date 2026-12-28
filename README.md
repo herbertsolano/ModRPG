@@ -1,7 +1,7 @@
 # Dragon Realm (Fabric 1.21.1)
 
 Mod para Minecraft Java 1.21.1 (Fabric) que añade una dimensión con dragones y jefes.
-Todo el texto está en español: `lang/es_es.json` se copia al compilar a `en_us` y a las variantes de español, así se ve en español aunque el juego esté en inglés.
+Todo el texto está en español (`lang/es_es.json`). Al compilar se guarda como `en_us`, el idioma de base del juego: se ve en español con cualquier idioma y sin copias repetidas.
 
 ## Versiones (verificadas en meta.fabricmc.net)
 
@@ -14,6 +14,14 @@ Todo el texto está en español: `lang/es_es.json` se copia al compilar a `en_us
 | Loom        | 1.17.21          |
 | Gradle      | 9.9.3 (wrapper)  |
 | Java        | 21               |
+
+## Interfaz
+
+Todas las ventanas comparten el mismo aspecto (pizarra con herrajes de latón) y se manejan igual:
+- **Pestañas** a la izquierda: desde cualquier ventana saltas a guía, misiones, clase, árbol, progresión, grimorio, artefactos, diario, mapa, recetas y opciones. La misma tecla que abre una ventana la cierra.
+- **Listas** con rueda, barra arrastrable, clic y flechas. Los textos largos se parten en líneas y nunca se salen del marco.
+- **Cofres, mochilas, máquinas y almacenamiento** usan la misma ventana, con el botón de ordenar en el mismo sitio.
+- **Modo creativo**: 7 pestañas propias (criaturas, armaduras, armas y herramientas, magia, comida, bloques y objetos).
 
 ## Contenido
 
@@ -1064,7 +1072,11 @@ tentáculos, orbes que giran, etc., con animaciones por pieza. Se definen en `to
 Las criaturas más nuevas (jabalí, avestruz, alce, capibara, bandidos, escorpión, acechador, espectro helado y jefes del
 cielo) usan `lighting=True`: luz desde arriba, costados en sombra, vientre claro, tela con pliegues y escamas.
 
-Texturas y modelos: `python3 tools/gen_textures.py` los regenera (requiere Pillow).
+Texturas y modelos: `python3 tools/gen_textures.py` los regenera (requiere Pillow; con `pyoxipng` además los comprime sin pérdida).
+Los generadores comparten `tools/res.py` y solo escriben lo que cambia.
+
+Los modelos de objeto y bloque sencillos no tienen archivo: `DefaultModels` los deduce del tipo de objeto y de la textura con su mismo nombre.
+Un paquete de recursos puede sustituir cualquiera poniendo su JSON en `assets/mimod/models/…`, como siempre.
 
 ## Compilar
 
@@ -1079,10 +1091,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`tools/smoke.sh` (necesita `xvfb-run`, unos 2 minutos) abre el cliente en una pantalla virtual y comprueba que no se cierra al abrir las
-pantallas, dibujar todas las criaturas, bloques, objetos y armaduras y visitar las dimensiones. No hace capturas.
+`tools/smoke.sh` (necesita `xvfb-run`, un minuto y medio) abre el cliente en una pantalla virtual y comprueba que no se cierra al abrir las
+pantallas, dibujar todas las criaturas, bloques, objetos y armaduras y visitar las dimensiones, y que nada se sale ni se pisa en las ventanas. No hace capturas.
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 127 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 223 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
 rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, progresión abierta en 7 líneas, reputación con aldeas, mejora de armas, títulos, diario del explorador, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, torres de jefe por bioma y campeones, aldea medieval, herrero del pueblo, jornaleros contratables, aldeanos con vida propia (relaciones, regalos, matrimonio e hijos), Islas del Cielo y su portal, Abismo Marino (Leviatán, manta abisal, equipo de escamas y cría de leviatán), monstruos del Nether, Rey Piglin, gólem de cristal, herrero enano, pozo de los deseos, mapas del tesoro, corazón del dragón, menas de jade, ópalo y granate, jefes del cielo, bandidos y caravanas, monturas salvajes y capibara mascota, cocina de caza, ventiscas y sequías, historia principal, botines y recetas.

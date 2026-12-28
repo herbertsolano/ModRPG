@@ -1,8 +1,5 @@
 """Texturas de los cofres grandes y de los kits de mejora (storage/BigChests)."""
-import json, os, random
-from PIL import Image
-
-ROOT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "mimod", "textures")
+from res import *
 
 # material: (metal base, madera base, destello)
 TIERS = {
@@ -66,23 +63,13 @@ def lock(img, metal, shine):
 
 
 def save(img, path):
-    full = os.path.join(ROOT, path + ".png")
-    os.makedirs(os.path.dirname(full), exist_ok=True)
-    img.save(full)
+    png(os.path.join(A, "textures", path + ".png"), img)
 
 
 WOODS = [("oak", "minecraft"), ("spruce", "minecraft"), ("birch", "minecraft"), ("jungle", "minecraft"), ("acacia", "minecraft"),
          ("dark_oak", "minecraft"), ("mangrove", "minecraft"), ("cherry", "minecraft"), ("bamboo", "minecraft"), ("crimson", "minecraft"),
          ("warped", "minecraft"), ("maple", "mimod"), ("redwood", "mimod"), ("willow", "mimod"), ("baobab", "mimod"), ("jacaranda", "mimod"),
          ("dragonwood", "mimod"), ("sculkwood", "mimod"), ("coralwood", "mimod")]
-ASSETS = os.path.join(ROOT, "..")
-DATA = os.path.join(ROOT, "..", "..", "..", "data", "mimod")
-
-
-def write(path, obj):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
-        json.dump(obj, f, indent=2)
 
 
 def chest(name, metal, wood_c, shine):
@@ -104,27 +91,23 @@ def chest(name, metal, wood_c, shine):
             for (x, y) in ((1, 1), (14, 14), (14, 1)):
                 img.putpixel((x, y), shine)
         save(img, f"block/{name}_chest_overlay_{face}")
-        for old in (f"block/{name}_chest_{face}",):
-            full = os.path.join(ROOT, old + ".png")
-            if os.path.exists(full):
-                os.remove(full)
     n = f"{name}_chest"
     o = lambda f: f"mimod:block/{n}_overlay_{f}"
     faces = lambda tex: {d: {"texture": tex[d], "cullface": d} for d in ("north", "south", "east", "west", "up", "down")}
     for wood, ns in WOODS:
         planks = f"{ns}:block/{wood}_planks"
-        write(f"{ASSETS}/models/block/{n}_{wood}.json", {
+        w(f"{A}/models/block/{n}_{wood}.json", {
             "parent": "minecraft:block/block",
             "textures": {"particle": planks, "planks": planks, "front": o("front"), "side": o("side"), "top": o("top")},
             "elements": [
                 {"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces({d: "#planks" for d in ("north", "south", "east", "west", "up", "down")})},
                 {"from": [-0.01, -0.01, -0.01], "to": [16.01, 16.01, 16.01],
                  "faces": faces({"north": "#front", "south": "#side", "east": "#side", "west": "#side", "up": "#top", "down": "#top"})}]})
-    write(f"{ASSETS}/blockstates/{n}.json", {"variants": {f"facing={f},wood={wood}": dict({"model": f"mimod:block/{n}_{wood}"}, **({"y": y} if y else {}))
+    w(f"{A}/blockstates/{n}.json", {"variants": {f"facing={f},wood={wood}": dict({"model": f"mimod:block/{n}_{wood}"}, **({"y": y} if y else {}))
                                                          for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)) for wood, _ in WOODS}})
-    write(f"{ASSETS}/models/item/{n}.json", {"parent": f"mimod:block/{n}_oak", "overrides": [
+    w(f"{A}/models/item/{n}.json", {"parent": f"mimod:block/{n}_oak", "overrides": [
         {"predicate": {"mimod:wood": i / 100}, "model": f"mimod:block/{n}_{wood}"} for i, (wood, _) in enumerate(WOODS) if i]})
-    write(f"{DATA}/loot_table/blocks/{n}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"mimod:{n}",
+    w(f"{D}/loot_table/blocks/{n}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"mimod:{n}",
         "functions": [{"function": "minecraft:copy_state", "block": f"mimod:{n}", "properties": ["wood"]}]}],
         "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 
@@ -154,6 +137,6 @@ def kit(name, metal, wood_c, shine):
 
 
 if __name__ == "__main__":
-    for n, (m, w, s) in TIERS.items():
-        chest(n, m, w, s + (255,))
-        kit(n, m, w, s + (255,))
+    for n, (metal, planks, shine) in TIERS.items():
+        chest(n, metal, planks, shine + (255,))
+        kit(n, metal, planks, shine + (255,))

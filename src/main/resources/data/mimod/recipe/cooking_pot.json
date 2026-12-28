@@ -15,6 +15,7 @@
     }
   },
   "result": {
-    "id": "mimod:cooking_pot"
+    "id": "mimod:cooking_pot",
+    "count": 1
   }
 }

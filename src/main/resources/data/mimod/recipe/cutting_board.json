@@ -14,6 +14,7 @@
     }
   },
   "result": {
-    "id": "mimod:cutting_board"
+    "id": "mimod:cutting_board",
+    "count": 1
   }
 }

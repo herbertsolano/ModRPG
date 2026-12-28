@@ -61,6 +61,7 @@ public class DragonRealmClient implements ClientModInitializer {
     public void onInitializeClient() {
         Keys.init();
         ClientConfig.load();
+        InferredModels.init();
         Renderers.init();
         screens();
         receivers();

@@ -67,7 +67,7 @@ public class CorruptedGolemEntity extends Brawler implements Boss {
 
     /** Textura de su mena (corrupted_golem_<mena>.png). */
     public Identifier texture() {
-        return id("textures/entity/corrupted_golem_" + ore().id + ".png");
+        return id("textures/entity/corrupted_golem" + (ore() == OreKind.COAL ? "" : "_" + ore().id) + ".png");
     }
 
     @Override
