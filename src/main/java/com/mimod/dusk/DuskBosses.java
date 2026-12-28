@@ -1,7 +1,9 @@
 package com.mimod.dusk;
 
 import com.mimod.entity.BigCreatures;
+import com.mimod.entity.Boss;
 import com.mimod.entity.BossBarSupport;
+import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.entity.RigPartHider;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -9,13 +11,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.entity.ai.goal.RevengeGoal;
-import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.damage.DamageSource;
@@ -32,10 +28,11 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.DamageTypeTags;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -78,21 +75,14 @@ public final class DuskBosses {
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(NAGA, boss(200, 9, 0.3, 8));
-        FabricDefaultAttributeRegistry.register(DUSK_LICH, boss(220, 6, 0.26, 4));
-        FabricDefaultAttributeRegistry.register(MINOTAUR_KING, boss(320, 14, 0.3, 10));
-        FabricDefaultAttributeRegistry.register(HYDRA, boss(400, 12, 0.22, 12));
-        FabricDefaultAttributeRegistry.register(SNOW_QUEEN, boss(300, 8, 0.25, 6));
+        FabricDefaultAttributeRegistry.register(NAGA, Brawler.attributes(200, 9, 8, 0.3, 0.8, 40));
+        FabricDefaultAttributeRegistry.register(DUSK_LICH, Brawler.attributes(220, 6, 4, 0.26, 0.8, 40));
+        FabricDefaultAttributeRegistry.register(MINOTAUR_KING, Brawler.attributes(320, 14, 10, 0.3, 0.8, 40));
+        FabricDefaultAttributeRegistry.register(HYDRA, Brawler.attributes(400, 12, 12, 0.22, 0.8, 40));
+        FabricDefaultAttributeRegistry.register(SNOW_QUEEN, Brawler.attributes(300, 8, 6, 0.25, 0.8, 40));
         FabricDefaultAttributeRegistry.register(ICE_SHIELD, MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 16)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0));
-        FabricDefaultAttributeRegistry.register(MINOTAUR, HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 40)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.27).add(EntityAttributes.GENERIC_ARMOR, 4));
-    }
-
-    private static DefaultAttributeContainer.Builder boss(double health, double damage, double speed, double armor) {
-        return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, health).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, damage)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, speed).add(EntityAttributes.GENERIC_ARMOR, armor)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.8).add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40);
+        FabricDefaultAttributeRegistry.register(MINOTAUR, Brawler.attributes(40, 7, 4, 0.27, 0, 16));
     }
 
     /**
@@ -105,7 +95,7 @@ public final class DuskBosses {
         for (double d = 0.5; d < range; d += 0.5) {
             Vec3d at = from.add(step.multiply(d));
             if (((int) (d * 2)) % 2 == 0) world.spawnParticles(particle, at.x, at.y, at.z, 1, 0.05, 0.05, 0.05, 0);
-            if (!world.getBlockState(net.minecraft.util.math.BlockPos.ofFloored(at)).getCollisionShape(world, net.minecraft.util.math.BlockPos.ofFloored(at)).isEmpty()) return null;
+            if (!world.getBlockState(BlockPos.ofFloored(at)).getCollisionShape(world, BlockPos.ofFloored(at)).isEmpty()) return null;
             List<LivingEntity> hit = world.getEntitiesByClass(LivingEntity.class, new Box(at, at).expand(0.4),
                     e -> e != shooter && e.isAlive() && !(e instanceof IceShieldEntity s && s.owner == shooter));
             if (!hit.isEmpty()) {
@@ -119,7 +109,7 @@ public final class DuskBosses {
     }
 
     /** Base de los jefes: barra, sin desaparecer y avance de los jugadores cercanos al morir. */
-    public abstract static class DuskBoss extends HostileEntity {
+    public abstract static class DuskBoss extends Brawler implements Boss {
         protected final BossBarSupport bossBar;
         public final DuskForest.Boss boss;
 
@@ -132,12 +122,7 @@ public final class DuskBosses {
 
         @Override
         protected void initGoals() {
-            goalSelector.add(1, new SwimGoal(this));
-            goalSelector.add(3, new MeleeAttackGoal(this, 1.0, true));
-            goalSelector.add(7, new WanderAroundFarGoal(this, 0.6));
-            goalSelector.add(9, new LookAroundGoal(this));
-            targetSelector.add(1, new RevengeGoal(this));
-            targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+            fight(1.0, true);
         }
 
         /** Para los jefes falsos (copias del liche): no cuentan. */
@@ -164,10 +149,8 @@ public final class DuskBosses {
 
         @Override protected boolean shouldDropLoot() { return real() && super.shouldDropLoot(); }
         @Override public boolean shouldDropXp() { return real() && super.shouldDropXp(); }
-        @Override public boolean cannotDespawn() { return true; }
+        @Override public BossBarSupport bossBar() { return real() ? bossBar : null; }
         @Override public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource source) { return false; }
-        @Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); if (real()) bossBar.add(player); }
-        @Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bossBar.remove(player); }
     }
 
     /** Todos los jugadores a 64 bloques avanzan en la cadena de jefes. Devuelve cuántos. */
@@ -244,11 +227,8 @@ public final class DuskBosses {
 
         @Override
         protected void initGoals() {
-            goalSelector.add(1, new SwimGoal(this));
-            goalSelector.add(7, new WanderAroundFarGoal(this, 0.6));
-            goalSelector.add(9, new LookAroundGoal(this));
-            targetSelector.add(1, new RevengeGoal(this));
-            targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+            super.initGoals();
+            goalSelector.clear(goal -> goal instanceof MeleeAttackGoal);
         }
 
         /** Se teletransporta cerca y crea {@code count} copias falsas a su alrededor. Devuelve las copias. */
@@ -332,7 +312,7 @@ public final class DuskBosses {
         mob.playSound(SoundEvents.ENTITY_RAVAGER_STEP, 1.5F, 0.6F);
     }
 
-    public static class MinotaurEntity extends HostileEntity {
+    public static class MinotaurEntity extends Brawler {
         private int charge = 80;
 
         public MinotaurEntity(EntityType<? extends HostileEntity> type, World world) {
@@ -342,12 +322,7 @@ public final class DuskBosses {
 
         @Override
         protected void initGoals() {
-            goalSelector.add(1, new SwimGoal(this));
-            goalSelector.add(3, new MeleeAttackGoal(this, 1.0, true));
-            goalSelector.add(7, new WanderAroundFarGoal(this, 0.6));
-            goalSelector.add(9, new LookAroundGoal(this));
-            targetSelector.add(1, new RevengeGoal(this));
-            targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+            fight(1.0, true);
         }
 
         @Override
@@ -538,7 +513,7 @@ public final class DuskBosses {
             if (!getWorld().isClient && !shields().isEmpty() && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 playSound(SoundEvents.BLOCK_GLASS_HIT, 1.5F, 1.2F);
                 if (source.getAttacker() instanceof PlayerEntity p)
-                    p.sendMessage(net.minecraft.text.Text.translatable("dusk.mimod.shielded").formatted(Formatting.AQUA), true);
+                    p.sendMessage(Text.translatable("dusk.mimod.shielded").formatted(Formatting.AQUA), true);
                 return false;
             }
             return super.damage(source, amount);

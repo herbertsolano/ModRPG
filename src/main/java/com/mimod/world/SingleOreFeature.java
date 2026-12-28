@@ -1,6 +1,5 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
@@ -22,8 +21,11 @@ import net.minecraft.world.gen.feature.FeatureConfig;
 import net.minecraft.world.gen.feature.OreFeatureConfig;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Coloca exactamente UN bloque de mena dentro del chunk del origen (nunca en el vecino), sobre el primer bloque
@@ -40,7 +42,7 @@ public class SingleOreFeature extends Feature<SingleOreFeature.Config> {
     }
 
     public static final Feature<Config> SINGLE_ORE = Registry.register(Registries.FEATURE,
-            Identifier.of(DragonRealmMod.MOD_ID, "single_ore"), new SingleOreFeature());
+            id("single_ore"), new SingleOreFeature());
 
     private SingleOreFeature() {
         super(Config.CODEC);
@@ -70,9 +72,9 @@ public class SingleOreFeature extends Feature<SingleOreFeature.Config> {
     }
 
     private static void addOre(String placed, String... biomes) {
-        List<RegistryKey<Biome>> keys = java.util.Arrays.stream(biomes).map(b -> RegistryKey.of(RegistryKeys.BIOME, Identifier.of(b))).toList();
+        List<RegistryKey<Biome>> keys = Arrays.stream(biomes).map(b -> RegistryKey.of(RegistryKeys.BIOME, Identifier.of(b))).toList();
         BiomeModifications.addFeature(BiomeSelectors.includeByKey(keys), GenerationStep.Feature.UNDERGROUND_ORES,
-                RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of(DragonRealmMod.MOD_ID, placed)));
+                RegistryKey.of(RegistryKeys.PLACED_FEATURE, id(placed)));
     }
 
     /** Una mena por dimensión del mod. */

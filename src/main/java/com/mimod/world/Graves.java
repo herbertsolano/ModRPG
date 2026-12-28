@@ -1,15 +1,10 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
-import com.mojang.serialization.MapCodec;
+import com.mimod.block.FacingEntityBlock;
 import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
@@ -19,7 +14,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
@@ -27,16 +21,12 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.StateManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
@@ -44,44 +34,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import static com.mimod.DragonRealmMod.id;
+
 /** Tumba (idea de Corpse/Gravestone): al morir, tus cosas quedan en una lápida; solo tú la abres y lo recuperas todo. */
 public final class Graves {
-    public static class GraveBlock extends BlockWithEntity {
-        private static final VoxelShape SHAPE = Block.createCuboidShape(2, 0, 2, 14, 14, 14);
-
+    public static class GraveBlock extends FacingEntityBlock {
         public GraveBlock(Settings settings) {
-            super(settings);
-            setDefaultState(getDefaultState().with(HorizontalFacingBlock.FACING, net.minecraft.util.math.Direction.NORTH));
-        }
-
-        @Override
-        protected MapCodec<? extends BlockWithEntity> getCodec() {
-            return createCodec(GraveBlock::new);
-        }
-
-        @Override
-        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-            builder.add(HorizontalFacingBlock.FACING);
-        }
-
-        @Override
-        public BlockState getPlacementState(ItemPlacementContext ctx) {
-            return getDefaultState().with(HorizontalFacingBlock.FACING, ctx.getHorizontalPlayerFacing().getOpposite());
-        }
-
-        @Override
-        protected BlockRenderType getRenderType(BlockState state) {
-            return BlockRenderType.MODEL;
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
-        }
-
-        @Override
-        public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-            return new GraveEntity(pos, state);
+            super(settings, createCuboidShape(2, 0, 2, 14, 14, 14), GraveEntity::new);
         }
 
         @Override
@@ -143,10 +102,10 @@ public final class Graves {
         }
     }
 
-    public static final GraveBlock GRAVE = Registry.register(Registries.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, "grave"),
+    public static final GraveBlock GRAVE = Registry.register(Registries.BLOCK, id("grave"),
             new GraveBlock(AbstractBlock.Settings.copy(Blocks.STONE_BRICKS).strength(50F, 3600000F).nonOpaque().dropsNothing()));
-    public static final Item GRAVE_ITEM = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "grave"), new BlockItem(GRAVE, new Item.Settings()));
-    public static final BlockEntityType<GraveEntity> ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of(DragonRealmMod.MOD_ID, "grave"),
+    public static final Item GRAVE_ITEM = Registry.register(Registries.ITEM, id("grave"), new BlockItem(GRAVE, new Item.Settings()));
+    public static final BlockEntityType<GraveEntity> ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("grave"),
             BlockEntityType.Builder.create(GraveEntity::new, GRAVE).build());
 
     private Graves() {}

@@ -1,20 +1,11 @@
 package com.mimod.farm;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.block.EntityBlock;
 import com.mimod.world.Seasons;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
-import java.util.function.Supplier;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Fertilizable;
 import net.minecraft.block.ShapeContext;
@@ -54,7 +45,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.TypedActionResult;
@@ -68,16 +58,22 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Supplier;
+
+import static com.mimod.DragonRealmMod.id;
+
 /**
  * Viñedos y bebidas: las uvas trepan por enrejados y maduran en verano y otoño; el barril fermenta 4 frutos con azúcar
  * y la bebida mejora cuanto más se espera (más si se selló en otoño o en una bodega sin cielo).
  */
 public final class Winery {
     private Winery() {}
-
-    private static Identifier id(String name) {
-        return Identifier.of(DragonRealmMod.MOD_ID, name);
-    }
 
     private static <T extends Item> T item(String name, T item) {
         return Registry.register(Registries.ITEM, id(name), item);
@@ -111,11 +107,6 @@ public final class Winery {
         public TrellisBlock(Settings settings) {
             super(settings);
             setDefaultState(getDefaultState().with(GRAPE, Grape.NONE).with(AGE, 0).with(AXIS, Direction.Axis.X));
-        }
-
-        @Override
-        protected MapCodec<? extends Block> getCodec() {
-            return createCodec(TrellisBlock::new);
         }
 
         @Override
@@ -436,32 +427,17 @@ public final class Winery {
         }
     }
 
-    public static class BarrelBlock extends BlockWithEntity {
+    public static class BarrelBlock extends EntityBlock {
         public static final BooleanProperty SEALED = BooleanProperty.of("sealed");
 
         public BarrelBlock(Settings settings) {
-            super(settings);
+            super(settings, BarrelEntity::new);
             setDefaultState(getDefaultState().with(SEALED, false));
-        }
-
-        @Override
-        protected MapCodec<? extends BlockWithEntity> getCodec() {
-            return createCodec(BarrelBlock::new);
         }
 
         @Override
         protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
             builder.add(SEALED);
-        }
-
-        @Override
-        protected BlockRenderType getRenderType(BlockState state) {
-            return BlockRenderType.MODEL;
-        }
-
-        @Override
-        public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-            return new BarrelEntity(pos, state);
         }
 
         @Override
@@ -534,7 +510,7 @@ public final class Winery {
     }
 
     public static List<Item> items() {
-        List<Item> all = new java.util.ArrayList<>(List.of(TRELLIS.asItem(), BARREL.asItem(), WILD_RED_VINE.asItem(), WILD_WHITE_VINE.asItem(), RED_GRAPES, WHITE_GRAPES));
+        List<Item> all = new ArrayList<>(List.of(TRELLIS.asItem(), BARREL.asItem(), WILD_RED_VINE.asItem(), WILD_WHITE_VINE.asItem(), RED_GRAPES, WHITE_GRAPES));
         for (Brew brew : Brew.values()) all.add(brew.drink);
         return all;
     }

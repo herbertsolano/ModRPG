@@ -1,9 +1,7 @@
 package com.mimod.entity;
 
-import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -15,12 +13,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.LocalDifficulty;
-import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Hechicero del Vacío — segundo jefe del Dragon Realm.
@@ -30,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
  *  - Parpadeo: se teletransporta al recibir daño (a veces) y periódicamente.
  *  - Levitación: lanza por los aires a los jugadores cercanos.
  */
-public class VoidSorcererEntity extends EvokerEntity {
+public class VoidSorcererEntity extends EvokerEntity implements Boss {
     private int fireballCooldown = 60;
     private int blinkCooldown = 200;
     private int levitationCooldown = 160;
@@ -48,15 +41,6 @@ public class VoidSorcererEntity extends EvokerEntity {
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.6)
                 .add(EntityAttributes.GENERIC_SCALE, 1.4);
-    }
-
-    @Override
-    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty,
-                                           SpawnReason spawnReason, @Nullable EntityData entityData) {
-        EntityData data = super.initialize(world, difficulty, spawnReason, entityData);
-        setPersistent();
-        setCustomName(Text.translatable("entity.mimod.void_sorcerer"));
-        return data;
     }
 
     @Override
@@ -118,4 +102,7 @@ public class VoidSorcererEntity extends EvokerEntity {
         if (hurt && !getWorld().isClient && isAlive() && random.nextFloat() < 0.3F) blink();
         return hurt;
     }
+
+    /** Jefe menor: sin barra. */
+    @Override public BossBarSupport bossBar() { return null; }
 }

@@ -1,8 +1,16 @@
 package com.mimod.test;
 
 import com.mimod.DragonRealmMod;
+import com.mimod.artifact.Artifacts;
+import com.mimod.backpack.BackpackItem;
 import com.mimod.client.*;
+import com.mimod.client.GuideScreen;
+import com.mimod.gem.RunicEnchanterBlock;
+import com.mimod.machine.FactoryFurnaceBlock;
+import com.mimod.machine.Processing;
 import com.mimod.magic.Magic;
+import com.mimod.quest.Guide;
+import com.mimod.quest.Quest;
 import com.mimod.quest.QuestManager;
 import com.mimod.quest.QuestProgress;
 import com.mimod.quest.Quests;
@@ -10,15 +18,24 @@ import com.mimod.rpg.Bestiary;
 import com.mimod.rpg.Reputation;
 import com.mimod.rpg.SkillTree;
 import com.mimod.rpg.Skills;
+import com.mimod.storage.BigChests;
+import com.mimod.village.Townsfolk;
+import com.mimod.village.VillagerLife;
+import com.mimod.world.Seasons;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.BlockWithEntity;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.gui.screen.world.BackupPromptScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.ArmorStandEntity;
@@ -30,6 +47,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -39,15 +57,26 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 /**
  * Prueba de arranque del cliente (tools/smoke.sh): entra en un mundo, abre todas las pantallas, dibuja todas las criaturas,
@@ -74,10 +103,10 @@ public class ClientSmokeTest implements ClientModInitializer {
             ticks++;
             if (c.player == null || c.world == null || c.getServer() == null) {
                 // Aviso de mundo experimental: se acepta sin copia de seguridad
-                if (c.currentScreen instanceof net.minecraft.client.gui.screen.world.BackupPromptScreen) c.currentScreen.children().stream()
-                        .filter(w -> w instanceof net.minecraft.client.gui.widget.ButtonWidget b
+                if (c.currentScreen instanceof BackupPromptScreen) c.currentScreen.children().stream()
+                        .filter(w -> w instanceof ButtonWidget b
                                 && b.getMessage().equals(Text.translatable("selectWorld.backupJoinSkipButton")))
-                        .findFirst().ifPresent(w -> ((net.minecraft.client.gui.widget.ButtonWidget) w).onPress());
+                        .findFirst().ifPresent(w -> ((ButtonWidget) w).onPress());
                 else if (!started && ticks % 40 == 0 && c.currentScreen != null) write("smoke-step.txt", "entrando al mundo, en la pantalla «" + c.currentScreen.getTitle().getString() + "» " + c.currentScreen.getClass().getName());
                 if (started && ticks > 1200) throw new IllegalStateException("El mundo se cerró en el paso " + (current == null ? "?" : current.name()));
                 return;
@@ -120,8 +149,8 @@ public class ClientSmokeTest implements ClientModInitializer {
     private static void write(String file, String text) {
         try {
             Files.writeString(Path.of(file), text);
-        } catch (java.io.IOException e) {
-            throw new java.io.UncheckedIOException(e);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 
@@ -181,8 +210,8 @@ public class ClientSmokeTest implements ClientModInitializer {
     private void plan() {
         server("preparar", 10, (world, player) -> {
             world.getServer().setDifficulty(Difficulty.EASY, true);
-            world.getServer().getGameRules().get(net.minecraft.world.GameRules.DO_MOB_SPAWNING).set(false, world.getServer());
-            player.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+            world.getServer().getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, world.getServer());
+            player.changeGameMode(GameMode.CREATIVE);
             player.teleport(world, 0.5, -60, 0.5, 0, 10);
         });
         server("datos del jugador", 10, (world, player) -> fill(player));
@@ -196,19 +225,19 @@ public class ClientSmokeTest implements ClientModInitializer {
 
     /** Un jugador que lo ha visto todo: las listas largas y los nombres largos son los que descolocan una pantalla. */
     private static void fill(ServerPlayerEntity player) {
-        List<String> spells = java.util.Arrays.stream(Magic.Spell.values()).map(Magic.Spell::key).toList();
+        List<String> spells = Arrays.stream(Magic.Spell.values()).map(Magic.Spell::key).toList();
         player.setAttached(Magic.KNOWN, spells);
         player.setAttached(Magic.EQUIPPED, spells.subList(0, 6));
         List<String> drops = ours(Registries.ITEM).stream().limit(Bestiary.MAX_DROPS).map(i -> Registries.ITEM.getId(i).toString()).toList();
-        List<String> biomes = player.getServerWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.BIOME).getIds().stream()
+        List<String> biomes = player.getServerWorld().getRegistryManager().get(RegistryKeys.BIOME).getIds().stream()
                 .filter(id -> id.getNamespace().equals(DragonRealmMod.MOD_ID)).limit(Bestiary.MAX_BIOMES).map(Object::toString).toList();
         player.setAttached(Bestiary.DATA, ours(Registries.ENTITY_TYPE).stream().filter(t -> t.create(player.getWorld()) instanceof MobEntity)
-                .collect(java.util.stream.Collectors.toMap(t -> Registries.ENTITY_TYPE.getId(t).toString(), t -> new Bestiary.Entry(1234, 1024.5F, drops, biomes))));
-        player.setAttached(Skills.PROGRESS, new Skills.Progress(java.util.Arrays.stream(Skills.Line.values())
-                .collect(java.util.stream.Collectors.toMap(Skills.Line::name, l -> 9000 + 700 * l.ordinal())), List.of(), List.of()));
+                .collect(Collectors.toMap(t -> Registries.ENTITY_TYPE.getId(t).toString(), t -> new Bestiary.Entry(1234, 1024.5F, drops, biomes))));
+        player.setAttached(Skills.PROGRESS, new Skills.Progress(Arrays.stream(Skills.Line.values())
+                .collect(Collectors.toMap(Skills.Line::name, l -> 9000 + 700 * l.ordinal())), List.of(), List.of()));
         player.setAttached(Reputation.POINTS, 420);
-        List<String> quests = Quests.ALL.stream().map(com.mimod.quest.Quest::id).toList();
-        player.setAttached(QuestManager.PROGRESS, new QuestProgress(java.util.Map.of(), java.util.Set.copyOf(quests.subList(0, quests.size() / 2))));
+        List<String> quests = Quests.ALL.stream().map(Quest::id).toList();
+        player.setAttached(QuestManager.PROGRESS, new QuestProgress(Map.of(), Set.copyOf(quests.subList(0, quests.size() / 2))));
         player.addExperienceLevels(200);
         Magic.sync(player);
         SkillTree.sync(player);
@@ -221,20 +250,20 @@ public class ClientSmokeTest implements ClientModInitializer {
         pokedScreen("habilidades", SkillsScreen::new);
         pokedScreen("grimorio", GrimoireScreen::new);
         pokedScreen("misiones", QuestScreen::new);
-        for (int i = 0; i < com.mimod.quest.Guide.CHAPTERS.size(); i++) {
+        for (int i = 0; i < Guide.CHAPTERS.size(); i++) {
             int chapter = i;
-            step("guía: " + com.mimod.quest.Guide.CHAPTERS.get(i).id(), 2, () -> {
-                com.mimod.client.GuideScreen.selected = chapter;
-                client.setScreen(new com.mimod.client.GuideScreen(5));
-            }, () -> client.textRenderer.getWidth(Text.translatable(com.mimod.quest.Guide.CHAPTERS.get(chapter).key())) > com.mimod.client.GuideScreen.NAME_WIDTH
+            step("guía: " + Guide.CHAPTERS.get(i).id(), 2, () -> {
+                GuideScreen.selected = chapter;
+                client.setScreen(new GuideScreen(5));
+            }, () -> client.textRenderer.getWidth(Text.translatable(Guide.CHAPTERS.get(chapter).key())) > GuideScreen.NAME_WIDTH
                     ? "el nombre del capítulo no cabe" : screenOpen());
         }
         closeScreen();
-        server("abrir la guía desde el libro", 6, (world, player) -> com.mimod.quest.Guide.open(player), this::screenOpen);
+        server("abrir la guía desde el libro", 6, (world, player) -> Guide.open(player), this::screenOpen);
         pokedScreen("diario", JournalScreen::new);
         step("diario: cada criatura", 2, () -> client.setScreen(new JournalScreen()), () -> {
-            java.util.Set<String> problems = new java.util.LinkedHashSet<>();
-            int count = client.player.getAttachedOrElse(Bestiary.DATA, java.util.Map.of()).size();
+            Set<String> problems = new LinkedHashSet<>();
+            int count = client.player.getAttachedOrElse(Bestiary.DATA, Map.of()).size();
             for (JournalScreen.selected = 0; JournalScreen.selected < count; JournalScreen.selected++) {
                 client.currentScreen.resize(client, 320, 240);
                 LayoutAudit.frame(client, client.currentScreen, -1, -1, problems);
@@ -251,21 +280,21 @@ public class ClientSmokeTest implements ClientModInitializer {
         server("menú del aldeano", 6, (world, player) -> {
             VillagerEntity villager = EntityType.VILLAGER.create(world);
             spawn(world, villager);
-            com.mimod.village.VillagerLife.openMenu(player, villager, Text.literal("Hola"));
+            VillagerLife.openMenu(player, villager, Text.literal("Hola"));
         }, this::screenOpen);
         closeScreen();
         server("panel del jornalero", 6, (world, player) -> ours(Registries.ENTITY_TYPE).stream().map(t -> t.create(world))
-                .filter(e -> e instanceof com.mimod.village.Townsfolk.HirelingEntity).findFirst().ifPresent(e -> {
+                .filter(e -> e instanceof Townsfolk.HirelingEntity).findFirst().ifPresent(e -> {
                     spawn(world, e);
                     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.EMERALD, 64));
-                    ((com.mimod.village.Townsfolk.HirelingEntity) e).hire(player);   // sin contrato el panel se cierra solo
-                    com.mimod.village.Townsfolk.openMenu(player, (com.mimod.village.Townsfolk.HirelingEntity) e);
+                    ((Townsfolk.HirelingEntity) e).hire(player);   // sin contrato el panel se cierra solo
+                    Townsfolk.openMenu(player, (Townsfolk.HirelingEntity) e);
                 }), this::screenOpen);
         closeScreen();
-        step("artefactos", 6, () -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.mimod.artifact.Artifacts.OpenPayload()), this::screenOpen);
+        step("artefactos", 6, () -> Artifacts.OPEN.send(), this::screenOpen);
         closeScreen();
         for (Item item : ours(Registries.ITEM)) {
-            if (!(item instanceof com.mimod.backpack.BackpackItem)) continue;
+            if (!(item instanceof BackpackItem)) continue;
             server("mochila " + item, 6, (world, player) -> {
                 player.setStackInHand(Hand.MAIN_HAND, new ItemStack(item));
                 item.use(world, player, Hand.MAIN_HAND);
@@ -278,7 +307,7 @@ public class ClientSmokeTest implements ClientModInitializer {
         var missing = client.getBakedModelManager().getMissingModel();
         step("modelos de bloque", 1, () -> {
             for (Block block : ours(Registries.BLOCK)) for (BlockState state : block.getStateManager().getStates())
-                if (state.getRenderType() == net.minecraft.block.BlockRenderType.MODEL && client.getBlockRenderManager().getModel(state) == missing) {
+                if (state.getRenderType() == BlockRenderType.MODEL && client.getBlockRenderManager().getModel(state) == missing) {
                     problem("bloque sin modelo: " + state);
                     break;
                 }
@@ -286,10 +315,10 @@ public class ClientSmokeTest implements ClientModInitializer {
         List<Block> plain = new ArrayList<>();
         for (Block block : ours(Registries.BLOCK)) {
             BlockState state = block.getDefaultState();
-            if (!(block instanceof net.minecraft.block.BlockWithEntity) && state.getRenderType() == net.minecraft.block.BlockRenderType.MODEL) continue;
+            if (!(block instanceof BlockWithEntity) && state.getRenderType() == BlockRenderType.MODEL) continue;
             String id = Registries.BLOCK.getId(block).getPath();
-            if (block instanceof com.mimod.storage.BigChests.BigChestBlock || block instanceof com.mimod.machine.FactoryFurnaceBlock
-                    || block instanceof com.mimod.machine.Processing.MachineBlock || block instanceof com.mimod.gem.RunicEnchanterBlock || id.contains("terminal") || id.contains("basket")) {
+            if (block instanceof BigChests.BigChestBlock || block instanceof FactoryFurnaceBlock
+                    || block instanceof Processing.MachineBlock || block instanceof RunicEnchanterBlock || id.contains("terminal") || id.contains("basket")) {
                 server("bloque " + id, 6, (world, player) -> {
                     player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
                     world.setBlockState(SPOT, state, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
@@ -300,7 +329,7 @@ public class ClientSmokeTest implements ClientModInitializer {
         }
         // Los demás, en paredes de 4 x 3 delante del jugador
         batches("bloques", plain, 12, 5, (world, block, i) -> world.setBlockState(SPOT.add(i % 4 - 2, i / 4, 0), block.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE), null);
-        server("quitar bloques", 2, (world, player) -> BlockPos.iterate(SPOT.add(-2, 0, 0), SPOT.add(1, 2, 0)).forEach(pos -> world.setBlockState(pos, net.minecraft.block.Blocks.AIR.getDefaultState())));
+        server("quitar bloques", 2, (world, player) -> BlockPos.iterate(SPOT.add(-2, 0, 0), SPOT.add(1, 2, 0)).forEach(pos -> world.setBlockState(pos, Blocks.AIR.getDefaultState())));
     }
 
     private interface Placer<T> {
@@ -308,7 +337,7 @@ public class ClientSmokeTest implements ClientModInitializer {
     }
 
     /** Un paso por cada grupo de cosas, que se ponen a la vez; las criaturas del grupo anterior se quitan. */
-    private <T> void batches(String name, List<T> all, int size, int ticks, Placer<T> placer, java.util.function.Function<List<T>, String> check) {
+    private <T> void batches(String name, List<T> all, int size, int ticks, Placer<T> placer, Function<List<T>, String> check) {
         for (int from = 0; from < all.size(); from += size) {
             List<T> group = all.subList(from, Math.min(all.size(), from + size));
             server(name + " " + group, ticks, (world, player) -> {
@@ -344,23 +373,23 @@ public class ClientSmokeTest implements ClientModInitializer {
     }
 
     /** Entidades auxiliares que desaparecen sin su dueño. */
-    private static final java.util.Set<String> NEED_OWNER = java.util.Set.of("creature_part", "seat", "ice_shield");
+    private static final Set<String> NEED_OWNER = Set.of("creature_part", "seat", "ice_shield");
 
     private void entities() {
         batches("criaturas", ours(Registries.ENTITY_TYPE), 6, 6, (world, type, i) -> {
             Entity entity = type.create(world);
             if (entity != null) place(world, entity, i);
         }, group -> {
-            var seen = java.util.stream.StreamSupport.stream(client.world.getEntities().spliterator(), false).map(Entity::getType).toList();
+            var seen = StreamSupport.stream(client.world.getEntities().spliterator(), false).map(Entity::getType).toList();
             List<String> missing = group.stream().filter(t -> !seen.contains(t)).map(t -> Registries.ENTITY_TYPE.getId(t).getPath()).filter(id -> !NEED_OWNER.contains(id)).toList();
             return missing.isEmpty() ? null : "no llegaron al cliente: " + missing;
         });
     }
 
     private void dimensions() {
-        for (var season : com.mimod.world.Seasons.Season.values())
-            server("estación " + season, 30, (world, player) -> com.mimod.world.Seasons.skipTo(player.getServer().getOverworld(), season),
-                    () -> com.mimod.world.Seasons.clientSeason() == season ? null : "el cliente ve " + com.mimod.world.Seasons.clientSeason());
+        for (var season : Seasons.Season.values())
+            server("estación " + season, 30, (world, player) -> Seasons.skipTo(player.getServer().getOverworld(), season),
+                    () -> Seasons.clientSeason() == season ? null : "el cliente ve " + Seasons.clientSeason());
         for (var key : client.getServer().getWorldRegistryKeys()) {
             if (!key.getValue().getNamespace().equals(DragonRealmMod.MOD_ID)) continue;
             server("dimensión " + key.getValue(), 100, (world, player) ->

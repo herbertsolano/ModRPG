@@ -1,24 +1,16 @@
 package com.mimod.adventure;
 
+import com.mimod.entity.Boss;
 import com.mimod.entity.BossBarSupport;
+import com.mimod.entity.Brawler;
 import com.mimod.entity.DimensionMobs;
 import com.mimod.entity.ModEntities;
 import com.mimod.item.ModItems;
-import java.util.List;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.entity.ai.goal.RevengeGoal;
-import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -31,7 +23,6 @@ import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.Item;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -39,6 +30,8 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+
+import java.util.List;
 
 /** Rey liche: jefe del cementerio maldito que se levanta en noches de luna llena (world/StructureNights).
  *  Lanza calaveras de wither, congela a su alrededor y llama a esqueletos y fantasmas; en la segunda fase se teletransporta.
@@ -54,10 +47,10 @@ public final class LichKing {
     public static final List<Item> BONE_ARMOR = ModItems.gemArmor("lich_bone", BONE_ARMOR_MATERIAL, 40, Rarity.EPIC, false);
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(LICH_KING, LichKingEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(LICH_KING, Brawler.attributes(320, 10, 12, 0.26, 0.9, 40));
     }
 
-    public static class LichKingEntity extends HostileEntity {
+    public static class LichKingEntity extends Brawler implements Boss {
         private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.lich_king", Formatting.DARK_AQUA, BossBar.Color.BLUE);
         private int skull = 40, nova = 120, raise = 200, blink = 160;
 
@@ -66,21 +59,9 @@ public final class LichKing {
             experiencePoints = 250;
         }
 
-        public static DefaultAttributeContainer.Builder createAttributes() {
-            return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 320).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 10)
-                    .add(EntityAttributes.GENERIC_ARMOR, 12).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.26)
-                    .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.9).add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40);
-        }
-
         @Override
         protected void initGoals() {
-            goalSelector.add(1, new SwimGoal(this));
-            goalSelector.add(3, new MeleeAttackGoal(this, 1.0, true));
-            goalSelector.add(7, new WanderAroundFarGoal(this, 0.6));
-            goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 16.0F));
-            goalSelector.add(9, new LookAroundGoal(this));
-            targetSelector.add(1, new RevengeGoal(this));
-            targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+            fight(1.0, true);
         }
 
         /** Calavera de wither hacia el objetivo. */
@@ -151,9 +132,7 @@ public final class LichKing {
             }
         }
 
-        @Override public boolean cannotDespawn() { return true; }
-        @Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); bossBar.add(player); }
-        @Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bossBar.remove(player); }
+        @Override public BossBarSupport bossBar() { return bossBar; }
         @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_WITHER_SKELETON_AMBIENT; }
         @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_WITHER_SKELETON_HURT; }
         @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_WITHER_DEATH; }

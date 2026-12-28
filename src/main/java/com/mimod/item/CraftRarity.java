@@ -1,30 +1,39 @@
 package com.mimod.item;
 
 import com.mimod.DragonRealmMod;
+import com.mimod.artifact.ArtifactItem;
+import com.mimod.config.ServerConfig;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.*;
+import net.minecraft.item.ItemStack;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.function.LootFunction;
 import net.minecraft.loot.function.LootFunctionType;
-import com.mojang.serialization.MapCodec;
-import java.util.ArrayList;
-import java.util.List;
-import net.minecraft.item.ItemStack;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Rareza de fabricación: todo objeto no apilable fabricado (mesa de trabajo o herrería) recibe una al azar.
@@ -39,11 +48,11 @@ public enum CraftRarity {
     MYTHIC(Formatting.GOLD, 2, 0.4F, 1.0F);
 
     public static final ComponentType<Integer> COMPONENT = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "craft_rarity"),
+            id("craft_rarity"),
             ComponentType.<Integer>builder().codec(Codec.intRange(0, 4)).packetCodec(PacketCodecs.VAR_INT).build());
     /** Si la espada tiene habilidad de clic derecho. Sin el componente (botín, creativo, espadas antiguas) sí la tiene. */
     public static final ComponentType<Boolean> ABILITY = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "has_ability"),
+            id("has_ability"),
             ComponentType.<Boolean>builder().codec(Codec.BOOL).packetCodec(PacketCodecs.BOOL).build());
     private static final int TOTAL_WEIGHT = 100;
 
@@ -168,7 +177,7 @@ public enum CraftRarity {
             Affix affix = pool.remove(random.nextInt(pool.size()));
             double value = affix.base() * (1 + 0.25 * rarity.ordinal()) * (0.75 + 0.5 * random.nextDouble());
             value = affix.op() == EntityAttributeModifier.Operation.ADD_VALUE ? Math.round(value * 10) / 10.0 : Math.round(value * 100) / 100.0;
-            builder.add(affix.attribute(), new EntityAttributeModifier(Identifier.of(DragonRealmMod.MOD_ID, "affix_" + i + "_" + slot.asString()), value, affix.op()), slot);
+            builder.add(affix.attribute(), new EntityAttributeModifier(id("affix_" + i + "_" + slot.asString()), value, affix.op()), slot);
         }
         stack.set(DataComponentTypes.ATTRIBUTE_MODIFIERS, builder.build().withShowInTooltip(old.showInTooltip()));
     }
@@ -188,11 +197,11 @@ public enum CraftRarity {
         }
     };
     public static final LootFunctionType<LootFunction> LOOT_RARITY_TYPE = Registry.register(Registries.LOOT_FUNCTION_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "random_rarity"), new LootFunctionType<>(MapCodec.unit(() -> LOOT_RARITY)));
+            id("random_rarity"), new LootFunctionType<>(MapCodec.unit(() -> LOOT_RARITY)));
 
     /** Da rareza al equipo de botín que aún no la tenga. */
     public static void rollLoot(ItemStack stack, Random random) {
-        if ((isGear(stack) || stack.getItem() instanceof com.mimod.artifact.ArtifactItem) && !stack.contains(COMPONENT)) set(stack, roll(random), random);
+        if ((isGear(stack) || stack.getItem() instanceof ArtifactItem) && !stack.contains(COMPONENT)) set(stack, roll(random), random);
     }
 
     /** Sube un nivel; devuelve false si ya es mítica o no admite rareza. Una espada sin habilidad vuelve a tirarla; con habilidad
@@ -207,16 +216,16 @@ public enum CraftRarity {
     }
 
     static void init() {
-        net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY.register((key, builder, source, registries) -> builder.apply(() -> LOOT_RARITY));
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+        LootTableEvents.MODIFY.register((key, builder, source, registries) -> builder.apply(() -> LOOT_RARITY));
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTicks() % 20 == 0) for (var player : server.getPlayerManager().getPlayerList()) applyCarriedHealth(player);
         });
     }
 
-    public static final Identifier CARRIED_HEALTH = Identifier.of(DragonRealmMod.MOD_ID, "carried_health");
+    public static final Identifier CARRIED_HEALTH = id("carried_health");
 
     /** Vida extra de armas y herramientas que llevas en el inventario (la de la mano ya cuenta sola). */
-    public static double carriedHealth(net.minecraft.entity.player.PlayerEntity player) {
+    public static double carriedHealth(PlayerEntity player) {
         double total = 0;
         var inv = player.getInventory();
         for (int i = 0; i < inv.main.size(); i++) {
@@ -224,18 +233,18 @@ public enum CraftRarity {
             ItemStack stack = inv.main.get(i);
             if (stack.isEmpty() || stack.getItem() instanceof ArmorItem) continue;
             for (var entry : stack.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT).modifiers())
-                if (entry.attribute().equals(EntityAttributes.GENERIC_MAX_HEALTH) && entry.slot().matches(net.minecraft.entity.EquipmentSlot.MAINHAND)
+                if (entry.attribute().equals(EntityAttributes.GENERIC_MAX_HEALTH) && entry.slot().matches(EquipmentSlot.MAINHAND)
                         && entry.modifier().operation() == EntityAttributeModifier.Operation.ADD_VALUE)
                     total += entry.modifier().value();
         }
         return total;
     }
 
-    public static void applyCarriedHealth(net.minecraft.entity.player.PlayerEntity player) {
+    public static void applyCarriedHealth(PlayerEntity player) {
         var attr = player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
         if (attr == null) return;
         double amount = Math.min(carriedHealth(player),
-                2 * com.mimod.config.ServerConfig.get(com.mimod.config.ServerConfig.Option.CARRIED_HEARTS));
+                2 * ServerConfig.get(ServerConfig.Option.CARRIED_HEARTS));
         var current = attr.getModifier(CARRIED_HEALTH);
         if (current != null && current.value() == amount) return;
         attr.removeModifier(CARRIED_HEALTH);

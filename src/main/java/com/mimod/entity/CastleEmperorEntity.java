@@ -1,6 +1,6 @@
 package com.mimod.entity;
 
-import net.minecraft.entity.EntityData;
+import com.mimod.world.GrandCastle;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.SpawnReason;
@@ -14,15 +14,11 @@ import net.minecraft.entity.mob.AbstractSkeletonEntity;
 import net.minecraft.entity.mob.WitherSkeletonEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
-import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Emperador del Castillo: el jefe más fuerte del mod, al final del castillo gigante.
@@ -30,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
  *  - Bajo la mitad de vida: llama a un jefe del mod (debilitado), gana Fuerza II y Resistencia II (I desde el principio)
  *    y lanza bolas de fuego de dragón cada 3 s.
  */
-public class CastleEmperorEntity extends WitherSkeletonEntity {
+public class CastleEmperorEntity extends WitherSkeletonEntity implements Boss {
     private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.castle_emperor", Formatting.GOLD, BossBar.Color.YELLOW);
 
     public CastleEmperorEntity(EntityType<? extends WitherSkeletonEntity> type, World world) {
@@ -57,14 +53,6 @@ public class CastleEmperorEntity extends WitherSkeletonEntity {
     }
 
     @Override
-    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
-        EntityData data = super.initialize(world, difficulty, spawnReason, entityData);
-        setPersistent();
-        setCustomName(Text.translatable("entity.mimod.castle_emperor"));
-        return data;
-    }
-
-    @Override
     protected void mobTick() {
         super.mobTick();
         if (!(getWorld() instanceof ServerWorld world)) return;
@@ -80,7 +68,7 @@ public class CastleEmperorEntity extends WitherSkeletonEntity {
         if (getTarget() == null) return;
         if (age % 160 == 0) BossAbilities.shockwave(this, world, 8, 16F, 1.6, 0.6);
         if (age % 300 == 0) {
-            var mobs = com.mimod.world.GrandCastle.mobs();
+            var mobs = GrandCastle.mobs();
             if (!mobs.isEmpty()) BossBarSupport.summon(world, this, mobs.get(random.nextInt(mobs.size())), 2);
         }
         if (BossBarSupport.phaseTwo(this) && age % 60 == 0)
@@ -92,7 +80,5 @@ public class CastleEmperorEntity extends WitherSkeletonEntity {
         return false;
     }
 
-    @Override public boolean cannotDespawn() { return true; }
-    @Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); bossBar.add(player); }
-    @Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bossBar.remove(player); }
+    @Override public BossBarSupport bossBar() { return bossBar; }
 }

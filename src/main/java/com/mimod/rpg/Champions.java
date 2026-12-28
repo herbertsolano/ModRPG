@@ -1,9 +1,5 @@
 package com.mimod.rpg;
 
-import com.mimod.DragonRealmMod;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -14,6 +10,7 @@ import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.ServerBossBar;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -32,6 +29,12 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.mimod.DragonRealmMod.id;
+
 /**
  * Campeones: cualquier criatura (del mod o vanilla) puede volverse jefe con nivel. El nivel sale del jugador más cercano y
  * de la dificultad; sube vida, daño y tamaño, pone barra de jefe y, al morir, da experiencia y botín escalados.
@@ -42,7 +45,7 @@ public final class Champions {
 
     public static final String TAG = "mimod_champion";
     private static final String LEVEL = "mimod_lvl_", LOOT = "mimod_loot_";
-    private static final Identifier MODIFIER = Identifier.of(DragonRealmMod.MOD_ID, "champion");
+    private static final Identifier MODIFIER = id("champion");
     private static final Map<UUID, ServerBossBar> BARS = new HashMap<>();
 
     /** Nivel del jugador para escalar jefes: su línea de combate. */
@@ -115,7 +118,7 @@ public final class Champions {
         return 30 + 6 * level;
     }
 
-    private static void onDeath(LivingEntity entity, net.minecraft.entity.damage.DamageSource source) {
+    private static void onDeath(LivingEntity entity, DamageSource source) {
         if (!(entity.getWorld() instanceof ServerWorld world) || !isChampion(entity)) return;
         ServerBossBar bar = BARS.remove(entity.getUuid());
         if (bar != null) bar.clearPlayers();

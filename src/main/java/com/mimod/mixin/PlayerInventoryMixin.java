@@ -1,6 +1,7 @@
 package com.mimod.mixin;
 
 import com.mimod.backpack.Backpacks;
+import com.mimod.item.OreBagItem;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -18,7 +19,7 @@ public abstract class PlayerInventoryMixin {
 
     @Inject(method = "insertStack(ILnet/minecraft/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)
     private void mimod$fillOreBag(int slot, ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (slot == -1 && !player.getWorld().isClient && com.mimod.item.OreBagItem.collect(player, stack)) cir.setReturnValue(true);
+        if (slot == -1 && !player.getWorld().isClient && OreBagItem.collect(player, stack)) cir.setReturnValue(true);
     }
 
     @Inject(method = "insertStack(ILnet/minecraft/item/ItemStack;)Z", at = @At("RETURN"), cancellable = true)

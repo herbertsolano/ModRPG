@@ -1,40 +1,35 @@
 package com.mimod.quest;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.block.FacingBlock;
+import com.mimod.item.BossFragments;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.StateManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Tablón de recompensas (idea de Bountiful): cada día ofrece 2 cacerías y 2 entregas, iguales para todos.
@@ -66,21 +61,21 @@ public final class Bounties {
 
     /** Ids de las cacerías aceptadas (llevan el día, así caducan solas). */
     public static final AttachmentType<List<String>> ACCEPTED = AttachmentRegistry.<List<String>>builder()
-            .persistent(Codec.STRING.listOf()).initializer(List::of).buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "bounties"));
+            .persistent(Codec.STRING.listOf()).initializer(List::of).buildAndRegister(id("bounties"));
 
     private Bounties() {}
 
     static List<Quest> pick(List<Quest> pool, int count, long seed, String prefix) {
         List<Quest> list = new ArrayList<>(pool);
-        Collections.shuffle(list, new java.util.Random(seed));
+        Collections.shuffle(list, new Random(seed));
         return list.subList(0, count).stream().map(q -> new Quest(prefix + q.id(), q.chapter(), q.type(), q.target(), q.count(), q.reward(),
                 q.rewardCount(), q.xp())).toList();
     }
 
     /** Contratos de jefe: matar al jefe da su fragmento (ligado a ti), esmeraldas aparte en experiencia. */
-    static final List<Quest> BOSS_POOL = com.mimod.item.BossFragments.BOSSES.stream()
-            .map(id -> new Quest("contract_" + id, Quest.Chapter.DAILY, Quest.Type.KILL, Identifier.of(DragonRealmMod.MOD_ID, id), 1,
-                    Identifier.of(DragonRealmMod.MOD_ID, id + "_fragment"), 1, 600)).toList();
+    static final List<Quest> BOSS_POOL = BossFragments.BOSSES.stream()
+            .map(id -> new Quest("contract_" + id, Quest.Chapter.DAILY, Quest.Type.KILL, id(id), 1,
+                    id(id + "_fragment"), 1, 600)).toList();
 
     /** Las recompensas del día: primero el contrato de jefe y las cacerías, luego las entregas. */
     public static List<Quest> today(long day) {
@@ -135,32 +130,9 @@ public final class Bounties {
         player.sendMessage(Text.translatable("bounty.mimod.hint").formatted(Formatting.GRAY), false);
     }
 
-    public static class BountyBoardBlock extends HorizontalFacingBlock {
-        private static final VoxelShape SHAPE = Block.createCuboidShape(1, 0, 6, 15, 16, 10);
-
+    public static class BountyBoardBlock extends FacingBlock {
         public BountyBoardBlock(Settings settings) {
-            super(settings);
-            setDefaultState(getDefaultState().with(FACING, Direction.NORTH));
-        }
-
-        @Override
-        protected MapCodec<? extends HorizontalFacingBlock> getCodec() {
-            return createCodec(BountyBoardBlock::new);
-        }
-
-        @Override
-        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-            builder.add(FACING);
-        }
-
-        @Override
-        public BlockState getPlacementState(ItemPlacementContext ctx) {
-            return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
+            super(settings, createCuboidShape(1, 0, 6, 15, 16, 10));
         }
 
         @Override
@@ -172,9 +144,9 @@ public final class Bounties {
         }
     }
 
-    public static final BountyBoardBlock BOARD = Registry.register(Registries.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, "bounty_board"),
+    public static final BountyBoardBlock BOARD = Registry.register(Registries.BLOCK, id("bounty_board"),
             new BountyBoardBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
-    public static final Item BOARD_ITEM = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "bounty_board"),
+    public static final Item BOARD_ITEM = Registry.register(Registries.ITEM, id("bounty_board"),
             new BlockItem(BOARD, new Item.Settings()));
 
     public static void init() {}

@@ -2,12 +2,13 @@ package com.mimod.quest;
 
 import com.mimod.quest.Quest.Chapter;
 import com.mimod.quest.Quest.Type;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Historia principal: un arco por dimensión, con pasos encadenados. Cada paso lo cuenta un aldeano (botón «Historia»):

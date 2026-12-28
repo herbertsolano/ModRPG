@@ -1,12 +1,13 @@
 package com.mimod.storage;
 
 import com.mimod.DragonRealmMod;
-import com.mojang.serialization.MapCodec;
+import com.mimod.block.EntityBlock;
+import com.mimod.block.FacingEntityBlock;
+import com.mimod.block.SyncedEntity;
+import com.mimod.config.ServerConfig;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
@@ -18,7 +19,6 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
@@ -32,13 +32,10 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
@@ -52,6 +49,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -62,10 +60,6 @@ import java.util.UUID;
  */
 public final class Drawers {
     private Drawers() {}
-
-    private static Identifier id(String name) {
-        return Identifier.of(DragonRealmMod.MOD_ID, name);
-    }
 
     /** Pilas de 64 que caben en un cajón sin mejoras. */
     public static final int BASE_STACKS = 32;
@@ -101,16 +95,16 @@ public final class Drawers {
     public static final DrawerBlock COMPACTING_3 = block("compacting_drawer_3", new DrawerBlock(3, drawerSettings()));
     public static final ControllerBlock CONTROLLER = block("drawer_controller",
             new ControllerBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(2.5F)));
-    public static final BlockEntityType<DrawerEntity> DRAWER_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("drawer"),
+    public static final BlockEntityType<DrawerEntity> DRAWER_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, DragonRealmMod.id("drawer"),
             BlockEntityType.Builder.create(DrawerEntity::new, DRAWER, COMPACTING_2, COMPACTING_3).build());
-    public static final BlockEntityType<ControllerEntity> CONTROLLER_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("drawer_controller"),
+    public static final BlockEntityType<ControllerEntity> CONTROLLER_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, DragonRealmMod.id("drawer_controller"),
             BlockEntityType.Builder.create(ControllerEntity::new, CONTROLLER).build());
     public static final List<UpgradeItem> UPGRADES = new ArrayList<>();
     public static final List<KeyItem> KEYS = new ArrayList<>();
 
     static {
-        for (Upgrade u : Upgrade.values()) UPGRADES.add(Registry.register(Registries.ITEM, id(u.id()), new UpgradeItem(u)));
-        for (Key k : Key.values()) KEYS.add(Registry.register(Registries.ITEM, id(k.id()), new KeyItem(k)));
+        for (Upgrade u : Upgrade.values()) UPGRADES.add(Registry.register(Registries.ITEM, DragonRealmMod.id(u.id()), new UpgradeItem(u)));
+        for (Key k : Key.values()) KEYS.add(Registry.register(Registries.ITEM, DragonRealmMod.id(k.id()), new KeyItem(k)));
     }
 
     private static AbstractBlock.Settings drawerSettings() {
@@ -118,8 +112,8 @@ public final class Drawers {
     }
 
     private static <T extends Block> T block(String name, T block) {
-        Registry.register(Registries.BLOCK, id(name), block);
-        Registry.register(Registries.ITEM, id(name), new BlockItem(block, new Item.Settings()));
+        Registry.register(Registries.BLOCK, DragonRealmMod.id(name), block);
+        Registry.register(Registries.ITEM, DragonRealmMod.id(name), new BlockItem(block, new Item.Settings()));
         return block;
     }
 
@@ -135,7 +129,7 @@ public final class Drawers {
     /** "1.2k", "35k", "999". */
     public static String shortCount(int count) {
         if (count < 1000) return Integer.toString(count);
-        if (count < 10000) return String.format(java.util.Locale.ROOT, "%.1fk", count / 1000F);
+        if (count < 10000) return String.format(Locale.ROOT, "%.1fk", count / 1000F);
         return count / 1000 + "k";
     }
 
@@ -194,38 +188,12 @@ public final class Drawers {
     public record Tier(ItemStack item, int unit) {}
 
     // ------------------------------------------------------------------ bloque del cajón
-    public static class DrawerBlock extends BlockWithEntity {
+    public static class DrawerBlock extends FacingEntityBlock {
         public final int tiers;
 
         public DrawerBlock(int tiers, Settings settings) {
-            super(settings);
+            super(settings, DrawerEntity::new);
             this.tiers = tiers;
-            setDefaultState(getStateManager().getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.NORTH));
-        }
-
-        @Override
-        protected MapCodec<? extends BlockWithEntity> getCodec() {
-            return createCodec(s -> new DrawerBlock(tiers, s));
-        }
-
-        @Override
-        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-            builder.add(Properties.HORIZONTAL_FACING);
-        }
-
-        @Override
-        public BlockState getPlacementState(ItemPlacementContext ctx) {
-            return getDefaultState().with(Properties.HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing().getOpposite());
-        }
-
-        @Override
-        protected BlockRenderType getRenderType(BlockState state) {
-            return BlockRenderType.MODEL;
-        }
-
-        @Override
-        public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-            return new DrawerEntity(pos, state);
         }
 
         @Override
@@ -295,7 +263,7 @@ public final class Drawers {
     }
 
     // ------------------------------------------------------------------ contenido del cajón
-    public static class DrawerEntity extends BlockEntity implements BulkStorage, SidedInventory {
+    public static class DrawerEntity extends SyncedEntity implements BulkStorage, SidedInventory {
         /** Niveles de mayor a menor; el último es la unidad base (1). Vacío = cajón sin tipo. */
         public final List<Tier> tiers = new ArrayList<>();
         public int count;
@@ -323,7 +291,7 @@ public final class Drawers {
         public int capacity() {
             int maxCount = tiers.isEmpty() ? 64 : tiers.get(0).item().getMaxCount();
             int topUnit = tiers.isEmpty() ? 1 : tiers.get(0).unit();
-            return com.mimod.config.ServerConfig.get(com.mimod.config.ServerConfig.Option.DRAWER_STACKS) * maxCount * topUnit * multiplier();
+            return ServerConfig.get(ServerConfig.Option.DRAWER_STACKS) * maxCount * topUnit * multiplier();
         }
 
         public boolean empty() {
@@ -474,11 +442,6 @@ public final class Drawers {
             count = 0;
             upgrades.clear();
             return out;
-        }
-
-        private void changed() {
-            markDirty();
-            if (world != null && !world.isClient) world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_LISTENERS);
         }
 
         // ---- mejoras activas
@@ -643,16 +606,6 @@ public final class Drawers {
             hidden = nbt.getBoolean("Hidden");
             owner = nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
         }
-
-        @Override
-        public net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket toUpdatePacket() {
-            return net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket.create(this);
-        }
-
-        @Override
-        public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
-            return createNbt(registries);
-        }
     }
 
     // ------------------------------------------------------------------ mejoras y llaves
@@ -686,24 +639,9 @@ public final class Drawers {
 
     // ------------------------------------------------------------------ controlador
     /** Controlador de cajones: hace de tubo; con clic derecho guarda en la red (cajones primero) y las tolvas pueden meter en él. */
-    public static class ControllerBlock extends BlockWithEntity {
+    public static class ControllerBlock extends EntityBlock {
         public ControllerBlock(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        protected MapCodec<? extends BlockWithEntity> getCodec() {
-            return createCodec(ControllerBlock::new);
-        }
-
-        @Override
-        protected BlockRenderType getRenderType(BlockState state) {
-            return BlockRenderType.MODEL;
-        }
-
-        @Override
-        public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-            return new ControllerEntity(pos, state);
+            super(settings, ControllerEntity::new);
         }
 
         @Override

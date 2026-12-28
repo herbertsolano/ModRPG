@@ -1,20 +1,15 @@
 package com.mimod.adventure;
 
+import com.mimod.entity.Boss;
 import com.mimod.entity.BossBarSupport;
+import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.entity.ai.goal.RevengeGoal;
-import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -23,7 +18,6 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -41,10 +35,10 @@ public final class GreatWorm {
             0x96684F, 0x46201A);
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(GREAT_WORM, GreatWormEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(GREAT_WORM, Brawler.attributes(260, 12, 8, 0.28, 1, 40));
     }
 
-    public static class GreatWormEntity extends HostileEntity {
+    public static class GreatWormEntity extends Brawler implements Boss {
         private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.great_worm", Formatting.GOLD, BossBar.Color.YELLOW);
         private int burrowed, nextBurrow = 160, spit = 80, summon = 300;
 
@@ -53,20 +47,9 @@ public final class GreatWorm {
             experiencePoints = 150;
         }
 
-        public static DefaultAttributeContainer.Builder createAttributes() {
-            return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 260).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 12)
-                    .add(EntityAttributes.GENERIC_ARMOR, 8).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.28)
-                    .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0).add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40);
-        }
-
         @Override
         protected void initGoals() {
-            goalSelector.add(1, new SwimGoal(this));
-            goalSelector.add(3, new MeleeAttackGoal(this, 1.0, true));
-            goalSelector.add(7, new WanderAroundFarGoal(this, 0.6));
-            goalSelector.add(9, new LookAroundGoal(this));
-            targetSelector.add(1, new RevengeGoal(this));
-            targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+            fight(1.0, true);
         }
 
         public boolean isBurrowed() {
@@ -117,7 +100,7 @@ public final class GreatWorm {
         private void dust(int count) {
             if (!(getWorld() instanceof ServerWorld world)) return;
             var below = world.getBlockState(getBlockPos().down());
-            if (below.isAir()) below = net.minecraft.block.Blocks.DIRT.getDefaultState();
+            if (below.isAir()) below = Blocks.DIRT.getDefaultState();
             world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, below), getX(), getY() + 0.2, getZ(), count, 1.2, 0.2, 1.2, 0.1);
         }
 
@@ -152,9 +135,7 @@ public final class GreatWorm {
         }
 
         @Override public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource source) { return false; }
-        @Override public boolean cannotDespawn() { return true; }
-        @Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); bossBar.add(player); }
-        @Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bossBar.remove(player); }
+        @Override public BossBarSupport bossBar() { return bossBar; }
         @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_SILVERFISH_AMBIENT; }
         @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_SILVERFISH_HURT; }
         @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_RAVAGER_DEATH; }

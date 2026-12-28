@@ -14,13 +14,14 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Laberinto del minotauro: se crea al usar la llave del laberinto, en la dimensión de mazmorras de {@link RandomDungeons}
@@ -98,7 +99,7 @@ public final class DuskLabyrinth {
             BlockPos chest = cell(origin, random.nextInt(SIZE), random.nextInt(SIZE));
             world.setBlockState(chest, Blocks.CHEST.getDefaultState(), Block.NOTIFY_LISTENERS);
             if (world.getBlockEntity(chest) instanceof LootableContainerBlockEntity c)
-                c.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of("mimod", "chests/dungeon_run_treasure")), random.nextLong());
+                c.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/dungeon_run_treasure")), random.nextLong());
         }
         return new Built(cell(origin, 0, 0).add(1, 0, 1), bossCell, boss, open);
     }

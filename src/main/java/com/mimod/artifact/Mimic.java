@@ -1,5 +1,6 @@
 package com.mimod.artifact;
 
+import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.EntityType;
@@ -8,7 +9,6 @@ import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
@@ -24,9 +24,7 @@ public class Mimic extends HostileEntity {
     }
 
     public static DefaultAttributeContainer.Builder attributes() {
-        return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 50)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 6).add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.8);
+        return Brawler.attributes(50, 7, 0, 0.3, 0.8, 6);
     }
 
     @Override

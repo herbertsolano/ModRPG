@@ -7,12 +7,14 @@ import com.mimod.entity.Wildlife.WildAnimal;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
 import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.AmbientEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -100,7 +102,7 @@ public final class DuskFauna {
         }
 
         @Override public boolean isCollidable() { return false; }
-        @Override protected void pushAway(net.minecraft.entity.Entity entity) {}
-        @Override public boolean handleFallDamage(float d, float m, net.minecraft.entity.damage.DamageSource s) { return false; }
+        @Override protected void pushAway(Entity entity) {}
+        @Override public boolean handleFallDamage(float d, float m, DamageSource s) { return false; }
     }
 }

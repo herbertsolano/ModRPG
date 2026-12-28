@@ -1,6 +1,5 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
 import com.mimod.config.ServerConfig;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -22,7 +21,6 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LightType;
@@ -32,8 +30,10 @@ import net.minecraft.world.biome.Biome;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
+import static com.mimod.DragonRealmMod.id;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
@@ -61,7 +61,7 @@ public final class Seasons {
         }
 
         public String key() {
-            return "season.mimod." + name().toLowerCase(java.util.Locale.ROOT);
+            return "season.mimod." + name().toLowerCase(Locale.ROOT);
         }
 
         public MutableText text() {
@@ -216,7 +216,7 @@ public final class Seasons {
         }
     }
 
-    public static final Item CALENDAR = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "calendar"), new CalendarItem(new Item.Settings().maxCount(1)));
+    public static final Item CALENDAR = Registry.register(Registries.ITEM, id("calendar"), new CalendarItem(new Item.Settings().maxCount(1)));
 
     private static boolean started;
 

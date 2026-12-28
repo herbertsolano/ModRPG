@@ -1,17 +1,9 @@
 package com.mimod.item;
 
-import com.mimod.DragonRealmMod;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -25,9 +17,18 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Herramientas de umbrita, draconita y resonita, con habilidad (agachado se desactiva):
@@ -64,7 +65,7 @@ public final class GemTools {
     }
 
     private static Item register(String name, Item item) {
-        return Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name), item);
+        return Registry.register(Registries.ITEM, id(name), item);
     }
 
     public static List<Item> all() {
@@ -123,7 +124,7 @@ public final class GemTools {
     }
 
     /** Rompe los bloques conectados que cumplen {@code matches} (como si los minara el jugador). Devuelve cuántos. */
-    public static int chain(World world, ServerPlayerEntity player, BlockPos start, java.util.function.Predicate<BlockState> matches, int limit, boolean upwardOnly) {
+    public static int chain(World world, ServerPlayerEntity player, BlockPos start, Predicate<BlockState> matches, int limit, boolean upwardOnly) {
         Set<BlockPos> seen = new HashSet<>(Set.of(start));
         ArrayDeque<BlockPos> queue = new ArrayDeque<>(List.of(start));
         int broken = 0;

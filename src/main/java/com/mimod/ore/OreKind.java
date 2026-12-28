@@ -10,6 +10,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.entry.RegistryEntry;
 
+import java.util.List;
+
 /**
  * Las menas del juego y del mod: su material, su bloque, el efecto de sus manzanas y las estadísticas
  * de su gólem (vida, daño, armadura y velocidad).
@@ -38,7 +40,7 @@ public enum OreKind {
     public final Block block;
     public final RegistryEntry<StatusEffect> effect;
     /** Efectos además del principal (netherita y menas del mod, las más caras). */
-    public final java.util.List<RegistryEntry<StatusEffect>> extra;
+    public final List<RegistryEntry<StatusEffect>> extra;
     public final double health, damage, armor, speed;
     public final int color, accent;
 
@@ -48,7 +50,7 @@ public enum OreKind {
         this.material = material;
         this.block = block;
         this.effect = effect;
-        this.extra = java.util.List.of(extra);
+        this.extra = List.of(extra);
         this.health = health;
         this.damage = damage;
         this.armor = armor;

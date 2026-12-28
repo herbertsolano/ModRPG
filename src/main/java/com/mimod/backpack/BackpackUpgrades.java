@@ -1,6 +1,7 @@
 package com.mimod.backpack;
 
 import com.mimod.DragonRealmMod;
+import com.mimod.farm.Diet;
 import com.mojang.serialization.Codec;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
@@ -13,7 +14,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.Vec3d;
 
@@ -32,7 +32,7 @@ public final class BackpackUpgrades {
     }
 
     public static final ComponentType<List<String>> UPGRADES = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "backpack_upgrades"),
+            DragonRealmMod.id("backpack_upgrades"),
             ComponentType.<List<String>>builder().codec(Codec.STRING.listOf()).packetCodec(PacketCodecs.STRING.collect(PacketCodecs.toList())).build());
     public static final int MAX = 4;
 
@@ -49,7 +49,7 @@ public final class BackpackUpgrades {
 
     static {
         for (Upgrade u : Upgrade.values())
-            ITEMS.add(Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, u.id()), new UpgradeItem(u)));
+            ITEMS.add(Registry.register(Registries.ITEM, DragonRealmMod.id(u.id()), new UpgradeItem(u)));
     }
 
     private BackpackUpgrades() {}
@@ -95,7 +95,7 @@ public final class BackpackUpgrades {
         for (ItemStack food : items) {
             FoodComponent component = food.get(DataComponentTypes.FOOD);
             if (component == null || !component.effects().isEmpty()) continue;
-            player.getHungerManager().eat(com.mimod.farm.Diet.eaten(player, food, component));
+            player.getHungerManager().eat(Diet.eaten(player, food, component));
             food.decrement(1);
             backpack.set(DataComponentTypes.CONTAINER, ContainerComponent.fromStacks(items));
             return true;

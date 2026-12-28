@@ -1,15 +1,12 @@
 package com.mimod.farm;
 
-import com.mimod.DragonRealmMod;
-import com.mojang.serialization.MapCodec;
+import com.mimod.block.EntityBlock;
+import com.mimod.block.ShapedBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.component.type.FoodComponent;
@@ -36,21 +33,17 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static com.mimod.DragonRealmMod.id;
+
 /** Cocina (idea de Farmer's Delight): tabla de cortar (carne y pescado en trozos) y olla al fuego (guisos con cuenco). */
 public final class Cooking {
     private Cooking() {}
-
-    static Identifier id(String name) {
-        return Identifier.of(DragonRealmMod.MOD_ID, name);
-    }
 
     static Item food(String name, int nutrition, float saturation, boolean bowl, StatusEffectInstance effect) {
         FoodComponent.Builder food = new FoodComponent.Builder().nutrition(nutrition).saturationModifier(saturation);
@@ -109,21 +102,9 @@ public final class Cooking {
     }
 
     // ---------------------------------------------------------------- tabla de cortar
-    public static class CuttingBoardBlock extends Block {
-        static final VoxelShape SHAPE = Block.createCuboidShape(1, 0, 2, 15, 1, 14);
-
+    public static class CuttingBoardBlock extends ShapedBlock {
         public CuttingBoardBlock(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        protected MapCodec<? extends Block> getCodec() {
-            return createCodec(CuttingBoardBlock::new);
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
+            super(settings, createCuboidShape(1, 0, 2, 15, 1, 14));
         }
 
         @Override
@@ -212,31 +193,9 @@ public final class Cooking {
         }
     }
 
-    public static class PotBlock extends BlockWithEntity {
-        static final VoxelShape SHAPE = Block.createCuboidShape(2, 0, 2, 14, 10, 14);
-
+    public static class PotBlock extends EntityBlock {
         public PotBlock(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        protected MapCodec<? extends BlockWithEntity> getCodec() {
-            return createCodec(PotBlock::new);
-        }
-
-        @Override
-        protected BlockRenderType getRenderType(BlockState state) {
-            return BlockRenderType.MODEL;
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
-        }
-
-        @Override
-        public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-            return new PotEntity(pos, state);
+            super(settings, createCuboidShape(2, 0, 2, 14, 10, 14), PotEntity::new);
         }
 
         @Override

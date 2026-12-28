@@ -1,20 +1,19 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.entity.Mounts;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.function.Consumer;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.ExperienceDroppingBlock;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.Monster;
@@ -36,7 +35,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
@@ -53,6 +51,11 @@ import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FeatureConfig;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
+import java.util.List;
+import java.util.function.Consumer;
+
+import static com.mimod.DragonRealmMod.id;
+
 /**
  * Cuevas raras del mundo normal (idea de Alex's Caves): imantadas (frías), tóxicas (secas) y primitivas (cálidas).
  * Cada una tiene su roca, su mena, su criatura ({@link com.mimod.entity.DimensionMobs}) y su objeto. JSON: tools/gen_caves.py.
@@ -62,10 +65,6 @@ public final class StrangeCaves {
 
     public static final RegistryKey<Biome> MAGNETIC = biome("magnetic_caves"), TOXIC = biome("toxic_caves"), PRIMAL = biome("primal_caves");
     public static final List<RegistryKey<Biome>> ALL = List.of(MAGNETIC, TOXIC, PRIMAL);
-
-    private static Identifier id(String name) {
-        return Identifier.of(DragonRealmMod.MOD_ID, name);
-    }
 
     private static RegistryKey<Biome> biome(String name) {
         return RegistryKey.of(RegistryKeys.BIOME, id(name));
@@ -100,7 +99,7 @@ public final class StrangeCaves {
 
     public static List<Item> items() {
         return List.of(MAGNETITE.asItem(), MAGNETITE_ORE.asItem(), MAGNETITE_SHARD, MAGNETIC_GAUNTLET, TOXIC_ROCK.asItem(), TOXIC_ORE.asItem(),
-                TOXIC_CRYSTAL, TOXIC_FLASK, AMBER_ORE.asItem(), AMBER, com.mimod.entity.Mounts.RAPTOR_EGG);
+                TOXIC_CRYSTAL, TOXIC_FLASK, AMBER_ORE.asItem(), AMBER, Mounts.RAPTOR_EGG);
     }
 
     /** Roca tóxica: envenena a quien la pisa sin botas (agachado no pasa nada). Los monstruos son inmunes. */
@@ -112,7 +111,7 @@ public final class StrangeCaves {
         @Override
         public void onSteppedOn(World world, BlockPos pos, BlockState state, Entity entity) {
             if (!world.isClient && entity instanceof LivingEntity living && !(entity instanceof Monster) && !living.bypassesSteppingEffects()
-                    && living.getEquippedStack(net.minecraft.entity.EquipmentSlot.FEET).isEmpty() && !living.hasStatusEffect(StatusEffects.POISON))
+                    && living.getEquippedStack(EquipmentSlot.FEET).isEmpty() && !living.hasStatusEffect(StatusEffects.POISON))
                 living.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 60));
             super.onSteppedOn(world, pos, state, entity);
         }
@@ -154,7 +153,7 @@ public final class StrangeCaves {
             Vec3d direction = away.multiply(1 / distance);
             double force = push ? 1.6 * (1 - distance / (GAUNTLET_RANGE * 2)) : -Math.min(1.4, distance * 0.16);
             if (e instanceof LivingEntity living)
-                force *= 1 - living.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE);
+                force *= 1 - living.getAttributeValue(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE);
             e.setVelocity(direction.x * force, 0.25, direction.z * force);
             e.velocityModified = true;
             moved++;

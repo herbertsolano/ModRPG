@@ -1,10 +1,5 @@
 package com.mimod.item;
 
-import com.mimod.DragonRealmMod;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -24,8 +19,14 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Armas nuevas de cada material (hierro, oro, diamante, netherita, umbrita, draconita, resonita, leviatán, jade, ópalo y granate):
@@ -61,11 +62,11 @@ public final class OreWeapons {
                     case DAGGER -> new Dagger(material, settings.attributeModifiers(SwordItem.createAttributeModifiers(material, 1, -1.6F)));
                     case SPEAR -> new SwordItem(material, settings.attributeModifiers(SwordItem.createAttributeModifiers(material, 2, -2.8F)
                             .with(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE, new EntityAttributeModifier(
-                                    Identifier.of(DragonRealmMod.MOD_ID, "spear_reach"), 1.5, EntityAttributeModifier.Operation.ADD_VALUE),
+                                    id("spear_reach"), 1.5, EntityAttributeModifier.Operation.ADD_VALUE),
                                     AttributeModifierSlot.MAINHAND)));
                     case SCYTHE -> new Scythe(material, settings.attributeModifiers(SwordItem.createAttributeModifiers(material, 4, -3.0F)));
                 };
-                list.add(Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name + "_" + kind.name().toLowerCase()), item));
+                list.add(Registry.register(Registries.ITEM, id(name + "_" + kind.name().toLowerCase()), item));
             });
             ITEMS.put(kind, list);
         }

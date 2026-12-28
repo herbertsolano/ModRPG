@@ -2,10 +2,6 @@ package com.mimod.entity;
 
 import com.mimod.DragonRealmMod;
 import com.mimod.storage.BigChests.BigChestHandler;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.entity.Entity;
@@ -58,6 +54,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Barcos grandes y aeronaves con bodega. W/S avanza y A/D gira; las aeronaves suben o bajan mirando arriba o abajo
@@ -458,7 +459,7 @@ public final class Vessels {
 
     static {
         for (Kind kind : Kind.values()) {
-            Identifier id = Identifier.of(DragonRealmMod.MOD_ID, kind.id());
+            Identifier id = DragonRealmMod.id(kind.id());
             TYPES.put(kind, Registry.register(Registries.ENTITY_TYPE, id, EntityType.Builder.<Vessel>create(Vessel::new, SpawnGroup.MISC)
                     .dimensions(kind.width, kind.height).maxTrackingRange(10).trackingTickInterval(3).build(id.toString())));
             ITEMS.put(kind, Registry.register(Registries.ITEM, id, new VesselItem(kind)));

@@ -1,13 +1,14 @@
 package com.mimod.world;
 
 import com.mimod.mixin.StructurePoolAccessor;
-import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolElement;
 import net.minecraft.util.Identifier;
+
+import java.util.List;
 
 /** Añade a las aldeas de Minecraft una plaza con fuente, un mercado y una taberna (plantillas mimod:village/<bioma>/<pieza>,
  *  de gen_structures.py) metiéndolas en los pools de casas de cada bioma al arrancar el servidor. */

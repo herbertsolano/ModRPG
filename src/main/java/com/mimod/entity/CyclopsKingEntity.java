@@ -7,13 +7,12 @@ import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Formatting;
 import net.minecraft.world.World;
 
 /** Rey Cíclope (jefe): cíclope gigante con corona. Bajo la mitad de vida llama a 2 cíclopes, corre más y pisotea el doble. */
-public class CyclopsKingEntity extends CyclopsEntity {
+public class CyclopsKingEntity extends CyclopsEntity implements Boss {
     private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.cyclops_king", Formatting.GOLD, BossBar.Color.YELLOW);
 
     public CyclopsKingEntity(EntityType<? extends HostileEntity> type, World world) {
@@ -41,7 +40,5 @@ public class CyclopsKingEntity extends CyclopsEntity {
         if (BossBarSupport.phaseTwo(this) && stompCooldown > STOMP_COOLDOWN / 2) stompCooldown = STOMP_COOLDOWN / 2;
     }
 
-    @Override public boolean cannotDespawn() { return true; }
-    @Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); bossBar.add(player); }
-    @Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bossBar.remove(player); }
+    @Override public BossBarSupport bossBar() { return bossBar; }
 }

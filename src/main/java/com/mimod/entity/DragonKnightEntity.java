@@ -1,13 +1,12 @@
 package com.mimod.entity;
 
-import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.AbstractSkeletonEntity;
@@ -23,9 +22,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
-import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Caballero Dracónico — primer jefe del Dragon Realm.
@@ -35,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  *  - Onda sísmica: golpe en área que daña, empuja y ralentiza a los jugadores cercanos.
  *  - Furia (por debajo del 50 % de vida): gana fuerza y velocidad y llama a 2 dragones del vacío.
  */
-public class DragonKnightEntity extends WitherSkeletonEntity {
+public class DragonKnightEntity extends WitherSkeletonEntity implements Boss {
     private static final int CHARGE_COOLDOWN = 160;
     private static final int SHOCKWAVE_COOLDOWN = 200;
 
@@ -66,15 +63,6 @@ public class DragonKnightEntity extends WitherSkeletonEntity {
         equipStack(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
         equipStack(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
         for (EquipmentSlot slot : EquipmentSlot.values()) setEquipmentDropChance(slot, 0.0F);
-    }
-
-    @Override
-    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty,
-                                           SpawnReason spawnReason, @Nullable EntityData entityData) {
-        EntityData data = super.initialize(world, difficulty, spawnReason, entityData);
-        setPersistent();
-        setCustomName(Text.translatable("entity.mimod.dragon_knight"));
-        return data;
     }
 
     @Override
@@ -131,7 +119,7 @@ public class DragonKnightEntity extends WitherSkeletonEntity {
     @Override
     public boolean damage(DamageSource source, float amount) {
         // No recibe daño de caída tras sus embestidas.
-        if (source.isOf(net.minecraft.entity.damage.DamageTypes.FALL)) return false;
+        if (source.isOf(DamageTypes.FALL)) return false;
         return super.damage(source, amount);
     }
 
@@ -146,4 +134,7 @@ public class DragonKnightEntity extends WitherSkeletonEntity {
         super.readCustomDataFromNbt(nbt);
         enraged = nbt.getBoolean("Enraged");
     }
+
+    /** Jefe menor: sin barra. */
+    @Override public BossBarSupport bossBar() { return null; }
 }

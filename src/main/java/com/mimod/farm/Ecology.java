@@ -1,11 +1,12 @@
 package com.mimod.farm;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.block.ShapedBlock;
+import com.mimod.dusk.DuskFauna;
 import com.mimod.entity.Wildlife;
 import com.mimod.entity.Wildlife.WildAnimal;
-import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.AbstractBlock;
@@ -13,7 +14,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.block.TranslucentBlock;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.Entity;
@@ -25,6 +25,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootPool;
+import net.minecraft.loot.LootTable;
 import net.minecraft.loot.condition.RandomChanceLootCondition;
 import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.registry.Registries;
@@ -32,19 +33,16 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BiomeTags;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.ItemActionResult;
-import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.gen.GenerationStep;
@@ -53,13 +51,11 @@ import net.minecraft.world.gen.feature.PlacedFeature;
 import java.util.List;
 import java.util.Set;
 
+import static com.mimod.DragonRealmMod.id;
+
 /** Ecología del mundo normal (ideas de Ecologics): cocoteros y cangrejo cocotero, arces con jarabe, conchas, hielo fino e higo chumbo. */
 public final class Ecology {
     private Ecology() {}
-
-    static Identifier id(String name) {
-        return Identifier.of(DragonRealmMod.MOD_ID, name);
-    }
 
     static <T extends Block> T block(String name, T block, boolean item) {
         Registry.register(Registries.BLOCK, id(name), block);
@@ -79,21 +75,9 @@ public final class Ecology {
 
     // ---------------------------------------------------------------- bloques
     /** Coco: cuelga bajo las hojas o el tronco; se cae si no tiene nada encima. */
-    public static class CoconutBlock extends Block {
-        static final VoxelShape SHAPE = Block.createCuboidShape(4, 6, 4, 12, 16, 12);
-
+    public static class CoconutBlock extends ShapedBlock {
         public CoconutBlock(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        protected MapCodec<? extends Block> getCodec() {
-            return createCodec(CoconutBlock::new);
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
+            super(settings, createCuboidShape(4, 6, 4, 12, 16, 12));
         }
 
         @Override
@@ -103,7 +87,7 @@ public final class Ecology {
         }
 
         @Override
-        protected BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighbor, net.minecraft.world.WorldAccess world,
+        protected BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighbor, WorldAccess world,
                                                        BlockPos pos, BlockPos neighborPos) {
             return direction == Direction.UP && !canPlaceAt(state, world, pos) ? Blocks.AIR.getDefaultState()
                     : super.getStateForNeighborUpdate(state, direction, neighbor, world, pos, neighborPos);
@@ -111,21 +95,9 @@ public final class Ecology {
     }
 
     /** Concha: adorno plano en la arena de la playa. */
-    public static class ShellBlock extends Block {
-        static final VoxelShape SHAPE = Block.createCuboidShape(4, 0, 4, 12, 2, 12);
-
+    public static class ShellBlock extends ShapedBlock {
         public ShellBlock(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        protected MapCodec<? extends Block> getCodec() {
-            return createCodec(ShellBlock::new);
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
+            super(settings, createCuboidShape(4, 0, 4, 12, 2, 12));
         }
 
         @Override
@@ -138,11 +110,6 @@ public final class Ecology {
     public static class ThinIceBlock extends TranslucentBlock {
         public ThinIceBlock(Settings settings) {
             super(settings);
-        }
-
-        @Override
-        protected MapCodec<? extends TranslucentBlock> getCodec() {
-            return createCodec(ThinIceBlock::new);
         }
 
         @Override
@@ -200,25 +167,25 @@ public final class Ecology {
 
     public static void init() {
         FabricDefaultAttributeRegistry.register(COCONUT_CRAB, Wildlife.attributes(CRAB_TRAITS));
-        Wildlife.spawn(COCONUT_CRAB, s -> s.isOf(Blocks.SAND) || s.isIn(net.minecraft.registry.tag.BlockTags.ANIMALS_SPAWNABLE_ON));
+        Wildlife.spawn(COCONUT_CRAB, s -> s.isOf(Blocks.SAND) || s.isIn(BlockTags.ANIMALS_SPAWNABLE_ON));
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.BEACH), SpawnGroup.CREATURE, COCONUT_CRAB, 6, 1, 2);
         // ardillas y pingüinos del Bosque del Ocaso también en el mundo normal
-        BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_FOREST), SpawnGroup.CREATURE, com.mimod.dusk.DuskFauna.SQUIRREL, 6, 1, 3);
+        BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_FOREST), SpawnGroup.CREATURE, DuskFauna.SQUIRREL, 6, 1, 3);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_BEACH),
-                SpawnGroup.CREATURE, com.mimod.dusk.DuskFauna.PENGUIN, 5, 2, 4);
+                SpawnGroup.CREATURE, DuskFauna.PENGUIN, 5, 2, 4);
         BiomeModifications.addFeature(BiomeSelectors.includeByKey(BiomeKeys.BEACH), GenerationStep.Feature.VEGETAL_DECORATION, placed("palm_tree"));
         BiomeModifications.addFeature(BiomeSelectors.includeByKey(BiomeKeys.BEACH, BiomeKeys.SNOWY_BEACH), GenerationStep.Feature.VEGETAL_DECORATION,
                 placed("seashells"));
-        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             ItemStack stack = player.getStackInHand(hand);
-            if (!stack.isOf(Items.GLASS_BOTTLE) || !world.getBlockState(hit.getBlockPos()).isOf(Farming.MAPLE_LOG)) return net.minecraft.util.ActionResult.PASS;
+            if (!stack.isOf(Items.GLASS_BOTTLE) || !world.getBlockState(hit.getBlockPos()).isOf(Farming.MAPLE_LOG)) return ActionResult.PASS;
             if (!world.isClient) tap(world, hit.getBlockPos(), player, stack);
-            return net.minecraft.util.ActionResult.success(world.isClient);
+            return ActionResult.success(world.isClient);
         });
         BiomeModifications.addFeature(BiomeSelectors.includeByKey(BiomeKeys.FROZEN_RIVER, BiomeKeys.SNOWY_PLAINS, BiomeKeys.SNOWY_TAIGA, BiomeKeys.ICE_SPIKES),
                 GenerationStep.Feature.TOP_LAYER_MODIFICATION, placed("thin_ice"));
         // higo chumbo al romper un cactus
-        RegistryKey<net.minecraft.loot.LootTable> cactus = Blocks.CACTUS.getLootTableKey();
+        RegistryKey<LootTable> cactus = Blocks.CACTUS.getLootTableKey();
         LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
             if (key.equals(cactus) && source.isBuiltin())
                 builder.pool(LootPool.builder().with(ItemEntry.builder(PRICKLY_PEAR)).conditionally(RandomChanceLootCondition.builder(0.25F)));

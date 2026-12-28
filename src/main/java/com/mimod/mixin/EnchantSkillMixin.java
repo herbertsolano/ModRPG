@@ -1,5 +1,6 @@
 package com.mimod.mixin;
 
+import com.mimod.rpg.Skills;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -13,6 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class EnchantSkillMixin {
     @Inject(method = "applyEnchantmentCosts", at = @At("HEAD"))
     private void mimod$magicSkill(ItemStack stack, int levels, CallbackInfo ci) {
-        if ((Object) this instanceof ServerPlayerEntity server) com.mimod.rpg.Skills.add(server, com.mimod.rpg.Skills.Line.MAGIC, 10 * levels);
+        if ((Object) this instanceof ServerPlayerEntity server) Skills.add(server, Skills.Line.MAGIC, 10 * levels);
     }
 }

@@ -1,19 +1,15 @@
 package com.mimod.decor;
 
-import com.mimod.DragonRealmMod;
-import com.mojang.serialization.MapCodec;
+import com.mimod.block.EntityBlock;
+import com.mimod.block.FacingBlock;
+import com.mimod.block.ShapedBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.data.DataTracker;
@@ -21,11 +17,13 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.Inventories;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
@@ -39,18 +37,17 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Decoraciones con función: silla (sentarse), lámpara (se enciende), cesto (9 huecos) y chimenea (regenera cerca). */
 public final class Decorations {
@@ -70,10 +67,6 @@ public final class Decorations {
             EntityType.Builder.<SeatEntity>create(SeatEntity::new, SpawnGroup.MISC).dimensions(0.01F, 0.01F).disableSummon()
                     .maxTrackingRange(10).build());
 
-    private static Identifier id(String name) {
-        return Identifier.of(DragonRealmMod.MOD_ID, name);
-    }
-
     private static <T extends Block> T block(String name, T block) {
         Registry.register(Registries.BLOCK, id(name), block);
         Registry.register(Registries.ITEM, id(name), new BlockItem(block, new Item.Settings()));
@@ -87,32 +80,9 @@ public final class Decorations {
 
     // ------------------------------------------------------------------ silla
 
-    public static class ChairBlock extends HorizontalFacingBlock {
-        private static final VoxelShape SHAPE = Block.createCuboidShape(2, 0, 2, 14, 10, 14);
-
+    public static class ChairBlock extends FacingBlock {
         public ChairBlock(Settings settings) {
-            super(settings);
-            setDefaultState(getDefaultState().with(FACING, net.minecraft.util.math.Direction.NORTH));
-        }
-
-        @Override
-        protected MapCodec<? extends HorizontalFacingBlock> getCodec() {
-            return createCodec(ChairBlock::new);
-        }
-
-        @Override
-        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-            builder.add(FACING);
-        }
-
-        @Override
-        public BlockState getPlacementState(ItemPlacementContext ctx) {
-            return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
+            super(settings, createCuboidShape(2, 0, 2, 14, 10, 14));
         }
 
         @Override
@@ -150,23 +120,17 @@ public final class Decorations {
 
     // ------------------------------------------------------------------ lámpara
 
-    public static class LampBlock extends Block {
+    public static class LampBlock extends ShapedBlock {
         public static final BooleanProperty LIT = Properties.LIT;
-        private static final VoxelShape SHAPE = Block.createCuboidShape(4, 0, 4, 12, 16, 12);
 
         public LampBlock(Settings settings) {
-            super(settings);
+            super(settings, createCuboidShape(4, 0, 4, 12, 16, 12));
             setDefaultState(getDefaultState().with(LIT, true));
         }
 
         @Override
         protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
             builder.add(LIT);
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
         }
 
         @Override
@@ -179,31 +143,9 @@ public final class Decorations {
 
     // ------------------------------------------------------------------ cesto
 
-    public static class BasketBlock extends BlockWithEntity {
-        private static final VoxelShape SHAPE = Block.createCuboidShape(2, 0, 2, 14, 10, 14);
-
+    public static class BasketBlock extends EntityBlock {
         public BasketBlock(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        protected MapCodec<? extends BlockWithEntity> getCodec() {
-            return createCodec(BasketBlock::new);
-        }
-
-        @Override
-        protected net.minecraft.block.BlockRenderType getRenderType(BlockState state) {
-            return net.minecraft.block.BlockRenderType.MODEL;
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
-        }
-
-        @Override
-        public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-            return new BasketEntity(pos, state);
+            super(settings, createCuboidShape(2, 0, 2, 14, 10, 14), BasketEntity::new);
         }
 
         @Override
@@ -239,12 +181,12 @@ public final class Decorations {
         @Override
         public void markDirty() {
             super.markDirty();
-            if (world != null && !world.isClient) world.updateListeners(pos, getCachedState(), getCachedState(), net.minecraft.block.Block.NOTIFY_LISTENERS);
+            if (world != null && !world.isClient) world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_LISTENERS);
         }
 
         @Override
-        public net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket toUpdatePacket() {
-            return net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket.create(this);
+        public BlockEntityUpdateS2CPacket toUpdatePacket() {
+            return BlockEntityUpdateS2CPacket.create(this);
         }
 
         @Override
@@ -260,40 +202,24 @@ public final class Decorations {
         @Override
         protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
             super.writeNbt(nbt, registries);
-            if (!writeLootTable(nbt)) net.minecraft.inventory.Inventories.writeNbt(nbt, items, registries);
+            if (!writeLootTable(nbt)) Inventories.writeNbt(nbt, items, registries);
         }
 
         @Override
         protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
             super.readNbt(nbt, registries);
             items = DefaultedList.ofSize(9, ItemStack.EMPTY);
-            if (!readLootTable(nbt)) net.minecraft.inventory.Inventories.readNbt(nbt, items, registries);
+            if (!readLootTable(nbt)) Inventories.readNbt(nbt, items, registries);
         }
     }
 
     // ------------------------------------------------------------------ chimenea
 
-    public static class FireplaceBlock extends HorizontalFacingBlock {
+    public static class FireplaceBlock extends FacingBlock {
         public static final int RADIUS = 6;
 
         public FireplaceBlock(Settings settings) {
             super(settings);
-            setDefaultState(getDefaultState().with(FACING, net.minecraft.util.math.Direction.NORTH));
-        }
-
-        @Override
-        protected MapCodec<? extends HorizontalFacingBlock> getCodec() {
-            return createCodec(FireplaceBlock::new);
-        }
-
-        @Override
-        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-            builder.add(FACING);
-        }
-
-        @Override
-        public BlockState getPlacementState(ItemPlacementContext ctx) {
-            return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
         }
 
         @Override
@@ -316,7 +242,7 @@ public final class Decorations {
 
         @Override
         public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-            world.addParticle(net.minecraft.particle.ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 0, 0.05, 0);
+            world.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 0, 0.05, 0);
             if (random.nextInt(6) == 0) world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.BLOCK_CAMPFIRE_CRACKLE,
                     SoundCategory.BLOCKS, 0.6F, 1F, false);
         }

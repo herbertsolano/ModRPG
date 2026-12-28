@@ -1,12 +1,14 @@
 package com.mimod.item.totem;
 
+import net.minecraft.entity.EntityStatuses;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.Monster;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -45,7 +47,7 @@ public class DeathTotemItem extends Item {
             ItemStack stack = entity.getStackInHand(hand);
             if (!(stack.getItem() instanceof DeathTotemItem totem)) continue;
             // Como el vanilla, no salva de /kill ni del vacío... salvo el del vacío, que justo sirve para eso.
-            boolean outOfWorld = source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD);
+            boolean outOfWorld = source.isOf(DamageTypes.OUT_OF_WORLD);
             if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY) && !(outOfWorld && totem.kind == Kind.VOID)) return false;
             ItemStack used = stack.copyWithCount(1);
             stack.decrement(1);
@@ -54,7 +56,7 @@ public class DeathTotemItem extends Item {
             entity.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 900, 1));
             entity.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 100, 1));
             totem.apply(entity, world, outOfWorld);
-            world.sendEntityStatus(entity, net.minecraft.entity.EntityStatuses.USE_TOTEM_OF_UNDYING);
+            world.sendEntityStatus(entity, EntityStatuses.USE_TOTEM_OF_UNDYING);
             if (entity instanceof ServerPlayerEntity player) Totems.showFloating(player, used);
             return true;
         }

@@ -13,10 +13,11 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.*;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Encantamientos «Leñador» (tala el árbol entero) y «Minero de vetas» (saca la veta). Agachado no actúa. */
 public final class Excavation {
@@ -27,7 +28,7 @@ public final class Excavation {
     private Excavation() {}
 
     private static RegistryKey<Enchantment> key(String id) {
-        return RegistryKey.of(RegistryKeys.ENCHANTMENT, Identifier.of("mimod", id));
+        return RegistryKey.of(RegistryKeys.ENCHANTMENT, id(id));
     }
 
     public static void init() {

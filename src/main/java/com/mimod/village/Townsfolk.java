@@ -1,15 +1,8 @@
 package com.mimod.village;
 
-import com.mimod.DragonRealmMod;
-import net.minecraft.server.network.ServerPlayerEntity;
+import com.mimod.Channel;
 import com.mimod.entity.ModEntities;
-import java.util.ArrayDeque;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import com.mimod.rpg.WeaponUpgrade;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -45,20 +38,33 @@ import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Gente de la aldea medieval: el herrero que repara con minerales y los jornaleros que se contratan con esmeraldas. */
 public final class Townsfolk {
@@ -103,14 +109,6 @@ public final class Townsfolk {
 
     public static void init() {
         VillageGuards.init();
-        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(HirelingMenuPayload.ID, HirelingMenuPayload.CODEC);
-        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(HirelingActionPayload.ID, HirelingActionPayload.CODEC);
-        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(HirelingActionPayload.ID, (payload, context) -> {
-            ServerPlayerEntity player = context.player();
-            if (!(player.getServerWorld().getEntityById(payload.entity()) instanceof HirelingEntity worker) || worker.squaredDistanceTo(player) > 8 * 8) return;
-            worker.act(player, payload.action());
-            openMenu(player, worker); // con 0 días el cliente cierra el panel
-        });
         FabricDefaultAttributeRegistry.register(BLACKSMITH, MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 30)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25));
         for (Job job : Job.values()) {
@@ -166,7 +164,7 @@ public final class Townsfolk {
                 playSound(SoundEvents.ENTITY_VILLAGER_NO, 1F, 1F);
                 return Repair.NO_PAYMENT;
             }
-            if (!player.getAbilities().creativeMode) com.mimod.rpg.WeaponUpgrade.take(player, ore, cost);
+            if (!player.getAbilities().creativeMode) WeaponUpgrade.take(player, ore, cost);
             stack.setDamage(0);
             player.sendMessage(Text.translatable("blacksmith.mimod.repaired", stack.getName()).formatted(Formatting.GREEN), true);
             playSound(SoundEvents.BLOCK_ANVIL_USE, 1F, 1F);
@@ -190,43 +188,25 @@ public final class Townsfolk {
     // ---------------------------------------------------------------- panel del jornalero
 
     /** Datos del panel: números = {días que quedan, trabajos hechos, precio de alargar, siguiéndote (1/0)}. */
-    public record HirelingMenuPayload(int entity, Text name, String job, BlockPos home, java.util.List<Integer> numbers)
-            implements net.minecraft.network.packet.CustomPayload {
-        public static final Id<HirelingMenuPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "hireling_menu"));
-        public static final net.minecraft.network.codec.PacketCodec<net.minecraft.network.RegistryByteBuf, HirelingMenuPayload> CODEC =
-                net.minecraft.network.codec.PacketCodec.tuple(
-                        net.minecraft.network.codec.PacketCodecs.VAR_INT, HirelingMenuPayload::entity,
-                        net.minecraft.text.TextCodecs.REGISTRY_PACKET_CODEC, HirelingMenuPayload::name,
-                        net.minecraft.network.codec.PacketCodecs.STRING, HirelingMenuPayload::job,
-                        BlockPos.PACKET_CODEC, HirelingMenuPayload::home,
-                        net.minecraft.network.codec.PacketCodecs.VAR_INT.collect(net.minecraft.network.codec.PacketCodecs.toList()), HirelingMenuPayload::numbers,
-                        HirelingMenuPayload::new);
+    public record HirelingMenu(int entity, Text name, String job, BlockPos home, List<Integer> numbers) {}
 
-        @Override
-        public Id<? extends net.minecraft.network.packet.CustomPayload> getId() {
-            return ID;
-        }
-    }
+    public static final Channel<HirelingMenu> MENU = Channel.toClient("hireling_menu", PacketCodec.tuple(PacketCodecs.VAR_INT, HirelingMenu::entity,
+            TextCodecs.REGISTRY_PACKET_CODEC, HirelingMenu::name, PacketCodecs.STRING, HirelingMenu::job, BlockPos.PACKET_CODEC, HirelingMenu::home,
+            PacketCodecs.VAR_INT.collect(PacketCodecs.toList()), HirelingMenu::numbers, HirelingMenu::new));
 
-    public record HirelingActionPayload(int entity, String action) implements net.minecraft.network.packet.CustomPayload {
-        public static final Id<HirelingActionPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "hireling_action"));
-        public static final net.minecraft.network.codec.PacketCodec<net.minecraft.network.RegistryByteBuf, HirelingActionPayload> CODEC =
-                net.minecraft.network.codec.PacketCodec.tuple(net.minecraft.network.codec.PacketCodecs.VAR_INT, HirelingActionPayload::entity,
-                        net.minecraft.network.codec.PacketCodecs.STRING, HirelingActionPayload::action, HirelingActionPayload::new);
+    public static final Channel<Order> ORDER = Channel.toServer("hireling_action", Order.CODEC, (player, order) -> {
+        if (!(player.getServerWorld().getEntityById(order.entity()) instanceof HirelingEntity worker) || worker.squaredDistanceTo(player) > 8 * 8) return;
+        worker.act(player, order.action());
+        openMenu(player, worker); // con 0 días el cliente cierra el panel
+    });
 
-        @Override
-        public Id<? extends net.minecraft.network.packet.CustomPayload> getId() {
-            return ID;
-        }
-    }
-
-    public static HirelingMenuPayload menu(HirelingEntity worker) {
-        return new HirelingMenuPayload(worker.getId(), worker.getDisplayName(), worker.job().key(), worker.home(),
-                java.util.List.of((int) worker.daysLeft(), worker.jobsDone(), worker.job().price, worker.following() ? 1 : 0));
+    public static HirelingMenu menu(HirelingEntity worker) {
+        return new HirelingMenu(worker.getId(), worker.getDisplayName(), worker.job().key(), worker.home(),
+                List.of((int) worker.daysLeft(), worker.jobsDone(), worker.job().price, worker.following() ? 1 : 0));
     }
 
     public static void openMenu(ServerPlayerEntity player, HirelingEntity worker) {
-        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, menu(worker));
+        MENU.send(player, menu(worker));
     }
 
     /** Guarda {@code stack} en el primer cofre o barril a 5 bloques de {@code home}; lo que no quepa, al suelo. */
@@ -320,7 +300,7 @@ public final class Townsfolk {
                 player.sendMessage(Text.translatable("hireling.mimod.price", price, CONTRACT_DAYS).formatted(Formatting.GRAY), true);
                 return false;
             }
-            if (!player.getAbilities().creativeMode) com.mimod.rpg.WeaponUpgrade.take(player, Items.EMERALD, price);
+            if (!player.getAbilities().creativeMode) WeaponUpgrade.take(player, Items.EMERALD, price);
             long now = getWorld().getTime();
             if (!isHired() || home == null) home = getBlockPos();
             owner = player.getUuid();
@@ -484,7 +464,7 @@ public final class Townsfolk {
         private boolean roll(ServerWorld world, String table, int every) {
             if (++ticks % every != 0) return false;
             LootTable loot = world.getServer().getReloadableRegistries()
-                    .getLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(DragonRealmMod.MOD_ID, table)));
+                    .getLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, id(table)));
             for (ItemStack stack : loot.generateLoot(new LootContextParameterSet.Builder(world).add(LootContextParameters.ORIGIN, getPos())
                     .build(LootContextTypes.CHEST))) deposit(world, home, stack, this);
             swingHand(Hand.MAIN_HAND);

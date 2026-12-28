@@ -4,7 +4,6 @@ import com.mimod.magic.Magic;
 import com.mimod.magic.Magic.School;
 import com.mimod.magic.Magic.Spell;
 import com.mimod.magic.Magic.Tier;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
@@ -64,7 +63,7 @@ public class GrimoireScreen extends MenuScreen {
 
     private static void toggle(Spell spell) {
         int id = spell.ordinal();
-        if (known.contains(id)) ClientPlayNetworking.send(new Magic.EquipPayload(id, !equipped.contains(id)));
+        if (known.contains(id)) Magic.EQUIP.send(new Magic.Equip(id, !equipped.contains(id)));
     }
 
     private void spell(DrawContext ctx, Spell spell, int x, int y, int w, int mx) {

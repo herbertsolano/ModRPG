@@ -1,15 +1,12 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.adventure.SkyBosses;
 import com.mimod.entity.ModEntities;
+import com.mimod.entity.OverworldMonsters;
 import com.mimod.rpg.Champions;
-import java.util.List;
-import java.util.function.Predicate;
 import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.EnumProperty;
-import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.MapColor;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -27,11 +24,17 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
+
+import java.util.List;
+import java.util.function.Predicate;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Torres de jefe por bioma: el altar elige al jefe según el bioma donde está, lo vuelve campeón con nivel
@@ -55,10 +58,10 @@ public final class BiomeTowers {
 
     public enum BiomeBoss implements BossSpec {
         // biomas del cielo (antes que la nieve: las Agujas Heladas también son frías)
-        SKY_GARDENS(b -> b.matchesId(Identifier.of(DragonRealmMod.MOD_ID, "sky_gardens")), com.mimod.adventure.SkyBosses.CHERRY_GUARDIAN,
+        SKY_GARDENS(b -> b.matchesId(id("sky_gardens")), SkyBosses.CHERRY_GUARDIAN,
                 List.of(EntityType.VEX, EntityType.SKELETON, EntityType.SKELETON), 300, 11, 1.2, Items.AIR, Items.AIR),
-        FROST_SPIRES(b -> b.matchesId(Identifier.of(DragonRealmMod.MOD_ID, "frost_spires")), com.mimod.adventure.SkyBosses.FROST_QUEEN,
-                List.of(EntityType.STRAY, EntityType.STRAY, com.mimod.entity.OverworldMonsters.FROST_WRAITH), 340, 12, 1.2, Items.AIR, Items.AIR),
+        FROST_SPIRES(b -> b.matchesId(id("frost_spires")), SkyBosses.FROST_QUEEN,
+                List.of(EntityType.STRAY, EntityType.STRAY, OverworldMonsters.FROST_WRAITH), 340, 12, 1.2, Items.AIR, Items.AIR),
         OCEAN(b -> b.isIn(BiomeTags.IS_OCEAN), EntityType.ELDER_GUARDIAN, List.of(EntityType.GUARDIAN, EntityType.DROWNED, EntityType.DROWNED),
                 160, 8, 1.3, Items.AIR, Items.AIR),
         JUNGLE(b -> b.isIn(BiomeTags.IS_JUNGLE), EntityType.SPIDER, List.of(EntityType.CAVE_SPIDER, EntityType.CAVE_SPIDER, EntityType.SPIDER),
@@ -114,7 +117,7 @@ public final class BiomeTowers {
         /** Botín del cofre en que se convierte el altar (y del jefe al morir). */
         @Override
         public RegistryKey<LootTable> loot() {
-            return RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(DragonRealmMod.MOD_ID, "chests/biome_tower_" + key()));
+            return RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/biome_tower_" + key()));
         }
 
         public static BiomeBoss of(RegistryEntry<Biome> biome) {
@@ -137,7 +140,7 @@ public final class BiomeTowers {
         }
 
         @Override
-        protected void appendProperties(StateManager.Builder<net.minecraft.block.Block, BlockState> builder) {
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
             builder.add(LAIR);
         }
 
@@ -145,11 +148,6 @@ public final class BiomeTowers {
             BlockState state = world.getBlockState(pos);
             if (state.contains(LAIR) && state.get(LAIR) != Underground.Lair.NONE) return state.get(LAIR);
             return at(world, pos);
-        }
-
-        @Override
-        protected com.mojang.serialization.MapCodec<? extends BlockWithEntity> getCodec() {
-            return createCodec(AltarBlock::new);
         }
 
         @Override
@@ -178,10 +176,10 @@ public final class BiomeTowers {
         }
     }
 
-    public static final AltarBlock ALTAR = Registry.register(Registries.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, "boss_altar"),
+    public static final AltarBlock ALTAR = Registry.register(Registries.BLOCK, id("boss_altar"),
             new AltarBlock(AbstractBlock.Settings.create().mapColor(MapColor.GOLD).strength(-1F, 3600000F).sounds(BlockSoundGroup.STONE)
                     .luminance(s -> 9).dropsNothing()));
-    public static final Item ALTAR_ITEM = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "boss_altar"),
+    public static final Item ALTAR_ITEM = Registry.register(Registries.ITEM, id("boss_altar"),
             new BlockItem(ALTAR, new Item.Settings()));
 
     public static void init() {

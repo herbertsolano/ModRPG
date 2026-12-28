@@ -1,13 +1,11 @@
 package com.mimod.rpg;
 
+import com.mimod.Channel;
 import com.mimod.DragonRealmMod;
 import com.mimod.quest.Quest;
+import com.mimod.world.Dungeons;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -15,9 +13,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.Block;
 import net.minecraft.block.CropBlock;
 import net.minecraft.entity.LivingEntity;
@@ -28,10 +24,7 @@ import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -41,6 +34,11 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Progresión abierta: siete líneas que suben por separado según lo que hagas, sin nivel máximo. Cada línea da una
@@ -109,7 +107,7 @@ public final class Skills {
     public static final AttachmentType<Progress> PROGRESS = AttachmentRegistry.<Progress>builder()
             .persistent(Progress.CODEC).copyOnDeath().initializer(() -> Progress.START)
             .syncWith(PacketCodecs.codec(Progress.CODEC), AttachmentSyncPredicate.targetOnly())
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "skills"));
+            .buildAndRegister(DragonRealmMod.id("skills"));
 
     public static int xpToNext(int level) {
         return 40 + 20 * level;
@@ -174,7 +172,7 @@ public final class Skills {
 
     private record Perk(Line line, RegistryEntry<EntityAttribute> attribute, double perLevel, int every, EntityAttributeModifier.Operation op) {
         Identifier id() {
-            return Identifier.of(DragonRealmMod.MOD_ID, "skill_" + line.name().toLowerCase() + "_" + attribute.getKey().get().getValue().getPath());
+            return DragonRealmMod.id("skill_" + line.name().toLowerCase() + "_" + attribute.getKey().get().getValue().getPath());
         }
     }
 
@@ -228,7 +226,7 @@ public final class Skills {
             add(player, Line.EXPLORATION, 15);
             p = progress(player);
         }
-        var start = world.getStructureAccessor().getStructureContaining(player.getBlockPos(), com.mimod.world.Dungeons.EXPLORABLE);
+        var start = world.getStructureAccessor().getStructureContaining(player.getBlockPos(), Dungeons.EXPLORABLE);
         if (start.hasChildren()) {
             String id = world.getRegistryManager().get(RegistryKeys.STRUCTURE).getId(start.getStructure()) + "@" + start.getPos().toLong();
             if (!p.structures().contains(id)) {
@@ -241,15 +239,7 @@ public final class Skills {
     }
 
     /** Cliente → servidor: cambiar de título. */
-    public record TitlePayload() implements CustomPayload {
-        public static final Id<TitlePayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "cycle_title"));
-        public static final PacketCodec<RegistryByteBuf, TitlePayload> CODEC = PacketCodec.unit(new TitlePayload());
-
-        @Override
-        public Id<? extends CustomPayload> getId() {
-            return ID;
-        }
-    }
+    public static final Channel<Void> TITLE = Channel.toServer("cycle_title", Titles::cycle);
 
     public static void init() {
         ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((world, killer, killed) -> {
@@ -271,7 +261,5 @@ public final class Skills {
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> apply(handler.getPlayer()));
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> apply(newPlayer));
-        PayloadTypeRegistry.playC2S().register(TitlePayload.ID, TitlePayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(TitlePayload.ID, (payload, context) -> Titles.cycle(context.player()));
     }
 }

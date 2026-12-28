@@ -1,7 +1,6 @@
 package com.mimod.client;
 
 import com.mimod.waystone.Waystones;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
@@ -59,7 +58,7 @@ public class WorldMapScreen extends MenuScreen {
     }
 
     private void travel(Waystones.Entry stone) {
-        ClientPlayNetworking.send(new Waystones.TravelPayload(stone.pos()));
+        Waystones.TRAVEL.send(stone.pos());
         close();
     }
 

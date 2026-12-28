@@ -1,7 +1,11 @@
 package com.mimod.quest;
 
 import com.mimod.DragonRealmMod;
+import com.mimod.guild.Guilds;
+import com.mimod.item.BossFragments;
 import com.mimod.item.ModItems;
+import com.mimod.rpg.Reputation;
+import com.mimod.rpg.Skills;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -12,9 +16,11 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.command.CommandSource;
 import net.minecraft.entity.Entity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -24,9 +30,17 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
 
+import static com.mimod.DragonRealmMod.id;
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
@@ -37,7 +51,7 @@ public final class QuestManager {
     public static final AttachmentType<QuestProgress> PROGRESS = AttachmentRegistry.<QuestProgress>builder()
             .persistent(QuestProgress.CODEC).copyOnDeath().initializer(() -> QuestProgress.EMPTY)
             .syncWith(PacketCodecs.codec(QuestProgress.CODEC), AttachmentSyncPredicate.targetOnly())
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "quests"));
+            .buildAndRegister(id("quests"));
 
     public static void init() {
         ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((world, killer, killed) -> {
@@ -80,7 +94,7 @@ public final class QuestManager {
         Identifier dimension = player.getWorld().getRegistryKey().getValue();
         pruneOldDailies(player);
         // el inventario se cuenta una sola vez, no una por misión
-        var counts = new java.util.HashMap<net.minecraft.item.Item, Integer>();
+        var counts = new HashMap<Item, Integer>();
         for (int i = 0; i < player.getInventory().size(); i++) {
             ItemStack stack = player.getInventory().getStack(i);
             if (!stack.isEmpty()) counts.merge(stack.getItem(), stack.getCount(), Integer::sum);
@@ -103,10 +117,10 @@ public final class QuestManager {
     }
 
     /** Fijas, diarias de hoy y el paso aceptado de la historia. */
-    private static java.util.List<Quest> tracked(ServerPlayerEntity player) {
-        var list = new java.util.ArrayList<>(Quests.active(Quests.day(player.getWorld())));
+    private static List<Quest> tracked(ServerPlayerEntity player) {
+        var list = new ArrayList<>(Quests.active(Quests.day(player.getWorld())));
         list.addAll(Story.tracked(progress(player)));
-        list.addAll(com.mimod.guild.Guilds.tracked(player));
+        list.addAll(Guilds.tracked(player));
         list.addAll(Bounties.tracked(player));
         return list;
     }
@@ -115,19 +129,19 @@ public final class QuestManager {
     private static void pruneOldDailies(ServerPlayerEntity player) {
         QuestProgress p = progress(player);
         String today = "daily_" + Quests.day(player.getWorld()) + "_";
-        java.util.function.Predicate<String> stale = id -> id.startsWith("daily_") && !id.startsWith(today);
+        Predicate<String> stale = id -> id.startsWith("daily_") && !id.startsWith(today);
         if (p.progress().keySet().stream().noneMatch(stale) && p.completed().stream().noneMatch(stale)) return;
-        var progress = new java.util.HashMap<>(p.progress());
-        var completed = new java.util.HashSet<>(p.completed());
+        var progress = new HashMap<>(p.progress());
+        var completed = new HashSet<>(p.completed());
         progress.keySet().removeIf(stale);
         completed.removeIf(stale);
-        player.setAttached(PROGRESS, new QuestProgress(java.util.Map.copyOf(progress), java.util.Set.copyOf(completed)));
+        player.setAttached(PROGRESS, new QuestProgress(Map.copyOf(progress), Set.copyOf(completed)));
     }
 
     /** Dentro de la caja de una estructura (cualquiera de sus piezas). */
     public static boolean insideStructure(ServerPlayerEntity player, Identifier structureId) {
         var world = player.getServerWorld();
-        var structure = world.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).get(structureId);
+        var structure = world.getRegistryManager().get(RegistryKeys.STRUCTURE).get(structureId);
         return structure != null && world.getStructureAccessor().getStructureContaining(player.getBlockPos(), structure).hasChildren();
     }
 
@@ -137,16 +151,16 @@ public final class QuestManager {
         player.setAttached(PROGRESS, before.with(quest, value));
         if (value < quest.count()) return;
         ItemStack prize = quest.rewardStack();
-        if (prize.getItem() instanceof com.mimod.item.BossFragments.FragmentItem) prize = com.mimod.item.BossFragments.bound(prize.getItem(), player);
+        if (prize.getItem() instanceof BossFragments.FragmentItem) prize = BossFragments.bound(prize.getItem(), player);
         player.getInventory().offerOrDrop(prize);
         player.addExperience(quest.xp());
-        com.mimod.rpg.Skills.add(player, com.mimod.rpg.Skills.Line.forQuest(quest.type()), quest.xp());
-        com.mimod.rpg.Reputation.add(player, 5);
+        Skills.add(player, Skills.Line.forQuest(quest.type()), quest.xp());
+        Reputation.add(player, 5);
         player.sendMessage(Text.translatable("quest.mimod.completed", quest.description().copy().formatted(Formatting.WHITE))
                 .formatted(Formatting.GOLD), false);
         player.sendMessage(Text.translatable("quest.mimod.reward", quest.rewardStack().toHoverableText(), quest.xp())
                 .formatted(Formatting.GRAY), false);
-        if (quest.id().startsWith("guild_")) com.mimod.guild.Guilds.onComplete(player, quest);
+        if (quest.id().startsWith("guild_")) Guilds.onComplete(player, quest);
         if (quest.id().startsWith("story_")) player.sendMessage(Text.translatable("story.mimod.return").formatted(Formatting.AQUA), false);
         player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8F, 1.0F);
     }

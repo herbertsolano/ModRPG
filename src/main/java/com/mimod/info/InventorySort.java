@@ -1,12 +1,10 @@
 package com.mimod.info;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.Channel;
 import com.mimod.backpack.BackpackScreenHandler;
 import com.mimod.decor.Decorations;
 import com.mimod.storage.BigChests.BigChestHandler;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
@@ -14,9 +12,6 @@ import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.block.enums.SlabType;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.registry.Registries;
 import net.minecraft.screen.GenericContainerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
@@ -25,7 +20,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -33,11 +27,7 @@ import java.util.List;
 
 /** Comodidades (ideas de Quark): ordenar inventarios con un botón y sentarse en escaleras y losas con la mano vacía. */
 public final class InventorySort {
-    public record SortPayload() implements CustomPayload {
-        public static final Id<SortPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "sort_inventory"));
-        public static final PacketCodec<RegistryByteBuf, SortPayload> CODEC = PacketCodec.unit(new SortPayload());
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
-    }
+    public static final Channel<Void> SORT = Channel.toServer("sort_inventory", InventorySort::sortFor);
 
     private InventorySort() {}
 
@@ -81,8 +71,6 @@ public final class InventorySort {
     }
 
     public static void init() {
-        PayloadTypeRegistry.playC2S().register(SortPayload.ID, SortPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(SortPayload.ID, (payload, context) -> sortFor(context.player()));
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             if (hand != Hand.MAIN_HAND || player.isSneaking() || !player.getMainHandStack().isEmpty() || player.hasVehicle()) return ActionResult.PASS;
             var pos = hit.getBlockPos();

@@ -5,16 +5,17 @@ import com.mimod.waystone.Waystones;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.MapColor;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.Heightmap;
-import net.minecraft.block.Blocks;
-import net.minecraft.client.color.world.BiomeColors;
-import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
 
@@ -183,7 +184,7 @@ public final class MapData {
 
     private static String currentWorldId(MinecraftClient client) {
         // Un jugador: carpeta de la partida + semilla (dos mundos con el mismo nombre no comparten mapa).
-        String id = client.getServer() != null ? "sp_" + client.getServer().getSavePath(net.minecraft.util.WorldSavePath.ROOT)
+        String id = client.getServer() != null ? "sp_" + client.getServer().getSavePath(WorldSavePath.ROOT)
                 .toAbsolutePath().normalize().getFileName() + "_" + Long.toHexString(client.getServer().getOverworld().getSeed())
                 : client.getCurrentServerEntry() != null ? "mp_" + client.getCurrentServerEntry().address : "unknown";
         return id.replaceAll("[^a-zA-Z0-9._-]", "_");

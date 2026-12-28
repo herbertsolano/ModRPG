@@ -1,27 +1,72 @@
 package com.mimod.item;
 
-import com.mimod.artifact.ArtifactItem;
-import com.mimod.machine.Machines;
-import com.mimod.storage.Storage;
-import com.mimod.backpack.Backpacks;
-import com.mimod.artifact.ArtifactSlot;
-import com.mimod.DragonRealmMod;
 import com.mimod.ModBlocks;
+import com.mimod.adventure.Adventures;
+import com.mimod.adventure.FinalBoss;
+import com.mimod.adventure.ForgeLord;
+import com.mimod.adventure.LichKing;
+import com.mimod.artifact.ArtifactItem;
+import com.mimod.artifact.ArtifactSlot;
+import com.mimod.artifact.RelicItem;
+import com.mimod.artifact.Trinkets;
+import com.mimod.backpack.BackpackUpgrades;
+import com.mimod.backpack.Backpacks;
+import com.mimod.decor.Decorations;
+import com.mimod.decor.SleepingBags;
+import com.mimod.decor.Supplies;
+import com.mimod.dusk.DuskForest;
+import com.mimod.entity.ElementalDragons;
 import com.mimod.entity.ModEntities;
+import com.mimod.entity.Mounts;
+import com.mimod.entity.Vessels;
+import com.mimod.farm.Cooking;
+import com.mimod.farm.Ecology;
+import com.mimod.farm.Farming;
+import com.mimod.farm.Fishing;
+import com.mimod.farm.FoodBagItem;
+import com.mimod.farm.Winery;
+import com.mimod.gem.Gems;
+import com.mimod.guild.Guilds;
+import com.mimod.item.totem.Totems;
+import com.mimod.machine.Machines;
+import com.mimod.machine.Processing;
+import com.mimod.magic.Magic;
+import com.mimod.ore.OreApples;
+import com.mimod.quest.Bounties;
+import com.mimod.quest.Guide;
 import com.mimod.quest.QuestBookItem;
+import com.mimod.rpg.Bestiary;
+import com.mimod.rpg.WeaponUpgrade;
+import com.mimod.storage.BigChests;
+import com.mimod.storage.Drawers;
+import com.mimod.storage.Storage;
+import com.mimod.village.ModVillagers;
+import com.mimod.village.VillagerLife;
+import com.mimod.waystone.Waystones;
+import com.mimod.world.BiomeTowers;
+import com.mimod.world.Dungeons;
+import com.mimod.world.EndlessTower;
+import com.mimod.world.GuardianTorch;
+import com.mimod.world.Guideposts;
+import com.mimod.world.PlayerHome;
+import com.mimod.world.RandomDungeons;
+import com.mimod.world.Seasons;
+import com.mimod.world.StrangeCaves;
+import com.mimod.world.Woods;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.HoeItem;
-import net.minecraft.item.ShovelItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.PickaxeItem;
+import net.minecraft.item.ShovelItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterial;
 import net.minecraft.item.ToolMaterials;
@@ -35,11 +80,13 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
 
 public final class ModItems {
     private ModItems() {}
@@ -47,7 +94,7 @@ public final class ModItems {
     // ---------------------------------------------------------------- materiales
     /** Lo suelta el Hechicero del Vacío. */
     public static final Item MAGNET = register("magnet", new MagnetItem(8, new Item.Settings().maxCount(1)));
-    public static final Item EXPLORER_JOURNAL = register("explorer_journal", new com.mimod.rpg.Bestiary.JournalItem(new Item.Settings().maxCount(1)));
+    public static final Item EXPLORER_JOURNAL = register("explorer_journal", new Bestiary.JournalItem(new Item.Settings().maxCount(1)));
     public static final Item ORE_BAG = register("ore_bag", new OreBagItem(new Item.Settings().maxCount(1), 0));
     /** Niveles de la bolsa de minerales, de cuero ({@link #ORE_BAG}) a resonita. */
     public static final List<Item> ORE_BAGS = List.of(ORE_BAG,
@@ -65,7 +112,7 @@ public final class ModItems {
     /** Lo suelta la Ender Dragon (1 por muerte). */
     public static final Item DRAGON_HEART = register("dragon_heart", new Item(new Item.Settings().rarity(Rarity.EPIC).fireproof()));
     /** Clic derecho: lista de misiones (se da al entrar por primera vez). */
-    public static final Item GUIDE_BOOK = register("guide_book", new com.mimod.quest.Guide.GuideItem(new Item.Settings().maxCount(1)));
+    public static final Item GUIDE_BOOK = register("guide_book", new Guide.GuideItem(new Item.Settings().maxCount(1)));
     public static final Item QUEST_BOOK = register("quest_book", new QuestBookItem(new Item.Settings().maxCount(1)));
     /** Sube un nivel la rareza de fabricación del objeto de la otra mano. */
     public static final Item REFINING_CRYSTAL = register("refining_crystal", new RefiningCrystalItem(new Item.Settings().rarity(Rarity.RARE)));
@@ -87,24 +134,24 @@ public final class ModItems {
     /** Premio de la historia del Bosque del Ocaso. */
     public static final Item DUSK_CROWN_RING = register("dusk_crown_ring", new ArtifactItem(ArtifactSlot.RING, 8, new Item.Settings().rarity(Rarity.EPIC)));
     public static final Item TIDE_PENDANT = register("tide_pendant", new ArtifactItem(ArtifactSlot.NECKLACE, 8, new Item.Settings().rarity(Rarity.EPIC)));
-    public static final Item LIGHTHOUSE_LENS = register("lighthouse_lens", new com.mimod.artifact.RelicItem(ArtifactSlot.CHARM, 6, net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 0, new Item.Settings().rarity(Rarity.EPIC)));
-    public static final Item FOREMAN_LAMP = register("foreman_lamp", new com.mimod.artifact.RelicItem(ArtifactSlot.BELT, 6, net.minecraft.entity.effect.StatusEffects.HASTE, 0, new Item.Settings().rarity(Rarity.EPIC)));
-    public static final Item WITCH_RING = register("witch_ring", new com.mimod.artifact.RelicItem(ArtifactSlot.RING, 4, net.minecraft.entity.effect.StatusEffects.REGENERATION, 0, new Item.Settings().rarity(Rarity.EPIC)));
-    public static final Item MONK_ROSARY = register("monk_rosary", new com.mimod.artifact.RelicItem(ArtifactSlot.NECKLACE, 6, net.minecraft.entity.effect.StatusEffects.RESISTANCE, 0, new Item.Settings().rarity(Rarity.EPIC)));
-    public static final Item CAPTAIN_DOUBLOON = register("captain_doubloon", new com.mimod.artifact.RelicItem(ArtifactSlot.CHARM, 6, net.minecraft.entity.effect.StatusEffects.DOLPHINS_GRACE, 0, new Item.Settings().rarity(Rarity.EPIC)));
-    public static final Item CHAMPION_LAUREL = register("champion_laurel", new com.mimod.artifact.RelicItem(ArtifactSlot.NECKLACE, 8, net.minecraft.entity.effect.StatusEffects.STRENGTH, 0, new Item.Settings().rarity(Rarity.EPIC)));
-    public static final Item GRAVEDIGGER_RING = register("gravedigger_ring", new com.mimod.artifact.RelicItem(ArtifactSlot.RING, 4, net.minecraft.entity.effect.StatusEffects.SPEED, 0, new Item.Settings().rarity(Rarity.EPIC)));
-    public static final Item LEVIATHAN_CROWN = register("leviathan_crown", new com.mimod.artifact.RelicItem(ArtifactSlot.NECKLACE, 10, net.minecraft.entity.effect.StatusEffects.CONDUIT_POWER, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item LIGHTHOUSE_LENS = register("lighthouse_lens", new RelicItem(ArtifactSlot.CHARM, 6, StatusEffects.NIGHT_VISION, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item FOREMAN_LAMP = register("foreman_lamp", new RelicItem(ArtifactSlot.BELT, 6, StatusEffects.HASTE, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item WITCH_RING = register("witch_ring", new RelicItem(ArtifactSlot.RING, 4, StatusEffects.REGENERATION, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item MONK_ROSARY = register("monk_rosary", new RelicItem(ArtifactSlot.NECKLACE, 6, StatusEffects.RESISTANCE, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item CAPTAIN_DOUBLOON = register("captain_doubloon", new RelicItem(ArtifactSlot.CHARM, 6, StatusEffects.DOLPHINS_GRACE, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item CHAMPION_LAUREL = register("champion_laurel", new RelicItem(ArtifactSlot.NECKLACE, 8, StatusEffects.STRENGTH, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item GRAVEDIGGER_RING = register("gravedigger_ring", new RelicItem(ArtifactSlot.RING, 4, StatusEffects.SPEED, 0, new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item LEVIATHAN_CROWN = register("leviathan_crown", new RelicItem(ArtifactSlot.NECKLACE, 10, StatusEffects.CONDUIT_POWER, 0, new Item.Settings().rarity(Rarity.EPIC)));
     public static final List<Item> RELICS = List.of(LIGHTHOUSE_LENS, FOREMAN_LAMP, WITCH_RING, MONK_ROSARY, CAPTAIN_DOUBLOON, CHAMPION_LAUREL, GRAVEDIGGER_RING, LEVIATHAN_CROWN);
     public static final Item FROST_TALISMAN = register("frost_talisman", new ArtifactItem(ArtifactSlot.CHARM, 10, new Item.Settings().rarity(Rarity.EPIC)));
 
     // ---------------------------------------------------------------- armadura del vacío
     /** Defensa igual al diamante/netherita (3/8/6/3); dureza 2.5 (diamante 2, netherita 3). */
     public static final RegistryEntry<ArmorMaterial> VOID_ARMOR_MATERIAL = Registry.registerReference(
-            Registries.ARMOR_MATERIAL, Identifier.of(DragonRealmMod.MOD_ID, "void"),
+            Registries.ARMOR_MATERIAL, id("void"),
             new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), 15, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
                     () -> Ingredient.ofItems(VOID_SHARD),
-                    List.of(new ArmorMaterial.Layer(Identifier.of(DragonRealmMod.MOD_ID, "void"))),
+                    List.of(new ArmorMaterial.Layer(id("void"))),
                     2.5F, 0.05F));
     /** Durabilidad: diamante 33, netherita 37. */
     private static final int VOID_DURABILITY = 35;
@@ -117,10 +164,10 @@ public final class ModItems {
     // ---------------------------------------------------------------- armadura del Warden
     /** Defensa de netherita, dureza 4 (netherita 3), resistencia al empuje 0.15. */
     public static final RegistryEntry<ArmorMaterial> WARDEN_ARMOR_MATERIAL = Registry.registerReference(
-            Registries.ARMOR_MATERIAL, Identifier.of(DragonRealmMod.MOD_ID, "warden"),
+            Registries.ARMOR_MATERIAL, id("warden"),
             new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), 15, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
                     () -> Ingredient.ofItems(WARDEN_INGOT),
-                    List.of(new ArmorMaterial.Layer(Identifier.of(DragonRealmMod.MOD_ID, "warden"))),
+                    List.of(new ArmorMaterial.Layer(id("warden"))),
                     4.0F, 0.15F));
     private static final int WARDEN_DURABILITY = 42;
 
@@ -132,10 +179,10 @@ public final class ModItems {
     // ---------------------------------------------------------------- armadura del Wither
     /** Defensa de netherita, dureza 3.5; quien golpea al portador recibe Marchitamiento. */
     public static final RegistryEntry<ArmorMaterial> WITHER_ARMOR_MATERIAL = Registry.registerReference(
-            Registries.ARMOR_MATERIAL, Identifier.of(DragonRealmMod.MOD_ID, "wither"),
+            Registries.ARMOR_MATERIAL, id("wither"),
             new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), 15, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
                     () -> Ingredient.ofItems(WITHER_ESSENCE),
-                    List.of(new ArmorMaterial.Layer(Identifier.of(DragonRealmMod.MOD_ID, "wither"))),
+                    List.of(new ArmorMaterial.Layer(id("wither"))),
                     3.5F, 0.1F));
     private static final int WITHER_DURABILITY = 40;
 
@@ -176,9 +223,9 @@ public final class ModItems {
     public static final List<Item> LEVIATHAN_TOOLS = List.of(LEVIATHAN_SWORD, LEVIATHAN_PICKAXE, LEVIATHAN_AXE, LEVIATHAN_SHOVEL, LEVIATHAN_HOE);
 
     public static RegistryEntry<ArmorMaterial> gemMaterial(String name, Item gem, int enchantability, float toughness, float knockback) {
-        return Registry.registerReference(Registries.ARMOR_MATERIAL, Identifier.of(DragonRealmMod.MOD_ID, name),
+        return Registry.registerReference(Registries.ARMOR_MATERIAL, id(name),
                 new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), enchantability, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
-                        () -> Ingredient.ofItems(gem), List.of(new ArmorMaterial.Layer(Identifier.of(DragonRealmMod.MOD_ID, name))),
+                        () -> Ingredient.ofItems(gem), List.of(new ArmorMaterial.Layer(id(name))),
                         toughness, knockback));
     }
 
@@ -236,7 +283,7 @@ public final class ModItems {
     public static final List<Item> BIG_HAMMERS = bigHammers();
 
     private static List<Item> bigHammers() {
-        List<Item> list = new java.util.ArrayList<>();
+        List<Item> list = new ArrayList<>();
         Object[][] materials = {{"stone", ToolMaterials.STONE}, {"iron", ToolMaterials.IRON}, {"golden", ToolMaterials.GOLD},
                 {"diamond", ToolMaterials.DIAMOND}, {"netherite", ToolMaterials.NETHERITE},
                 {"umbrite", ModToolMaterials.UMBRITE}, {"draconite", ModToolMaterials.DRACONITE}, {"resonite", ModToolMaterials.RESONITE},
@@ -273,11 +320,11 @@ public final class ModItems {
     }
 
     public static Item register(String name, Item item) {
-        return Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name), item);
+        return Registry.register(Registries.ITEM, id(name), item);
     }
 
     public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP,
-            Identifier.of(DragonRealmMod.MOD_ID, "dragon_realm"),
+            id("dragon_realm"),
             FabricItemGroup.builder()
                     .icon(() -> new ItemStack(VOID_SWORD))
                     .displayName(Text.translatable("itemGroup.mimod.dragon_realm"))
@@ -289,33 +336,33 @@ public final class ModItems {
                         entries.add(GUIDE_BOOK);
                         entries.add(QUEST_BOOK);
                         entries.add(EXPLORER_JOURNAL);
-                        entries.add(com.mimod.rpg.WeaponUpgrade.FORGE_ITEM);
+                        entries.add(WeaponUpgrade.FORGE_ITEM);
                         entries.add(REFINING_CRYSTAL);
                         entries.add(EXPERIENCE_FLASK);
                         Machines.FACTORIES.forEach(entries::add);
-                        com.mimod.machine.Processing.items().forEach(entries::add);
-                        entries.add(com.mimod.waystone.Waystones.WAYSTONE_ITEM);
+                        Processing.items().forEach(entries::add);
+                        entries.add(Waystones.WAYSTONE_ITEM);
                         entries.add(Storage.TERMINAL_ITEM);
                         entries.add(Storage.CABLE_ITEM);
                         entries.add(Storage.IMPORTER_ITEM);
                         entries.add(Storage.EXPORTER_ITEM);
-                        com.mimod.storage.Drawers.items().forEach(entries::add);
-                        entries.add(com.mimod.world.Guideposts.GUIDEPOST_ITEM);
-                        entries.add(com.mimod.quest.Bounties.BOARD_ITEM);
-                        com.mimod.dusk.DuskForest.items().forEach(entries::add);
+                        Drawers.items().forEach(entries::add);
+                        entries.add(Guideposts.GUIDEPOST_ITEM);
+                        entries.add(Bounties.BOARD_ITEM);
+                        DuskForest.items().forEach(entries::add);
                         entries.add(Storage.WIRELESS_TERMINAL);
                         entries.add(Backpacks.BACKPACK);
                         entries.add(Backpacks.EXCELLENT_BACKPACK);
-                        com.mimod.backpack.BackpackUpgrades.ITEMS.forEach(entries::add);
-                        entries.add(com.mimod.adventure.ForgeLord.FORGE_EMBER);
-                        entries.add(com.mimod.farm.FoodBagItem.SMALL);
-                        entries.add(com.mimod.farm.FoodBagItem.LARGE);
-                        entries.add(com.mimod.world.GuardianTorch.TORCH_ITEM);
-                        entries.add(com.mimod.world.Seasons.CALENDAR);
-                        entries.add(com.mimod.world.PlayerHome.HOME_STONE_ITEM);
-                        com.mimod.decor.Supplies.items().forEach(entries::add);
-                        com.mimod.storage.BigChests.items().forEach(entries::add);
-                        com.mimod.world.Woods.items().forEach(entries::add);
+                        BackpackUpgrades.ITEMS.forEach(entries::add);
+                        entries.add(ForgeLord.FORGE_EMBER);
+                        entries.add(FoodBagItem.SMALL);
+                        entries.add(FoodBagItem.LARGE);
+                        entries.add(GuardianTorch.TORCH_ITEM);
+                        entries.add(Seasons.CALENDAR);
+                        entries.add(PlayerHome.HOME_STONE_ITEM);
+                        Supplies.items().forEach(entries::add);
+                        BigChests.items().forEach(entries::add);
+                        Woods.items().forEach(entries::add);
                         entries.add(UMBRITE);
                         entries.add(DRACONITE);
                         entries.add(RESONITE);
@@ -325,49 +372,49 @@ public final class ModItems {
                         entries.add(LEVIATHAN_SCALE);
                         LEVIATHAN_ARMOR.forEach(entries::add);
                         BossFragments.all().forEach(entries::add);
-                        entries.add(com.mimod.adventure.FinalBoss.REALM_SIGIL);
+                        entries.add(FinalBoss.REALM_SIGIL);
                         LEVIATHAN_TOOLS.forEach(entries::add);
-                        entries.add(com.mimod.entity.Mounts.LEVIATHAN_EGG);
-                        com.mimod.entity.ElementalDragons.items().forEach(entries::add);
+                        entries.add(Mounts.LEVIATHAN_EGG);
+                        ElementalDragons.items().forEach(entries::add);
                         OverworldGems.items().forEach(entries::add);
                         entries.add(CYCLOPS_EYE);
-                        entries.add(com.mimod.item.totem.Totems.CORE);
-                        com.mimod.gem.Gems.ITEMS.values().forEach(entries::add);
-                        entries.add(com.mimod.gem.Gems.RUNIC_ENCHANTER_ITEM);
-                        com.mimod.entity.ModEntities.BOSS_SUMMONS.forEach(entries::add);
-                        entries.add(com.mimod.entity.ModEntities.ABYSSAL_EGG);
-                        entries.add(com.mimod.village.ModVillagers.TOTEM_ALTAR_ITEM);
-                        entries.add(com.mimod.village.VillagerLife.RING);
-                        com.mimod.farm.Farming.ITEMS.forEach(entries::add);
-                        for (var b : List.of(com.mimod.village.ModVillagers.SHOP_COUNTER, com.mimod.village.ModVillagers.COBBLER_BENCH, com.mimod.village.ModVillagers.TAILOR_TABLE, com.mimod.village.ModVillagers.TAVERN_COUNTER)) entries.add(b);
-                        entries.add(com.mimod.world.Dungeons.EXPLORER_COMPASS);
-                        entries.add(com.mimod.world.Dungeons.CORE_ITEM);
-                        entries.add(com.mimod.world.Dungeons.PIGLIN_THRONE_ITEM);
-                        entries.add(com.mimod.world.Dungeons.CRYSTAL_HEART_ITEM);
-                        entries.add(com.mimod.world.Dungeons.ARENA_CORE_ITEM);
-                        entries.add(com.mimod.world.Dungeons.ABYSS_THRONE_ITEM);
-                        com.mimod.world.Dungeons.REALM_THRONES.forEach(entries::add);
-                        com.mimod.farm.Fishing.ALL.forEach(entries::add);
-                        entries.add(com.mimod.adventure.LichKing.LICH_BONE);
-                        com.mimod.adventure.LichKing.BONE_ARMOR.forEach(entries::add);
-                        com.mimod.world.RandomDungeons.items().forEach(entries::add);
-                        entries.add(com.mimod.world.EndlessTower.SIGIL);
+                        entries.add(Totems.CORE);
+                        Gems.ITEMS.values().forEach(entries::add);
+                        entries.add(Gems.RUNIC_ENCHANTER_ITEM);
+                        ModEntities.BOSS_SUMMONS.forEach(entries::add);
+                        entries.add(ModEntities.ABYSSAL_EGG);
+                        entries.add(ModVillagers.TOTEM_ALTAR_ITEM);
+                        entries.add(VillagerLife.RING);
+                        Farming.ITEMS.forEach(entries::add);
+                        for (var b : List.of(ModVillagers.SHOP_COUNTER, ModVillagers.COBBLER_BENCH, ModVillagers.TAILOR_TABLE, ModVillagers.TAVERN_COUNTER)) entries.add(b);
+                        entries.add(Dungeons.EXPLORER_COMPASS);
+                        entries.add(Dungeons.CORE_ITEM);
+                        entries.add(Dungeons.PIGLIN_THRONE_ITEM);
+                        entries.add(Dungeons.CRYSTAL_HEART_ITEM);
+                        entries.add(Dungeons.ARENA_CORE_ITEM);
+                        entries.add(Dungeons.ABYSS_THRONE_ITEM);
+                        Dungeons.REALM_THRONES.forEach(entries::add);
+                        Fishing.ALL.forEach(entries::add);
+                        entries.add(LichKing.LICH_BONE);
+                        LichKing.BONE_ARMOR.forEach(entries::add);
+                        RandomDungeons.items().forEach(entries::add);
+                        entries.add(EndlessTower.SIGIL);
                         entries.add(Appearance.MIRROR);
-                        com.mimod.magic.Magic.items().forEach(entries::add);
-                        entries.add(com.mimod.world.Dungeons.CASTLE_THRONE_ITEM);
-                        com.mimod.decor.Decorations.BLOCKS.forEach(entries::add);
-                        com.mimod.guild.Guilds.BOARDS.forEach(entries::add);
-                        entries.add(com.mimod.world.BiomeTowers.ALTAR_ITEM);
-                        com.mimod.ore.OreApples.NORMAL.values().forEach(entries::add);
+                        Magic.items().forEach(entries::add);
+                        entries.add(Dungeons.CASTLE_THRONE_ITEM);
+                        Decorations.BLOCKS.forEach(entries::add);
+                        Guilds.BOARDS.forEach(entries::add);
+                        entries.add(BiomeTowers.ALTAR_ITEM);
+                        OreApples.NORMAL.values().forEach(entries::add);
                         OreWeapons.ITEMS.values().forEach(list -> list.forEach(entries::add));
                         GemTools.all().forEach(entries::add);
                         entries.add(MAGNET);
                         entries.add(RESONITE_MAGNET);
                         ORE_BAGS.forEach(entries::add);
-                        com.mimod.adventure.Adventures.items().forEach(entries::add);
-                        com.mimod.ore.OreApples.ENCHANTED.values().forEach(entries::add);
-                        com.mimod.item.totem.Totems.DEATH.forEach(entries::add);
-                        com.mimod.item.totem.Totems.PASSIVE.forEach(entries::add);
+                        Adventures.items().forEach(entries::add);
+                        OreApples.ENCHANTED.values().forEach(entries::add);
+                        Totems.DEATH.forEach(entries::add);
+                        Totems.PASSIVE.forEach(entries::add);
                         entries.add(LIFE_RING);
                         entries.add(ECHO_RING);
                         entries.add(VITALITY_AMULET);
@@ -382,13 +429,13 @@ public final class ModItems {
                         entries.add(FROST_TALISMAN);
                         entries.add(TIDE_PENDANT);
                         entries.add(DUSK_CROWN_RING);
-                        com.mimod.artifact.Trinkets.ITEMS.forEach(entries::add);
-                        com.mimod.farm.Ecology.items().forEach(entries::add);
-                        com.mimod.world.StrangeCaves.items().forEach(entries::add);
-                        com.mimod.farm.Cooking.items().forEach(entries::add);
-                        com.mimod.farm.Winery.items().forEach(entries::add);
-                        com.mimod.entity.Vessels.ITEMS.values().forEach(entries::add);
-                        com.mimod.decor.SleepingBags.items().forEach(entries::add);
+                        Trinkets.ITEMS.forEach(entries::add);
+                        Ecology.items().forEach(entries::add);
+                        StrangeCaves.items().forEach(entries::add);
+                        Cooking.items().forEach(entries::add);
+                        Winery.items().forEach(entries::add);
+                        Vessels.ITEMS.values().forEach(entries::add);
+                        SleepingBags.items().forEach(entries::add);
                         entries.add(LIGHTHOUSE_LENS);
                         entries.add(FOREMAN_LAMP);
                         entries.add(WITCH_RING);

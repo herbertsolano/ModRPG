@@ -1,8 +1,7 @@
 package com.mimod.world;
 
 import com.mimod.entity.OverworldMonsters;
-import java.util.ArrayList;
-import java.util.List;
+import com.mimod.rpg.Reputation;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EntityType;
@@ -22,6 +21,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Caravanas y asaltos de bandidos.
@@ -81,7 +83,7 @@ public final class Caravans {
         for (ServerPlayerEntity player : escorts) {
             player.giveItemStack(new ItemStack(Items.EMERALD, 8 + world.random.nextInt(7)));
             player.addExperience(30);
-            com.mimod.rpg.Reputation.add(player, 20);
+            Reputation.add(player, 20);
             player.sendMessage(Text.translatable("caravan.mimod.arrived").formatted(Formatting.GREEN), false);
         }
         world.playSound(null, trader.getBlockPos(), SoundEvents.ENTITY_VILLAGER_CELEBRATE, SoundCategory.NEUTRAL, 1F, 1F);

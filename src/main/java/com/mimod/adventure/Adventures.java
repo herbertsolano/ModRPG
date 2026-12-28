@@ -1,18 +1,16 @@
 package com.mimod.adventure;
 
-import com.mimod.DragonRealmMod;
 import com.mimod.item.ModItems;
-import java.util.List;
-import java.util.Optional;
+import com.mimod.item.totem.Totems;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.MapColor;
-import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
@@ -37,7 +35,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.TypedActionResult;
@@ -46,6 +43,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+
+import java.util.List;
+import java.util.Optional;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Nubes sólidas, cristal luminoso, pozo de los deseos, pluma de roc y mapa del tesoro. */
 public final class Adventures {
@@ -75,13 +77,13 @@ public final class Adventures {
     public static final int WISH_COST = 3;
 
     private static Block block(String name, Block block) {
-        Registry.register(Registries.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, name), block);
+        Registry.register(Registries.BLOCK, id(name), block);
         item(name, new BlockItem(block, new Item.Settings()));
         return block;
     }
 
     private static Item item(String name, Item item) {
-        return Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name), item);
+        return Registry.register(Registries.ITEM, id(name), item);
     }
 
     public static List<Item> items() {
@@ -105,14 +107,14 @@ public final class Adventures {
 
     public enum Wish { EFFECT, ITEM, NOTHING, CURSE }
 
-    private static final List<RegistryEntry<net.minecraft.entity.effect.StatusEffect>> GOOD = List.of(StatusEffects.LUCK, StatusEffects.SPEED,
+    private static final List<RegistryEntry<StatusEffect>> GOOD = List.of(StatusEffects.LUCK, StatusEffects.SPEED,
             StatusEffects.HASTE, StatusEffects.REGENERATION, StatusEffects.STRENGTH, StatusEffects.RESISTANCE, StatusEffects.NIGHT_VISION,
             StatusEffects.JUMP_BOOST, StatusEffects.FIRE_RESISTANCE, StatusEffects.HERO_OF_THE_VILLAGE);
 
     private static List<ItemStack> prizes() {
         return List.of(new ItemStack(Items.DIAMOND), new ItemStack(Items.GOLD_INGOT, 4), new ItemStack(Items.GOLDEN_APPLE),
                 new ItemStack(Items.EXPERIENCE_BOTTLE, 5), new ItemStack(Items.ENDER_PEARL, 2), new ItemStack(Items.EMERALD, 6),
-                new ItemStack(TREASURE_MAP), new ItemStack(com.mimod.item.totem.Totems.CORE), new ItemStack(ModItems.REFINING_CRYSTAL));
+                new ItemStack(TREASURE_MAP), new ItemStack(Totems.CORE), new ItemStack(ModItems.REFINING_CRYSTAL));
     }
 
     /** Pide un deseo: 35 % efecto bueno (3 min), 35 % objeto, 22 % nada, 8 % mala suerte. */
@@ -177,7 +179,7 @@ public final class Adventures {
             case "mimod:dusk_forest" -> "dusk_forest";
             default -> "overworld";
         };
-        return RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(DragonRealmMod.MOD_ID, "chests/treasure_" + name));
+        return RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/treasure_" + name));
     }
 
     /** Entierra un cofre del tesoro a 120-300 bloques de {@code origin}. Devuelve su posición. */

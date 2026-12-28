@@ -1,6 +1,6 @@
 package com.mimod.artifact;
 
-import java.util.List;
+import com.mimod.item.CraftRarity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
@@ -9,6 +9,8 @@ import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+
+import java.util.List;
 
 /** Reliquia única de una estructura: artefacto que además da un efecto mientras está puesto en sus ranuras. */
 public class RelicItem extends ArtifactItem {
@@ -36,8 +38,8 @@ public class RelicItem extends ArtifactItem {
     }
 
     /** Nivel extra del efecto: +1 por cada 7 puntos de rareza + nivel (hasta +2 con rareza mítica y nivel 10). */
-    public static int bonusAmplifier(net.minecraft.item.ItemStack stack) {
-        return (com.mimod.item.CraftRarity.of(stack).ordinal() + level(stack)) / 7;
+    public static int bonusAmplifier(ItemStack stack) {
+        return (CraftRarity.of(stack).ordinal() + level(stack)) / 7;
     }
 
     @Override

@@ -1,7 +1,7 @@
 package com.mimod.client;
 
-import com.mimod.village.Townsfolk.HirelingActionPayload;
-import com.mimod.village.Townsfolk.HirelingMenuPayload;
+import com.mimod.village.Townsfolk;
+import com.mimod.village.Townsfolk.HirelingMenu;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
@@ -10,18 +10,18 @@ import java.util.List;
 
 /** Panel del jornalero contratado: oficio, contrato, puesto, trabajos hechos y órdenes. */
 public class HirelingScreen extends PersonScreen {
-    private final HirelingMenuPayload data;
+    private final HirelingMenu data;
 
     /** {@code numbers} = días de contrato, trabajos hechos, precio de alargarlo y si te sigue (1). */
-    public HirelingScreen(HirelingMenuPayload data) {
-        super(data.entity(), data.name(), Items.EMERALD, 2, List.of(
-                deed(data, data.numbers().get(3) == 1 ? "stay" : "follow", "FOLLOW"), deed(data, "work_here", "WORK_HERE"),
-                deed(data, "extend", "EXTEND", data.numbers().get(2)), deed(data, "fire", "FIRE")));
+    public HirelingScreen(HirelingMenu data) {
+        super(Townsfolk.ORDER, data.entity(), data.name(), Items.EMERALD, 2, List.of(
+                deed(data.numbers().get(3) == 1 ? "stay" : "follow", "FOLLOW"), deed("work_here", "WORK_HERE"),
+                deed("extend", "EXTEND", data.numbers().get(2)), deed("fire", "FIRE")));
         this.data = data;
     }
 
-    private static Deed deed(HirelingMenuPayload data, String text, String action, Object... args) {
-        return new Deed("hireling.mimod.ui." + text, true, new HirelingActionPayload(data.entity(), action), args);
+    private static Deed deed(String text, String action, Object... args) {
+        return new Deed("hireling.mimod.ui." + text, true, action, args);
     }
 
     @Override

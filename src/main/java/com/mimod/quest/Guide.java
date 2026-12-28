@@ -1,5 +1,6 @@
 package com.mimod.quest;
 
+import com.mimod.Channel;
 import com.mimod.DragonRealmMod;
 import com.mimod.artifact.Artifacts;
 import com.mimod.item.BossFragments;
@@ -11,25 +12,20 @@ import com.mimod.rpg.Skills;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Predicate;
 
 /**
@@ -94,7 +90,7 @@ public final class Guide {
         }
 
         public String key() {
-            return "guide.mimod.step." + name().toLowerCase(java.util.Locale.ROOT);
+            return "guide.mimod.step." + name().toLowerCase(Locale.ROOT);
         }
     }
 
@@ -111,7 +107,7 @@ public final class Guide {
 
     /** Si ya se le ha dado la guía (también a quien ya jugaba antes de que existiera). */
     private static final AttachmentType<Boolean> GIVEN = AttachmentRegistry.<Boolean>builder().persistent(Codec.BOOL).copyOnDeath()
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "guide_given"));
+            .buildAndRegister(DragonRealmMod.id("guide_given"));
 
     public static boolean give(ServerPlayerEntity player) {
         if (player.getAttachedOrElse(GIVEN, false)) return false;
@@ -121,7 +117,7 @@ public final class Guide {
     }
 
     public static void open(ServerPlayerEntity player) {
-        if (player.networkHandler != null && ServerPlayNetworking.canSend(player, OpenPayload.ID)) ServerPlayNetworking.send(player, new OpenPayload(doneBits(player)));
+        OPEN.send(player, doneBits(player));
     }
 
     public static class GuideItem extends Item {
@@ -138,23 +134,13 @@ public final class Guide {
 
     // ---------------------------------------------------------------- red
 
-    /** Cliente → servidor: botón «Guía» de la pantalla de misiones. */
-    public record RequestPayload() implements CustomPayload {
-        public static final Id<RequestPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "guide_request"));
-        public static final PacketCodec<RegistryByteBuf, RequestPayload> CODEC = PacketCodec.unit(new RequestPayload());
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
-    }
+    /** Cliente → servidor: abrir la guía desde otra ventana. */
+    public static final Channel<Void> REQUEST = Channel.toServer("guide_request", Guide::open);
 
-    public record OpenPayload(int done) implements CustomPayload {
-        public static final Id<OpenPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "guide_open"));
-        public static final PacketCodec<RegistryByteBuf, OpenPayload> CODEC = PacketCodecs.VAR_INT.<RegistryByteBuf>cast().xmap(OpenPayload::new, OpenPayload::done);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
-    }
+    /** Pasos hechos, como los da {@link #doneBits}. */
+    public static final Channel<Integer> OPEN = Channel.toClient("guide_open", PacketCodecs.VAR_INT);
 
     public static void init() {
-        PayloadTypeRegistry.playC2S().register(RequestPayload.ID, RequestPayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(OpenPayload.ID, OpenPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(RequestPayload.ID, (payload, context) -> open(context.player()));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> give(handler.getPlayer()));
     }
 }

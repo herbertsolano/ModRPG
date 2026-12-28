@@ -1,10 +1,6 @@
 package com.mimod.world;
 
 import com.mimod.entity.OverworldMonsters;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -15,8 +11,14 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Clima del mundo normal. <b>Ventisca</b>: cuando llueve en un bioma frío; ralentiza, congela (salvo con cuero)
@@ -76,7 +78,7 @@ public final class Weather {
     /** Criaturas que trae el clima cerca del jugador (respeta el tope). */
     public static List<MobEntity> spawnFor(ServerWorld world, BlockPos center, Kind kind) {
         if (kind == Kind.NONE) return List.of();
-        int near = world.getEntitiesByClass(MobEntity.class, new net.minecraft.util.math.Box(center).expand(48),
+        int near = world.getEntitiesByClass(MobEntity.class, new Box(center).expand(48),
                 m -> m.getCommandTags().contains(TAG)).size();
         if (near >= CAP) return List.of();
         List<EntityType<? extends MobEntity>> types = kind == Kind.SNOWSTORM

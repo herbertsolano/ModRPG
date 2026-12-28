@@ -1,16 +1,10 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
 import com.mimod.adventure.AdventureMobs;
 import com.mimod.adventure.LichKing;
 import com.mimod.entity.DimensionMobs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -20,6 +14,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.DispenserBlock;
+import net.minecraft.block.LanternBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.entity.EntityType;
@@ -35,6 +30,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
@@ -54,13 +50,22 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import static com.mimod.DragonRealmMod.id;
+
 /** Mazmorras al azar: la llave de mazmorra lleva a una mazmorra nueva (dimensión vacía mimod:dungeon) que cambia cada vez:
  *  rejilla de salas unidas por pasillos (árbol al azar), salas de combate, trampas de flechas y de lava, tesoro, la sala de la llave
  *  del jefe y la sala del jefe tras una reja cerrada. Al vencer al jefe aparecen la salida y el cofre de premio. */
 public final class RandomDungeons {
     private RandomDungeons() {}
 
-    public static final RegistryKey<World> DUNGEON = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(DragonRealmMod.MOD_ID, "dungeon"));
+    public static final RegistryKey<World> DUNGEON = RegistryKey.of(RegistryKeys.WORLD, id("dungeon"));
     public static final int GRID = 4, CELL = 16, HEIGHT = 9, BASE_Y = 40;
     public static final String BOSS_TAG = "mimod_dungeon_boss";
 
@@ -73,7 +78,7 @@ public final class RandomDungeons {
     }
 
     public static final AttachmentType<ReturnPoint> RETURN = AttachmentRegistry.<ReturnPoint>builder().persistent(ReturnPoint.CODEC).copyOnDeath()
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "dungeon_return"));
+            .buildAndRegister(id("dungeon_return"));
 
     // ---- bloques y objetos ----
     public static final Block LOCK = Registry.register(Registries.BLOCK, id("dungeon_lock"), new LockBlock(AbstractBlock.Settings.create()
@@ -84,10 +89,6 @@ public final class RandomDungeons {
     public static final Item EXIT_ITEM = Registry.register(Registries.ITEM, id("dungeon_exit"), new BlockItem(EXIT, new Item.Settings()));
     public static final Item DUNGEON_KEY = Registry.register(Registries.ITEM, id("dungeon_key"), new KeyItem(new Item.Settings().rarity(Rarity.RARE).maxCount(16)));
     public static final Item BOSS_KEY = Registry.register(Registries.ITEM, id("boss_key"), new Item(new Item.Settings().rarity(Rarity.EPIC).maxCount(1)));
-
-    private static Identifier id(String name) {
-        return Identifier.of(DragonRealmMod.MOD_ID, name);
-    }
 
     private static RegistryKey<LootTable> loot(String name) {
         return RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/" + name));
@@ -101,7 +102,7 @@ public final class RandomDungeons {
         int n = GRID * GRID;
         List<int[]> links = new ArrayList<>();
         int[] parent = new int[n], dist = new int[n];
-        java.util.Arrays.fill(parent, -1);
+        Arrays.fill(parent, -1);
         boolean[] seen = new boolean[n];
         // árbol al azar (búsqueda en profundidad desde la entrada)
         ArrayDeque<Integer> stack = new ArrayDeque<>();
@@ -163,9 +164,9 @@ public final class RandomDungeons {
 
     private static final List<Palette> PALETTES = List.of(
             new Palette(Blocks.STONE_BRICKS.getDefaultState(), Blocks.MOSSY_STONE_BRICKS.getDefaultState(), Blocks.POLISHED_ANDESITE.getDefaultState(),
-                    Blocks.LANTERN.getDefaultState().with(net.minecraft.block.LanternBlock.HANGING, true)),
+                    Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true)),
             new Palette(Blocks.DEEPSLATE_BRICKS.getDefaultState(), Blocks.CRACKED_DEEPSLATE_BRICKS.getDefaultState(), Blocks.DEEPSLATE_TILES.getDefaultState(),
-                    Blocks.SOUL_LANTERN.getDefaultState().with(net.minecraft.block.LanternBlock.HANGING, true)),
+                    Blocks.SOUL_LANTERN.getDefaultState().with(LanternBlock.HANGING, true)),
             new Palette(Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState(), Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.getDefaultState(),
                     Blocks.POLISHED_BLACKSTONE.getDefaultState(), Blocks.SHROOMLIGHT.getDefaultState()));
 
@@ -308,7 +309,7 @@ public final class RandomDungeons {
     }
 
     // ---- entrar, salir, reja y jefe ----
-    public static ServerWorld dungeonWorld(net.minecraft.server.MinecraftServer server) {
+    public static ServerWorld dungeonWorld(MinecraftServer server) {
         return server.getWorld(DUNGEON);
     }
 

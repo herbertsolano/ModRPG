@@ -1,5 +1,6 @@
 package com.mimod.client;
 
+import com.mimod.Channel;
 import com.mimod.artifact.Artifacts;
 import com.mimod.backpack.BackpackScreenHandler;
 import com.mimod.backpack.Backpacks;
@@ -46,7 +47,6 @@ import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.screen.ingame.ShulkerBoxScreen;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.text.Text;
 
 import java.util.Set;
@@ -89,8 +89,8 @@ public class DragonRealmClient implements ClientModInitializer {
                 (handler, inventory, title) -> new ChestScreen<>(handler, inventory, title, 9, handler.rows));
     }
 
-    private static <T extends CustomPayload> void on(CustomPayload.Id<T> id, Consumer<T> action) {
-        ClientPlayNetworking.registerGlobalReceiver(id, (payload, context) -> action.accept(payload));
+    private static <T> void on(Channel<T> channel, Consumer<T> action) {
+        ClientPlayNetworking.registerGlobalReceiver(channel.id, (packet, context) -> action.accept(packet.value()));
     }
 
     /** Abre la pantalla (o la actualiza si ya es de ese tipo) sin tapar otra. */
@@ -100,22 +100,23 @@ public class DragonRealmClient implements ClientModInitializer {
     }
 
     private static void receivers() {
-        on(ServerConfig.SyncPayload.ID, p -> ServerConfig.apply(p.values()));
-        on(Diet.SyncPayload.ID, p -> Diet.clientRecent = p.foods());
-        on(Classes.SyncPayload.ID, ClassHud::onSync);
-        on(SkillTree.SyncPayload.ID, SkillTreeScreen::onSync);
-        on(Magic.SyncPayload.ID, p -> {
-            ClassHud.onSync(p);
-            GrimoireScreen.known = p.known();
-            GrimoireScreen.equipped = p.equipped();
+        Channel.uplink = ClientPlayNetworking::send;
+        on(ServerConfig.SYNC, ServerConfig::apply);
+        on(Diet.SYNC, foods -> Diet.clientRecent = foods);
+        on(Classes.SYNC, ClassHud::onSync);
+        on(SkillTree.SYNC, SkillTreeScreen::onSync);
+        on(Magic.SYNC, state -> {
+            ClassHud.onSync(state);
+            GrimoireScreen.known = state.known();
+            GrimoireScreen.equipped = state.equipped();
         });
-        on(Storage.ContentsPayload.ID, p -> StorageScreen.onSync(p.entries()));
-        on(Waystones.ListPayload.ID, p -> MapData.waystones = p.entries());
-        on(Waystones.OpenMapPayload.ID, p -> MinecraftClient.getInstance().setScreen(new WorldMapScreen(p.focus())));
-        on(Guide.OpenPayload.ID, p -> MinecraftClient.getInstance().setScreen(new GuideScreen(p.done())));
-        on(VillagerLife.MenuPayload.ID, p -> show(VillagerMenuScreen.class, new VillagerMenuScreen(p)));
-        on(Townsfolk.HirelingMenuPayload.ID, p -> show(HirelingScreen.class, new HirelingScreen(p)));
-        on(Totems.FloatingPayload.ID, p -> MinecraftClient.getInstance().gameRenderer.showFloatingItem(p.stack()));
+        on(Storage.CONTENTS, StorageScreen::onSync);
+        on(Waystones.LIST, stones -> MapData.waystones = stones);
+        on(Waystones.OPEN_MAP, focus -> MinecraftClient.getInstance().setScreen(new WorldMapScreen(focus)));
+        on(Guide.OPEN, done -> MinecraftClient.getInstance().setScreen(new GuideScreen(done)));
+        on(VillagerLife.MENU, menu -> show(VillagerMenuScreen.class, new VillagerMenuScreen(menu)));
+        on(Townsfolk.MENU, menu -> show(HirelingScreen.class, new HirelingScreen(menu)));
+        on(Totems.FLOATING, stack -> MinecraftClient.getInstance().gameRenderer.showFloatingItem(stack));
     }
 
     /** Todo lo que el mod dibuja durante la partida. */
@@ -147,11 +148,11 @@ public class DragonRealmClient implements ClientModInitializer {
             client.player.sendMessage(Text.translatable("tooltip.mimod.durability_mode",
                     Text.translatable("tooltip.mimod.durability_mode." + ClientConfig.durability.name().toLowerCase())), true);
         });
-        onPress(Keys.SPELL, () -> ClientPlayNetworking.send(new Magic.CyclePayload()));
+        onPress(Keys.SPELL, Magic.CYCLE::send);
         for (int i = 0; i < Keys.ABILITIES.length; i++) {
             int slot = i;
             onPress(Keys.ABILITIES[i], () -> {
-                if (ClassHud.ready(slot)) ClientPlayNetworking.send(new Classes.UsePayload(slot));
+                if (ClassHud.ready(slot)) Classes.USE.send(slot);
             });
         }
         questToasts(client);
@@ -176,7 +177,7 @@ public class DragonRealmClient implements ClientModInitializer {
                 !Ui.Field.typing(s, key, scan, modifiers) && !ItemGrid.lookUp(s, key, scan));
         HandledScreenAccessor at = (HandledScreenAccessor) handled;
         if (screen instanceof InventoryScreen || screen instanceof GenericContainerScreen || screen instanceof ChestScreen || screen instanceof ShulkerBoxScreen)
-            follow(screen, new Ui.Button(0, 0, 12, 12, Text.literal("⇅"), () -> ClientPlayNetworking.send(new InventorySort.SortPayload()))
+            follow(screen, new Ui.Button(0, 0, 12, 12, Text.literal("⇅"), InventorySort.SORT::send)
                     .tip(Text.translatable("sort.mimod.button")), b -> b.setPosition(at.mimod$getX() + at.mimod$getBackgroundWidth() - 16, at.mimod$getY() + 2));
         if (screen instanceof InventoryScreen) // junto al libro de recetas
             follow(screen, new Ui.Button(0, 0, 18, 18, Text.literal("❤"), Tab.ARTIFACTS::open).tip(Tab.ARTIFACTS.title),

@@ -1,13 +1,12 @@
 package com.mimod.item;
 
-import com.mimod.DragonRealmMod;
-import java.util.List;
 import net.minecraft.component.ComponentType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.sound.SoundCategory;
@@ -20,6 +19,10 @@ import net.minecraft.util.Rarity;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
+import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
+
 /**
  * Apariencia de armadura: la pieza guarda el id de otra armadura del mismo hueco y se dibuja con su aspecto
  * (protección y atributos siguen siendo los suyos). Se pone con el espejo de apariencia.
@@ -29,10 +32,10 @@ public final class Appearance {
     }
 
     public static final ComponentType<Identifier> COMPONENT = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "appearance"),
+            id("appearance"),
             ComponentType.<Identifier>builder().codec(Identifier.CODEC).packetCodec(Identifier.PACKET_CODEC).build());
 
-    public static final Item MIRROR = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "appearance_mirror"),
+    public static final Item MIRROR = Registry.register(Registries.ITEM, id("appearance_mirror"),
             new MirrorItem(new Item.Settings().maxCount(1).rarity(Rarity.RARE)));
 
     /** Lo que se dibuja: la armadura de la apariencia si la hay, o la propia pieza. */
@@ -86,7 +89,7 @@ public final class Appearance {
         }
 
         @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, net.minecraft.item.tooltip.TooltipType type) {
+        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
             tooltip.add(Text.translatable("item.mimod.appearance_mirror.desc").formatted(Formatting.GRAY));
         }
     }

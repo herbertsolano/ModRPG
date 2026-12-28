@@ -3,10 +3,12 @@ package com.mimod.quest;
 import com.mimod.quest.Quest.Chapter;
 import com.mimod.quest.Quest.Type;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 /** Todas las misiones: contenido vanilla y del mod. Todas están disponibles desde el principio. */
 public final class Quests {
@@ -448,7 +450,7 @@ public final class Quests {
 
     private static List<Quest> rollDaily(long day) {
         List<Quest> pool = new ArrayList<>(DAILY_POOL);
-        Collections.shuffle(pool, new java.util.Random(day * 31 + 7));
+        Collections.shuffle(pool, new Random(day * 31 + 7));
         return pool.subList(0, DAILY_COUNT).stream().map(q -> new Quest("daily_" + day + "_" + q.id(), q.chapter(), q.type(),
                 q.target(), q.count(), q.reward(), q.rewardCount(), q.xp())).toList();
     }
@@ -464,7 +466,7 @@ public final class Quests {
         return all;
     }
 
-    public static long day(net.minecraft.world.World world) {
+    public static long day(World world) {
         return world.getTimeOfDay() / 24000L;
     }
 

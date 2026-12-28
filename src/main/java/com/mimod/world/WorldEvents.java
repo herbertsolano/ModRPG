@@ -1,15 +1,15 @@
 package com.mimod.world;
 
-import static net.minecraft.server.command.CommandManager.literal;
-
+import com.mimod.config.ServerConfig;
+import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.ModEntities;
 import com.mimod.item.ModItems;
-import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -19,15 +19,24 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static net.minecraft.server.command.CommandManager.literal;
 
 /**
  * Eventos al azar al anochecer en el mundo normal: luna de sangre (monstruos más fuertes), lluvia de
@@ -129,7 +138,7 @@ public final class WorldEvents {
             long time = world.getTimeOfDay() % 24000, day = world.getTimeOfDay() / 24000;
             if (time >= 13000 && time < 14000 && rolledDay != day) {
                 rolledDay = day;
-                Type type = active == null && com.mimod.config.ServerConfig.on(com.mimod.config.ServerConfig.Option.WORLD_EVENTS) ? roll(world.random, MobProgression.tier(world)) : null;
+                Type type = active == null && ServerConfig.on(ServerConfig.Option.WORLD_EVENTS) ? roll(world.random, MobProgression.tier(world)) : null;
                 if (type != null) start(world.getServer(), type);
             }
             tickMeteors(world);
@@ -142,7 +151,7 @@ public final class WorldEvents {
                 if (player.isSpectator()) continue;
                 if (active == Type.METEOR_SHOWER && world.random.nextInt(5) == 0) launchMeteor(world, around(world, player.getBlockPos(), 10, 28));
                 if (active == Type.VOID_INVASION && world.random.nextInt(8) == 0) invade(world, player);
-                if (active == Type.BLOOD_MOON && world.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL && world.random.nextInt(4) == 0
+                if (active == Type.BLOOD_MOON && world.getDifficulty() != Difficulty.PEACEFUL && world.random.nextInt(4) == 0
                         && world.getEntitiesByClass(HostileEntity.class, player.getBoundingBox().expand(48), e -> true).size() < BLOOD_MOON_CAP) {
                     for (int i = 1 + world.random.nextInt(2); i > 0; i--) bloodMoonSpawn(world, around(world, player.getBlockPos(), 16, 32));
                 }
@@ -173,10 +182,10 @@ public final class WorldEvents {
     /** Luna de sangre: el monstruo sale con Fuerza y Velocidad. */
     /** Luna de sangre: tope de monstruos a 48 bloques de cada jugador para las apariciones extra. */
     public static final int BLOOD_MOON_CAP = 30;
-    private static final java.util.List<net.minecraft.entity.EntityType<? extends HostileEntity>> BLOOD_MOON_MOBS = java.util.List.of(
-            net.minecraft.entity.EntityType.ZOMBIE, net.minecraft.entity.EntityType.ZOMBIE, net.minecraft.entity.EntityType.SKELETON,
-            net.minecraft.entity.EntityType.SPIDER, net.minecraft.entity.EntityType.CREEPER, net.minecraft.entity.EntityType.HUSK,
-            net.minecraft.entity.EntityType.WITCH);
+    private static final List<EntityType<? extends HostileEntity>> BLOOD_MOON_MOBS = List.of(
+            EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.SKELETON,
+            EntityType.SPIDER, EntityType.CREEPER, EntityType.HUSK,
+            EntityType.WITCH);
 
     /** Monstruo extra de la luna de sangre en {@code ground} (si hay suelo firme y hueco). Ya sale con Fuerza y Velocidad. */
     public static HostileEntity bloodMoonSpawn(ServerWorld world, BlockPos ground) {
@@ -185,7 +194,7 @@ public final class WorldEvents {
         HostileEntity mob = BLOOD_MOON_MOBS.get(world.random.nextInt(BLOOD_MOON_MOBS.size())).create(world);
         if (mob == null) return null;
         mob.refreshPositionAndAngles(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, world.random.nextFloat() * 360F, 0F);
-        mob.initialize(world, world.getLocalDifficulty(ground), net.minecraft.entity.SpawnReason.EVENT, null);
+        mob.initialize(world, world.getLocalDifficulty(ground), SpawnReason.EVENT, null);
         bloodMoon(mob);
         world.spawnEntity(mob);
         return mob;
@@ -204,7 +213,7 @@ public final class WorldEvents {
     }
 
     /** Meteoritos en el aire: bloque de magma que cae envuelto en llamas y explota al tocar el suelo. */
-    private static final java.util.List<net.minecraft.entity.FallingBlockEntity> FALLING = new java.util.ArrayList<>();
+    private static final List<FallingBlockEntity> FALLING = new ArrayList<>();
     public static final int METEOR_HEIGHT = 40;
 
     public static int fallingMeteors() {
@@ -212,17 +221,17 @@ public final class WorldEvents {
     }
 
     /** Lanza un meteorito desde {@value #METEOR_HEIGHT} bloques sobre {@code ground}. */
-    public static net.minecraft.entity.FallingBlockEntity launchMeteor(ServerWorld world, BlockPos ground) {
+    public static FallingBlockEntity launchMeteor(ServerWorld world, BlockPos ground) {
         BlockPos sky = ground.up(METEOR_HEIGHT);
         if (!world.getBlockState(sky).isAir()) {
             meteor(world, ground);
             return null;
         }
-        var rock = net.minecraft.entity.FallingBlockEntity.spawnFromBlock(world, sky, Blocks.MAGMA_BLOCK.getDefaultState());
+        var rock = FallingBlockEntity.spawnFromBlock(world, sky, Blocks.MAGMA_BLOCK.getDefaultState());
         rock.dropItem = false;
         rock.setVelocity(0, -1.6, 0);
         rock.setFireTicks(200);
-        world.playSound(null, sky, net.minecraft.sound.SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, net.minecraft.sound.SoundCategory.WEATHER, 4F, 0.5F);
+        world.playSound(null, sky, SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, SoundCategory.WEATHER, 4F, 0.5F);
         FALLING.add(rock);
         return rock;
     }
@@ -240,9 +249,9 @@ public final class WorldEvents {
                 continue;
             }
             // Estela de fuego y humo.
-            world.spawnParticles(net.minecraft.particle.ParticleTypes.FLAME, rock.getX(), rock.getY() + 0.5, rock.getZ(), 12, 0.4, 0.4, 0.4, 0.02);
-            world.spawnParticles(net.minecraft.particle.ParticleTypes.LARGE_SMOKE, rock.getX(), rock.getY() + 1.2, rock.getZ(), 6, 0.3, 0.6, 0.3, 0.01);
-            world.spawnParticles(net.minecraft.particle.ParticleTypes.LAVA, rock.getX(), rock.getY() + 0.5, rock.getZ(), 2, 0.2, 0.2, 0.2, 0);
+            world.spawnParticles(ParticleTypes.FLAME, rock.getX(), rock.getY() + 0.5, rock.getZ(), 12, 0.4, 0.4, 0.4, 0.02);
+            world.spawnParticles(ParticleTypes.LARGE_SMOKE, rock.getX(), rock.getY() + 1.2, rock.getZ(), 6, 0.3, 0.6, 0.3, 0.01);
+            world.spawnParticles(ParticleTypes.LAVA, rock.getX(), rock.getY() + 0.5, rock.getZ(), 2, 0.2, 0.2, 0.2, 0);
         }
     }
 
@@ -259,16 +268,16 @@ public final class WorldEvents {
 
     /** Eclipse: todos los jefes aparecen debilitados (mitad de vida, menos daño) a 24-32 bloques. Devuelve los jefes. */
     public static List<MobEntity> eclipse(ServerWorld world, BlockPos center) {
-        List<MobEntity> bosses = new java.util.ArrayList<>();
+        List<MobEntity> bosses = new ArrayList<>();
         for (EntityType<? extends MobEntity> type : ModEntities.BOSSES) {
             BlockPos at = around(world, center, 24, 32);
             MobEntity boss = type.spawn(world, at, SpawnReason.EVENT);
             if (boss == null) continue;
-            com.mimod.entity.BossBarSupport.weaken(boss);
+            BossBarSupport.weaken(boss);
             boss.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 600, 0));
             bosses.add(boss);
         }
-        world.playSound(null, center, net.minecraft.sound.SoundEvents.ENTITY_WITHER_SPAWN, net.minecraft.sound.SoundCategory.HOSTILE, 1F, 0.6F);
+        world.playSound(null, center, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1F, 0.6F);
         return bosses;
     }
 

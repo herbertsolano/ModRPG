@@ -1,17 +1,12 @@
 package com.mimod.rpg;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.Channel;
+import com.mimod.magic.Magic;
 import com.mojang.serialization.Codec;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -29,15 +24,14 @@ import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -47,6 +41,13 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Clases de personaje: guerrero, mago, arquero y pícaro. Se eligen cuando quieras en su pantalla (tecla Y; la primera vez gratis,
  *  después cuesta {@link #CHANGE_COST} niveles). Cada una tiene una pasiva y 3 habilidades en teclas (Z, G, V) con tiempo de espera;
@@ -70,10 +71,10 @@ public final class Classes {
     public static final int[] MAGE_MANA = {10, 25, 15};
 
     public static final AttachmentType<String> CLASS = AttachmentRegistry.<String>builder().persistent(Codec.STRING).copyOnDeath()
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "player_class"));
+            .buildAndRegister(id("player_class"));
 
     private static final Map<UUID, long[]> READY_AT = new HashMap<>();
-    private static final Identifier PASSIVE = Identifier.of(DragonRealmMod.MOD_ID, "class_passive");
+    private static final Identifier PASSIVE = id("class_passive");
 
     public static PlayerClass get(PlayerEntity player) {
         String value = player.getAttached(CLASS);
@@ -152,7 +153,7 @@ public final class Classes {
             return false;
         }
         if (remaining(player, slot) > 0) return false;
-        if (c == PlayerClass.MAGE && !com.mimod.magic.Magic.spend(player, MAGE_MANA[slot])) return false;
+        if (c == PlayerClass.MAGE && !Magic.spend(player, MAGE_MANA[slot])) return false;
         boolean done = switch (c) {
             case WARRIOR -> slot == 0 ? charge(player) : slot == 1 ? battleCry(player) : whirlwind(player) > 0 || true;
             case MAGE -> slot == 0 ? fireball(player) : slot == 1 ? arcaneShield(player) : blink(player);
@@ -327,45 +328,28 @@ public final class Classes {
             mob.setTarget(null);
     }
 
-    private static void sound(ServerPlayerEntity player, net.minecraft.sound.SoundEvent sound) {
+    private static void sound(ServerPlayerEntity player, SoundEvent sound) {
         player.getWorld().playSound(null, player.getBlockPos(), sound, SoundCategory.PLAYERS, 1F, 1F);
     }
 
     // ---- red ----
-    public record ChoosePayload(int chosen) implements CustomPayload {
-        public static final Id<ChoosePayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "choose_class"));
-        public static final PacketCodec<RegistryByteBuf, ChoosePayload> CODEC = PacketCodecs.VAR_INT.<RegistryByteBuf>cast().xmap(ChoosePayload::new, ChoosePayload::chosen);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
-    }
+    public static final Channel<Integer> CHOOSE = Channel.toServer("choose_class", PacketCodecs.VAR_INT, (player, chosen) -> {
+        if (chosen > 0 && chosen < PlayerClass.values().length) choose(player, PlayerClass.values()[chosen]);
+    });
 
-    public record UsePayload(int slot) implements CustomPayload {
-        public static final Id<UsePayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "use_ability"));
-        public static final PacketCodec<RegistryByteBuf, UsePayload> CODEC = PacketCodecs.VAR_INT.<RegistryByteBuf>cast().xmap(UsePayload::new, UsePayload::slot);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
-    }
+    public static final Channel<Integer> USE = Channel.toServer("use_ability", PacketCodecs.VAR_INT, Classes::use);
 
-    /** Servidor → cliente: clase y ticks que le quedan a cada habilidad. */
-    public record SyncPayload(int chosen, int cd0, int cd1, int cd2) implements CustomPayload {
-        public static final Id<SyncPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "class_sync"));
-        public static final PacketCodec<RegistryByteBuf, SyncPayload> CODEC = PacketCodec.tuple(PacketCodecs.VAR_INT, SyncPayload::chosen,
-                PacketCodecs.VAR_INT, SyncPayload::cd0, PacketCodecs.VAR_INT, SyncPayload::cd1, PacketCodecs.VAR_INT, SyncPayload::cd2, SyncPayload::new);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
-    }
+    /** Clase y ticks que le quedan a cada habilidad. */
+    public record State(int chosen, int cd0, int cd1, int cd2) {}
+
+    public static final Channel<State> SYNC = Channel.toClient("class_sync", PacketCodec.tuple(PacketCodecs.VAR_INT, State::chosen,
+            PacketCodecs.VAR_INT, State::cd0, PacketCodecs.VAR_INT, State::cd1, PacketCodecs.VAR_INT, State::cd2, State::new));
 
     public static void sync(ServerPlayerEntity player) {
-        if (player.networkHandler == null || !ServerPlayNetworking.canSend(player, SyncPayload.ID)) return;
-        ServerPlayNetworking.send(player, new SyncPayload(get(player).ordinal(), remaining(player, 0), remaining(player, 1), remaining(player, 2)));
+        SYNC.send(player, new State(get(player).ordinal(), remaining(player, 0), remaining(player, 1), remaining(player, 2)));
     }
 
     public static void init() {
-        PayloadTypeRegistry.playC2S().register(ChoosePayload.ID, ChoosePayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(UsePayload.ID, UsePayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(SyncPayload.ID, SyncPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(ChoosePayload.ID, (payload, context) -> {
-            PlayerClass[] all = PlayerClass.values();
-            if (payload.chosen() > 0 && payload.chosen() < all.length) choose(context.player(), all[payload.chosen()]);
-        });
-        ServerPlayNetworking.registerGlobalReceiver(UsePayload.ID, (payload, context) -> use(context.player(), payload.slot()));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> sync(handler.player)));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTicks() % 20 == 0) server.getPlayerManager().getPlayerList().forEach(Classes::applyPassive);

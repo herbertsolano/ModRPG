@@ -1,48 +1,42 @@
 package com.mimod.guild;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.block.FacingBlock;
 import com.mimod.quest.Quest;
 import com.mimod.quest.QuestManager;
 import com.mimod.quest.QuestProgress;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.StateManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Gremios de la aldea medieval: cazadores, mineros y magos. Te unes en su tablón; cada uno da una tarea a la vez
@@ -106,7 +100,7 @@ public final class Guilds {
     /** Puntos por gremio (estar en el mapa = ser miembro) y tareas hechas por gremio ("<gremio>_done"). */
     public static final AttachmentType<Map<String, Integer>> DATA = AttachmentRegistry.<Map<String, Integer>>builder()
             .persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath().initializer(Map::of)
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "guilds"));
+            .buildAndRegister(id("guilds"));
 
     public static boolean isMember(PlayerEntity player, Guild guild) {
         return player.getAttachedOrElse(DATA, Map.of()).containsKey(guild.key());
@@ -154,7 +148,7 @@ public final class Guilds {
 
     /** Tareas que sigue el gestor de misiones: la actual de cada gremio al que perteneces. */
     public static List<Quest> tracked(PlayerEntity player) {
-        return java.util.Arrays.stream(Guild.values()).filter(g -> isMember(player, g)).map(g -> current(player, g)).toList();
+        return Arrays.stream(Guild.values()).filter(g -> isMember(player, g)).map(g -> current(player, g)).toList();
     }
 
     /** Lo llama el gestor de misiones al completar una tarea de gremio: puntos, rango y la siguiente tarea. */
@@ -180,7 +174,7 @@ public final class Guilds {
         for (Guild guild : Guild.values()) {
             var instance = player.getAttributeInstance(guild.perk);
             if (instance == null) continue;
-            Identifier id = Identifier.of(DragonRealmMod.MOD_ID, "guild_" + guild.key());
+            Identifier id = id("guild_" + guild.key());
             instance.removeModifier(id);
             int rank = isMember(player, guild) ? rank(player, guild) : 0;
             if (rank > 0) instance.addPersistentModifier(new EntityAttributeModifier(id, guild.perPerk * rank, guild.operation));
@@ -201,7 +195,7 @@ public final class Guilds {
     public static final List<BoardBlock> BOARDS = List.of(HUNTERS_BOARD, MINERS_BOARD, MAGES_BOARD);
 
     private static BoardBlock board(String name, Guild guild) {
-        Identifier id = Identifier.of(DragonRealmMod.MOD_ID, name);
+        Identifier id = id(name);
         BoardBlock block = Registry.register(Registries.BLOCK, id, new BoardBlock(guild, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
         Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
         return block;
@@ -212,34 +206,12 @@ public final class Guilds {
     }
 
     /** Tablón del gremio: clic derecho para unirte; luego muestra rango, puntos y la tarea actual con su progreso. */
-    public static class BoardBlock extends HorizontalFacingBlock {
-        private static final VoxelShape SHAPE = Block.createCuboidShape(1, 0, 6, 15, 16, 10);
+    public static class BoardBlock extends FacingBlock {
         public final Guild guild;
 
         public BoardBlock(Guild guild, Settings settings) {
-            super(settings);
+            super(settings, createCuboidShape(1, 0, 6, 15, 16, 10));
             this.guild = guild;
-            setDefaultState(getDefaultState().with(FACING, Direction.NORTH));
-        }
-
-        @Override
-        protected MapCodec<? extends HorizontalFacingBlock> getCodec() {
-            return createCodec(s -> new BoardBlock(guild, s));
-        }
-
-        @Override
-        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-            builder.add(FACING);
-        }
-
-        @Override
-        public BlockState getPlacementState(ItemPlacementContext ctx) {
-            return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
         }
 
         @Override

@@ -1,12 +1,12 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameterSet;
@@ -17,7 +17,6 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.screen.GenericContainerScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
-import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -31,6 +30,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Botín por jugador (idea de Lootr): un cofre de estructura guarda su tabla de botín y cada jugador que lo abre
@@ -46,7 +47,7 @@ public final class PersonalLoot {
     }
 
     public static final AttachmentType<Data> DATA = AttachmentRegistry.<Data>builder()
-            .persistent(Data.CODEC).buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "personal_loot"));
+            .persistent(Data.CODEC).buildAndRegister(id("personal_loot"));
 
     private PersonalLoot() {}
 

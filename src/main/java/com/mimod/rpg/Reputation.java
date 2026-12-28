@@ -1,15 +1,14 @@
 package com.mimod.rpg;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.item.ModItems;
+import com.mimod.item.totem.Totems;
 import com.mojang.serialization.Codec;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.passive.IronGolemEntity;
@@ -24,10 +23,15 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOfferList;
 import net.minecraft.village.TradedItem;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Reputación con las aldeas (de -1000 a 1000, se conserva al morir): sube al vencer asedios, completar misiones, comerciar
@@ -73,7 +77,7 @@ public final class Reputation {
     public static final AttachmentType<Integer> POINTS = AttachmentRegistry.<Integer>builder()
             .persistent(Codec.INT).copyOnDeath().initializer(() -> 0)
             .syncWith(PacketCodecs.VAR_INT.cast(), AttachmentSyncPredicate.targetOnly())
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "village_reputation"));
+            .buildAndRegister(id("village_reputation"));
 
     public static int get(PlayerEntity player) {
         return player.getAttachedOrElse(POINTS, 0);
@@ -125,8 +129,8 @@ public final class Reputation {
         List<TradeOffer> offers = new ArrayList<>();
         Standing s = standing(player);
         if (s.ordinal() >= Standing.ALLY.ordinal()) {
-            offers.add(new TradeOffer(new TradedItem(Items.EMERALD, 20), new ItemStack(com.mimod.item.ModItems.REFINING_CRYSTAL), 3, 10, 0.05F));
-            offers.add(new TradeOffer(new TradedItem(Items.EMERALD, 12), new ItemStack(com.mimod.item.totem.Totems.CORE), 3, 10, 0.05F));
+            offers.add(new TradeOffer(new TradedItem(Items.EMERALD, 20), new ItemStack(ModItems.REFINING_CRYSTAL), 3, 10, 0.05F));
+            offers.add(new TradeOffer(new TradedItem(Items.EMERALD, 12), new ItemStack(Totems.CORE), 3, 10, 0.05F));
         }
         if (s == Standing.LEGEND) offers.add(new TradeOffer(new TradedItem(Items.EMERALD, 40), new ItemStack(Items.TOTEM_OF_UNDYING), 1, 30, 0.05F));
         if (s.ordinal() >= Standing.HERO.ordinal()) {
@@ -172,7 +176,7 @@ public final class Reputation {
             else if (killed instanceof VillagerEntity) add(player, -50);
             else if (killed instanceof IronGolemEntity) add(player, -25);
         });
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
             long time = server.getOverworld().getTime();
             if (time % 40 == 0) server.getPlayerManager().getPlayerList().forEach(Reputation::angerGolems);
             if (time % 24000 == 0) server.getPlayerManager().getPlayerList().forEach(Reputation::forgive);

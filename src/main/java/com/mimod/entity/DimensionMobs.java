@@ -1,12 +1,6 @@
 package com.mimod.entity;
 
 import com.mimod.DragonRealmMod;
-import com.mimod.nether.NetherMobs;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Predicate;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -18,15 +12,11 @@ import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.SpawnRestriction;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.entity.ai.goal.RevengeGoal;
-import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -43,12 +33,19 @@ import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Identifier;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Tres criaturas nuevas por dimensión (mundo normal, Nether, End, Tierras del Vacío, Reino del Dragón, Abismo de Sculk,
@@ -72,7 +69,7 @@ public final class DimensionMobs {
     public static final Map<String, List<EntityType<Mob>>> BY_DIMENSION = new LinkedHashMap<>();
 
     private static RegistryKey<Biome> mod(String biome) {
-        return RegistryKey.of(RegistryKeys.BIOME, Identifier.of(DragonRealmMod.MOD_ID, biome));
+        return RegistryKey.of(RegistryKeys.BIOME, DragonRealmMod.id(biome));
     }
 
     private static Predicate<BiomeSelectionContext> keys(List<RegistryKey<Biome>> biomes) {
@@ -168,7 +165,7 @@ public final class DimensionMobs {
     }
 
     /** Mini-jefes: el triple de vida, más grandes, barra de jefe y golpe al suelo más a menudo. */
-    public static final java.util.Set<String> MINI_BOSSES = java.util.Set.of("highland_troll", "sculk_horror");
+    public static final Set<String> MINI_BOSSES = Set.of("highland_troll", "sculk_horror");
 
     public static boolean miniBoss(Spec spec) {
         return MINI_BOSSES.contains(spec.id());
@@ -179,14 +176,7 @@ public final class DimensionMobs {
     }
 
     private static DefaultAttributeContainer.Builder attributes(Spec spec) {
-        return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, maxHealth(spec))
-                .add(EntityAttributes.GENERIC_SCALE, miniBoss(spec) ? 1.5 : 1.0)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, spec.damage() * (miniBoss(spec) ? 1.5 : 1))
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, spec.speed())
-                .add(EntityAttributes.GENERIC_ARMOR, spec.armor())
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, spec.body() == Body.BRUTE ? 0.6 : 0.1);
+        return Brawler.attributes(maxHealth(spec), spec.damage() * (miniBoss(spec) ? 1.5 : 1), spec.armor(), spec.speed(), spec.body() == Body.BRUTE ? 0.6 : 0.1, 32).add(EntityAttributes.GENERIC_SCALE, miniBoss(spec) ? 1.5 : 1.0);
     }
 
     /** Aplica el golpe de {@code spec} a {@code target} (efecto y/o fuego). */
@@ -196,28 +186,22 @@ public final class DimensionMobs {
         if (spec.burns()) target.setOnFireFor(4);
     }
 
-    public static class Mob extends NetherMobs.Brawler {
+    public static class Mob extends Brawler implements Boss {
         private int cooldown = 40;
         private int special = 100;
         private boolean summoned;
-        private net.minecraft.entity.boss.ServerBossBar bossBar;
+        private BossBarSupport bossBar;
 
-        private net.minecraft.entity.boss.ServerBossBar bossBar() {
-            if (bossBar == null && miniBoss(spec())) bossBar = new net.minecraft.entity.boss.ServerBossBar(getDisplayName(),
-                    net.minecraft.entity.boss.BossBar.Color.RED, net.minecraft.entity.boss.BossBar.Style.NOTCHED_10);
+        /** Solo los mini-jefes tienen barra. */
+        @Override
+        public BossBarSupport bossBar() {
+            if (bossBar == null && miniBoss(spec())) bossBar = new BossBarSupport(getType().getTranslationKey(), Formatting.RED, BossBar.Color.RED);
             return bossBar;
         }
 
         @Override
-        public void onStartedTrackingBy(net.minecraft.server.network.ServerPlayerEntity player) {
-            super.onStartedTrackingBy(player);
-            if (bossBar() != null) bossBar().addPlayer(player);
-        }
-
-        @Override
-        public void onStoppedTrackingBy(net.minecraft.server.network.ServerPlayerEntity player) {
-            super.onStoppedTrackingBy(player);
-            if (bossBar() != null) bossBar().removePlayer(player);
+        public boolean stays() {
+            return false;
         }
 
         @Override
@@ -246,17 +230,9 @@ public final class DimensionMobs {
         @Override
         protected void initGoals() {
             Spec spec = DimensionMobs.spec(getType());
-            if (spec == null || !spec.water()) {
-                super.initGoals();
-                return;
-            }
-            // Acuáticas: sin SwimGoal (andan por el fondo y nadan hacia su presa en mobTick).
-            goalSelector.add(2, new MeleeAttackGoal(this, 1.1, false));
-            goalSelector.add(7, new WanderAroundFarGoal(this, 0.8));
-            goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
-            goalSelector.add(9, new LookAroundGoal(this));
-            targetSelector.add(1, new RevengeGoal(this));
-            targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+            super.initGoals();
+            // Acuáticas: no flotan (andan por el fondo y nadan hacia su presa en mobTick).
+            if (spec != null && spec.water()) goalSelector.clear(goal -> goal instanceof SwimGoal);
         }
 
         @Override
@@ -279,7 +255,7 @@ public final class DimensionMobs {
             if (ghost(spec) && haunt(world, target)) return;
             if (cooldown > 0) cooldown--;
             if (special > 0) special--;
-            if (bossBar() != null) bossBar().setPercent(getHealth() / getMaxHealth());
+            if (bossBar() != null) bossBar().update(this);
             if (target != null && target.isAlive() && special <= 0) signature(world, spec, target);
             if (spec.power() == Power.AURA && age % 30 == 0) {
                 world.getEntitiesByClass(PlayerEntity.class, getBoundingBox().expand(4), p -> !p.isCreative() && !p.isSpectator())

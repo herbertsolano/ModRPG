@@ -1,6 +1,7 @@
 package com.mimod.entity;
 
-import java.util.function.Predicate;
+import com.mimod.ModBlocks;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.LivingEntity;
@@ -16,21 +17,36 @@ import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.TrackOwnerAttackerGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+
+import java.util.function.Predicate;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Montura o mascota domable: se domestica dándole su comida (1 de cada 3), sigue y defiende a su dueño y se monta con
@@ -39,7 +55,7 @@ import net.minecraft.world.World;
 public class MountEntity extends TameableEntity implements JumpingMount {
     public enum Kind {
         GIANT_WOLF(stack -> stack.isIn(ItemTags.MEAT), 40, 0.32, 6, 4, 0.9, SoundEvents.ENTITY_WOLF_AMBIENT, SoundEvents.ENTITY_WOLF_HURT),
-        VOID_BEETLE(stack -> stack.isOf(com.mimod.ModBlocks.VOID_BLOOM.asItem()) || stack.isOf(Items.CHORUS_FRUIT), 60, 0.24, 5, 12, 0.6,
+        VOID_BEETLE(stack -> stack.isOf(ModBlocks.VOID_BLOOM.asItem()) || stack.isOf(Items.CHORUS_FRUIT), 60, 0.24, 5, 12, 0.6,
                 SoundEvents.ENTITY_SILVERFISH_AMBIENT, SoundEvents.ENTITY_SPIDER_HURT),
         GRIFFIN(stack -> stack.isOf(Items.RABBIT) || stack.isOf(Items.CHICKEN) || stack.isOf(Items.COD), 36, 0.3, 5, 2, 0,
                 SoundEvents.ENTITY_PARROT_AMBIENT, SoundEvents.ENTITY_PHANTOM_HURT),
@@ -87,7 +103,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
     /** Experiencia de la montura: se gana cabalgando (1/s) y matando (5). Nivel 0..MAX_LEVEL. */
     private int mountXp;
     public static final int MAX_LEVEL = 5;
-    private static final net.minecraft.util.Identifier LEVEL_BONUS = net.minecraft.util.Identifier.of("mimod", "mount_level");
+    private static final Identifier LEVEL_BONUS = id("mount_level");
 
     public static int levelFor(int xp) {
         return Math.min(MAX_LEVEL, (int) Math.sqrt(xp / 30.0));
@@ -105,8 +121,8 @@ public class MountEntity extends TameableEntity implements JumpingMount {
         applyLevel();
         setHealth(getMaxHealth());
         PetAbilities.announceNew(this, before, level(), MAX_LEVEL, false);
-        if (getOwner() instanceof PlayerEntity owner) owner.sendMessage(net.minecraft.text.Text.translatable("message.mimod.mount_level",
-                getDisplayName(), level()).formatted(net.minecraft.util.Formatting.GREEN), true);
+        if (getOwner() instanceof PlayerEntity owner) owner.sendMessage(Text.translatable("message.mimod.mount_level",
+                getDisplayName(), level()).formatted(Formatting.GREEN), true);
     }
 
     /** Por nivel: +10 % vida, +4 % velocidad, +10 % daño. */
@@ -117,22 +133,22 @@ public class MountEntity extends TameableEntity implements JumpingMount {
         bonus(EntityAttributes.GENERIC_ATTACK_DAMAGE, 0.10 * lvl);
     }
 
-    private void bonus(net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.attribute.EntityAttribute> attribute, double amount) {
+    private void bonus(RegistryEntry<EntityAttribute> attribute, double amount) {
         var instance = getAttributeInstance(attribute);
         if (instance == null) return;
         instance.removeModifier(LEVEL_BONUS);
-        if (amount > 0) instance.addTemporaryModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(LEVEL_BONUS, amount,
-                net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        if (amount > 0) instance.addTemporaryModifier(new EntityAttributeModifier(LEVEL_BONUS, amount,
+                EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }
 
     @Override
-    public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) {
+    public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putInt("MountXp", mountXp);
     }
 
     @Override
-    public void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound nbt) {
+    public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         mountXp = nbt.getInt("MountXp");
         applyLevel();
@@ -244,7 +260,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
     }
 
     @Override
-    public boolean tryAttack(net.minecraft.entity.Entity target) {
+    public boolean tryAttack(Entity target) {
         boolean hit = super.tryAttack(target);
         if (hit && kind() == Kind.FIRE_FOX) target.setOnFireFor(5);
         if (hit && isTamed() && target instanceof LivingEntity living && !living.isAlive()) addMountXp(5);
@@ -255,7 +271,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
     protected void mobTick() {
         super.mobTick();
         if (isTamed()) PetAbilities.tick(this, level(), MAX_LEVEL, false);
-        if (kind() == Kind.OWL && isTamed() && age % 40 == 0 && getOwner() instanceof net.minecraft.server.network.ServerPlayerEntity owner
+        if (kind() == Kind.OWL && isTamed() && age % 40 == 0 && getOwner() instanceof ServerPlayerEntity owner
                 && owner.squaredDistanceTo(this) < 32 * 32) {
             int seen = warn(owner);
             if (seen > 0) playSound(SoundEvents.ENTITY_PARROT_AMBIENT, 1F, 0.6F);
@@ -272,17 +288,17 @@ public class MountEntity extends TameableEntity implements JumpingMount {
     public boolean blessOwner() {
         if (kind() != Kind.LEVIATHAN_HATCHLING || !isTamed() || !(getOwner() instanceof PlayerEntity owner)
                 || owner.squaredDistanceTo(this) > BLESS_RANGE * BLESS_RANGE) return false;
-        owner.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.WATER_BREATHING, BLESS_TICKS, 0, true, false, true));
-        owner.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.STRENGTH, BLESS_TICKS, 0, true, false, true));
+        owner.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, BLESS_TICKS, 0, true, false, true));
+        owner.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, BLESS_TICKS, 0, true, false, true));
         return true;
     }
 
     /** Búho: marca (brillo) los monstruos a 16 bloques y avisa al dueño. Devuelve cuántos. */
     public int warn(PlayerEntity owner) {
-        var monsters = getWorld().getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class, getBoundingBox().expand(16), LivingEntity::isAlive);
-        monsters.forEach(m -> m.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.GLOWING, 60, 0)));
+        var monsters = getWorld().getEntitiesByClass(HostileEntity.class, getBoundingBox().expand(16), LivingEntity::isAlive);
+        monsters.forEach(m -> m.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 60, 0)));
         if (!monsters.isEmpty()) {
-            owner.sendMessage(net.minecraft.text.Text.translatable("message.mimod.owl_warning", monsters.size()).formatted(net.minecraft.util.Formatting.GOLD), true);
+            owner.sendMessage(Text.translatable("message.mimod.owl_warning", monsters.size()).formatted(Formatting.GOLD), true);
         }
         return monsters.size();
     }

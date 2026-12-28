@@ -1,14 +1,10 @@
 package com.mimod.dusk;
 
-import com.mimod.DragonRealmMod;
-import com.mojang.serialization.MapCodec;
+import com.mimod.block.FacingBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
@@ -18,8 +14,8 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterials;
 import net.minecraft.item.tooltip.TooltipType;
@@ -28,6 +24,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
@@ -35,28 +32,24 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.mimod.DragonRealmMod.id;
+
 /** Altares de invocación (con el candado de la cadena), trofeos de jefe y objetos de jefe del Bosque del Ocaso. */
 public final class DuskGear {
     private DuskGear() {}
-
-    private static Identifier id(String name) {
-        return Identifier.of(DragonRealmMod.MOD_ID, name);
-    }
 
     private static <T extends Item> T item(String name, T item) {
         return Registry.register(Registries.ITEM, id(name), item);
@@ -70,13 +63,13 @@ public final class DuskGear {
 
     /** Altar por jefe con zona (el rey minotauro sale del laberinto). */
     public static final Map<DuskForest.Boss, AltarBlock> ALTARS = new EnumMap<>(DuskForest.Boss.class);
-    public static final Map<DuskForest.Boss, TrophyBlock> TROPHIES = new EnumMap<>(DuskForest.Boss.class);
+    public static final Map<DuskForest.Boss, FacingBlock> TROPHIES = new EnumMap<>(DuskForest.Boss.class);
 
     static {
         for (DuskForest.Boss boss : DuskForest.Boss.values()) {
             if (boss.biome != null) ALTARS.put(boss, block(boss.id + "_altar", new AltarBlock(boss, AbstractBlock.Settings.copy(Blocks.MOSSY_STONE_BRICKS)
                     .strength(-1.0F, 3600000.0F).dropsNothing().luminance(s -> s.get(AltarBlock.USED) ? 0 : 10)), new Item.Settings().rarity(Rarity.EPIC)));
-            TROPHIES.put(boss, block(boss.id + "_trophy", new TrophyBlock(AbstractBlock.Settings.copy(Blocks.SKELETON_SKULL).strength(1.0F)),
+            TROPHIES.put(boss, block(boss.id + "_trophy", new FacingBlock(AbstractBlock.Settings.copy(Blocks.SKELETON_SKULL).strength(1.0F), Block.createCuboidShape(3, 0, 3, 13, 12, 13)),
                     new Item.Settings().rarity(Rarity.EPIC)));
         }
     }
@@ -92,7 +85,7 @@ public final class DuskGear {
     public static void init() {}
 
     public static List<Item> items() {
-        List<Item> list = new java.util.ArrayList<>(List.of(NAGA_SCALE, LABYRINTH_KEY, LICH_SCEPTER, DEATH_TOME, FROST_SCEPTER, CHAIN_BALL));
+        List<Item> list = new ArrayList<>(List.of(NAGA_SCALE, LABYRINTH_KEY, LICH_SCEPTER, DEATH_TOME, FROST_SCEPTER, CHAIN_BALL));
         ALTARS.values().forEach(a -> list.add(a.asItem()));
         TROPHIES.values().forEach(t -> list.add(t.asItem()));
         return list;
@@ -108,11 +101,6 @@ public final class DuskGear {
             super(settings);
             this.boss = boss;
             setDefaultState(getStateManager().getDefaultState().with(USED, false));
-        }
-
-        @Override
-        protected MapCodec<? extends Block> getCodec() {
-            return createCodec(s -> new AltarBlock(boss, s));
         }
 
         @Override
@@ -141,7 +129,7 @@ public final class DuskGear {
             world.spawnEntity(mob);
             world.setBlockState(pos, state.with(USED, true));
             world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 40, 0.5, 0.5, 0.5, 0.05);
-            world.playSound(null, pos, SoundEvents.ENTITY_WITHER_SPAWN, net.minecraft.sound.SoundCategory.HOSTILE, 1F, 1.2F);
+            world.playSound(null, pos, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1F, 1.2F);
             return mob;
         }
 
@@ -153,36 +141,6 @@ public final class DuskGear {
     }
 
     // ------------------------------------------------------------------ trofeos
-    /** Trofeo de jefe: busto decorativo que mira al jugador. */
-    public static class TrophyBlock extends HorizontalFacingBlock {
-        private static final VoxelShape SHAPE = Block.createCuboidShape(3, 0, 3, 13, 12, 13);
-
-        public TrophyBlock(Settings settings) {
-            super(settings);
-            setDefaultState(getStateManager().getDefaultState().with(FACING, net.minecraft.util.math.Direction.NORTH));
-        }
-
-        @Override
-        protected MapCodec<? extends HorizontalFacingBlock> getCodec() {
-            return createCodec(TrophyBlock::new);
-        }
-
-        @Override
-        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-            builder.add(FACING);
-        }
-
-        @Override
-        public BlockState getPlacementState(ItemPlacementContext ctx) {
-            return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
-        }
-    }
-
     // ------------------------------------------------------------------ objetos de jefe
     /** Llave del laberinto: dentro del Bosque del Ocaso, tras vencer al liche, abre un laberinto nuevo. */
     public static class LabyrinthKeyItem extends Item {
@@ -307,7 +265,7 @@ public final class DuskGear {
 
         @Override
         public boolean canRepair(ItemStack stack, ItemStack ingredient) {
-            return ingredient.isOf(NAGA_SCALE) || ingredient.isOf(net.minecraft.item.Items.IRON_BLOCK);
+            return ingredient.isOf(NAGA_SCALE) || ingredient.isOf(Items.IRON_BLOCK);
         }
 
         @Override

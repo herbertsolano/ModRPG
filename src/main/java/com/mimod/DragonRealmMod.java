@@ -1,16 +1,71 @@
 package com.mimod;
 
+import com.mimod.adventure.Adventures;
+import com.mimod.adventure.ForgeLord;
+import com.mimod.adventure.GreatWorm;
+import com.mimod.adventure.LichKing;
+import com.mimod.artifact.Artifacts;
+import com.mimod.backpack.Backpacks;
+import com.mimod.config.ServerConfig;
+import com.mimod.decor.Decorations;
+import com.mimod.dusk.DuskForest;
+import com.mimod.entity.BigCreatures;
+import com.mimod.entity.CreeperVariants;
+import com.mimod.entity.DimensionMobs;
+import com.mimod.entity.ElementalDragons;
 import com.mimod.entity.ModEntities;
+import com.mimod.entity.Vessels;
+import com.mimod.farm.Diet;
+import com.mimod.farm.Farming;
+import com.mimod.farm.Fishing;
+import com.mimod.gem.Gems;
+import com.mimod.guild.Guilds;
+import com.mimod.info.InventorySort;
 import com.mimod.item.ModItems;
+import com.mimod.item.totem.Totems;
+import com.mimod.machine.Machines;
+import com.mimod.machine.Processing;
+import com.mimod.magic.Magic;
+import com.mimod.ore.OreApples;
 import com.mimod.portal.ModPortals;
 import com.mimod.portal.PortalLink;
+import com.mimod.quest.Bounties;
+import com.mimod.quest.Guide;
 import com.mimod.quest.QuestManager;
-import com.mimod.artifact.Artifacts;
-import com.mimod.machine.Machines;
-import com.mimod.storage.Storage;
-import com.mimod.backpack.Backpacks;
-import com.mimod.world.SingleOreFeature;
 import com.mimod.realm.RealmDirector;
+import com.mimod.rpg.ArmorRequirements;
+import com.mimod.rpg.Bestiary;
+import com.mimod.rpg.Classes;
+import com.mimod.rpg.Reputation;
+import com.mimod.rpg.SkillTree;
+import com.mimod.rpg.Skills;
+import com.mimod.rpg.Titles;
+import com.mimod.rpg.WeaponUpgrade;
+import com.mimod.storage.BigChests;
+import com.mimod.storage.Storage;
+import com.mimod.village.ModVillagers;
+import com.mimod.village.VillagerLife;
+import com.mimod.waystone.Waystones;
+import com.mimod.world.BetterDungeons;
+import com.mimod.world.BiomeTowers;
+import com.mimod.world.DimensionEvents;
+import com.mimod.world.Dungeons;
+import com.mimod.world.EndlessTower;
+import com.mimod.world.Excavation;
+import com.mimod.world.Graves;
+import com.mimod.world.GuardianTorch;
+import com.mimod.world.HandLights;
+import com.mimod.world.MobProgression;
+import com.mimod.world.PersonalLoot;
+import com.mimod.world.PlayerHome;
+import com.mimod.world.QualityOfLife;
+import com.mimod.world.RandomDungeons;
+import com.mimod.world.Seasons;
+import com.mimod.world.SingleOreFeature;
+import com.mimod.world.StructureNights;
+import com.mimod.world.VillagePieces;
+import com.mimod.world.Woods;
+import com.mimod.world.WorldEvents;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -33,34 +88,41 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.UUID;
 
 public class DragonRealmMod implements ModInitializer {
     public static final String MOD_ID = "mimod";
-    public static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(MOD_ID);
+
+    public static Identifier id(String path) {
+        return Identifier.of(MOD_ID, path);
+    }
+
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     /** Clave de la dimensión definida en data/mimod/dimension/dragon_realm.json */
     public static final RegistryKey<World> DRAGON_REALM =
-            RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "dragon_realm"));
+            RegistryKey.of(RegistryKeys.WORLD, id("dragon_realm"));
 
     /** Dimensión propia con 3 biomas: data/mimod/dimension/void_lands.json */
     public static final RegistryKey<World> VOID_LANDS =
-            RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "void_lands"));
+            RegistryKey.of(RegistryKeys.WORLD, id("void_lands"));
 
     /** Dimensión del Warden (cavernas de sculk): data/mimod/dimension/sculk_abyss.json */
     public static final RegistryKey<World> SCULK_ABYSS =
-            RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "sculk_abyss"));
+            RegistryKey.of(RegistryKeys.WORLD, id("sculk_abyss"));
 
     /** Isla del Cielo: islas flotantes y nubes: data/mimod/dimension/sky_realm.json */
     public static final RegistryKey<World> SKY_REALM =
-            RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "sky_realm"));
+            RegistryKey.of(RegistryKeys.WORLD, id("sky_realm"));
     /** Abismo Marino: océano casi sin tierra, corales y fosas: data/mimod/dimension/sea_abyss.json */
     public static final RegistryKey<World> SEA_ABYSS =
-            RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "sea_abyss"));
+            RegistryKey.of(RegistryKeys.WORLD, id("sea_abyss"));
     /** Bosque del Ocaso: bosque en atardecer eterno con jefes en cadena: data/mimod/dimension/dusk_forest.json (dusk/DuskForest). */
     public static final RegistryKey<World> DUSK_FOREST =
-            RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "dusk_forest"));
+            RegistryKey.of(RegistryKeys.WORLD, id("dusk_forest"));
 
     /** Máximo de corazones extra que se pueden ganar (cada corazón = 2 de vida). */
     private static final int MAX_EXTRA_HEARTS = 10;
@@ -70,71 +132,71 @@ public class DragonRealmMod implements ModInitializer {
     public void onInitialize() {
         ModBlocks.init();
         ModItems.init();
-        com.mimod.item.totem.Totems.init();
+        Totems.init();
         ModEntities.init();
-        com.mimod.entity.ElementalDragons.init();
-        com.mimod.entity.DimensionMobs.init();
-        com.mimod.entity.BigCreatures.init();
-        com.mimod.entity.CreeperVariants.init();
+        ElementalDragons.init();
+        DimensionMobs.init();
+        BigCreatures.init();
+        CreeperVariants.init();
         RealmDirector.init();
         registerPortalIgnition();
         registerDragonReward();
         QuestManager.init();
         Artifacts.init();
         Machines.init();
-        com.mimod.machine.Processing.init();
-        com.mimod.guild.Guilds.init();
-        com.mimod.quest.Bounties.init();
-        com.mimod.decor.Decorations.init();
+        Processing.init();
+        Guilds.init();
+        Bounties.init();
+        Decorations.init();
         Storage.init();
         Backpacks.init();
-        com.mimod.waystone.Waystones.init();
-        com.mimod.gem.Gems.init();
-        com.mimod.rpg.Skills.init();
-        com.mimod.rpg.SkillTree.init();
-        com.mimod.rpg.ArmorRequirements.init();
-        com.mimod.quest.Guide.init();
-        com.mimod.world.Seasons.init();
-        com.mimod.world.PlayerHome.init();
-        com.mimod.rpg.Reputation.init();
-        com.mimod.village.VillagerLife.init();
-        com.mimod.rpg.Titles.init();
-        com.mimod.rpg.WeaponUpgrade.init();
-        com.mimod.rpg.Bestiary.init();
-        com.mimod.village.ModVillagers.init();
+        Waystones.init();
+        Gems.init();
+        Skills.init();
+        SkillTree.init();
+        ArmorRequirements.init();
+        Guide.init();
+        Seasons.init();
+        PlayerHome.init();
+        Reputation.init();
+        VillagerLife.init();
+        Titles.init();
+        WeaponUpgrade.init();
+        Bestiary.init();
+        ModVillagers.init();
         SingleOreFeature.init();
-        com.mimod.world.MobProgression.init();
-        com.mimod.world.Dungeons.init();
-        com.mimod.adventure.Adventures.init();
-        com.mimod.world.BiomeTowers.init();
-        com.mimod.farm.Farming.init();
-        com.mimod.entity.Vessels.init();
-        com.mimod.world.WorldEvents.init();
-        com.mimod.world.StructureNights.init();
-        com.mimod.world.VillagePieces.init();
-        com.mimod.farm.Fishing.init();
-        com.mimod.adventure.LichKing.init();
-        com.mimod.adventure.ForgeLord.init();
-        com.mimod.adventure.GreatWorm.init();
-        com.mimod.world.DimensionEvents.init();
-        com.mimod.world.RandomDungeons.init();
-        com.mimod.world.EndlessTower.init();
-        com.mimod.dusk.DuskForest.init();
-        com.mimod.rpg.Classes.init();
-        com.mimod.config.ServerConfig.init();
-        com.mimod.info.InventorySort.init();
-        com.mimod.world.PersonalLoot.init();
-        com.mimod.world.Graves.init();
-        com.mimod.farm.Diet.init();
-        com.mimod.world.BetterDungeons.init();
-        com.mimod.world.GuardianTorch.init();
-        com.mimod.world.HandLights.init();
-        com.mimod.world.QualityOfLife.init();
-        com.mimod.world.Excavation.init();
-        com.mimod.storage.BigChests.init();
-        com.mimod.world.Woods.init();
-        com.mimod.magic.Magic.init();
-        com.mimod.ore.OreApples.init();
+        MobProgression.init();
+        Dungeons.init();
+        Adventures.init();
+        BiomeTowers.init();
+        Farming.init();
+        Vessels.init();
+        WorldEvents.init();
+        StructureNights.init();
+        VillagePieces.init();
+        Fishing.init();
+        LichKing.init();
+        ForgeLord.init();
+        GreatWorm.init();
+        DimensionEvents.init();
+        RandomDungeons.init();
+        EndlessTower.init();
+        DuskForest.init();
+        Classes.init();
+        ServerConfig.init();
+        InventorySort.init();
+        PersonalLoot.init();
+        Graves.init();
+        Diet.init();
+        BetterDungeons.init();
+        GuardianTorch.init();
+        HandLights.init();
+        QualityOfLife.init();
+        Excavation.init();
+        BigChests.init();
+        Woods.init();
+        Magic.init();
+        OreApples.init();
     }
 
     /** Objeto de encendido sobre un marco válido (ver {@link ModPortals}) → se enciende el portal. */
@@ -208,7 +270,7 @@ public class DragonRealmMod implements ModInitializer {
             return;
         }
 
-        Identifier id = Identifier.of(MOD_ID, HEART_PREFIX + UUID.randomUUID());
+        Identifier id = id(HEART_PREFIX + UUID.randomUUID());
         health.addPersistentModifier(new EntityAttributeModifier(
                 id, 2.0, EntityAttributeModifier.Operation.ADD_VALUE));
 

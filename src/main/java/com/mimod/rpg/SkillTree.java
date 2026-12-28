@@ -1,13 +1,12 @@
 package com.mimod.rpg;
 
+import com.mimod.Channel;
 import com.mimod.DragonRealmMod;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -15,7 +14,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -48,7 +46,7 @@ public final class SkillTree {
         }
 
         Identifier modifierId() {
-            return Identifier.of(DragonRealmMod.MOD_ID, "tree_" + id);
+            return DragonRealmMod.id("tree_" + id);
         }
     }
 
@@ -82,7 +80,7 @@ public final class SkillTree {
 
     public static final AttachmentType<Map<String, Integer>> RANKS = AttachmentRegistry.<Map<String, Integer>>builder()
             .persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath().initializer(Map::of)
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "skill_tree"));
+            .buildAndRegister(DragonRealmMod.id("skill_tree"));
 
     public static Map<String, Integer> ranks(PlayerEntity player) {
         return player.getAttachedOrElse(RANKS, Map.of());
@@ -172,32 +170,23 @@ public final class SkillTree {
 
     // ---------------------------------------------------------------- red
 
-    public record LearnPayload(String id) implements CustomPayload {
-        public static final Id<LearnPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "tree_learn"));
-        public static final PacketCodec<RegistryByteBuf, LearnPayload> CODEC = PacketCodecs.STRING.<RegistryByteBuf>cast().xmap(LearnPayload::new, LearnPayload::id);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
-    }
+    /** Cliente → servidor: aprender un nodo («reset» = devolver todos los puntos). */
+    public static final Channel<String> LEARN = Channel.toServer("tree_learn", PacketCodecs.STRING, (player, node) -> {
+        if (node.equals("reset")) reset(player);
+        else learn(player, node);
+    });
 
-    public record SyncPayload(Map<String, Integer> ranks, int points) implements CustomPayload {
-        public static final Id<SyncPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "tree_sync"));
-        public static final PacketCodec<RegistryByteBuf, SyncPayload> CODEC = PacketCodec.tuple(
-                PacketCodecs.<RegistryByteBuf, String, Integer, Map<String, Integer>>map(HashMap::new, PacketCodecs.STRING, PacketCodecs.VAR_INT),
-                SyncPayload::ranks, PacketCodecs.VAR_INT, SyncPayload::points, SyncPayload::new);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
-    }
+    public record State(Map<String, Integer> ranks, int points) {}
+
+    public static final Channel<State> SYNC = Channel.toClient("tree_sync", PacketCodec.tuple(
+            PacketCodecs.<RegistryByteBuf, String, Integer, Map<String, Integer>>map(HashMap::new, PacketCodecs.STRING, PacketCodecs.VAR_INT),
+            State::ranks, PacketCodecs.VAR_INT, State::points, State::new));
 
     public static void sync(ServerPlayerEntity player) {
-        if (player.networkHandler == null || !ServerPlayNetworking.canSend(player, SyncPayload.ID)) return;
-        ServerPlayNetworking.send(player, new SyncPayload(ranks(player), points(player)));
+        SYNC.send(player, new State(ranks(player), points(player)));
     }
 
     public static void init() {
-        PayloadTypeRegistry.playC2S().register(LearnPayload.ID, LearnPayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(SyncPayload.ID, SyncPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(LearnPayload.ID, (payload, context) -> {
-            if (payload.id().equals("reset")) reset(context.player());
-            else learn(context.player(), payload.id());
-        });
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(CommandManager.literal("arbol")
                 .executes(ctx -> {
                     ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();

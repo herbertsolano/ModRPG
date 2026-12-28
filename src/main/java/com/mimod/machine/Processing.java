@@ -1,28 +1,16 @@
 package com.mimod.machine;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.ContainerMenu;
 import com.mimod.item.ModItems;
-import com.mojang.serialization.MapCodec;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import net.fabricmc.fabric.api.registry.FuelRegistry;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventories;
-import net.minecraft.inventory.SidedInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
@@ -39,15 +27,18 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.ItemScatterer;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Procesado de minerales (idea de las máquinas de Mekanism, hecho a nuestra manera con combustible en vez de energía):
  *  enriquecimiento ×2 (mena → 2 polvos), purificador ×3 (+ oxígeno: mena → 3 grumos → trituradora → polvo sucio → enriquecimiento → polvo),
@@ -149,21 +140,21 @@ public final class Processing {
 
     static {
         for (Process p : Process.values()) {
-            Identifier id = Identifier.of(DragonRealmMod.MOD_ID, p.id);
+            Identifier id = id(p.id);
             MachineBlock block = Registry.register(Registries.BLOCK, id, new MachineBlock(p,
                     AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3.5F, 6.0F).requiresTool()
-                            .luminance(state -> state.get(FactoryFurnaceBlock.LIT) ? 10 : 0)));
+                            .luminance(state -> state.get(FuelMachineBlock.LIT) ? 10 : 0)));
             Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
             BLOCKS.put(p, block);
         }
     }
 
     public static final BlockEntityType<MachineEntity> ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "processing_machine"),
+            id("processing_machine"),
             BlockEntityType.Builder.create(MachineEntity::new, BLOCKS.values().toArray(new Block[0])).build());
 
     public static final ScreenHandlerType<MachineScreenHandler> SCREEN_HANDLER = Registry.register(Registries.SCREEN_HANDLER,
-            Identifier.of(DragonRealmMod.MOD_ID, "processing_machine"), new ExtendedScreenHandlerType<>(MachineScreenHandler::new, PacketCodecs.VAR_INT.cast()));
+            id("processing_machine"), new ExtendedScreenHandlerType<>(MachineScreenHandler::new, PacketCodecs.VAR_INT.cast()));
 
     public static List<Item> items() {
         List<Item> all = new ArrayList<>();
@@ -175,51 +166,19 @@ public final class Processing {
 
     public static void init() {}
 
-    /** Usa el bloque del horno factoría (orientación, encendido, humo) con su propia máquina dentro. */
-    public static class MachineBlock extends FactoryFurnaceBlock {
+    public static class MachineBlock extends FuelMachineBlock {
         public final Process process;
 
         public MachineBlock(Process process, Settings settings) {
-            super(FactoryTier.BASIC, settings);
+            super(settings, MachineEntity::new);
             this.process = process;
-        }
-
-        @Override
-        protected MapCodec<? extends BlockWithEntity> getCodec() {
-            return createCodec(settings -> new MachineBlock(process, settings));
-        }
-
-        @Override
-        public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-            return new MachineEntity(pos, state);
-        }
-
-        @Override
-        public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-            return world.isClient ? null : validateTicker(type, ENTITY, MachineEntity::tick);
-        }
-
-        @Override
-        protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-            if (!world.isClient && world.getBlockEntity(pos) instanceof MachineEntity machine) player.openHandledScreen(machine);
-            return ActionResult.success(world.isClient);
-        }
-
-        @Override
-        protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-            if (!state.isOf(newState.getBlock()) && world.getBlockEntity(pos) instanceof MachineEntity machine) {
-                ItemScatterer.spawn(world, pos, machine);
-                world.updateComparators(pos, this);
-            }
-            super.onStateReplaced(state, world, pos, newState, moved);
         }
     }
 
     /** Ranuras: combustible, entrada, gas, mejoras, salida. */
-    public static class MachineEntity extends BlockEntity implements SidedInventory, ExtendedScreenHandlerFactory<Integer> {
-        public static final int FUEL = 0, INPUT = 1, GAS = 2, UPGRADE = 3, OUTPUT = 4;
-        private final DefaultedList<ItemStack> items = DefaultedList.ofSize(5, ItemStack.EMPTY);
-        private int burnTime, fuelTime, progress, total, gas;
+    public static class MachineEntity extends FuelMachineEntity {
+        public static final int INPUT = 1, GAS = 2, UPGRADE = 3, OUTPUT = 4;
+        private int progress, total, gas;
         private final PropertyDelegate properties = new PropertyDelegate() {
             @Override public int get(int i) {
                 return switch (i) { case 0 -> burnTime; case 1 -> fuelTime; case 2 -> progress; case 3 -> total; default -> gas; };
@@ -229,7 +188,7 @@ public final class Processing {
         };
 
         public MachineEntity(BlockPos pos, BlockState state) {
-            super(ENTITY, pos, state);
+            super(ENTITY, pos, state, 5);
         }
 
         public Process process() {
@@ -253,61 +212,37 @@ public final class Processing {
             return p.gas == null ? null : p.gas.equals("oxygen") ? OXYGEN_CAPSULE : ACID_VIAL;
         }
 
-        public static void tick(World world, BlockPos pos, BlockState state, MachineEntity be) {
-            Process p = be.process();
-            boolean wasBurning = be.burnTime > 0, changed = false;
-            if (be.burnTime > 0) be.burnTime = Math.max(0, be.burnTime - (1 + be.upgrades() / 2));
-            // rellenar el depósito de gas
-            Item gasItem = gasItem(p);
-            ItemStack gasStack = be.items.get(GAS);
-            if (gasItem != null && gasStack.isOf(gasItem) && be.gas + GAS_PER_ITEM <= MAX_GAS) {
-                gasStack.decrement(1);
-                be.gas += GAS_PER_ITEM;
-                changed = true;
-            }
-            ItemStack result = p.result(be.items.get(INPUT).getItem());
-            ItemStack out = be.items.get(OUTPUT);
-            boolean ready = !result.isEmpty() && (gasItem == null || be.gas > 0)
-                    && (out.isEmpty() || ItemStack.areItemsAndComponentsEqual(out, result) && out.getCount() + result.getCount() <= out.getMaxCount());
-            ItemStack fuel = be.items.get(FUEL);
-            if (be.burnTime == 0 && ready && FactoryFurnaceBlockEntity.isFuel(fuel)) {
-                be.fuelTime = be.burnTime = FuelRegistry.INSTANCE.get(fuel.getItem());
-                Item remainder = fuel.getItem().getRecipeRemainder();
-                fuel.decrement(1);
-                if (fuel.isEmpty() && remainder != null) be.items.set(FUEL, new ItemStack(remainder));
-                changed = true;
-            }
-            be.total = be.processTime();
-            if (!ready) be.progress = 0;
-            else if (be.burnTime <= 0) be.progress = Math.max(0, be.progress - 2);
-            else if (++be.progress >= be.total) {
-                be.progress = 0;
-                if (out.isEmpty()) be.items.set(OUTPUT, result);
-                else out.increment(result.getCount());
-                be.items.get(INPUT).decrement(1);
-                if (gasItem != null) be.gas--;
-                changed = true;
-            }
-            if (wasBurning != be.burnTime > 0) {
-                world.setBlockState(pos, state.with(FactoryFurnaceBlock.LIT, be.burnTime > 0), 3);
-                changed = true;
-            }
-            if (changed || be.burnTime > 0) be.markDirty();
+        @Override
+        protected int burnRate() {
+            return 1 + upgrades() / 2;
         }
 
-        @Override public int size() { return items.size(); }
-        @Override public boolean isEmpty() { return items.stream().allMatch(ItemStack::isEmpty); }
-        @Override public ItemStack getStack(int slot) { return items.get(slot); }
-        @Override public ItemStack removeStack(int slot, int amount) { ItemStack s = Inventories.splitStack(items, slot, amount); markDirty(); return s; }
-        @Override public ItemStack removeStack(int slot) { return Inventories.removeStack(items, slot); }
-        @Override public void setStack(int slot, ItemStack stack) { items.set(slot, stack); markDirty(); }
-        @Override public boolean canPlayerUse(PlayerEntity player) { return pos.isWithinDistance(player.getPos(), 8); }
-        @Override public void clear() { items.clear(); }
+        @Override
+        protected void work(World world) {
+            Item gasItem = gasItem(process());
+            ItemStack gasStack = items.get(GAS);
+            if (gasItem != null && gasStack.isOf(gasItem) && gas + GAS_PER_ITEM <= MAX_GAS) { // rellena el depósito
+                gasStack.decrement(1);
+                gas += GAS_PER_ITEM;
+                markDirty();
+            }
+            ItemStack result = process().result(items.get(INPUT).getItem());
+            boolean ready = !result.isEmpty() && (gasItem == null || gas > 0) && fits(OUTPUT, result);
+            if (ready) feed();
+            total = processTime();
+            if (!ready) progress = 0;
+            else if (burnTime <= 0) progress = Math.max(0, progress - 2);
+            else if (++progress >= total) {
+                progress = 0;
+                produce(INPUT, OUTPUT, result);
+                if (gasItem != null) gas--;
+            }
+        }
 
         @Override
         public boolean isValid(int slot, ItemStack stack) {
             return switch (slot) {
-                case FUEL -> FactoryFurnaceBlockEntity.isFuel(stack);
+                case FUEL -> isFuel(stack);
                 case INPUT -> !process().result(stack.getItem()).isEmpty();
                 case GAS -> gasItem(process()) != null && stack.isOf(gasItem(process()));
                 case UPGRADE -> stack.isOf(SPEED_UPGRADE);
@@ -333,9 +268,6 @@ public final class Processing {
         @Override
         protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
             super.writeNbt(nbt, registries);
-            Inventories.writeNbt(nbt, items, registries);
-            nbt.putInt("Burn", burnTime);
-            nbt.putInt("FuelTime", fuelTime);
             nbt.putInt("Progress", progress);
             nbt.putInt("Gas", gas);
         }
@@ -343,15 +275,10 @@ public final class Processing {
         @Override
         protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
             super.readNbt(nbt, registries);
-            items.clear();
-            Inventories.readNbt(nbt, items, registries);
-            burnTime = nbt.getInt("Burn");
-            fuelTime = nbt.getInt("FuelTime");
             progress = nbt.getInt("Progress");
             gas = nbt.getInt("Gas");
         }
 
-        @Override public Text getDisplayName() { return Text.translatable("block.mimod." + process().id); }
         @Override public Integer getScreenOpeningData(ServerPlayerEntity player) { return process().ordinal(); }
 
         @Override
@@ -360,39 +287,30 @@ public final class Processing {
         }
     }
 
-    public static class MachineScreenHandler extends ScreenHandler {
+    public static class MachineScreenHandler extends ContainerMenu {
         public static final int FUEL_X = 56, FUEL_Y = 53, INPUT_X = 56, INPUT_Y = 17, GAS_X = 26, GAS_Y = 35, UPGRADE_X = 152, UPGRADE_Y = 18,
                 OUTPUT_X = 116, OUTPUT_Y = 35;
         public final Process process;
-        private final net.minecraft.inventory.Inventory inventory;
         private final PropertyDelegate properties;
 
         public MachineScreenHandler(int syncId, PlayerInventory playerInventory, Integer process) {
             this(syncId, playerInventory, Process.values()[process], new SimpleInventory(5), new ArrayPropertyDelegate(5));
         }
 
-        public MachineScreenHandler(int syncId, PlayerInventory playerInventory, Process process, net.minecraft.inventory.Inventory inventory, PropertyDelegate properties) {
-            super(SCREEN_HANDLER, syncId);
+        public MachineScreenHandler(int syncId, PlayerInventory playerInventory, Process process, Inventory inventory, PropertyDelegate properties) {
+            super(SCREEN_HANDLER, syncId, inventory);
             this.process = process;
-            this.inventory = inventory;
             this.properties = properties;
-            addSlot(filtered(inventory, MachineEntity.FUEL, FUEL_X, FUEL_Y, FactoryFurnaceBlockEntity::isFuel));
-            addSlot(filtered(inventory, MachineEntity.INPUT, INPUT_X, INPUT_Y, s -> !process.result(s.getItem()).isEmpty()));
-            addSlot(filtered(inventory, MachineEntity.GAS, GAS_X, GAS_Y,
-                    s -> process.gas != null && s.isOf(process.gas.equals("oxygen") ? OXYGEN_CAPSULE : ACID_VIAL)));
-            addSlot(filtered(inventory, MachineEntity.UPGRADE, UPGRADE_X, UPGRADE_Y, s -> s.isOf(SPEED_UPGRADE)));
-            addSlot(filtered(inventory, MachineEntity.OUTPUT, OUTPUT_X, OUTPUT_Y, s -> false));
-            for (int row = 0; row < 3; row++)
-                for (int col = 0; col < 9; col++) addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
-            for (int col = 0; col < 9; col++) addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            slot(FUEL_X, FUEL_Y, FuelMachineEntity::isFuel);
+            slot(INPUT_X, INPUT_Y, stack -> !process.result(stack.getItem()).isEmpty());
+            addSlot(new Slot(inventory, MachineEntity.GAS, GAS_X, GAS_Y) {
+                @Override public boolean canInsert(ItemStack stack) { return isEnabled() && stack.isOf(MachineEntity.gasItem(process)); }
+                @Override public boolean isEnabled() { return process.gas != null; }
+            });
+            slot(UPGRADE_X, UPGRADE_Y, stack -> stack.isOf(SPEED_UPGRADE));
+            slot(OUTPUT_X, OUTPUT_Y, stack -> false);
+            player(playerInventory, 8, 84);
             addProperties(properties);
-        }
-
-        private Slot filtered(net.minecraft.inventory.Inventory inv, int index, int x, int y, java.util.function.Predicate<ItemStack> ok) {
-            return new Slot(inv, index, x, y) {
-                @Override public boolean canInsert(ItemStack stack) { return ok.test(stack); }
-                @Override public boolean isEnabled() { return index != MachineEntity.GAS || process.gas != null; }
-            };
         }
 
         public float burn() {
@@ -408,25 +326,9 @@ public final class Processing {
         }
 
         @Override
-        public ItemStack quickMove(PlayerEntity player, int index) {
-            Slot slot = slots.get(index);
-            if (!slot.hasStack()) return ItemStack.EMPTY;
-            ItemStack stack = slot.getStack(), original = stack.copy();
-            if (index < 5) {
-                if (!insertItem(stack, 5, slots.size(), true)) return ItemStack.EMPTY;
-            } else {
-                boolean moved = false;
-                for (int i = 0; i < 4 && !moved; i++) if (slots.get(i).canInsert(stack)) moved = insertItem(stack, i, i + 1, false);
-                if (!moved) return ItemStack.EMPTY;
-            }
-            if (stack.isEmpty()) slot.setStack(ItemStack.EMPTY);
-            else slot.markDirty();
-            return original;
-        }
-
-        @Override
-        public boolean canUse(PlayerEntity player) {
-            return inventory.canPlayerUse(player);
+        protected boolean store(ItemStack stack) {
+            for (int i = 0; i < MachineEntity.OUTPUT; i++) if (slots.get(i).canInsert(stack) && insertItem(stack, i, i + 1, false)) return true;
+            return false;
         }
     }
 }

@@ -1,9 +1,6 @@
 package com.mimod.client;
 
-import com.mimod.DragonRealmMod;
 import com.mimod.entity.Vessels.Vessel;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
@@ -14,6 +11,11 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Barcos y aeronaves: dibuja su rig entero; las piezas {@code prop…} giran como hélice trasera y las {@code rotor…} como la de arriba. */
 public class VesselRenderer extends EntityRenderer<Vessel> {
@@ -30,7 +32,7 @@ public class VesselRenderer extends EntityRenderer<Vessel> {
             if (part.name().startsWith("prop")) props.add(root.getChild(part.name()));
             if (part.name().startsWith("rotor")) rotors.add(root.getChild(part.name()));
         }
-        texture = Identifier.of(DragonRealmMod.MOD_ID, "textures/entity/" + name + ".png");
+        texture = id("textures/entity/" + name + ".png");
         shadowRadius = definition.shadow();
     }
 

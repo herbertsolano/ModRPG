@@ -1,9 +1,6 @@
 package com.mimod.entity;
 
-import com.mimod.nether.NetherMobs;
-import java.util.List;
-import java.util.Map;
-import java.util.function.BiConsumer;
+import com.mimod.rpg.BanditDeals;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -16,19 +13,28 @@ import net.minecraft.entity.SpawnLocationTypes;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.passive.MerchantEntity;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.passive.MerchantEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.BiomeTags;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeKeys;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
 
 /**
  * Enemigos nuevos del mundo normal, cada uno en sus biomas y con su golpe especial:
@@ -65,7 +71,7 @@ public final class OverworldMonsters {
         return ModEntities.register(name, EntityType.Builder.create(Monster::new, SpawnGroup.MONSTER).dimensions(width, height).maxTrackingRange(8), egg1, egg2);
     }
 
-    public static class Monster extends NetherMobs.Brawler {
+    public static class Monster extends Brawler {
         public Monster(EntityType<? extends HostileEntity> type, World world) {
             super(type, world);
             experiencePoints = 8;
@@ -77,17 +83,17 @@ public final class OverworldMonsters {
 
         /** Con mala reputación los bandidos no te atacan (salvo que les pegues) y puedes tratar con ellos. */
         @Override
-        public boolean canTarget(net.minecraft.entity.LivingEntity target) {
-            if (isBandit() && target instanceof net.minecraft.entity.player.PlayerEntity player && com.mimod.rpg.BanditDeals.canDeal(player)
+        public boolean canTarget(LivingEntity target) {
+            if (isBandit() && target instanceof PlayerEntity player && BanditDeals.canDeal(player)
                     && getAttacker() != player) return false;
             return super.canTarget(target);
         }
 
         @Override
-        protected net.minecraft.util.ActionResult interactMob(net.minecraft.entity.player.PlayerEntity player, net.minecraft.util.Hand hand) {
-            if (isBandit() && hand == net.minecraft.util.Hand.MAIN_HAND) {
-                if (getWorld().isClient) return net.minecraft.util.ActionResult.SUCCESS;
-                if (com.mimod.rpg.BanditDeals.interact(this, player, player.getStackInHand(hand))) return net.minecraft.util.ActionResult.CONSUME;
+        protected ActionResult interactMob(PlayerEntity player, Hand hand) {
+            if (isBandit() && hand == Hand.MAIN_HAND) {
+                if (getWorld().isClient) return ActionResult.SUCCESS;
+                if (BanditDeals.interact(this, player, player.getStackInHand(hand))) return ActionResult.CONSUME;
             }
             return super.interactMob(player, hand);
         }
@@ -116,7 +122,7 @@ public final class OverworldMonsters {
 
         /** El jefe llama a 2 bandidos a su lado. */
         public List<Monster> callBandits(ServerWorld world) {
-            List<Monster> called = new java.util.ArrayList<>();
+            List<Monster> called = new ArrayList<>();
             for (int i = 0; i < 2; i++) {
                 Monster bandit = BANDIT.create(world);
                 if (bandit == null) continue;
@@ -126,7 +132,7 @@ public final class OverworldMonsters {
                 world.spawnEntity(bandit);
                 called.add(bandit);
             }
-            playSound(net.minecraft.sound.SoundEvents.EVENT_RAID_HORN.value(), 2F, 1.4F);
+            playSound(SoundEvents.EVENT_RAID_HORN.value(), 2F, 1.4F);
             return called;
         }
 
@@ -151,12 +157,11 @@ public final class OverworldMonsters {
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(BANDIT, attributes(24, 5, 0.3));
-        FabricDefaultAttributeRegistry.register(SCORPION, attributes(20, 4, 0.32));
-        FabricDefaultAttributeRegistry.register(BOG_LURKER, attributes(30, 5, 0.23));
-        FabricDefaultAttributeRegistry.register(FROST_WRAITH, attributes(26, 5, 0.27));
-        FabricDefaultAttributeRegistry.register(BANDIT_CHIEF, attributes(90, 8, 0.3).add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR, 6)
-                .add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.5));
+        FabricDefaultAttributeRegistry.register(BANDIT, Brawler.attributes(24, 5, 0, 0.3, 0, 32));
+        FabricDefaultAttributeRegistry.register(SCORPION, Brawler.attributes(20, 4, 0, 0.32, 0, 32));
+        FabricDefaultAttributeRegistry.register(BOG_LURKER, Brawler.attributes(30, 5, 0, 0.23, 0, 32));
+        FabricDefaultAttributeRegistry.register(FROST_WRAITH, Brawler.attributes(26, 5, 0, 0.27, 0, 32));
+        FabricDefaultAttributeRegistry.register(BANDIT_CHIEF, Brawler.attributes(90, 8, 6, 0.3, 0.5, 32));
         for (var type : ALL) {
             SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
         }
@@ -167,12 +172,5 @@ public final class OverworldMonsters {
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), SpawnGroup.MONSTER, BOG_LURKER, 40, 1, 2);
         BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_OVERWORLD).and(c -> c.getBiome().getTemperature() < 0.15F),
                 SpawnGroup.MONSTER, FROST_WRAITH, 30, 1, 2);
-    }
-
-    private static net.minecraft.entity.attribute.DefaultAttributeContainer.Builder attributes(double health, double damage, double speed) {
-        return HostileEntity.createHostileAttributes().add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH, health)
-                .add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE, damage)
-                .add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED, speed)
-                .add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_FOLLOW_RANGE, 32);
     }
 }

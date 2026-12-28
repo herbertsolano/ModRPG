@@ -1,8 +1,5 @@
 package com.mimod.entity;
 
-import java.util.List;
-import java.util.Set;
-import java.util.function.Predicate;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -32,6 +29,11 @@ import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -39,15 +41,27 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.BiomeKeys;
+
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Fauna realista: ciervos, osos pardos, focas, monos y cocodrilos. Andan en manada, tienen hambre (los herbívoros
@@ -66,10 +80,10 @@ public final class Wildlife {
 
     public static class WildAnimal extends AnimalEntity {
         public int hunger;
-        private static final net.minecraft.entity.data.TrackedData<Boolean> SADDLED = net.minecraft.entity.data.DataTracker.registerData(
-                WildAnimal.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
+        private static final TrackedData<Boolean> SADDLED = DataTracker.registerData(
+                WildAnimal.class, TrackedDataHandlerRegistry.BOOLEAN);
         /** Capibara domado: dueño y si está sentado. */
-        public java.util.UUID friend;
+        public UUID friend;
         public boolean sitting;
 
         public WildAnimal(EntityType<? extends AnimalEntity> type, World world) {
@@ -87,7 +101,7 @@ public final class Wildlife {
         }
 
         @Override
-        protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder builder) {
+        protected void initDataTracker(DataTracker.Builder builder) {
             super.initDataTracker(builder);
             builder.add(SADDLED, false);
         }
@@ -116,34 +130,34 @@ public final class Wildlife {
         }
 
         @Override
-        public net.minecraft.util.ActionResult interactMob(PlayerEntity player, net.minecraft.util.Hand hand) {
+        public ActionResult interactMob(PlayerEntity player, Hand hand) {
             ItemStack stack = player.getStackInHand(hand);
             boolean client = getWorld().isClient;
             if (canBeSaddled() && !isSaddled() && stack.isOf(Items.SADDLE)) {
                 if (!client) {
                     setSaddled(true);
                     stack.decrementUnlessCreative(1, player);
-                    playSound(net.minecraft.sound.SoundEvents.ENTITY_HORSE_SADDLE, 1F, 1F);
+                    playSound(SoundEvents.ENTITY_HORSE_SADDLE, 1F, 1F);
                 }
-                return net.minecraft.util.ActionResult.success(client);
+                return ActionResult.success(client);
             }
             if (isSaddled() && stack.isEmpty() && !hasPassengers() && !player.isSneaking()) {
                 if (!client) player.startRiding(this);
-                return net.minecraft.util.ActionResult.success(client);
+                return ActionResult.success(client);
             }
             if (getType() == CAPYBARA && friend == null && stack.isOf(Items.MELON_SLICE) && !isBaby()) {
                 if (!client) {
                     stack.decrementUnlessCreative(1, player);
                     tame(player, random.nextInt(3) == 0);
                 }
-                return net.minecraft.util.ActionResult.success(client);
+                return ActionResult.success(client);
             }
             if (getType() == CAPYBARA && player.getUuid().equals(friend) && stack.isEmpty()) {
                 if (!client) {
                     sitting = !sitting;
                     getNavigation().stop();
                 }
-                return net.minecraft.util.ActionResult.success(client);
+                return ActionResult.success(client);
             }
             return super.interactMob(player, hand);
         }
@@ -161,7 +175,7 @@ public final class Wildlife {
         @Override
         public void handleStatus(byte status) {
             if (status == 7 || status == 6) {
-                var particle = status == 7 ? net.minecraft.particle.ParticleTypes.HEART : net.minecraft.particle.ParticleTypes.SMOKE;
+                var particle = status == 7 ? ParticleTypes.HEART : ParticleTypes.SMOKE;
                 for (int i = 0; i < 7; i++) getWorld().addParticle(particle, getParticleX(1), getRandomBodyY() + 0.5, getParticleZ(1),
                         random.nextGaussian() * 0.02, random.nextGaussian() * 0.02, random.nextGaussian() * 0.02);
             } else super.handleStatus(status);
@@ -178,8 +192,8 @@ public final class Wildlife {
             setRotation(rider.getYaw(), rider.getPitch() * 0.5F);
             prevYaw = bodyYaw = headYaw = getYaw();
             if (getType() == MOOSE && !getWorld().isClient && age % 20 == 0) {
-                rider.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(
-                        net.minecraft.entity.effect.StatusEffects.RESISTANCE, 40, 0, true, false));
+                rider.addStatusEffect(new StatusEffectInstance(
+                        StatusEffects.RESISTANCE, 40, 0, true, false));
             }
         }
 
@@ -209,8 +223,8 @@ public final class Wildlife {
             if (d > 24 * 24) refreshPositionAndAngles(owner.getX(), owner.getY(), owner.getZ(), getYaw(), getPitch());
             else if (d > 5 * 5) getNavigation().startMovingTo(owner, 1.2);
             // Su calma contagia: cerca del dueño le da Regeneración suave cada 30 s.
-            if (d < 8 * 8 && age % 600 == 0) owner.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(
-                    net.minecraft.entity.effect.StatusEffects.REGENERATION, 100, 0));
+            if (d < 8 * 8 && age % 600 == 0) owner.addStatusEffect(new StatusEffectInstance(
+                    StatusEffects.REGENERATION, 100, 0));
         }
 
         @Override
@@ -311,7 +325,7 @@ public final class Wildlife {
 
         public HerdGoal(WildAnimal animal) {
             this.animal = animal;
-            setControls(java.util.EnumSet.of(Control.MOVE));
+            setControls(EnumSet.of(Control.MOVE));
         }
 
         public static Vec3d herdCenter(WildAnimal animal) {
@@ -397,7 +411,7 @@ public final class Wildlife {
         return type;
     }
 
-    private static final java.util.Map<EntityType<?>, Traits> TRAITS = new java.util.HashMap<>();
+    private static final Map<EntityType<?>, Traits> TRAITS = new HashMap<>();
 
     public static final Traits DEER_TRAITS = new Traits(Set.of(Items.WHEAT, Items.APPLE), true, true, false, true, false, 14, 0.3, 0);
     public static final Traits BEAR_TRAITS = new Traits(Set.of(Items.SWEET_BERRIES, Items.SALMON, Items.HONEY_BOTTLE), false, false, true, false, true, 36, 0.27, 6);

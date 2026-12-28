@@ -1,7 +1,10 @@
 package com.mimod.entity;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
@@ -10,13 +13,18 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.GuardianEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+
+import java.util.List;
 
 /**
  * Leviatán: jefe del Abismo Marino, serpiente marina mítica (modelo propio, escala 3). Muerde, lanza un chorro de agua
@@ -24,25 +32,25 @@ import net.minecraft.world.World;
  * Nada como un guardián pero sin su rayo. Hitbox por partes: cabeza ×1,5, cuerpo ×1, cola ×0,6.
  * Aparece muy poco: peso 1 en la fosa abisal, 1 de cada 10 intentos y nunca con otro a menos de 128 bloques.
  */
-public class LeviathanEntity extends GuardianEntity {
+public class LeviathanEntity extends GuardianEntity implements Boss {
     public static final double WHIRLPOOL_RADIUS = 16;
     private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.leviathan", Formatting.DARK_AQUA, BossBar.Color.BLUE);
     private int whirlpoolCooldown = 80;
     private int jetCooldown = 60;
-    public static final java.util.List<BigCreatures.PartSpec> PARTS = java.util.List.of(
+    public static final List<BigCreatures.PartSpec> PARTS = List.of(
             new BigCreatures.PartSpec("head", 1.1, 0.3, 0, 0.8F, 1.5F),
             new BigCreatures.PartSpec("body", -0.9, 0.3, 0, 0.75F, 1.0F),
             new BigCreatures.PartSpec("body2", -1.9, 0.3, 0, 0.6F, 1.0F),
             new BigCreatures.PartSpec("tail", -3.0, 0.3, 0, 0.5F, 0.6F));
-    private java.util.List<BigCreatures.Part> parts;
+    private List<BigCreatures.Part> parts;
 
     /** Probabilidad extra de aparición natural (además del peso del bioma): 1 de cada 10, y nunca con otro cerca. */
-    public static boolean canSpawn(net.minecraft.entity.EntityType<? extends GuardianEntity> type, net.minecraft.world.ServerWorldAccess world,
-                                   net.minecraft.entity.SpawnReason reason, net.minecraft.util.math.BlockPos pos, net.minecraft.util.math.random.Random random) {
-        if (reason != net.minecraft.entity.SpawnReason.NATURAL && reason != net.minecraft.entity.SpawnReason.CHUNK_GENERATION)
+    public static boolean canSpawn(EntityType<? extends GuardianEntity> type, ServerWorldAccess world,
+                                   SpawnReason reason, BlockPos pos, Random random) {
+        if (reason != SpawnReason.NATURAL && reason != SpawnReason.CHUNK_GENERATION)
             return GuardianEntity.canSpawn(type, world, reason, pos, random);
         return random.nextInt(10) == 0 && GuardianEntity.canSpawn(type, world, reason, pos, random)
-                && world.getEntitiesByClass(LeviathanEntity.class, new net.minecraft.util.math.Box(pos).expand(128), e -> true).isEmpty();
+                && world.getEntitiesByClass(LeviathanEntity.class, new Box(pos).expand(128), e -> true).isEmpty();
     }
 
     @Override
@@ -50,7 +58,7 @@ public class LeviathanEntity extends GuardianEntity {
         super.initGoals();
         // Sin el rayo del guardián (su modelo de serpiente no lo dibuja): muerde de cerca.
         goalSelector.getGoals().removeIf(g -> g.getGoal().getClass().getEnclosingClass() == GuardianEntity.class);
-        goalSelector.add(2, new net.minecraft.entity.ai.goal.MeleeAttackGoal(this, 1.3, true));
+        goalSelector.add(2, new MeleeAttackGoal(this, 1.3, true));
     }
 
     public boolean usesGuardianBeam() {
@@ -89,7 +97,7 @@ public class LeviathanEntity extends GuardianEntity {
         }
         if (bossBar.tick(this)) {
             BossBarSupport.summon(world, this, ModEntities.VOID_GUARDIAN, 2);
-            BossBarSupport.summon(world, this, net.minecraft.entity.EntityType.DROWNED, 3);
+            BossBarSupport.summon(world, this, EntityType.DROWNED, 3);
         }
         if (--whirlpoolCooldown <= 0 && getTarget() != null) {
             whirlpool(world);
@@ -114,12 +122,10 @@ public class LeviathanEntity extends GuardianEntity {
     }
 
     @Override
-    public boolean tryAttack(net.minecraft.entity.Entity target) {
-        boolean hit = super.tryAttack(target);
-        if (hit && target instanceof LivingEntity living) living.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 1), this);
-        return hit;
+    public boolean tryAttack(Entity target) {
+        return Brawler.curse(super.tryAttack(target), this, target, StatusEffects.SLOWNESS, 80, 1);
     }
 
-    @Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); bossBar.add(player); }
-    @Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bossBar.remove(player); }
+    @Override public BossBarSupport bossBar() { return bossBar; }
+    @Override public boolean stays() { return false; }
 }

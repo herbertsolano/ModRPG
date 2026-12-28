@@ -3,7 +3,6 @@ package com.mimod.client;
 import com.mimod.rpg.Reputation;
 import com.mimod.rpg.Skills;
 import com.mimod.rpg.Titles;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 
@@ -20,7 +19,7 @@ public class SkillsScreen extends MenuScreen {
     protected void build() {
         int listX = left() + SIDE + UiLayout.PAD;
         rows(new Rows(listX, top(), right() - listX, bottom() - top(), 28, () -> LINES.length, this::line));
-        button(left(), bottom() - 16, SIDE, 16, Text.translatable("screen.mimod.title_button"), () -> ClientPlayNetworking.send(new Skills.TitlePayload()));
+        button(left(), bottom() - 16, SIDE, 16, Text.translatable("screen.mimod.title_button"), Skills.TITLE::send);
     }
 
     private void line(DrawContext ctx, int i, int x, int y, int w, int mx) {

@@ -1,6 +1,5 @@
 package com.mimod.item;
 
-import java.util.List;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -16,6 +15,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+
+import java.util.List;
 
 /** Imán: encendido (clic derecho; brilla), atrae los objetos y la experiencia cercanos mientras está en el inventario. */
 public class MagnetItem extends Item {

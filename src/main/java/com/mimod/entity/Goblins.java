@@ -1,7 +1,9 @@
 package com.mimod.entity;
 
+import com.mimod.config.ServerConfig;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.mob.MobEntity;
@@ -14,6 +16,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOfferList;
@@ -97,7 +100,7 @@ public final class Goblins {
             for (int dy = 4; dy >= -6; dy--) {
                 BlockPos p = start.up(dy);
                 if (world.getBlockState(p).isAir() && world.getBlockState(p.up()).isAir()
-                        && world.getBlockState(p.down()).isSolidBlock(world, p.down()) && !world.getBlockState(p.down()).isOf(net.minecraft.block.Blocks.LAVA))
+                        && world.getBlockState(p.down()).isSolidBlock(world, p.down()) && !world.getBlockState(p.down()).isOf(Blocks.LAVA))
                     return p;
             }
         }
@@ -107,7 +110,7 @@ public final class Goblins {
     /** Hace aparecer el goblin que toca cerca del jugador; null si no hay sitio o ya hay uno. */
     public static GoblinTrader visit(ServerWorld world, BlockPos near) {
         EntityType<GoblinTrader> kind = kindFor(world, near);
-        if (kind == null || !world.getEntitiesByClass(GoblinTrader.class, new net.minecraft.util.math.Box(near).expand(96), e -> true).isEmpty())
+        if (kind == null || !world.getEntitiesByClass(GoblinTrader.class, new Box(near).expand(96), e -> true).isEmpty())
             return null;
         BlockPos pos = spot(world, near, world.getRandom());
         if (pos == null) return null;
@@ -122,7 +125,7 @@ public final class Goblins {
         FabricDefaultAttributeRegistry.register(GOBLIN_TRADER, MobEntity.createMobAttributes());
         FabricDefaultAttributeRegistry.register(NETHER_GOBLIN_TRADER, MobEntity.createMobAttributes());
         ServerTickEvents.END_WORLD_TICK.register(world -> {
-            if (world.getTime() % 1200 != 600 || !com.mimod.config.ServerConfig.on(com.mimod.config.ServerConfig.Option.GOBLINS)) return;
+            if (world.getTime() % 1200 != 600 || !ServerConfig.on(ServerConfig.Option.GOBLINS)) return;
             for (ServerPlayerEntity player : world.getPlayers())
                 if (!player.isSpectator() && world.getRandom().nextInt(25) == 0) visit(world, player.getBlockPos());
         });

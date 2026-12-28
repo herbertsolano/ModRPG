@@ -1,6 +1,7 @@
 package com.mimod.mixin;
 
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.screen.slot.Slot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -17,5 +18,5 @@ public interface HandledScreenAccessor {
     int mimod$getBackgroundWidth();
 
     @Accessor("focusedSlot")
-    net.minecraft.screen.slot.Slot mimod$getFocusedSlot();
+    Slot mimod$getFocusedSlot();
 }

@@ -1,7 +1,7 @@
 package com.mimod.world;
 
 import com.mimod.entity.ModEntities;
-import java.util.List;
+import com.mimod.rpg.Reputation;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.boss.BossBar;
@@ -18,6 +18,8 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
+
+import java.util.List;
 
 /**
  * Asedio a la aldea: 3 oleadas (illagers → ejército del vacío → devastador) atacan desde fuera del pueblo.
@@ -101,7 +103,7 @@ public final class VillageSiege {
         for (ServerPlayerEntity player : near) {
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.HERO_OF_THE_VILLAGE, 24000, 1));
             player.giveItemStack(new ItemStack(Items.EMERALD, 16));
-            com.mimod.rpg.Reputation.add(player, 100);
+            Reputation.add(player, 100);
         }
         world.playSound(null, center, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1F, 1F);
         tell(Text.translatable("siege.mimod.won").formatted(Formatting.GOLD));

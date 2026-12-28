@@ -8,13 +8,19 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Bosque del Ocaso: dimensión en atardecer eterno (data/mimod/dimension/dusk_forest.json) con jefes en cadena.
@@ -45,7 +51,7 @@ public final class DuskForest {
 
     /** Jefes vencidos por el jugador en orden (0..5). Se conserva al morir. */
     public static final AttachmentType<Integer> PROGRESS = AttachmentRegistry.<Integer>builder().persistent(Codec.INT).copyOnDeath()
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "dusk_progress"));
+            .buildAndRegister(id("dusk_progress"));
 
     public static int progress(PlayerEntity player) {
         return player.getAttachedOrElse(PROGRESS, 0);
@@ -109,14 +115,14 @@ public final class DuskForest {
     }
 
     /** Objetos del Bosque del Ocaso para la pestaña creativa. */
-    public static java.util.List<net.minecraft.item.Item> items() {
-        var list = new java.util.ArrayList<net.minecraft.item.Item>(java.util.List.of(DuskFarm.COPPER_BERRY_BUSH.asItem(),
+    public static List<Item> items() {
+        var list = new ArrayList<Item>(List.of(DuskFarm.COPPER_BERRY_BUSH.asItem(),
                 DuskFarm.IRON_BERRY_BUSH.asItem(), DuskFarm.COPPER_NUGGET, DuskFarm.DRYING_RACK.asItem(), DuskFarm.JERKY, DuskFarm.FIREFLY_JAR_ITEM));
         list.addAll(DuskGear.items());
         return list;
     }
 
-    public static ServerWorld world(net.minecraft.server.MinecraftServer server) {
+    public static ServerWorld world(MinecraftServer server) {
         return server.getWorld(DIMENSION);
     }
 }

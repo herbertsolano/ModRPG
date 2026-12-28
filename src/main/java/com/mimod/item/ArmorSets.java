@@ -1,5 +1,7 @@
 package com.mimod.item;
 
+import com.mimod.adventure.LichKing;
+import com.mimod.entity.ElementalDragons;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -13,6 +15,7 @@ import net.minecraft.item.Item;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +27,7 @@ public final class ArmorSets {
 
     private record Bonus(RegistryEntry<StatusEffect> effect, int amplifier) {}
 
-    public static final Map<RegistryEntry<ArmorMaterial>, List<Bonus>> BONUSES = new java.util.HashMap<>(Map.of(
+    public static final Map<RegistryEntry<ArmorMaterial>, List<Bonus>> BONUSES = new HashMap<>(Map.of(
             ModItems.VOID_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.SPEED, 0), new Bonus(StatusEffects.JUMP_BOOST, 0)),
             ModItems.WARDEN_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.NIGHT_VISION, 0)),
             ModItems.WITHER_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.STRENGTH, 0)),
@@ -38,12 +41,12 @@ public final class ArmorSets {
 
     static {
         // Huesos del rey liche: fuerza y visión nocturna.
-        BONUSES.put(com.mimod.adventure.LichKing.BONE_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.STRENGTH, 0), new Bonus(StatusEffects.NIGHT_VISION, 0)));
+        BONUSES.put(LichKing.BONE_ARMOR_MATERIAL, List.of(new Bonus(StatusEffects.STRENGTH, 0), new Bonus(StatusEffects.NIGHT_VISION, 0)));
         // Armadura definitiva (fragmentos de los 24 jefes): fuerza II, resistencia II, regeneración y resistencia al fuego.
         BONUSES.put(BossFragments.ULTIMATE_MATERIAL, List.of(new Bonus(StatusEffects.STRENGTH, 1), new Bonus(StatusEffects.RESISTANCE, 1),
                 new Bonus(StatusEffects.REGENERATION, 0), new Bonus(StatusEffects.FIRE_RESISTANCE, 0)));
         // Escamas de dragón elemental: el bonus de cada elemento.
-        com.mimod.entity.ElementalDragons.SET_BONUS.forEach((element, effects) ->
+        ElementalDragons.SET_BONUS.forEach((element, effects) ->
                 BONUSES.put(element.armorMaterial(), effects.stream().map(effect -> new Bonus(effect, 0)).toList()));
     }
 

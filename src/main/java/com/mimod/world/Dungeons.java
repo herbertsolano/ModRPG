@@ -1,14 +1,16 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.adventure.AdventureMobs;
+import com.mimod.adventure.RealmBosses;
+import com.mimod.block.EntityBlock;
+import com.mimod.entity.BossBarSupport;
+import com.mimod.entity.DimensionMobs;
 import com.mimod.entity.ModEntities;
-import com.mojang.serialization.MapCodec;
-import java.util.List;
-import java.util.Optional;
+import com.mimod.item.ModItems;
+import com.mimod.nether.NetherMobs;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.entity.BlockEntity;
@@ -16,8 +18,11 @@ import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LodestoneTrackerComponent;
+import net.minecraft.component.type.NbtComponent;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.LootableInventory;
@@ -32,6 +37,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
@@ -41,11 +47,18 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.GlobalPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.Structure;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Mazmorras: el núcleo del centro lanza 3 oleadas al acercarse un jugador; al vencer la última se vuelve
@@ -77,11 +90,11 @@ public final class Dungeons {
     public static final Item MAGE_ALTAR_ITEM = Registry.register(Registries.ITEM, id("mage_altar"), new BlockItem(MAGE_ALTAR, new Item.Settings()));
     /** Trono del Rey Piglin (lo alto del bastión real). */
     public static final CoreBlock PIGLIN_THRONE = Registry.register(Registries.BLOCK, id("piglin_throne"), new CoreBlock(coreSettings(),
-            List.of(), List.of(com.mimod.nether.NetherMobs.PIGLIN_KING), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/piglin_throne"))));
+            List.of(), List.of(NetherMobs.PIGLIN_KING), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/piglin_throne"))));
     public static final Item PIGLIN_THRONE_ITEM = Registry.register(Registries.ITEM, id("piglin_throne"), new BlockItem(PIGLIN_THRONE, new Item.Settings()));
     /** Corazón de la geoda gigante: despierta al gólem de cristal. */
     public static final CoreBlock CRYSTAL_HEART = Registry.register(Registries.BLOCK, id("crystal_heart"), new CoreBlock(coreSettings(),
-            List.of(), List.of(com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/crystal_geode"))));
+            List.of(), List.of(AdventureMobs.CRYSTAL_GOLEM), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/crystal_geode"))));
     public static final Item CRYSTAL_HEART_ITEM = Registry.register(Registries.ITEM, id("crystal_heart"), new BlockItem(CRYSTAL_HEART, new Item.Settings()));
     /** Núcleo de la arena de gladiadores: 5 oleadas cada vez más duras (sin jefe); al vencerlas, cofre de premio. */
     public static final List<List<EntityType<? extends MobEntity>>> ARENA_WAVES = List.of(
@@ -101,14 +114,14 @@ public final class Dungeons {
 
     /** Tronos de los jefes nuevos de las dimensiones (adventure/RealmBosses): 3 oleadas de criaturas de su dimensión y el jefe. */
     public static final List<CoreBlock> REALM_THRONES = List.of(
-            realmThrone("dragon_matriarch", "dragon_realm", com.mimod.adventure.RealmBosses.DRAGON_MATRIARCH, "matriarch_nest"),
-            realmThrone("scale_herald", "dragon_realm", com.mimod.adventure.RealmBosses.SCALE_HERALD, "herald_bastion"),
-            realmThrone("echo_guardian", "sculk_abyss", com.mimod.adventure.RealmBosses.ECHO_GUARDIAN, "echo_sanctum"),
-            realmThrone("sculk_weaver", "sculk_abyss", com.mimod.adventure.RealmBosses.SCULK_WEAVER, "weaver_lair"),
-            realmThrone("abyssal_kraken", "sea_abyss", com.mimod.adventure.RealmBosses.ABYSSAL_KRAKEN, "kraken_grotto"));
+            realmThrone("dragon_matriarch", "dragon_realm", RealmBosses.DRAGON_MATRIARCH, "matriarch_nest"),
+            realmThrone("scale_herald", "dragon_realm", RealmBosses.SCALE_HERALD, "herald_bastion"),
+            realmThrone("echo_guardian", "sculk_abyss", RealmBosses.ECHO_GUARDIAN, "echo_sanctum"),
+            realmThrone("sculk_weaver", "sculk_abyss", RealmBosses.SCULK_WEAVER, "weaver_lair"),
+            realmThrone("abyssal_kraken", "sea_abyss", RealmBosses.ABYSSAL_KRAKEN, "kraken_grotto"));
 
     private static CoreBlock realmThrone(String boss, String dimension, EntityType<? extends MobEntity> type, String structure) {
-        List<? extends EntityType<? extends MobEntity>> m = com.mimod.entity.DimensionMobs.BY_DIMENSION.get(dimension);
+        List<? extends EntityType<? extends MobEntity>> m = DimensionMobs.BY_DIMENSION.get(dimension);
         List<List<EntityType<? extends MobEntity>>> waves = List.of(List.of(m.get(0), m.get(0), m.get(1)),
                 List.of(m.get(1), m.get(1), m.get(0), m.get(2)), List.of(m.get(2), m.get(2), m.get(0), m.get(0), m.get(1)));
         CoreBlock block = Registry.register(Registries.BLOCK, id(boss + "_throne"), new CoreBlock(coreSettings(), waves, List.of(type), false,
@@ -118,7 +131,7 @@ public final class Dungeons {
     }
 
     private static List<List<EntityType<? extends MobEntity>>> abyssWaves() {
-        List<? extends EntityType<? extends MobEntity>> m = com.mimod.entity.DimensionMobs.BY_DIMENSION.get("sea_abyss");
+        List<? extends EntityType<? extends MobEntity>> m = DimensionMobs.BY_DIMENSION.get("sea_abyss");
         return List.of(List.of(m.get(2), m.get(2), m.get(0), EntityType.DROWNED), List.of(m.get(0), m.get(0), m.get(1), m.get(2)),
                 List.of(m.get(1), m.get(1), m.get(0), m.get(0), EntityType.GUARDIAN));
     }
@@ -134,18 +147,14 @@ public final class Dungeons {
     public static final Item EXPLORER_COMPASS = Registry.register(Registries.ITEM, id("explorer_compass"),
             new ExplorerCompass(new Item.Settings().maxCount(1)));
 
-    private static Identifier id(String path) {
-        return Identifier.of(DragonRealmMod.MOD_ID, path);
-    }
-
     /** Los monstruos de mazmorras y altares no se asfixian dentro de los bloques. */
     public static void init() {
         Guideposts.init();
         BiomePalette.init();
         Shapes.init();
         StrangeCaves.init();
-        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-                !source.isOf(net.minecraft.entity.damage.DamageTypes.IN_WALL)
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+                !source.isOf(DamageTypes.IN_WALL)
                         || entity.getCommandTags().stream().noneMatch(t -> t.startsWith("mimod_dungeon_")));
     }
 
@@ -176,7 +185,7 @@ public final class Dungeons {
         }
     }
 
-    public static class CoreBlock extends BlockWithEntity {
+    public static class CoreBlock extends EntityBlock {
         final List<List<EntityType<? extends MobEntity>>> waves;
         final List<EntityType<? extends MobEntity>> bosses;
         final boolean weakenBoss;
@@ -184,7 +193,7 @@ public final class Dungeons {
 
         public CoreBlock(Settings settings, List<List<EntityType<? extends MobEntity>>> waves, List<EntityType<? extends MobEntity>> bosses,
                          boolean weakenBoss, RegistryKey<LootTable> loot) {
-            super(settings);
+            super(settings, CoreEntity::new);
             this.waves = waves;
             this.bosses = bosses;
             this.weakenBoss = weakenBoss;
@@ -212,26 +221,11 @@ public final class Dungeons {
 
         /** Ajusta al jefe recién aparecido (debilitarlo, subirlo de nivel…). */
         protected void prepareBoss(ServerWorld world, BlockPos pos, MobEntity boss) {
-            if (weakenBoss) com.mimod.entity.BossBarSupport.weaken(boss);
+            if (weakenBoss) BossBarSupport.weaken(boss);
         }
 
         protected RegistryKey<LootTable> loot(ServerWorld world, BlockPos pos) {
             return loot;
-        }
-
-        @Override
-        protected MapCodec<? extends BlockWithEntity> getCodec() {
-            return createCodec(settings -> new CoreBlock(settings, waves, bosses, weakenBoss, loot));
-        }
-
-        @Override
-        protected BlockRenderType getRenderType(BlockState state) {
-            return BlockRenderType.MODEL;
-        }
-
-        @Override
-        public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-            return new CoreEntity(pos, state);
         }
 
         @Override
@@ -316,7 +310,7 @@ public final class Dungeons {
         /** Por cada 2 niveles de dificultad del mundo, la oleada trae un monstruo más (repite los primeros). */
         public static List<EntityType<? extends MobEntity>> scaled(List<EntityType<? extends MobEntity>> wave, int tier) {
             if (wave.isEmpty() || tier < 2) return wave;
-            var list = new java.util.ArrayList<>(wave);
+            var list = new ArrayList<>(wave);
             for (int i = 0; i < tier / 2; i++) list.add(wave.get(i % wave.size()));
             return list;
         }
@@ -334,8 +328,8 @@ public final class Dungeons {
             // Más premio con la dificultad del mundo: experiencia extra y cristales de refinado desde el nivel 2.
             int tier = MobProgression.tier(world);
             ExperienceOrbEntity.spawn(world, at.up().toCenterPos(), 60 + 30 * tier);
-            if (tier >= 2) net.minecraft.util.ItemScatterer.spawn(world, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5,
-                    new ItemStack(com.mimod.item.ModItems.REFINING_CRYSTAL, tier / 2));
+            if (tier >= 2) ItemScatterer.spawn(world, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5,
+                    new ItemStack(ModItems.REFINING_CRYSTAL, tier / 2));
             world.playSound(null, at, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1F, 1F);
         }
 
@@ -369,7 +363,7 @@ public final class Dungeons {
         }
 
         private static NbtCompound data(ItemStack stack) {
-            return stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, net.minecraft.component.type.NbtComponent.DEFAULT).copyNbt();
+            return stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         }
 
         public static String target(ItemStack stack) {
@@ -379,7 +373,7 @@ public final class Dungeons {
         private static void put(ItemStack stack, String key, String value) {
             NbtCompound nbt = data(stack);
             nbt.putString(key, value);
-            stack.set(DataComponentTypes.CUSTOM_DATA, net.minecraft.component.type.NbtComponent.of(nbt));
+            stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
         }
 
         public static Text name(String id) {
@@ -389,9 +383,9 @@ public final class Dungeons {
         }
 
         /** Estructuras explorables que pueden aparecer en esta dimensión. */
-        public static java.util.List<String> targets(ServerWorld world) {
+        public static List<String> targets(ServerWorld world) {
             var biomes = world.getChunkManager().getChunkGenerator().getBiomeSource().getBiomes();
-            var list = new java.util.ArrayList<String>();
+            var list = new ArrayList<String>();
             world.getRegistryManager().get(RegistryKeys.STRUCTURE).iterateEntries(EXPLORABLE).forEach(entry -> {
                 if (entry.value().getValidBiomes().stream().anyMatch(biomes::contains))
                     entry.getKey().ifPresent(k -> list.add(k.getValue().toString()));
@@ -402,7 +396,7 @@ public final class Dungeons {
 
         /** Siguiente objetivo de la lista («cualquiera» primero). */
         public static String cycle(ServerWorld world, ItemStack stack) {
-            var list = new java.util.ArrayList<String>();
+            var list = new ArrayList<String>();
             list.add("");
             list.addAll(targets(world));
             String next = list.get((list.indexOf(target(stack)) + 1) % list.size());
@@ -415,9 +409,9 @@ public final class Dungeons {
         public static BlockPos locate(ServerWorld world, ItemStack stack, BlockPos from) {
             var registry = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
             String id = target(stack);
-            net.minecraft.registry.entry.RegistryEntryList<Structure> wanted = id.isEmpty()
-                ? registry.getEntryList(EXPLORABLE).map(l -> (net.minecraft.registry.entry.RegistryEntryList<Structure>) l).orElse(null)
-                : registry.getEntry(Identifier.of(id)).map(e -> (net.minecraft.registry.entry.RegistryEntryList<Structure>) net.minecraft.registry.entry.RegistryEntryList.of(e)).orElse(null);
+            RegistryEntryList<Structure> wanted = id.isEmpty()
+                ? registry.getEntryList(EXPLORABLE).map(l -> (RegistryEntryList<Structure>) l).orElse(null)
+                : registry.getEntry(Identifier.of(id)).map(e -> (RegistryEntryList<Structure>) RegistryEntryList.of(e)).orElse(null);
             if (wanted == null) return null;
             var found = world.getChunkManager().getChunkGenerator().locateStructure(world, wanted, from, 64, true);
             if (found == null) return null;
@@ -447,7 +441,7 @@ public final class Dungeons {
         }
 
         @Override
-        public void inventoryTick(ItemStack stack, World world, net.minecraft.entity.Entity entity, int slot, boolean selected) {
+        public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
             if (!(world instanceof ServerWorld) || !(entity instanceof PlayerEntity player) || world.getTime() % 20 != 0) return;
             if (!selected && player.getOffHandStack() != stack) return;
             var tracker = stack.get(DataComponentTypes.LODESTONE_TRACKER);

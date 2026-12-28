@@ -1,10 +1,8 @@
 package com.mimod.storage;
 
-import com.mojang.serialization.MapCodec;
+import com.mimod.block.EntityBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
@@ -23,6 +21,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
@@ -31,20 +30,15 @@ import net.minecraft.world.World;
  * El importador mete su contenido en la red; el exportador saca de la red el objeto del filtro y lo deja en él.
  * Filtro: clic derecho con un objeto; agachado con la mano vacía lo borra. Sin filtro, el importador lo coge todo.
  */
-public class StoragePortBlock extends BlockWithEntity {
+public class StoragePortBlock extends EntityBlock {
     public static final DirectionProperty FACING = Properties.FACING;
     public static final int INTERVAL = 10, BATCH = 8;
     public final boolean exporter;
 
     public StoragePortBlock(boolean exporter, Settings settings) {
-        super(settings);
+        super(settings, PortEntity::new);
         this.exporter = exporter;
-        setDefaultState(getStateManager().getDefaultState().with(FACING, net.minecraft.util.math.Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<StoragePortBlock> getCodec() {
-        return exporter ? Storage.EXPORTER_CODEC : Storage.IMPORTER_CODEC;
+        setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
     }
 
     @Override
@@ -58,14 +52,9 @@ public class StoragePortBlock extends BlockWithEntity {
         return getDefaultState().with(FACING, ctx.getSide().getOpposite());
     }
 
-    @Override
-    protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
-    }
-
     /** ¿Algún puerto mira a esta posición? Entonces ese contenedor no es de la red. */
     public static boolean isTarget(BlockView world, BlockPos pos) {
-        for (var dir : net.minecraft.util.math.Direction.values()) {
+        for (var dir : Direction.values()) {
             BlockState state = world.getBlockState(pos.offset(dir));
             if (state.getBlock() instanceof StoragePortBlock && state.get(FACING) == dir.getOpposite()) return true;
         }
@@ -94,11 +83,6 @@ public class StoragePortBlock extends BlockWithEntity {
                     : Text.translatable("message.mimod.port_filter", port.filter.getName()), true);
         }
         return ActionResult.success(world.isClient);
-    }
-
-    @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return new PortEntity(pos, state);
     }
 
     @Override

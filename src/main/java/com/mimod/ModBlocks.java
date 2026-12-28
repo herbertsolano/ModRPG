@@ -1,13 +1,12 @@
 package com.mimod;
 
-import net.minecraft.block.ExperienceDroppingBlock;
-import net.minecraft.util.math.intprovider.UniformIntProvider;
 import com.mimod.portal.ModPortals;
 import com.mimod.portal.RealmPortalBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.AmethystClusterBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ExperienceDroppingBlock;
 import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.MapColor;
@@ -25,10 +24,13 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.intprovider.UniformIntProvider;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import static com.mimod.DragonRealmMod.id;
 
 public final class ModBlocks {
     private ModBlocks() {}
@@ -86,7 +88,7 @@ public final class ModBlocks {
             .solidBlock((s, w, p) -> false)), true);
 
     public static final SaplingGenerator VOID_TREE_GENERATOR = new SaplingGenerator("mimod_void", Optional.empty(),
-            Optional.of(RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, Identifier.of(DragonRealmMod.MOD_ID, "void_tree"))),
+            Optional.of(RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, id("void_tree"))),
             Optional.empty());
 
     public static final Block VOID_SAPLING = register("void_sapling", new SaplingBlock(VOID_TREE_GENERATOR,
@@ -132,7 +134,7 @@ public final class ModBlocks {
             .mapColor(MapColor.CYAN).luminance(s -> 5)), true);
 
     private static <T extends Block> T register(String name, T block, boolean withItem) {
-        Identifier id = Identifier.of(DragonRealmMod.MOD_ID, name);
+        Identifier id = id(name);
         Registry.register(Registries.BLOCK, id, block);
         if (withItem) {
             Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));

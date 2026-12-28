@@ -1,5 +1,6 @@
 package com.mimod.nether;
 
+import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -10,7 +11,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
 import net.minecraft.entity.SpawnRestriction;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -43,11 +43,11 @@ public final class NetherBeasts {
     public static final List<EntityType<? extends HostileEntity>> ALL = List.of(MAGMA_BULL, CRIMSON_SHEEP, EMBER_HEN, ASH_HARE, BASALT_GOAT);
 
     public static void init() {
-        attrs(MAGMA_BULL, 40, 7, 0.27, 0.8);
-        attrs(CRIMSON_SHEEP, 22, 4, 0.28, 0);
-        attrs(EMBER_HEN, 10, 2, 0.30, 0);
-        attrs(ASH_HARE, 12, 3, 0.42, 0);
-        attrs(BASALT_GOAT, 26, 5, 0.30, 0.4);
+        FabricDefaultAttributeRegistry.register(MAGMA_BULL, Brawler.attributes(40, 7, 0, 0.27, 0.8, 24));
+        FabricDefaultAttributeRegistry.register(CRIMSON_SHEEP, Brawler.attributes(22, 4, 0, 0.28, 0, 24));
+        FabricDefaultAttributeRegistry.register(EMBER_HEN, Brawler.attributes(10, 2, 0, 0.30, 0, 24));
+        FabricDefaultAttributeRegistry.register(ASH_HARE, Brawler.attributes(12, 3, 0, 0.42, 0, 24));
+        FabricDefaultAttributeRegistry.register(BASALT_GOAT, Brawler.attributes(26, 5, 0, 0.30, 0.4, 24));
         for (var type : ALL)
             SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnIgnoreLightLevel);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.NETHER_WASTES), SpawnGroup.MONSTER, MAGMA_BULL, 12, 1, 2);
@@ -55,12 +55,6 @@ public final class NetherBeasts {
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.NETHER_WASTES, BiomeKeys.CRIMSON_FOREST), SpawnGroup.MONSTER, EMBER_HEN, 14, 2, 4);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.SOUL_SAND_VALLEY, BiomeKeys.WARPED_FOREST), SpawnGroup.MONSTER, ASH_HARE, 14, 2, 3);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.BASALT_DELTAS), SpawnGroup.MONSTER, BASALT_GOAT, 18, 1, 3);
-    }
-
-    private static void attrs(EntityType<? extends HostileEntity> type, double health, double damage, double speed, double knockbackResist) {
-        FabricDefaultAttributeRegistry.register(type, HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, health)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, damage).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, speed)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24).add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, knockbackResist));
     }
 
     /** Empuja al objetivo en la dirección del golpe. */
@@ -73,7 +67,7 @@ public final class NetherBeasts {
     }
 
     /** Toro de magma: embiste, lanza por los aires y quema. */
-    public static class MagmaBullEntity extends NetherMobs.Brawler {
+    public static class MagmaBullEntity extends Brawler {
         public MagmaBullEntity(EntityType<? extends HostileEntity> type, World world) {
             super(type, world);
             experiencePoints = 10;
@@ -103,7 +97,7 @@ public final class NetherBeasts {
     }
 
     /** Oveja carmesí: su lana espinosa debilita al que muerde y al que la golpea. */
-    public static class CrimsonSheepEntity extends NetherMobs.Brawler {
+    public static class CrimsonSheepEntity extends Brawler {
         public CrimsonSheepEntity(EntityType<? extends HostileEntity> type, World world) {
             super(type, world);
             experiencePoints = 6;
@@ -111,9 +105,7 @@ public final class NetherBeasts {
 
         @Override
         public boolean tryAttack(Entity target) {
-            boolean hit = super.tryAttack(target);
-            if (hit && target instanceof LivingEntity living) living.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 100), this);
-            return hit;
+            return Brawler.curse(super.tryAttack(target), this, target, StatusEffects.WEAKNESS, 100, 0);
         }
 
         @Override
@@ -131,7 +123,7 @@ public final class NetherBeasts {
     }
 
     /** Gallina de brasa: picotea y, de lejos, escupe bolas de fuego pequeñas. */
-    public static class EmberHenEntity extends NetherMobs.Brawler {
+    public static class EmberHenEntity extends Brawler {
         private int spitCooldown = 60;
 
         public EmberHenEntity(EntityType<? extends HostileEntity> type, World world) {
@@ -166,7 +158,7 @@ public final class NetherBeasts {
     }
 
     /** Conejo de ceniza: veloz, salta sobre su presa y su mordisco hace sangrar (marchitez). */
-    public static class AshHareEntity extends NetherMobs.Brawler {
+    public static class AshHareEntity extends Brawler {
         public AshHareEntity(EntityType<? extends HostileEntity> type, World world) {
             super(type, world);
             experiencePoints = 5;
@@ -185,9 +177,7 @@ public final class NetherBeasts {
 
         @Override
         public boolean tryAttack(Entity target) {
-            boolean hit = super.tryAttack(target);
-            if (hit && target instanceof LivingEntity living) living.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 60), this);
-            return hit;
+            return Brawler.curse(super.tryAttack(target), this, target, StatusEffects.WITHER, 60, 0);
         }
 
         @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_RABBIT_AMBIENT; }
@@ -196,7 +186,7 @@ public final class NetherBeasts {
     }
 
     /** Cabra de basalto: cornea con mucha fuerza y ralentiza. */
-    public static class BasaltGoatEntity extends NetherMobs.Brawler {
+    public static class BasaltGoatEntity extends Brawler {
         public BasaltGoatEntity(EntityType<? extends HostileEntity> type, World world) {
             super(type, world);
             experiencePoints = 7;

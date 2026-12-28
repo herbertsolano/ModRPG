@@ -1,25 +1,25 @@
 package com.mimod.magic;
 
+import com.mimod.Channel;
 import com.mimod.DragonRealmMod;
+import com.mimod.adventure.LichKing;
+import com.mimod.gem.Gems;
 import com.mimod.item.ArmorSets;
 import com.mimod.item.ModItems;
 import com.mimod.rpg.Classes;
 import com.mimod.rpg.Skills;
+import com.mimod.rpg.WeaponUpgrade;
 import com.mojang.serialization.Codec;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
@@ -31,13 +31,14 @@ import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.tag.EntityTypeTags;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -46,15 +47,23 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /** Magia: maná (adjunto del jugador), báculos que lanzan el hechizo elegido (tecla B lo cambia) y libros que enseñan hechizos.
  *  El maná máximo sube con la rama Magia, la clase mago y los zafiros de la armadura; el set de hueso potencia la sombra. */
@@ -80,7 +89,7 @@ public final class Magic {
      *  (por escuela: 15 bajos, 9 medios, 7 altos, 5 reyes y 3 divinos). El nombre se guarda en el jugador: no cambiarlo. */
     public static final class Spell {
         private static final List<Spell> ALL = new ArrayList<>();
-        private static final Map<String, Spell> BY_NAME = new java.util.HashMap<>();
+        private static final Map<String, Spell> BY_NAME = new HashMap<>();
         /** Mantener igual que TEMPLATES en tools/gen_textures.py. */
         public static final List<Template> TEMPLATES = List.of(
                 new Template("dart", Tier.LOW, Mechanic.BOLT, 1.0F, 20, 0, 0), new Template("touch", Tier.LOW, Mechanic.BOLT, 1.3F, 4, 0, 0),
@@ -195,13 +204,13 @@ public final class Magic {
     }
 
     public static final AttachmentType<Integer> MANA = AttachmentRegistry.<Integer>builder().persistent(Codec.INT).copyOnDeath()
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "mana"));
+            .buildAndRegister(DragonRealmMod.id("mana"));
     public static final AttachmentType<List<String>> KNOWN = AttachmentRegistry.<List<String>>builder().persistent(Codec.STRING.listOf())
-            .copyOnDeath().buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "known_spells"));
+            .copyOnDeath().buildAndRegister(DragonRealmMod.id("known_spells"));
     public static final AttachmentType<List<String>> EQUIPPED = AttachmentRegistry.<List<String>>builder().persistent(Codec.STRING.listOf())
-            .copyOnDeath().buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "equipped_spells"));
+            .copyOnDeath().buildAndRegister(DragonRealmMod.id("equipped_spells"));
     public static final AttachmentType<String> SELECTED = AttachmentRegistry.<String>builder().persistent(Codec.STRING).copyOnDeath()
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "selected_spell"));
+            .buildAndRegister(DragonRealmMod.id("selected_spell"));
 
     // ---- objetos ----
     /** Báculo: {@code power} multiplica el efecto y {@code discount} el coste de maná. */
@@ -260,7 +269,7 @@ public final class Magic {
     public static final StaffItem CRYSTAL_STAFF = staff("crystal_staff", 1.3F, 0.9F, Rarity.UNCOMMON);
     public static final StaffItem ABYSS_STAFF = staff("abyss_staff", 1.6F, 0.8F, Rarity.RARE);
     public static final StaffItem DRAGON_STAFF = staff("dragon_staff", 2.0F, 0.7F, Rarity.EPIC);
-    public static final Map<Spell, Item> BOOKS = new java.util.LinkedHashMap<>();
+    public static final Map<Spell, Item> BOOKS = new LinkedHashMap<>();
 
     static {
         for (Spell s : Spell.values())
@@ -281,7 +290,7 @@ public final class Magic {
     public static int maxMana(PlayerEntity player) {
         int max = 50 + 5 * Skills.level(player, Skills.Line.MAGIC);
         if (Classes.get(player) == Classes.PlayerClass.MAGE) max += 50;
-        for (ItemStack armor : player.getArmorItems()) max += 10 * com.mimod.gem.Gems.count(armor, com.mimod.gem.Gems.Type.SAPPHIRE);
+        for (ItemStack armor : player.getArmorItems()) max += 10 * Gems.count(armor, Gems.Type.SAPPHIRE);
         return max;
     }
 
@@ -425,8 +434,8 @@ public final class Magic {
         }
         if (player.getItemCooldownManager().isCoolingDown(item)) return false;
         if (!spend(player, Math.max(1, Math.round(spell.cost * item.discount)))) return false;
-        float power = item.power * (1F + 0.05F * com.mimod.rpg.WeaponUpgrade.level(staff));
-        if (spell.school == School.SHADOW && ArmorSets.fullSet(player) == com.mimod.adventure.LichKing.BONE_ARMOR_MATERIAL) power *= 1.5F;
+        float power = item.power * (1F + 0.05F * WeaponUpgrade.level(staff));
+        if (spell.school == School.SHADOW && ArmorSets.fullSet(player) == LichKing.BONE_ARMOR_MATERIAL) power *= 1.5F;
         perform(player, spell, power);
         player.getItemCooldownManager().set(item, Math.round(spell.cooldown * Skills.cooldownMultiplier(player)));
         staff.damage(1, player, LivingEntity.getSlotForHand(player.getActiveHand()));
@@ -491,7 +500,7 @@ public final class Magic {
                     from = cur.getEyePos();
                     LivingEntity last = cur;
                     cur = world.getEntitiesByClass(LivingEntity.class, cur.getBoundingBox().expand(6), e -> foe(player, e) && !struck.contains(e))
-                            .stream().min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(last))).orElse(null);
+                            .stream().min(Comparator.comparingDouble(e -> e.squaredDistanceTo(last))).orElse(null);
                 }
                 sound(player, SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT);
                 return struck.size();
@@ -649,7 +658,7 @@ public final class Magic {
             case "PURIFY" -> {
                 for (PlayerEntity p : allies(player, 8)) {
                     for (var effect : new ArrayList<>(p.getStatusEffects()))
-                        if (effect.getEffectType().value().getCategory() == net.minecraft.entity.effect.StatusEffectCategory.HARMFUL) p.removeStatusEffect(effect.getEffectType());
+                        if (effect.getEffectType().value().getCategory() == StatusEffectCategory.HARMFUL) p.removeStatusEffect(effect.getEffectType());
                     p.extinguish();
                     p.heal(8F * power);
                 }
@@ -664,7 +673,7 @@ public final class Magic {
                 }
                 int hit = 0;
                 for (LivingEntity e : foes(player, 10)) {
-                    if (!e.getType().isIn(net.minecraft.registry.tag.EntityTypeTags.UNDEAD)) continue;
+                    if (!e.getType().isIn(EntityTypeTags.UNDEAD)) continue;
                     e.damage(magic(player), 10F * power);
                     hit++;
                 }
@@ -728,7 +737,7 @@ public final class Magic {
                     e.velocityModified = true;
                     hit++;
                 }
-                world.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.DIRT.getDefaultState()),
+                world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.DIRT.getDefaultState()),
                         player.getX(), player.getY(), player.getZ(), 120, 4, 0.1, 4, 0.1);
                 sound(player, SoundEvents.ENTITY_RAVAGER_ROAR);
                 return hit;
@@ -815,7 +824,7 @@ public final class Magic {
                 HitResult block = player.raycast(t.range(), 0, false);
                 if (block.getType() != HitResult.Type.MISS) end = block.getPos();
                 Vec3d to = end;
-                for (LivingEntity e : player.getWorld().getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(from, to).expand(1.5),
+                for (LivingEntity e : player.getWorld().getEntitiesByClass(LivingEntity.class, new Box(from, to).expand(1.5),
                         e -> foe(player, e) && distanceToSegment(e.getBoundingBox().getCenter(), from, to) < 1.5)) {
                     hit(player, e, dmg, spell);
                     hit++;
@@ -873,7 +882,7 @@ public final class Magic {
         switch (spell.school) {
             case LIGHTNING -> dmg *= 1.2F;
             case LIFE -> {
-                dmg *= e.getType().isIn(net.minecraft.registry.tag.EntityTypeTags.UNDEAD) ? 2F : 0.8F;
+                dmg *= e.getType().isIn(EntityTypeTags.UNDEAD) ? 2F : 0.8F;
                 player.heal(dmg * 0.25F);
             }
             default -> {}
@@ -941,7 +950,7 @@ public final class Magic {
     }
 
     // ---- ayudas ----
-    private static net.minecraft.entity.damage.DamageSource magic(PlayerEntity player) {
+    private static DamageSource magic(PlayerEntity player) {
         return player.getDamageSources().indirectMagic(player, player);
     }
 
@@ -959,7 +968,7 @@ public final class Magic {
     }
 
     private static List<LivingEntity> around(PlayerEntity player, Vec3d at, double r) {
-        return player.getWorld().getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(at, at).expand(r), e -> foe(player, e));
+        return player.getWorld().getEntitiesByClass(LivingEntity.class, new Box(at, at).expand(r), e -> foe(player, e));
     }
 
     /** Rayo (sin quemar nada) en {@code at} que hiere a los enemigos a 2 bloques. */
@@ -1019,7 +1028,7 @@ public final class Magic {
     private static final List<Wall> WALLS = new ArrayList<>();
     private static final List<Summon> SUMMONS = new ArrayList<>();
 
-    private static void tickTemporary(net.minecraft.server.MinecraftServer server) {
+    private static void tickTemporary(MinecraftServer server) {
         for (Iterator<Wall> it = WALLS.iterator(); it.hasNext(); ) {
             Wall w = it.next();
             ServerWorld world = server.getWorld(w.world());
@@ -1043,46 +1052,30 @@ public final class Magic {
     }
 
     // ---- red ----
-    public record CyclePayload() implements CustomPayload {
-        public static final Id<CyclePayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "cycle_spell"));
-        public static final PacketCodec<RegistryByteBuf, CyclePayload> CODEC = PacketCodec.unit(new CyclePayload());
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
-    }
+    public static final Channel<Void> CYCLE = Channel.toServer("cycle_spell", Magic::cycle);
 
     /** Cliente → servidor: poner ({@code on}) o quitar un hechizo del grimorio. */
-    public record EquipPayload(int spell, boolean on) implements CustomPayload {
-        public static final Id<EquipPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "equip_spell"));
-        public static final PacketCodec<RegistryByteBuf, EquipPayload> CODEC = PacketCodec.tuple(PacketCodecs.VAR_INT, EquipPayload::spell,
-                PacketCodecs.BOOL, EquipPayload::on, EquipPayload::new);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
-    }
+    public record Equip(int spell, boolean on) {}
 
-    /** Servidor → cliente: maná, maná máximo y hechizo elegido (-1 = ninguno). */
-    public record SyncPayload(int mana, int max, int spell, List<Integer> known, List<Integer> equipped) implements CustomPayload {
-        public static final Id<SyncPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "mana_sync"));
-        public static final PacketCodec<RegistryByteBuf, SyncPayload> CODEC = PacketCodec.tuple(PacketCodecs.VAR_INT, SyncPayload::mana,
-                PacketCodecs.VAR_INT, SyncPayload::max, PacketCodecs.VAR_INT, SyncPayload::spell,
-                PacketCodecs.VAR_INT.collect(PacketCodecs.toList()), SyncPayload::known,
-                PacketCodecs.VAR_INT.collect(PacketCodecs.toList()), SyncPayload::equipped, SyncPayload::new);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
-    }
+    public static final Channel<Equip> EQUIP = Channel.toServer("equip_spell", PacketCodec.tuple(PacketCodecs.VAR_INT, Equip::spell, PacketCodecs.BOOL, Equip::on, Equip::new),
+            (player, wish) -> {
+                if (wish.spell >= 0 && wish.spell < Spell.values().length) equip(player, Spell.values()[wish.spell], wish.on);
+            });
+
+    /** Maná, maná máximo, hechizo elegido (-1 = ninguno), los que conoce y los equipados. */
+    public record State(int mana, int max, int spell, List<Integer> known, List<Integer> equipped) {}
+
+    public static final Channel<State> SYNC = Channel.toClient("mana_sync", PacketCodec.tuple(PacketCodecs.VAR_INT, State::mana,
+            PacketCodecs.VAR_INT, State::max, PacketCodecs.VAR_INT, State::spell, PacketCodecs.VAR_INT.collect(PacketCodecs.toList()), State::known,
+            PacketCodecs.VAR_INT.collect(PacketCodecs.toList()), State::equipped, State::new));
 
     public static void sync(ServerPlayerEntity player) {
-        if (player.networkHandler == null || !ServerPlayNetworking.canSend(player, SyncPayload.ID)) return;
         Spell s = selected(player);
-        ServerPlayNetworking.send(player, new SyncPayload(mana(player), maxMana(player), s == null ? -1 : s.ordinal(),
+        SYNC.send(player, new State(mana(player), maxMana(player), s == null ? -1 : s.ordinal(),
                 known(player).stream().map(Spell::ordinal).toList(), equipped(player).stream().map(Spell::ordinal).toList()));
     }
 
     public static void init() {
-        PayloadTypeRegistry.playC2S().register(CyclePayload.ID, CyclePayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(SyncPayload.ID, SyncPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(CyclePayload.ID, (payload, context) -> cycle(context.player()));
-        PayloadTypeRegistry.playC2S().register(EquipPayload.ID, EquipPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(EquipPayload.ID, (payload, context) -> {
-            Spell[] all = Spell.values();
-            if (payload.spell() >= 0 && payload.spell() < all.length) equip(context.player(), all[payload.spell()], payload.on());
-        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             tickTemporary(server);
             if (server.getTicks() % 20 != 0) return;

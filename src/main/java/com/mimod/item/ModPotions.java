@@ -1,21 +1,20 @@
 package com.mimod.item;
 
-import com.mimod.DragonRealmMod;
 import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.Potions;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.Identifier;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Pociones que combinan varios efectos; se destilan a partir de una poción vanilla + un ingrediente.
@@ -59,8 +58,8 @@ public final class ModPotions {
             strong[i] = effect(e.getEffectType(), e.getDuration(), e.getAmplifier() + 1);
         }
         // Mismo nombre base: comparten el texto traducido, como las pociones "fuertes" vanilla.
-        RegistryEntry<Potion> potion = Registry.registerReference(Registries.POTION, Identifier.of(DragonRealmMod.MOD_ID, name), new Potion(name, normal));
-        STRONG.put(potion, Registry.registerReference(Registries.POTION, Identifier.of(DragonRealmMod.MOD_ID, "strong_" + name), new Potion(name, strong)));
+        RegistryEntry<Potion> potion = Registry.registerReference(Registries.POTION, id(name), new Potion(name, normal));
+        STRONG.put(potion, Registry.registerReference(Registries.POTION, id("strong_" + name), new Potion(name, strong)));
         return potion;
     }
 

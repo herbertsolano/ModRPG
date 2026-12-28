@@ -1,16 +1,18 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.decor.Supplies;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CandleBlock;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.block.LanternBlock;
-import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.inventory.LootableInventory;
+import net.minecraft.loot.LootTable;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -29,6 +31,8 @@ import net.minecraft.world.gen.feature.util.FeatureContext;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.mimod.DragonRealmMod.id;
+
 /**
  * Mazmorras y minas vanilla más elaboradas (idea de YUNG's Better Dungeons/Mineshafts).
  * La mazmorra pequeña ({@code minecraft:monster_room}) pasa a ser una sala mayor con tres variantes (cripta, nido, osario),
@@ -37,8 +41,8 @@ import java.util.List;
 public final class BetterDungeons {
     public enum Variant { CRYPT, NEST, OSSUARY }
 
-    private static final RegistryKey<net.minecraft.loot.LootTable> DUNGEON_LOOT = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.ofVanilla("chests/simple_dungeon"));
-    private static final RegistryKey<net.minecraft.loot.LootTable> MINE_LOOT = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.ofVanilla("chests/abandoned_mineshaft"));
+    private static final RegistryKey<LootTable> DUNGEON_LOOT = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.ofVanilla("chests/simple_dungeon"));
+    private static final RegistryKey<LootTable> MINE_LOOT = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.ofVanilla("chests/abandoned_mineshaft"));
     static final int R = 4, H = 5;
 
     public static class CryptFeature extends Feature<DefaultFeatureConfig> {
@@ -70,15 +74,15 @@ public final class BetterDungeons {
         }
     }
 
-    public static final Feature<DefaultFeatureConfig> CRYPT = Registry.register(Registries.FEATURE, Identifier.of(DragonRealmMod.MOD_ID, "crypt"), new CryptFeature());
+    public static final Feature<DefaultFeatureConfig> CRYPT = Registry.register(Registries.FEATURE, id("crypt"), new CryptFeature());
     public static final Feature<DefaultFeatureConfig> MINESHAFT_EXTRAS = Registry.register(Registries.FEATURE,
-            Identifier.of(DragonRealmMod.MOD_ID, "mineshaft_extras"), new MineshaftExtras());
+            id("mineshaft_extras"), new MineshaftExtras());
 
     private BetterDungeons() {}
 
     public static void init() {
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Feature.UNDERGROUND_DECORATION,
-                RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of(DragonRealmMod.MOD_ID, "mineshaft_extras")));
+                RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("mineshaft_extras")));
     }
 
     /** Como la vanilla: suelo y techo macizos y de 1 a 5 aberturas a la altura de los pies (así queda en una cueva). */
@@ -115,7 +119,7 @@ public final class BetterDungeons {
                 }
                 scatter(world, o, random, Blocks.SKELETON_SKULL.getDefaultState(), 3);
                 scatter(world, o, random, Blocks.COBWEB.getDefaultState(), 3);
-                scatter(world, o, random, com.mimod.decor.Supplies.URN.getDefaultState(), 2);
+                scatter(world, o, random, Supplies.URN.getDefaultState(), 2);
             }
             case NEST -> {
                 for (int i = 0; i < 18; i++) {
@@ -128,7 +132,7 @@ public final class BetterDungeons {
                 for (int x = -R + 1; x <= R - 1; x += 2) set(world, o.add(x, H - 1, 0), Blocks.SOUL_LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
                 scatter(world, o, random, Blocks.SKELETON_SKULL.getDefaultState(), 5);
                 scatter(world, o, random, Blocks.BONE_BLOCK.getDefaultState(), 4);
-                scatter(world, o, random, com.mimod.decor.Supplies.URN.getDefaultState(), 3);
+                scatter(world, o, random, Supplies.URN.getDefaultState(), 3);
             }
         }
         set(world, o, Blocks.SPAWNER.getDefaultState());
@@ -147,11 +151,11 @@ public final class BetterDungeons {
             for (int t = 0; t < 4 && p == null; t++) {
                 BlockPos q = o.offset(d, R - 1).offset(d.rotateYClockwise(), random.nextInt(5) - 2);
                 BlockState at = world.getBlockState(q);
-                if (world.isAir(q) || at.isOf(Blocks.COBWEB) || at.isOf(Blocks.SKELETON_SKULL) || at.isOf(com.mimod.decor.Supplies.URN)) p = q;
+                if (world.isAir(q) || at.isOf(Blocks.COBWEB) || at.isOf(Blocks.SKELETON_SKULL) || at.isOf(Supplies.URN)) p = q;
             }
             if (p == null) continue;
-            set(world, p, Blocks.CHEST.getDefaultState().with(net.minecraft.block.ChestBlock.FACING, d.getOpposite()));
-            net.minecraft.inventory.LootableInventory.setLootTable(world, random, p, DUNGEON_LOOT);
+            set(world, p, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, d.getOpposite()));
+            LootableInventory.setLootTable(world, random, p, DUNGEON_LOOT);
             chests--;
         }
     }
@@ -203,7 +207,7 @@ public final class BetterDungeons {
                 BlockPos p = rail.offset(d);
                 if (world.isAir(p) && world.getBlockState(p.down()).isSolid()) {
                     set(world, p, Blocks.BARREL.getDefaultState());
-                    net.minecraft.inventory.LootableInventory.setLootTable(world, random, p, MINE_LOOT);
+                    LootableInventory.setLootTable(world, random, p, MINE_LOOT);
                     placed++;
                     break;
                 }

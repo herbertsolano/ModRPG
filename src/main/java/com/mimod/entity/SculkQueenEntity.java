@@ -6,7 +6,6 @@ import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -18,7 +17,7 @@ import net.minecraft.world.World;
  * Reina Sculk (jefe): sus golpes dan Oscuridad y lanzan por los aires; cada 8 s llama a ácaros de sculk.
  * Bajo la mitad de vida lanza una onda sónica a su objetivo cada 5 s.
  */
-public class SculkQueenEntity extends SculkMonsterEntity {
+public class SculkQueenEntity extends SculkMonsterEntity implements Boss {
     private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.sculk_queen", Formatting.DARK_AQUA, BossBar.Color.BLUE);
     private int summonCooldown = 100, boomCooldown = 100;
 
@@ -52,7 +51,5 @@ public class SculkQueenEntity extends SculkMonsterEntity {
         }
     }
 
-    @Override public boolean cannotDespawn() { return true; }
-    @Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); bossBar.add(player); }
-    @Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bossBar.remove(player); }
+    @Override public BossBarSupport bossBar() { return bossBar; }
 }

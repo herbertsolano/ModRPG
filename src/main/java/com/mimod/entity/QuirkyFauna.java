@@ -14,11 +14,14 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
@@ -108,7 +111,7 @@ public final class QuirkyFauna {
 
         @Override
         public boolean damage(DamageSource source, float amount) {
-            if (!getWorld().isClient && !source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (!getWorld().isClient && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 if (rolled()) amount *= 0.2F;
                 dataTracker.set(ROLLED, 100);
             }
@@ -129,7 +132,7 @@ public final class QuirkyFauna {
 
     /** Topo: de vez en cuando desentierra algo; si un jugador se acerca, se esconde bajo tierra. */
     public static class Mole extends Wildlife.WildAnimal {
-        public static final List<net.minecraft.item.Item> FINDS = List.of(Items.FLINT, Items.CLAY_BALL, Items.BONE, Items.POTATO, Items.FLINT,
+        public static final List<Item> FINDS = List.of(Items.FLINT, Items.CLAY_BALL, Items.BONE, Items.POTATO, Items.FLINT,
                 Items.CLAY_BALL, Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.EMERALD);
         public int hidden;
 
@@ -147,7 +150,7 @@ public final class QuirkyFauna {
             int roll = random.nextInt(FINDS.size() * FINDS.size());
             dropStack(new ItemStack(FINDS.get((int) Math.sqrt(roll))));
             if (getWorld() instanceof ServerWorld sw)
-                sw.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.DIRT.getDefaultState()),
+                sw.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.DIRT.getDefaultState()),
                         getX(), getY() + 0.1, getZ(), 12, 0.3, 0.1, 0.3, 0.1);
             playSound(SoundEvents.BLOCK_ROOTED_DIRT_BREAK, 0.8F, 1.0F);
             return true;

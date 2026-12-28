@@ -1,13 +1,12 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.block.EntityBlock;
 import com.mimod.decor.Decorations;
 import com.mimod.decor.Supplies;
 import com.mimod.farm.Cooking;
 import com.mimod.gem.Gems;
 import com.mimod.storage.BigChests;
 import com.mimod.storage.Drawers;
-import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -21,10 +20,7 @@ import net.minecraft.block.AbstractFurnaceBlock;
 import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.BarrelBlock;
 import net.minecraft.block.BedBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.block.ChestBlock;
@@ -62,20 +58,23 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.GlobalPos;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 
+import static com.mimod.DragonRealmMod.id;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
@@ -114,7 +113,7 @@ public final class PlayerHome {
         }
 
         public Text text() {
-            return Text.translatable("home.mimod.comfort." + name().toLowerCase(java.util.Locale.ROOT));
+            return Text.translatable("home.mimod.comfort." + name().toLowerCase(Locale.ROOT));
         }
     }
 
@@ -141,24 +140,9 @@ public final class PlayerHome {
     /** Casas cargadas, por mundo. */
     private static final Map<RegistryKey<World>, Map<BlockPos, HomeEntity>> ACTIVE = new HashMap<>();
 
-    public static class HomeBlock extends BlockWithEntity {
+    public static class HomeBlock extends EntityBlock {
         public HomeBlock(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        protected MapCodec<? extends BlockWithEntity> getCodec() {
-            return createCodec(HomeBlock::new);
-        }
-
-        @Override
-        protected BlockRenderType getRenderType(BlockState state) {
-            return BlockRenderType.MODEL;
-        }
-
-        @Override
-        public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-            return new HomeEntity(pos, state);
+            super(settings, HomeEntity::new);
         }
 
         @Override
@@ -249,10 +233,6 @@ public final class PlayerHome {
         }
     }
 
-    private static Identifier id(String name) {
-        return Identifier.of(DragonRealmMod.MOD_ID, name);
-    }
-
     public static final HomeBlock HOME_STONE = Registry.register(Registries.BLOCK, id("home_stone"), new HomeBlock(AbstractBlock.Settings.create()
             .strength(3F, 1200F).luminance(s -> 7).sounds(BlockSoundGroup.STONE).pistonBehavior(PistonBehavior.BLOCK)));
     public static final Item HOME_STONE_ITEM = Registry.register(Registries.ITEM, id("home_stone"), new BlockItem(HOME_STONE, new Item.Settings().maxCount(1)));
@@ -298,7 +278,7 @@ public final class PlayerHome {
     /** ¿Está {@code pos} en el terreno de una casa con dueño? */
     public static boolean protects(WorldAccess world, BlockPos pos) {
         RegistryKey<World> key;
-        if (world instanceof net.minecraft.world.ServerWorldAccess server) key = server.toServerWorld().getRegistryKey();
+        if (world instanceof ServerWorldAccess server) key = server.toServerWorld().getRegistryKey();
         else return false;
         Map<BlockPos, HomeEntity> homes = ACTIVE.get(key);
         if (homes == null) return false;
@@ -364,7 +344,7 @@ public final class PlayerHome {
     private static BlockPos landing(ServerWorld world, BlockPos stone) {
         for (BlockPos p : BlockPos.iterateOutwards(stone, 2, 1, 2)) {
             if (world.getBlockState(p).getCollisionShape(world, p).isEmpty() && world.getBlockState(p.up()).getCollisionShape(world, p.up()).isEmpty()
-                    && world.getFluidState(p).isEmpty() && world.getBlockState(p.down()).isSideSolidFullSquare(world, p.down(), net.minecraft.util.math.Direction.UP))
+                    && world.getFluidState(p).isEmpty() && world.getBlockState(p.down()).isSideSolidFullSquare(world, p.down(), Direction.UP))
                 return p.toImmutable();
         }
         return stone.up();

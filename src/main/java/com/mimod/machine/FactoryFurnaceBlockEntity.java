@@ -1,15 +1,9 @@
 package com.mimod.machine;
 
-import net.fabricmc.fabric.api.registry.FuelRegistry;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventories;
-import net.minecraft.inventory.SidedInventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.recipe.RecipeEntry;
@@ -22,8 +16,6 @@ import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -35,15 +27,12 @@ import java.util.Optional;
  * Ranuras: 0 combustible, 1..N entradas, N+1..2N salidas (N según el nivel). Mientras haya algo que fundir arde el
  * combustible, y todas las entradas avanzan a la vez: un trozo de carbón funde N veces más que en un horno.
  */
-public class FactoryFurnaceBlockEntity extends BlockEntity implements SidedInventory, ExtendedScreenHandlerFactory<Integer> {
-    public static final int FUEL = 0;
+public class FactoryFurnaceBlockEntity extends FuelMachineEntity {
     /** Propiedades sincronizadas: combustible restante, duración del combustible, y por ranura progreso y total. */
     public static final int PROPERTIES = 2 + 2 * FactoryTier.MAX_SLOTS;
 
     public final FactoryTier tier;
-    private final DefaultedList<ItemStack> items;
     private final RecipeManager.MatchGetter<SingleStackRecipeInput, SmeltingRecipe> recipes = RecipeManager.createCachedMatchGetter(RecipeType.SMELTING);
-    private int burnTime, fuelTime;
     private final int[] progress = new int[FactoryTier.MAX_SLOTS], total = new int[FactoryTier.MAX_SLOTS];
     private float experience;
 
@@ -66,9 +55,8 @@ public class FactoryFurnaceBlockEntity extends BlockEntity implements SidedInven
     };
 
     public FactoryFurnaceBlockEntity(BlockPos pos, BlockState state) {
-        super(Machines.FACTORY_FURNACE_ENTITY, pos, state);
+        super(Machines.FACTORY_FURNACE_ENTITY, pos, state, 1 + 2 * ((FactoryFurnaceBlock) state.getBlock()).tier.slots);
         this.tier = ((FactoryFurnaceBlock) state.getBlock()).tier;
-        this.items = DefaultedList.ofSize(1 + 2 * tier.slots, ItemStack.EMPTY);
     }
 
     public int input(int i) {
@@ -79,74 +67,38 @@ public class FactoryFurnaceBlockEntity extends BlockEntity implements SidedInven
         return 1 + tier.slots + i;
     }
 
-    public static boolean isFuel(ItemStack stack) {
-        Integer time = FuelRegistry.INSTANCE.get(stack.getItem());
-        return time != null && time > 0;
-    }
-
     private Optional<RecipeEntry<SmeltingRecipe>> recipeFor(World world, int i) {
         ItemStack in = items.get(input(i));
         return in.isEmpty() ? Optional.empty() : recipes.getFirstMatch(new SingleStackRecipeInput(in), world);
     }
 
-    private boolean fits(World world, int i, RecipeEntry<SmeltingRecipe> recipe) {
-        ItemStack result = recipe.value().getResult(world.getRegistryManager());
-        ItemStack out = items.get(output(i));
-        return out.isEmpty() || ItemStack.areItemsAndComponentsEqual(out, result) && out.getCount() + result.getCount() <= out.getMaxCount();
-    }
-
-    public static void tick(World world, BlockPos pos, BlockState state, FactoryFurnaceBlockEntity be) {
-        boolean wasBurning = be.burnTime > 0, changed = false;
-        if (be.burnTime > 0) be.burnTime--;
-
+    @Override
+    protected void work(World world) {
         @SuppressWarnings("unchecked")
-        RecipeEntry<SmeltingRecipe>[] ready = new RecipeEntry[be.tier.slots];
+        RecipeEntry<SmeltingRecipe>[] ready = new RecipeEntry[tier.slots];
         boolean any = false;
-        for (int i = 0; i < be.tier.slots; i++) {
-            RecipeEntry<SmeltingRecipe> recipe = be.recipeFor(world, i).orElse(null);
-            if (recipe != null && be.fits(world, i, recipe)) {
-                ready[i] = recipe;
-                any = true;
-            }
+        for (int i = 0; i < tier.slots; i++) {
+            RecipeEntry<SmeltingRecipe> recipe = recipeFor(world, i).orElse(null);
+            if (recipe == null || !fits(output(i), recipe.value().getResult(world.getRegistryManager()))) continue;
+            ready[i] = recipe;
+            any = true;
         }
-
-        if (!be.tier.needsFuel() && be.burnTime == 0 && any) be.fuelTime = be.burnTime = 200;
-        ItemStack fuel = be.items.get(FUEL);
-        if (be.burnTime == 0 && any && isFuel(fuel)) {
-            be.fuelTime = be.burnTime = FuelRegistry.INSTANCE.get(fuel.getItem());
-            Item remainder = fuel.getItem().getRecipeRemainder();
-            fuel.decrement(1);
-            if (fuel.isEmpty() && remainder != null) be.items.set(FUEL, new ItemStack(remainder));
-            changed = true;
-        }
-
-        for (int i = 0; i < be.tier.slots; i++) {
+        if (any && burnTime == 0 && !tier.needsFuel()) fuelTime = burnTime = 200;
+        if (any) feed();
+        for (int i = 0; i < tier.slots; i++) {
             if (ready[i] == null) {
-                be.progress[i] = 0;
+                progress[i] = 0;
                 continue;
             }
-            be.total[i] = Math.max(1, ready[i].value().getCookingTime() / be.tier.speed);
-            if (be.burnTime <= 0) {
-                be.progress[i] = Math.max(0, be.progress[i] - 2);
-                continue;
-            }
-            if (++be.progress[i] >= be.total[i]) {
-                be.progress[i] = 0;
-                ItemStack result = ready[i].value().getResult(world.getRegistryManager());
-                ItemStack out = be.items.get(be.output(i));
-                if (out.isEmpty()) be.items.set(be.output(i), result.copy());
-                else out.increment(result.getCount());
-                be.items.get(be.input(i)).decrement(1);
-                be.experience += ready[i].value().getExperience();
-                changed = true;
+            SmeltingRecipe recipe = ready[i].value();
+            total[i] = Math.max(1, recipe.getCookingTime() / tier.speed);
+            if (burnTime <= 0) progress[i] = Math.max(0, progress[i] - 2);
+            else if (++progress[i] >= total[i]) {
+                progress[i] = 0;
+                produce(input(i), output(i), recipe.getResult(world.getRegistryManager()));
+                experience += recipe.getExperience();
             }
         }
-
-        if (wasBurning != be.burnTime > 0) {
-            world.setBlockState(pos, state.with(FactoryFurnaceBlock.LIT, be.burnTime > 0), 3);
-            changed = true;
-        }
-        if (changed || be.burnTime > 0) be.markDirty();
     }
 
     /** Suelta la experiencia acumulada al sacar lo fundido (como el horno vanilla). */
@@ -158,50 +110,6 @@ public class FactoryFurnaceBlockEntity extends BlockEntity implements SidedInven
     }
 
     // ------------------------------------------------------------------ inventario
-
-    @Override
-    public int size() {
-        return items.size();
-    }
-
-    @Override
-    public boolean isEmpty() {
-        return items.stream().allMatch(ItemStack::isEmpty);
-    }
-
-    @Override
-    public ItemStack getStack(int slot) {
-        return items.get(slot);
-    }
-
-    @Override
-    public ItemStack removeStack(int slot, int amount) {
-        ItemStack stack = Inventories.splitStack(items, slot, amount);
-        if (!stack.isEmpty()) markDirty();
-        return stack;
-    }
-
-    @Override
-    public ItemStack removeStack(int slot) {
-        return Inventories.removeStack(items, slot);
-    }
-
-    @Override
-    public void setStack(int slot, ItemStack stack) {
-        items.set(slot, stack);
-        stack.capCount(getMaxCount(stack));
-        markDirty();
-    }
-
-    @Override
-    public boolean canPlayerUse(PlayerEntity player) {
-        return world != null && world.getBlockEntity(pos) == this && player.squaredDistanceTo(pos.toCenterPos()) <= 64;
-    }
-
-    @Override
-    public void clear() {
-        items.clear();
-    }
 
     @Override
     public boolean isValid(int slot, ItemStack stack) {
@@ -245,9 +153,6 @@ public class FactoryFurnaceBlockEntity extends BlockEntity implements SidedInven
     @Override
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
-        Inventories.writeNbt(nbt, items, registries);
-        nbt.putInt("BurnTime", burnTime);
-        nbt.putInt("FuelTime", fuelTime);
         nbt.putIntArray("Progress", progress);
         nbt.putFloat("Experience", experience);
     }
@@ -255,18 +160,9 @@ public class FactoryFurnaceBlockEntity extends BlockEntity implements SidedInven
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        items.clear();
-        Inventories.readNbt(nbt, items, registries);
-        burnTime = nbt.getInt("BurnTime");
-        fuelTime = nbt.getInt("FuelTime");
         int[] saved = nbt.getIntArray("Progress");
         System.arraycopy(saved, 0, progress, 0, Math.min(saved.length, progress.length));
         experience = nbt.getFloat("Experience");
-    }
-
-    @Override
-    public Text getDisplayName() {
-        return getCachedState().getBlock().getName();
     }
 
     @Override

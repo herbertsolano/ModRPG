@@ -3,7 +3,6 @@ package com.mimod.mixin;
 import com.mimod.world.CrystalForest;
 import com.mimod.world.StrangeCaves;
 import com.mojang.datafixers.util.Pair;
-import java.util.function.Consumer;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
@@ -11,6 +10,8 @@ import net.minecraft.world.biome.source.util.VanillaBiomeParameters;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+
+import java.util.function.Consumer;
 
 /** Mete el Bosque de cristal en el mundo normal (en lugar de parte de los bosques de abedules) y las cuevas raras. */
 @Mixin(VanillaBiomeParameters.class)

@@ -2,14 +2,10 @@ package com.mimod.world;
 
 import com.mimod.adventure.Adventures;
 import com.mimod.adventure.GreatWorm;
+import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.DimensionMobs;
 import com.mimod.entity.ModEntities;
 import com.mimod.item.ModItems;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -38,6 +34,12 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import static net.minecraft.server.command.CommandManager.literal;
 
@@ -207,7 +209,7 @@ public final class DimensionEvents {
         worm.addCommandTag(TAG);
         worm.setTarget(player);
         world.spawnEntity(worm);
-        com.mimod.entity.BossBarSupport.summon(world, worm, ModEntities.MINE_WORM, 3);
+        BossBarSupport.summon(world, worm, ModEntities.MINE_WORM, 3);
         return worm;
     }
 

@@ -1,6 +1,5 @@
 package com.mimod.decor;
 
-import com.mimod.DragonRealmMod;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
@@ -28,6 +27,9 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 import java.util.List;
+import java.util.Objects;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Saco de dormir y hamaca (idea de Comforts): duermes y pasa la noche, pero no cambia tu punto de reaparición. */
 public final class SleepingBags {
@@ -71,7 +73,7 @@ public final class SleepingBags {
         float angle = player.getSpawnAngle();
         boolean forced = player.isSpawnForced();
         action.run();
-        boolean changed = !java.util.Objects.equals(pos, player.getSpawnPointPosition()) || dimension != player.getSpawnPointDimension();
+        boolean changed = !Objects.equals(pos, player.getSpawnPointPosition()) || dimension != player.getSpawnPointDimension();
         if (changed) player.setSpawnPoint(dimension, pos, angle, forced, false);
         return changed;
     }
@@ -80,7 +82,7 @@ public final class SleepingBags {
     public static final SleepingBagBlock HAMMOCK = register("hammock", DyeColor.WHITE, Block.createCuboidShape(0, 5, 0, 16, 8, 16));
 
     static SleepingBagBlock register(String name, DyeColor color, VoxelShape shape) {
-        Identifier id = Identifier.of(DragonRealmMod.MOD_ID, name);
+        Identifier id = id(name);
         SleepingBagBlock block = Registry.register(Registries.BLOCK, id, new SleepingBagBlock(color, shape,
                 AbstractBlock.Settings.copy(Blocks.WHITE_WOOL).strength(0.2F).nonOpaque()));
         Registry.register(Registries.ITEM, id, new BedItem(block, new Item.Settings().maxCount(1)));

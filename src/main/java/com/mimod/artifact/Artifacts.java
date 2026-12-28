@@ -1,52 +1,45 @@
 package com.mimod.artifact;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.Channel;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.GameRules;
 
+import static com.mimod.DragonRealmMod.id;
+
 /** Ranuras de artefactos: guardado por jugador, bonus de vida y apertura de la pantalla (tecla K en el cliente). */
 public final class Artifacts {
-    public static final Identifier HEALTH_ID = Identifier.of(DragonRealmMod.MOD_ID, "artifacts");
+    public static final Identifier HEALTH_ID = id("artifacts");
 
     /** Se conserva entre muertes solo si quedan objetos (sin keepInventory se sueltan al morir). */
     public static final AttachmentType<ArtifactInventory> INVENTORY = AttachmentRegistry.<ArtifactInventory>builder()
             .persistent(ArtifactInventory.CODEC).copyOnDeath().initializer(ArtifactInventory::new)
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "artifacts"));
+            .buildAndRegister(id("artifacts"));
 
     public static final ScreenHandlerType<ArtifactScreenHandler> SCREEN_HANDLER = Registry.register(Registries.SCREEN_HANDLER,
-            Identifier.of(DragonRealmMod.MOD_ID, "artifacts"), new ScreenHandlerType<>(ArtifactScreenHandler::new, FeatureFlags.VANILLA_FEATURES));
+            id("artifacts"), new ScreenHandlerType<>(ArtifactScreenHandler::new, FeatureFlags.VANILLA_FEATURES));
 
     /** Petición del cliente para abrir sus ranuras. */
-    public record OpenPayload() implements CustomPayload {
-        public static final Id<OpenPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "open_artifacts"));
-        public static final PacketCodec<RegistryByteBuf, OpenPayload> CODEC = PacketCodec.unit(new OpenPayload());
-
-        @Override
-        public Id<? extends CustomPayload> getId() {
-            return ID;
-        }
-    }
+    public static final Channel<Void> OPEN = Channel.toServer("open_artifacts", Artifacts::open);
 
     private Artifacts() {}
 
@@ -73,12 +66,12 @@ public final class Artifacts {
     }
 
     /** Experiencia que gana cada artefacto puesto al matar: 1 + la vida máxima de la víctima / 20 (los jefes dan mucha más). */
-    public static int killXp(net.minecraft.entity.LivingEntity victim) {
+    public static int killXp(LivingEntity victim) {
         return 1 + Math.min(40, (int) (victim.getMaxHealth() / 20));
     }
 
     /** Reparte la experiencia de una muerte entre los artefactos puestos. Devuelve cuántos niveles subieron en total. */
-    public static int onKill(ServerPlayerEntity player, net.minecraft.entity.LivingEntity victim) {
+    public static int onKill(ServerPlayerEntity player, LivingEntity victim) {
         if (!player.hasAttached(INVENTORY) || victim instanceof PlayerEntity) return 0;
         int ups = 0;
         for (ItemStack stack : inventory(player).getHeldStacks()) {
@@ -86,18 +79,16 @@ public final class Artifacts {
             if (gained > 0) {
                 ups += gained;
                 player.sendMessage(Text.translatable("artifact.mimod.level_up", stack.getName(), ArtifactItem.level(stack))
-                        .formatted(net.minecraft.util.Formatting.GOLD), false);
+                        .formatted(Formatting.GOLD), false);
             }
         }
-        if (ups > 0) player.getWorld().playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_PLAYER_LEVELUP,
-                net.minecraft.sound.SoundCategory.PLAYERS, 0.7F, 1.4F);
+        if (ups > 0) player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP,
+                SoundCategory.PLAYERS, 0.7F, 1.4F);
         return ups;
     }
 
     public static void init() {
         Mimic.init();
-        PayloadTypeRegistry.playC2S().register(OpenPayload.ID, OpenPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(OpenPayload.ID, (payload, context) -> open(context.player()));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTicks() % 10 == 0) server.getPlayerManager().getPlayerList().forEach(p -> {
                 update(p);

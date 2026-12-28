@@ -7,12 +7,15 @@ import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.world.Difficulty;
@@ -48,7 +51,7 @@ public class ElementalDragonEntity extends DragonPetEntity {
     @Override
     protected void initGoals() {
         super.initGoals();
-        targetSelector.add(2, new net.minecraft.entity.ai.goal.RevengeGoal(this).setGroupRevenge());
+        targetSelector.add(2, new RevengeGoal(this).setGroupRevenge());
         targetSelector.add(3, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, this::huntable));
     }
 
@@ -115,7 +118,7 @@ public class ElementalDragonEntity extends DragonPetEntity {
         if (!isTamed() && home() == null) setHome(getBlockPos());
         super.mobTick();
         if (sleeping() && age % 40 == 0 && getWorld() instanceof ServerWorld sleepy) {
-            sleepy.spawnParticles(net.minecraft.particle.ParticleTypes.SMOKE, getX(), getBodyY(0.9), getZ(), 2, 0.3, 0.1, 0.3, 0.01);
+            sleepy.spawnParticles(ParticleTypes.SMOKE, getX(), getBodyY(0.9), getZ(), 2, 0.3, 0.1, 0.3, 0.01);
         }
         // El dragón del rayo adulto llama rayos sobre su objetivo de vez en cuando.
         if (element() == Element.LIGHTNING && getLevel() >= RIDE_LEVEL && age % 80 == 0 && getTarget() != null && getTarget().isAlive()
@@ -147,8 +150,8 @@ public class ElementalDragonEntity extends DragonPetEntity {
     @Override
     public boolean damage(DamageSource source, float amount) {
         // Inmune a su propio elemento.
-        if (element() == Element.LIGHTNING && source.isOf(net.minecraft.entity.damage.DamageTypes.LIGHTNING_BOLT)) return false;
-        if (element() == Element.ICE && source.isOf(net.minecraft.entity.damage.DamageTypes.FREEZE)) return false;
+        if (element() == Element.LIGHTNING && source.isOf(DamageTypes.LIGHTNING_BOLT)) return false;
+        if (element() == Element.ICE && source.isOf(DamageTypes.FREEZE)) return false;
         return super.damage(source, amount);
     }
 

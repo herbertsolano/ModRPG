@@ -1,12 +1,7 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.adventure.LichKing;
 import com.mimod.entity.DimensionMobs;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.MobEntity;
@@ -16,10 +11,17 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.Structure;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Noches con evento en estructuras: el cementerio maldito saca a sus muertos y al faro llega una tormenta pirata.
  *  Una vez por noche y por jugador, al estar dentro de la estructura de noche. */
@@ -32,7 +34,7 @@ public final class StructureNights {
         public final RegistryKey<Structure> structure;
 
         Night(String id) {
-            structure = RegistryKey.of(RegistryKeys.STRUCTURE, Identifier.of(DragonRealmMod.MOD_ID, id));
+            structure = RegistryKey.of(RegistryKeys.STRUCTURE, id(id));
         }
     }
 
@@ -76,7 +78,7 @@ public final class StructureNights {
             types.add(DimensionMobs.BY_DIMENSION.get("overworld").get(0)); // espectro de tumba
             for (int i = 0; i < 2 + tier / 2; i++) types.add(DimensionMobs.GHOST);
             if (tier >= 3) types.add(EntityType.WITHER_SKELETON);
-            if (fullMoon) types.add(com.mimod.adventure.LichKing.LICH_KING);
+            if (fullMoon) types.add(LichKing.LICH_KING);
             message = Text.translatable(fullMoon ? "event.mimod.lich_rises" : "event.mimod.cemetery_night").formatted(Formatting.DARK_GREEN);
         } else {
             world.setWeather(0, 6000, true, true);

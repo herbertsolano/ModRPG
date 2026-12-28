@@ -1,20 +1,17 @@
 package com.mimod.adventure;
 
-import com.mimod.DragonRealmMod;
 import com.mimod.entity.BigCreatures;
+import com.mimod.entity.Boss;
 import com.mimod.entity.BossAbilities;
 import com.mimod.entity.BossBarSupport;
+import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
-import com.mimod.nether.NetherMobs;
-import java.util.List;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -22,7 +19,6 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Formatting;
@@ -30,6 +26,11 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Jefes nuevos de las dimensiones que solo tenían uno: Reino del Dragón (Matriarca Dracónica, Heraldo de Escamas),
@@ -54,7 +55,7 @@ public final class RealmBosses {
     /** Ticks entre ataques especiales en cada fase. */
     public static final int[] ATTACK_EVERY = {100, 75, 50};
 
-    public static class RealmBoss extends NetherMobs.Brawler {
+    public static class RealmBoss extends Brawler implements Boss {
         private final BossBarSupport bossBar;
         private int cooldown = ATTACK_EVERY[0];
 
@@ -182,7 +183,7 @@ public final class RealmBosses {
             return world.getEntitiesByClass(PlayerEntity.class, getBoundingBox().expand(radius), p -> p.isAlive() && !p.isSpectator() && !p.isCreative());
         }
 
-        private int hit(ServerWorld world, double radius, float damage, java.util.function.Consumer<PlayerEntity> extra) {
+        private int hit(ServerWorld world, double radius, float damage, Consumer<PlayerEntity> extra) {
             var players = players(world, radius);
             for (PlayerEntity p : players) {
                 if (damage > 0) p.damage(getDamageSources().mobAttack(this), damage);
@@ -203,28 +204,19 @@ public final class RealmBosses {
         }
 
         private int summon(ServerWorld world, String id, int count) {
-            BossBarSupport.summon(world, this, Registries.ENTITY_TYPE.get(id.contains(":") ? Identifier.of(id) : Identifier.of(DragonRealmMod.MOD_ID, id)), count);
+            BossBarSupport.summon(world, this, Registries.ENTITY_TYPE.get(id.contains(":") ? Identifier.of(id) : id(id)), count);
             return count;
         }
 
         @Override public boolean isPushedByFluids() { return getType() != ABYSSAL_KRAKEN; }
-        @Override public boolean cannotDespawn() { return true; }
-        @Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); bossBar.add(player); }
-        @Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bossBar.remove(player); }
-    }
-
-    private static DefaultAttributeContainer.Builder attributes(double health, double damage, double armor, double speed) {
-        return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, health)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, damage).add(EntityAttributes.GENERIC_ARMOR, armor)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, speed).add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.95)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40);
+        @Override public BossBarSupport bossBar() { return bossBar; }
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(DRAGON_MATRIARCH, attributes(700, 15, 14, 0.25));
-        FabricDefaultAttributeRegistry.register(SCALE_HERALD, attributes(600, 16, 16, 0.3));
-        FabricDefaultAttributeRegistry.register(ECHO_GUARDIAN, attributes(650, 14, 12, 0.26));
-        FabricDefaultAttributeRegistry.register(SCULK_WEAVER, attributes(560, 12, 10, 0.32));
-        FabricDefaultAttributeRegistry.register(ABYSSAL_KRAKEN, attributes(720, 15, 12, 0.3));
+        FabricDefaultAttributeRegistry.register(DRAGON_MATRIARCH, Brawler.attributes(700, 15, 14, 0.25, 0.95, 40));
+        FabricDefaultAttributeRegistry.register(SCALE_HERALD, Brawler.attributes(600, 16, 16, 0.3, 0.95, 40));
+        FabricDefaultAttributeRegistry.register(ECHO_GUARDIAN, Brawler.attributes(650, 14, 12, 0.26, 0.95, 40));
+        FabricDefaultAttributeRegistry.register(SCULK_WEAVER, Brawler.attributes(560, 12, 10, 0.32, 0.95, 40));
+        FabricDefaultAttributeRegistry.register(ABYSSAL_KRAKEN, Brawler.attributes(720, 15, 12, 0.3, 0.95, 40));
     }
 }

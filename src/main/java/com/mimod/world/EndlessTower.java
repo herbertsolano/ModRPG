@@ -1,16 +1,8 @@
 package com.mimod.world;
 
-import static net.minecraft.server.command.CommandManager.literal;
-
-import com.mimod.DragonRealmMod;
 import com.mimod.entity.DimensionMobs;
 import com.mimod.item.BossFragments;
 import com.mojang.serialization.Codec;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -26,8 +18,10 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -35,12 +29,20 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.mimod.DragonRealmMod.id;
+import static net.minecraft.server.command.CommandManager.literal;
 
 /**
  * Torre infinita: con el sello entras en una sala de la dimensión de mazmorras. Cada piso es una oleada más dura
@@ -55,9 +57,9 @@ public final class EndlessTower {
     public static final String TAG = "mimod_tower";
 
     public static final AttachmentType<Integer> BEST = AttachmentRegistry.<Integer>builder().persistent(Codec.INT).copyOnDeath()
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "tower_best"));
+            .buildAndRegister(id("tower_best"));
 
-    public static final Item SIGIL = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "tower_sigil"),
+    public static final Item SIGIL = Registry.register(Registries.ITEM, id("tower_sigil"),
             new SigilItem(new Item.Settings().maxCount(1).rarity(Rarity.EPIC)));
 
     /** Subida en curso de un jugador. */
@@ -125,7 +127,7 @@ public final class EndlessTower {
         List<EntityType<?>> pool = new ArrayList<>();
         for (String id : BossFragments.BOSSES) {
             if (id.equals("leviathan") || id.equals("abyssal_kraken")) continue; // necesitan agua
-            Registries.ENTITY_TYPE.getOrEmpty(Identifier.of(DragonRealmMod.MOD_ID, id)).ifPresent(pool::add);
+            Registries.ENTITY_TYPE.getOrEmpty(id(id)).ifPresent(pool::add);
         }
         return pool;
     }
@@ -225,7 +227,7 @@ public final class EndlessTower {
         if (leaveTower) RandomDungeons.leave(player);
     }
 
-    private static void tick(net.minecraft.server.MinecraftServer server) {
+    private static void tick(MinecraftServer server) {
         if (server.getTicks() % 20 != 0 || RUNS.isEmpty()) return;
         ServerWorld world = RandomDungeons.dungeonWorld(server);
         for (var entry : List.copyOf(RUNS.entrySet())) {
@@ -286,7 +288,7 @@ public final class EndlessTower {
         }
 
         @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, net.minecraft.item.tooltip.TooltipType type) {
+        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
             tooltip.add(Text.translatable("item.mimod.tower_sigil.desc").formatted(Formatting.GRAY));
         }
     }

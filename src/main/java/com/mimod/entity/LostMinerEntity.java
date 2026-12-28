@@ -4,11 +4,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.item.ItemStack;
@@ -49,11 +47,7 @@ public class LostMinerEntity extends ZombieEntity {
 
     @Override
     public boolean tryAttack(Entity target) {
-        boolean hit = super.tryAttack(target);
-        if (hit && target instanceof LivingEntity living) {
-            living.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 200, 1), this);
-        }
-        return hit;
+        return Brawler.curse(super.tryAttack(target), this, target, StatusEffects.HUNGER, 200, 1);
     }
 
     @Override protected boolean burnsInDaylight() { return false; }

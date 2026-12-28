@@ -1,6 +1,5 @@
 package com.mimod.client;
 
-import com.mimod.DragonRealmMod;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
@@ -11,6 +10,8 @@ import net.minecraft.entity.mob.SlimeEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 
+import static com.mimod.DragonRealmMod.id;
+
 /** Renderer para cualquier criatura con un {@link RigDefinition}: textura, capa brillante y objetos en la mano. */
 public class RigRenderer<T extends MobEntity> extends MobEntityRenderer<T, RigModel<T>> {
     private final RigDefinition definition;
@@ -19,8 +20,8 @@ public class RigRenderer<T extends MobEntity> extends MobEntityRenderer<T, RigMo
     public RigRenderer(EntityRendererFactory.Context ctx, RigDefinition definition, EntityModelLayer layer) {
         super(ctx, new RigModel<>(ctx.getPart(layer), definition), definition.shadow());
         this.definition = definition;
-        this.texture = Identifier.of(DragonRealmMod.MOD_ID, "textures/entity/" + definition.name() + ".png");
-        if (definition.glow()) addFeature(new GlowFeature<>(this, Identifier.of(DragonRealmMod.MOD_ID, "textures/entity/" + definition.name() + "_glow.png")));
+        this.texture = id("textures/entity/" + definition.name() + ".png");
+        if (definition.glow()) addFeature(new GlowFeature<>(this, id("textures/entity/" + definition.name() + "_glow.png")));
         if (definition.heldItems()) addFeature(new HeldItemFeatureRenderer<>(this, ctx.getHeldItemRenderer()));
     }
 

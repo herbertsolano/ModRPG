@@ -1,7 +1,6 @@
 package com.mimod.village;
 
 import com.google.common.collect.ImmutableSet;
-import com.mimod.DragonRealmMod;
 import com.mimod.gem.Gems;
 import com.mimod.item.ModItems;
 import com.mimod.item.totem.Totems;
@@ -21,12 +20,13 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Identifier;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOffers;
 import net.minecraft.village.TradedItem;
 import net.minecraft.village.VillagerProfession;
 import net.minecraft.world.poi.PointOfInterestType;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Aldeanos nuevos: Joyero (trabaja en el Encantador rúnico; gemas y cristales de refinamiento) y
@@ -60,10 +60,6 @@ public final class ModVillagers {
     public static final VillagerProfession COBBLER = profession("cobbler", poi("cobbler", COBBLER_BENCH));
     public static final VillagerProfession TAILOR = profession("tailor", poi("tailor", TAILOR_TABLE));
     public static final VillagerProfession TAVERN_KEEPER = profession("tavern_keeper", poi("tavern_keeper", TAVERN_COUNTER));
-
-    private static Identifier id(String path) {
-        return Identifier.of(DragonRealmMod.MOD_ID, path);
-    }
 
     private static RegistryKey<PointOfInterestType> poi(String name, Block block) {
         PointOfInterestHelper.register(id(name), 1, 1, block);

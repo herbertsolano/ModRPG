@@ -1,5 +1,7 @@
 package com.mimod.client;
 
+import com.mimod.entity.RigPartHider;
+import com.mimod.entity.RigPoser;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.ModelWithArms;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
@@ -12,6 +14,7 @@ import net.minecraft.util.math.MathHelper;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -25,7 +28,7 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
     private final ModelPart root;
     private final List<Animated> animated = new ArrayList<>();
     private final Map<Arm, List<ModelPart>> armChains = new EnumMap<>(Arm.class);
-    private final Map<String, ModelPart> named = new java.util.HashMap<>();
+    private final Map<String, ModelPart> named = new HashMap<>();
 
     public RigModel(ModelPart root, RigDefinition definition) {
         this.root = root;
@@ -51,7 +54,7 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
     @Override
     public void setAngles(T entity, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
         root.traverse().forEach(ModelPart::resetTransform);
-        if (entity instanceof com.mimod.entity.RigPartHider hider) named.forEach((name, part) -> part.visible = !hider.hidesRigPart(name));
+        if (entity instanceof RigPartHider hider) named.forEach((name, part) -> part.visible = !hider.hidesRigPart(name));
         float walk = limbAngle * 0.6662F;
         boolean raised = entity instanceof MobEntity mob && mob.isAttacking()
                 || entity instanceof SpellcastingIllagerEntity caster && caster.isSpellcasting();
@@ -113,7 +116,7 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
                 default -> {}
             }
         }
-        if (entity instanceof com.mimod.entity.RigPoser poser) pose(poser.rigPose(), MathHelper.clamp(poser.rigPoseProgress(age), 0F, 1F));
+        if (entity instanceof RigPoser poser) pose(poser.rigPose(), MathHelper.clamp(poser.rigPoseProgress(age), 0F, 1F));
     }
 
     /** Poses de ataque por nombre de pieza: subir y bajar el martillo, girar, inclinarse para embestir, rugir y alzar los brazos. */

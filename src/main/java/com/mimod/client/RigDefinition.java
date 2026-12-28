@@ -12,6 +12,7 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.util.math.MathHelper;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -45,7 +46,7 @@ public record RigDefinition(String name, int textureWidth, int textureHeight, fl
                         json.get("held_items").getAsBoolean(), json.get("follow_pitch").getAsBoolean(),
                         json.get("slime_size").getAsBoolean(), parts);
             }
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
             throw new IllegalStateException("No se pudo leer " + path, e);
         }
     }

@@ -1,6 +1,5 @@
 package com.mimod.artifact;
 
-import com.mimod.DragonRealmMod;
 import com.mimod.item.CraftRarity;
 import com.mojang.serialization.Codec;
 import net.minecraft.component.ComponentType;
@@ -18,9 +17,10 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ClickType;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
 
 import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Artefacto: puesto en su ranura sube la vida máxima. Tiene rareza (de {@link CraftRarity}) y nivel (0..10):
@@ -32,10 +32,10 @@ public class ArtifactItem extends Item {
     /** Experiencia que da cada frasco de experiencia. */
     public static final int BOTTLE_XP = 10;
     public static final ComponentType<Integer> LEVEL = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "artifact_level"),
+            id("artifact_level"),
             ComponentType.<Integer>builder().codec(Codec.intRange(0, MAX_LEVEL)).packetCodec(PacketCodecs.VAR_INT).build());
     public static final ComponentType<Integer> XP = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "artifact_xp"),
+            id("artifact_xp"),
             ComponentType.<Integer>builder().codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT).build());
 
     public final ArtifactSlot slot;

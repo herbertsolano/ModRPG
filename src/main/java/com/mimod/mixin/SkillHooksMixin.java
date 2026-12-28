@@ -1,5 +1,6 @@
 package com.mimod.mixin;
 
+import com.mimod.rpg.Skills;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -14,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class SkillHooksMixin {
     @Inject(method = "onCraftByPlayer", at = @At("HEAD"))
     private void mimod$craftingSkill(World world, PlayerEntity player, int amount, CallbackInfo ci) {
-        if (player instanceof ServerPlayerEntity server) com.mimod.rpg.Skills.onCraft(server, amount);
+        if (player instanceof ServerPlayerEntity server) Skills.onCraft(server, amount);
     }
 }

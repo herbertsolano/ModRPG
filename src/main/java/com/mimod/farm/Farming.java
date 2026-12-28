@@ -1,13 +1,6 @@
 package com.mimod.farm;
 
-import com.mimod.DragonRealmMod;
 import com.mojang.serialization.MapCodec;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Predicate;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -26,7 +19,6 @@ import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -36,15 +28,22 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.util.Identifier;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.util.Rarity;
+import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
@@ -53,16 +52,21 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.gen.GenerationStep;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Predicate;
+
+import static com.mimod.DragonRealmMod.id;
+
 /**
  * Agricultura, plantas medicinales y árboles nuevos: seis hortalizas (también silvestres), tres hierbas que curan,
  * el remedio de hierbas, comidas con los cultivos, el arce y el roble gigante en los bosques.
  */
 public final class Farming {
     private Farming() {}
-
-    private static Identifier id(String name) {
-        return Identifier.of(DragonRealmMod.MOD_ID, name);
-    }
 
     private static <T extends Item> T item(String name, T item) {
         ITEMS.add(item);
@@ -105,11 +109,6 @@ public final class Farming {
         }
 
         @Override
-        public MapCodec<? extends CropBlock> getCodec() {
-            return createCodec(s -> new CropPlant(crop, s));
-        }
-
-        @Override
         protected ItemConvertible getSeedsItem() {
             return crop.seeds;
         }
@@ -145,7 +144,7 @@ public final class Farming {
 
         @Override
         protected MapCodec<? extends PlantBlock> getCodec() {
-            return createCodec(s -> new HerbPlant(sand, s));
+            return MapCodec.unit(this);
         }
 
         @Override
@@ -173,8 +172,8 @@ public final class Farming {
         }
 
         @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<net.minecraft.text.Text> tooltip, net.minecraft.item.tooltip.TooltipType type) {
-            tooltip.add(net.minecraft.text.Text.translatable(getTranslationKey() + ".desc").formatted(net.minecraft.util.Formatting.GRAY));
+        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+            tooltip.add(Text.translatable(getTranslationKey() + ".desc").formatted(Formatting.GRAY));
         }
     }
 
@@ -254,8 +253,8 @@ public final class Farming {
         }
 
         @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<net.minecraft.text.Text> tooltip, net.minecraft.item.tooltip.TooltipType type) {
-            tooltip.add(net.minecraft.text.Text.translatable(getTranslationKey() + ".desc").formatted(net.minecraft.util.Formatting.GRAY));
+        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+            tooltip.add(Text.translatable(getTranslationKey() + ".desc").formatted(Formatting.GRAY));
         }
 
         @Override
@@ -283,14 +282,14 @@ public final class Farming {
         }
 
         @Override
-        public net.minecraft.util.TypedActionResult<ItemStack> use(World world, PlayerEntity user, net.minecraft.util.Hand hand) {
-            return net.minecraft.item.ItemUsage.consumeHeldItem(world, user, hand);
+        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+            return ItemUsage.consumeHeldItem(world, user, hand);
         }
     }
 
     public static final Item HERBAL_REMEDY = item("herbal_remedy", new RemedyItem(new Item.Settings().maxCount(16)));
     /** Elixir de hierbas (las 5 plantas fuertes): 16 de vida, regeneración II, resistencia, absorción II y fuerza. */
-    public static final Item HERBAL_ELIXIR = item("herbal_elixir", new RemedyItem(new Item.Settings().maxCount(16).rarity(net.minecraft.util.Rarity.RARE),
+    public static final Item HERBAL_ELIXIR = item("herbal_elixir", new RemedyItem(new Item.Settings().maxCount(16).rarity(Rarity.RARE),
             16F, List.of(new StatusEffectInstance(StatusEffects.REGENERATION, 400, 1), new StatusEffectInstance(StatusEffects.RESISTANCE, 1200),
                     new StatusEffectInstance(StatusEffects.ABSORPTION, 2400, 1), new StatusEffectInstance(StatusEffects.STRENGTH, 1200))));
 

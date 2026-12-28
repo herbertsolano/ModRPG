@@ -1,9 +1,7 @@
 package com.mimod.entity;
 
-import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
@@ -18,10 +16,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.LocalDifficulty;
-import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Titán del Vacío — el jefe más grande de las Tierras del Vacío (devastador gigante, escala 2.5).
@@ -32,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
  *  - Fase 2 (por debajo del 50 %): resistencia y llama a 3 dragones del vacío.
  *  - Rugido y embestida del devastador.
  */
-public class VoidTitanEntity extends RavagerEntity {
+public class VoidTitanEntity extends RavagerEntity implements Boss {
     private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.void_titan", Formatting.DARK_RED, BossBar.Color.RED);
     private int stompCooldown = 100;
     private int meteorCooldown = 200;
@@ -51,15 +46,6 @@ public class VoidTitanEntity extends RavagerEntity {
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48.0)
                 .add(EntityAttributes.GENERIC_SCALE, 2.5);
-    }
-
-    @Override
-    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty,
-                                           SpawnReason spawnReason, @Nullable EntityData entityData) {
-        EntityData data = super.initialize(world, difficulty, spawnReason, entityData);
-        setPersistent();
-        setCustomName(Text.translatable("entity.mimod.void_titan"));
-        return data;
     }
 
     @Override
@@ -107,17 +93,7 @@ public class VoidTitanEntity extends RavagerEntity {
         return super.damage(source, amount);
     }
 
-    @Override
-    public void onStartedTrackingBy(ServerPlayerEntity player) {
-        super.onStartedTrackingBy(player);
-        bossBar.add(player);
-    }
-
-    @Override
-    public void onStoppedTrackingBy(ServerPlayerEntity player) {
-        super.onStoppedTrackingBy(player);
-        bossBar.remove(player);
-    }
+    @Override public BossBarSupport bossBar() { return bossBar; }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {

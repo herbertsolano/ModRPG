@@ -1,9 +1,5 @@
 package com.mimod.item;
 
-import com.mimod.DragonRealmMod;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Predicate;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -27,11 +23,16 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BiomeTags;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.gen.GenerationStep;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Menas nuevas del mundo normal (entre diamante y netherita), cada una en sus biomas:
@@ -84,11 +85,11 @@ public final class OverworldGems {
 
     private static Item item(String name, Item item) {
         ITEMS.add(item);
-        return Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name), item);
+        return Registry.register(Registries.ITEM, id(name), item);
     }
 
     private static Block block(String name, Block block) {
-        Registry.register(Registries.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, name), block);
+        Registry.register(Registries.BLOCK, id(name), block);
         item(name, new BlockItem(block, new Item.Settings()));
         return block;
     }
@@ -102,7 +103,7 @@ public final class OverworldGems {
     public static void init() {
         for (Gem gem : Gem.values()) {
             BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_OVERWORLD).and(gem.biomes), GenerationStep.Feature.UNDERGROUND_ORES,
-                    RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of(DragonRealmMod.MOD_ID, gem.id + "_ore")));
+                    RegistryKey.of(RegistryKeys.PLACED_FEATURE, id(gem.id + "_ore")));
         }
     }
 }

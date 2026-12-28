@@ -1,13 +1,13 @@
 package com.mimod.gem;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.ContainerMenu;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -15,32 +15,25 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.EnchantmentTags;
 import net.minecraft.registry.tag.TagKey;
-import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import static com.mimod.DragonRealmMod.id;
+
 /** Ranura del objeto, ranura de pago (gemas) e inventario. Cada botón aplica el siguiente nivel de un encantamiento. */
-public class EnchanterScreenHandler extends ScreenHandler {
-    public static final TagKey<net.minecraft.item.Item> PAYMENT = TagKey.of(RegistryKeys.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "enchanter_payment"));
+public class EnchanterScreenHandler extends ContainerMenu {
+    public static final TagKey<Item> PAYMENT = TagKey.of(RegistryKeys.ITEM, id("enchanter_payment"));
     public static final int ITEM_X = 15, ITEM_Y = 22, PAY_X = 15, PAY_Y = 56;
 
     /** Siguiente nivel de un encantamiento y lo que cuesta. */
     public record Option(RegistryEntry<Enchantment> enchantment, int level, int levels, int gems) {}
 
-    private final Inventory inventory = new SimpleInventory(2) {
-        @Override
-        public void markDirty() {
-            super.markDirty();
-            onContentChanged(this);
-        }
-    };
     private final ScreenHandlerContext context;
 
     public EnchanterScreenHandler(int syncId, PlayerInventory playerInventory) {
@@ -48,7 +41,7 @@ public class EnchanterScreenHandler extends ScreenHandler {
     }
 
     public EnchanterScreenHandler(int syncId, PlayerInventory playerInventory, ScreenHandlerContext context) {
-        super(Gems.SCREEN_HANDLER, syncId);
+        super(Gems.SCREEN_HANDLER, syncId, new SimpleInventory(2));
         this.context = context;
         addSlot(new Slot(inventory, 0, ITEM_X, ITEM_Y) {
             @Override
@@ -56,16 +49,8 @@ public class EnchanterScreenHandler extends ScreenHandler {
                 return 1;
             }
         });
-        addSlot(new Slot(inventory, 1, PAY_X, PAY_Y) {
-            @Override
-            public boolean canInsert(ItemStack stack) {
-                return stack.isIn(PAYMENT);
-            }
-        });
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 9; col++) addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 94 + row * 18));
-        }
-        for (int col = 0; col < 9; col++) addSlot(new Slot(playerInventory, col, 8 + col * 18, 152));
+        slot(PAY_X, PAY_Y, stack -> stack.isIn(PAYMENT));
+        player(playerInventory, 8, 94);
     }
 
     public ItemStack target() {
@@ -114,20 +99,9 @@ public class EnchanterScreenHandler extends ScreenHandler {
     }
 
     @Override
-    public ItemStack quickMove(PlayerEntity player, int index) {
-        Slot slot = slots.get(index);
-        if (!slot.hasStack()) return ItemStack.EMPTY;
-        ItemStack stack = slot.getStack(), original = stack.copy();
-        if (index < 2) {
-            if (!insertItem(stack, 2, slots.size(), true)) return ItemStack.EMPTY;
-        } else if (stack.isIn(PAYMENT)) {
-            if (!insertItem(stack, 1, 2, false)) return ItemStack.EMPTY;
-        } else if (!insertItem(stack, 0, 1, false)) {
-            return ItemStack.EMPTY;
-        }
-        if (stack.isEmpty()) slot.setStack(ItemStack.EMPTY);
-        else slot.markDirty();
-        return original;
+    protected boolean store(ItemStack stack) {
+        int slot = stack.isIn(PAYMENT) ? 1 : 0;
+        return insertItem(stack, slot, slot + 1, false);
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.mimod.item.DragonSwordItem;
 import com.mimod.item.VoidArmorItem;
 import com.mimod.item.WardenArmorItem;
 import com.mimod.item.WardenSwordItem;
+import com.mimod.item.totem.DeathTotemItem;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,6 +25,6 @@ public abstract class LivingEntityMixin {
     /** Los tótems del mod (en la mano) salvan antes que el de inmortalidad. */
     @Inject(method = "tryUseTotem", at = @At("HEAD"), cancellable = true)
     private void mimod$modTotems(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
-        if (com.mimod.item.totem.DeathTotemItem.tryUse((LivingEntity) (Object) this, source)) cir.setReturnValue(true);
+        if (DeathTotemItem.tryUse((LivingEntity) (Object) this, source)) cir.setReturnValue(true);
     }
 }

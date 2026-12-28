@@ -2,10 +2,8 @@ package com.mimod.entity;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.SpiderEntity;
 import net.minecraft.world.World;
@@ -27,10 +25,6 @@ public class DeepCrawlerEntity extends SpiderEntity {
 
     @Override
     public boolean tryAttack(Entity target) {
-        boolean hit = super.tryAttack(target);
-        if (hit && target instanceof LivingEntity living) {
-            living.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 1), this);
-        }
-        return hit;
+        return Brawler.curse(super.tryAttack(target), this, target, StatusEffects.SLOWNESS, 80, 1);
     }
 }

@@ -2,11 +2,6 @@ package com.mimod.item;
 
 import com.mimod.DragonRealmMod;
 import com.mimod.entity.BossBarSupport;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
@@ -33,6 +28,15 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.world.World;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.mimod.DragonRealmMod.id;
+
 /**
  * Fragmentos de jefe: cada uno de los 24 jefes suelta el suyo con un 20 % de probabilidad, ligado al jugador que le dio el último golpe
  * (solo él puede recogerlo; en el inventario de otro se cae). Los jefes debilitados no sueltan nada.
@@ -57,14 +61,14 @@ public final class BossFragments {
     }
 
     public static final RegistryEntry<ArmorMaterial> ULTIMATE_MATERIAL = Registry.registerReference(Registries.ARMOR_MATERIAL,
-            Identifier.of(DragonRealmMod.MOD_ID, "ultimate"), new ArmorMaterial(defense(), 30, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
+            id("ultimate"), new ArmorMaterial(defense(), 30, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
                     () -> Ingredient.ofItems(Registries.ITEM.get(Identifier.ofVanilla("netherite_ingot"))),
-                    List.of(new ArmorMaterial.Layer(Identifier.of(DragonRealmMod.MOD_ID, "ultimate"))), 5.0F, 0.25F));
+                    List.of(new ArmorMaterial.Layer(id("ultimate"))), 5.0F, 0.25F));
     /** Casco, peto, grebas y botas definitivos: mejores que la netherita, no arden. */
     public static final List<Item> ULTIMATE_ARMOR = ModItems.gemArmor("ultimate", ULTIMATE_MATERIAL, 60, Rarity.EPIC, true);
 
-    private static java.util.EnumMap<ArmorItem.Type, Integer> defense() {
-        java.util.EnumMap<ArmorItem.Type, Integer> map = new java.util.EnumMap<>(ArmorItem.Type.class);
+    private static EnumMap<ArmorItem.Type, Integer> defense() {
+        EnumMap<ArmorItem.Type, Integer> map = new EnumMap<>(ArmorItem.Type.class);
         map.put(ArmorItem.Type.BOOTS, 4);
         map.put(ArmorItem.Type.LEGGINGS, 8);
         map.put(ArmorItem.Type.CHESTPLATE, 10);

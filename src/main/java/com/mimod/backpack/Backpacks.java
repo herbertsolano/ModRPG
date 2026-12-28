@@ -1,6 +1,5 @@
 package com.mimod.backpack;
 
-import com.mimod.DragonRealmMod;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -10,20 +9,21 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.screen.ScreenHandlerType;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Mochila básica (27 ranuras) y excelente (54, no arde, recoge lo que no te cabe). */
 public final class Backpacks {
     private Backpacks() {}
 
-    public static final Item BACKPACK = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "backpack"),
+    public static final Item BACKPACK = Registry.register(Registries.ITEM, id("backpack"),
             new BackpackItem(3, false, new Item.Settings()));
-    public static final Item EXCELLENT_BACKPACK = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "excellent_backpack"),
+    public static final Item EXCELLENT_BACKPACK = Registry.register(Registries.ITEM, id("excellent_backpack"),
             new BackpackItem(6, true, new Item.Settings().rarity(Rarity.EPIC).fireproof()));
 
     public static final ScreenHandlerType<BackpackScreenHandler> SCREEN_HANDLER = Registry.register(Registries.SCREEN_HANDLER,
-            Identifier.of(DragonRealmMod.MOD_ID, "backpack"), new ExtendedScreenHandlerType<>(BackpackScreenHandler::new, PacketCodecs.VAR_INT.cast()));
+            id("backpack"), new ExtendedScreenHandlerType<>(BackpackScreenHandler::new, PacketCodecs.VAR_INT.cast()));
 
     /**
      * Lo que no cupo en el inventario va a la primera mochila excelente que tenga sitio (menos a la que esté abierta,

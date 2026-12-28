@@ -1,6 +1,5 @@
 package com.mimod.portal;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -40,18 +39,11 @@ public class RealmPortalBlock extends Block implements Portal {
     private static final VoxelShape Z_SHAPE = Block.createCuboidShape(6.0, 0.0, 0.0, 10.0, 16.0, 16.0);
 
     private final Supplier<PortalLink> link;
-    private final MapCodec<RealmPortalBlock> codec;
 
     public RealmPortalBlock(Supplier<PortalLink> link, AbstractBlock.Settings settings) {
         super(settings);
         this.link = link;
-        this.codec = createCodec(s -> new RealmPortalBlock(link, s));
         setDefaultState(getStateManager().getDefaultState().with(AXIS, Direction.Axis.X));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> getCodec() {
-        return codec;
     }
 
     @Override

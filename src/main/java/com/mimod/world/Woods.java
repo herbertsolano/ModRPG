@@ -1,12 +1,12 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
 import net.minecraft.block.*;
+import net.minecraft.block.SaplingGenerator;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -14,12 +14,17 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.gen.GenerationStep;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Maderas nuevas: secuoya, sauce, baobab y jacarandá, cada una con su juego completo de bloques y su árbol. */
 public final class Woods {
@@ -45,7 +50,7 @@ public final class Woods {
         Wood(String id, MapColor color, int light, Block... soil) {
             this.id = id;
             SaplingGenerator generator = new SaplingGenerator("mimod_" + id, Optional.empty(),
-                    Optional.of(RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, Identifier.of(DragonRealmMod.MOD_ID, id + "_tree"))), Optional.empty());
+                    Optional.of(RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, id(id + "_tree"))), Optional.empty());
             log = block(id + "_log", new PillarBlock(AbstractBlock.Settings.copy(Blocks.OAK_LOG).mapColor(color)));
             strippedLog = block("stripped_" + id + "_log", new PillarBlock(AbstractBlock.Settings.copy(Blocks.STRIPPED_OAK_LOG).mapColor(color)));
             planks = block(id + "_planks", new Block(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).mapColor(color)));
@@ -68,19 +73,19 @@ public final class Woods {
     public static class Sapling extends SaplingBlock {
         private final List<Block> soil;
 
-        public Sapling(net.minecraft.block.SaplingGenerator generator, Settings settings, Block... soil) {
+        public Sapling(SaplingGenerator generator, Settings settings, Block... soil) {
             super(generator, settings);
             this.soil = List.of(soil);
         }
 
         @Override
-        protected boolean canPlantOnTop(BlockState floor, net.minecraft.world.BlockView world, net.minecraft.util.math.BlockPos pos) {
+        protected boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {
             return super.canPlantOnTop(floor, world, pos) || soil.stream().anyMatch(floor::isOf);
         }
     }
 
     private static Block block(String name, Block block) {
-        Identifier id = Identifier.of(DragonRealmMod.MOD_ID, name);
+        Identifier id = id(name);
         Registry.register(Registries.BLOCK, id, block);
         Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
         return block;
@@ -99,13 +104,13 @@ public final class Woods {
         return list;
     }
 
-    private static void trees(String feature, net.minecraft.registry.RegistryKey<net.minecraft.world.biome.Biome>... biomes) {
+    private static void trees(String feature, RegistryKey<Biome>... biomes) {
         BiomeModifications.addFeature(BiomeSelectors.includeByKey(biomes), GenerationStep.Feature.VEGETAL_DECORATION,
-                RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of(DragonRealmMod.MOD_ID, feature)));
+                RegistryKey.of(RegistryKeys.PLACED_FEATURE, id(feature)));
     }
 
-    private static RegistryKey<net.minecraft.world.biome.Biome> biome(String id) {
-        return RegistryKey.of(RegistryKeys.BIOME, Identifier.of(DragonRealmMod.MOD_ID, id));
+    private static RegistryKey<Biome> biome(String id) {
+        return RegistryKey.of(RegistryKeys.BIOME, id(id));
     }
 
     public static void init() {

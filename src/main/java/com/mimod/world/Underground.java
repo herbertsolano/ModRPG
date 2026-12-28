@@ -1,8 +1,6 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
 import com.mimod.entity.ModEntities;
-import java.util.List;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.minecraft.block.BlockState;
@@ -21,7 +19,6 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -31,6 +28,10 @@ import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
+
+import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Subterráneo: guaridas con jefe (cripta, templo enterrado, ciudad perdida) que usan el altar de campeón,
@@ -87,12 +88,12 @@ public final class Underground {
 
         @Override
         public RegistryKey<LootTable> loot() {
-            return RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(DragonRealmMod.MOD_ID, "chests/" + structure()));
+            return RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/" + structure()));
         }
     }
 
     public static final RegistryKey<LootTable> CAVE_LOOT =
-            RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(DragonRealmMod.MOD_ID, "chests/cave_ruin"));
+            RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/cave_ruin"));
 
     /** Ruinas de cueva: columna rota, restos, muro caído, campamento abandonado o velas; solo sobre suelo de cueva. */
     public static class CaveRuinFeature extends Feature<DefaultFeatureConfig> {
@@ -177,10 +178,10 @@ public final class Underground {
     }
 
     public static final Feature<DefaultFeatureConfig> CAVE_RUIN = Registry.register(Registries.FEATURE,
-            Identifier.of(DragonRealmMod.MOD_ID, "cave_ruin"), new CaveRuinFeature());
+            id("cave_ruin"), new CaveRuinFeature());
 
     public static void init() {
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Feature.UNDERGROUND_DECORATION,
-                RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of(DragonRealmMod.MOD_ID, "cave_ruin")));
+                RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("cave_ruin")));
     }
 }

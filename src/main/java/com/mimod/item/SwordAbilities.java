@@ -1,17 +1,12 @@
 package com.mimod.item;
 
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import com.mimod.DragonRealmMod;
+import com.mimod.rpg.Skills;
 import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.component.ComponentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LightningEntity;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -19,17 +14,21 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
+import net.minecraft.item.AxeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.AxeItem;
 import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolItem;
-import net.minecraft.item.TridentItem;
 import net.minecraft.item.ToolMaterial;
 import net.minecraft.item.ToolMaterials;
+import net.minecraft.item.TridentItem;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -41,10 +40,15 @@ import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.RaycastContext;
 
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Habilidad de clic derecho de las espadas y hachas (Mayúsculas + clic derecho en tridentes, arcos y ballestas), con categoría de E a SS. Al fabricar se tira una al azar (mejor material y más
@@ -101,7 +105,7 @@ public final class SwordAbilities {
 
     /** Habilidad tirada al fabricar. Sin él (botín, creativo, espadas antiguas) vale la del material. */
     public static final ComponentType<String> COMPONENT = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "sword_ability"),
+            id("sword_ability"),
             ComponentType.<String>builder().codec(Codec.STRING).packetCodec(PacketCodecs.STRING).build());
 
     private static final Map<ToolMaterial, Ability> BY_MATERIAL = Map.of(
@@ -179,7 +183,7 @@ public final class SwordAbilities {
         Ability current = of(stack);
         if (current == null) return;
         Grade grade = rollGrade(materialTier(stack.getItem()), CraftRarity.of(stack), random);
-        List<Ability> options = java.util.Arrays.stream(Ability.values()).filter(a -> a.grade == grade).toList();
+        List<Ability> options = Arrays.stream(Ability.values()).filter(a -> a.grade == grade).toList();
         Ability rolled = options.get(random.nextInt(options.size()));
         if (!keepBetter || rolled.grade.ordinal() >= current.grade.ordinal()) set(stack, rolled);
     }
@@ -290,7 +294,7 @@ public final class SwordAbilities {
                 effects(world, player, ParticleTypes.SNOWFLAKE, SoundEvents.BLOCK_POWDER_SNOW_PLACE);
             }
             case THUNDER -> {
-                targets(world, player, 12).stream().min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(player)))
+                targets(world, player, 12).stream().min(Comparator.comparingDouble(e -> e.squaredDistanceTo(player)))
                         .ifPresent(e -> strike(world, player, e, damage * 1.5F));
                 world.playSound(null, player.getBlockPos(), SoundEvents.ITEM_TRIDENT_THUNDER.value(), SoundCategory.PLAYERS, 0.8F, 1.0F);
             }
@@ -360,8 +364,8 @@ public final class SwordAbilities {
                 world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 1.0F, 1.0F);
             }
         }
-        player.getItemCooldownManager().set(stack.getItem(), Math.round(cooldownTicks(stack) * com.mimod.rpg.Skills.cooldownMultiplier(player)));
-        if (player instanceof net.minecraft.server.network.ServerPlayerEntity server) com.mimod.rpg.Skills.add(server, com.mimod.rpg.Skills.Line.MAGIC, 5);
+        player.getItemCooldownManager().set(stack.getItem(), Math.round(cooldownTicks(stack) * Skills.cooldownMultiplier(player)));
+        if (player instanceof ServerPlayerEntity server) Skills.add(server, Skills.Line.MAGIC, 5);
         player.sendMessage(ability.label(), true);
     }
 

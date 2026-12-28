@@ -1,11 +1,22 @@
 package com.mimod.entity;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.ServerBossBar;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.math.BlockPos;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Barra de jefe que ven los jugadores que tienen cargada la entidad. */
 public class BossBarSupport {
@@ -21,7 +32,7 @@ public class BossBarSupport {
     public boolean tick(LivingEntity entity) {
         update(entity);
         // Todos los jefes asustan a aldeanos y animales; los muy grandes (≥ 2 de ancho) rompen bloques blandos al chocar.
-        if (entity instanceof net.minecraft.entity.mob.MobEntity mob && !mob.getWorld().isClient) {
+        if (entity instanceof MobEntity mob && !mob.getWorld().isClient) {
             if (mob.age % 20 == 0) BigCreatures.scare(mob, 16);
             if (mob.getWidth() >= 2.0F) BigCreatures.smash(mob);
         }
@@ -30,7 +41,7 @@ public class BossBarSupport {
         return true;
     }
 
-    public static boolean phaseTwo(net.minecraft.entity.Entity entity) {
+    public static boolean phaseTwo(Entity entity) {
         return entity.getCommandTags().contains(PHASE_TWO);
     }
 
@@ -39,23 +50,23 @@ public class BossBarSupport {
     /** Jefe debilitado (mazmorras y eclipse): mitad de vida y 40 % menos de daño. */
     public static void weaken(LivingEntity boss) {
         if (!boss.addCommandTag(WEAKENED)) return;
-        var id = net.minecraft.util.Identifier.of(com.mimod.DragonRealmMod.MOD_ID, "weakened");
-        var op = net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
-        var health = boss.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH);
-        if (health != null) health.addPersistentModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(id, -0.5, op));
-        var damage = boss.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE);
-        if (damage != null) damage.addPersistentModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(id, -0.4, op));
+        var id = id("weakened");
+        var op = EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
+        var health = boss.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
+        if (health != null) health.addPersistentModifier(new EntityAttributeModifier(id, -0.5, op));
+        var damage = boss.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+        if (damage != null) damage.addPersistentModifier(new EntityAttributeModifier(id, -0.4, op));
         boss.setHealth(boss.getMaxHealth());
     }
 
     /** Aparece {@code count} criaturas alrededor del jefe. */
-    public static void summon(net.minecraft.server.world.ServerWorld world, LivingEntity boss, net.minecraft.entity.EntityType<?> type, int count) {
+    public static void summon(ServerWorld world, LivingEntity boss, EntityType<?> type, int count) {
         for (int i = 0; i < count; i++) {
             double angle = i * Math.PI * 2 / count;
-            var pos = net.minecraft.util.math.BlockPos.ofFloored(boss.getX() + Math.cos(angle) * 3, boss.getY(), boss.getZ() + Math.sin(angle) * 3);
-            type.spawn(world, pos, net.minecraft.entity.SpawnReason.MOB_SUMMONED);
+            var pos = BlockPos.ofFloored(boss.getX() + Math.cos(angle) * 3, boss.getY(), boss.getZ() + Math.sin(angle) * 3);
+            type.spawn(world, pos, SpawnReason.MOB_SUMMONED);
         }
-        world.spawnParticles(net.minecraft.particle.ParticleTypes.SOUL_FIRE_FLAME, boss.getX(), boss.getBodyY(0.5), boss.getZ(), 40, 2, 1, 2, 0.05);
+        world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, boss.getX(), boss.getBodyY(0.5), boss.getZ(), 40, 2, 1, 2, 0.05);
     }
 
     public void update(LivingEntity entity) {

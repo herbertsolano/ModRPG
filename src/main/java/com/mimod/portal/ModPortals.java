@@ -2,14 +2,16 @@ package com.mimod.portal;
 
 import com.mimod.DragonRealmMod;
 import com.mimod.ModBlocks;
+import com.mimod.adventure.Adventures;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
-import net.minecraft.util.Identifier;
 
 import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
 
 public final class ModPortals {
     private ModPortals() {}
@@ -32,7 +34,7 @@ public final class ModPortals {
     /** Marco de cuarzo + pluma: la Isla del Cielo. */
     public static final PortalLink SKY_REALM = new PortalLink(DragonRealmMod.SKY_REALM,
             frameTag("sky_portal_frame"), Items.FEATHER,
-            () -> ModBlocks.SKY_PORTAL, () -> com.mimod.adventure.Adventures.CLOUD, () -> Blocks.QUARTZ_BLOCK);
+            () -> ModBlocks.SKY_PORTAL, () -> Adventures.CLOUD, () -> Blocks.QUARTZ_BLOCK);
 
     /** Marco de prismarina + concha de nautilo: el Abismo Marino. */
     public static final PortalLink SEA_ABYSS = new PortalLink(DragonRealmMod.SEA_ABYSS,
@@ -47,6 +49,6 @@ public final class ModPortals {
     public static final List<PortalLink> ALL = List.of(DRAGON_REALM, VOID_LANDS, SCULK_ABYSS, SKY_REALM, SEA_ABYSS, DUSK_FOREST);
 
     private static TagKey<Block> frameTag(String name) {
-        return TagKey.of(RegistryKeys.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, name));
+        return TagKey.of(RegistryKeys.BLOCK, id(name));
     }
 }

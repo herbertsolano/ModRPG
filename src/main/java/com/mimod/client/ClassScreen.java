@@ -2,7 +2,6 @@ package com.mimod.client;
 
 import com.mimod.rpg.Classes;
 import com.mimod.rpg.Classes.PlayerClass;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -30,7 +29,7 @@ public class ClassScreen extends MenuScreen {
     protected void build() {
         int rowH = (bottom() - top() - 24) / 4;
         rows(new Rows(left(), top(), right() - left(), rowH * 4, rowH, () -> 4, this::row).choose(i -> i + 1 == ClassHud.chosen, i -> {
-            if (i + 1 != ClassHud.chosen && affordable()) ClientPlayNetworking.send(new Classes.ChoosePayload(i + 1));
+            if (i + 1 != ClassHud.chosen && affordable()) Classes.CHOOSE.send(i + 1);
         }));
     }
 

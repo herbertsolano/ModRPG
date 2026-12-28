@@ -1,26 +1,24 @@
 package com.mimod.item.totem;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.Channel;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Registro de los tótems: los que salvan de morir (en la mano) y los pasivos (en el inventario). */
 public final class Totems {
@@ -42,18 +40,10 @@ public final class Totems {
     public static final PassiveTotemItem NIGHT = passive("night_totem", "night", List.of(StatusEffects.NIGHT_VISION));
 
     /** Muestra el tótem usado flotando en la pantalla del jugador (como el de inmortalidad). */
-    public record FloatingPayload(ItemStack stack) implements CustomPayload {
-        public static final Id<FloatingPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "totem_used"));
-        public static final PacketCodec<RegistryByteBuf, FloatingPayload> CODEC = ItemStack.PACKET_CODEC.xmap(FloatingPayload::new, FloatingPayload::stack);
-
-        @Override
-        public Id<? extends CustomPayload> getId() {
-            return ID;
-        }
-    }
+    public static final Channel<ItemStack> FLOATING = Channel.toClient("totem_used", ItemStack.PACKET_CODEC);
 
     private static <T extends Item> T register(String name, T item) {
-        return Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name), item);
+        return Registry.register(Registries.ITEM, id(name), item);
     }
 
     private static DeathTotemItem death(String name, DeathTotemItem.Kind kind) {
@@ -62,14 +52,14 @@ public final class Totems {
         return item;
     }
 
-    private static PassiveTotemItem passive(String name, String key, List<net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.effect.StatusEffect>> effects) {
+    private static PassiveTotemItem passive(String name, String key, List<RegistryEntry<StatusEffect>> effects) {
         PassiveTotemItem item = register(name, new PassiveTotemItem(key, effects, new Item.Settings().maxCount(1).rarity(Rarity.RARE)));
         PASSIVE.add(item);
         return item;
     }
 
     static void showFloating(ServerPlayerEntity player, ItemStack stack) {
-        if (ServerPlayNetworking.canSend(player, FloatingPayload.ID)) ServerPlayNetworking.send(player, new FloatingPayload(stack));
+        FLOATING.send(player, stack);
     }
 
     /** Efectos de los tótems pasivos del inventario (cada tipo cuenta una vez). */
@@ -82,7 +72,6 @@ public final class Totems {
     }
 
     public static void init() {
-        PayloadTypeRegistry.playS2C().register(FloatingPayload.ID, FloatingPayload.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTicks() % 20 != 0) return;
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {

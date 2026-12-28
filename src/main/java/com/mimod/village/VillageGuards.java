@@ -1,6 +1,7 @@
 package com.mimod.village;
 
 import com.mimod.config.ServerConfig;
+import com.mimod.entity.Goblins;
 import com.mimod.entity.ModEntities;
 import com.mimod.rpg.Reputation;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -99,7 +100,7 @@ public final class VillageGuards {
     public static GuardEntity reinforce(ServerWorld world, BlockPos near) {
         if (!world.isNearOccupiedPointOfInterest(near)) return null;
         if (world.getEntitiesByClass(GuardEntity.class, new Box(near).expand(64), e -> true).size() >= PER_VILLAGE) return null;
-        BlockPos pos = com.mimod.entity.Goblins.spot(world, near, world.getRandom());
+        BlockPos pos = Goblins.spot(world, near, world.getRandom());
         if (pos == null || !world.isSkyVisible(pos)) return null;
         GuardEntity guard = GUARD.create(world);
         if (guard == null) return null;

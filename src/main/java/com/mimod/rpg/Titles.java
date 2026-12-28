@@ -1,11 +1,7 @@
 package com.mimod.rpg;
 
-import com.mimod.DragonRealmMod;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Predicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -17,7 +13,13 @@ import net.minecraft.scoreboard.Team;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Predicate;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Títulos: se ganan con logros, líneas de progresión, reputación y mejoras; el elegido sale delante del nombre (sobre la cabeza, en la
@@ -29,7 +31,7 @@ public final class Titles {
     public enum Title {
         ADVENTURER(Formatting.GREEN, p -> Skills.progress(p).total() >= 25),
         VETERAN(Formatting.AQUA, p -> Skills.progress(p).total() >= 70),
-        LEGEND(Formatting.GOLD, p -> java.util.Arrays.stream(Skills.Line.values()).anyMatch(l -> Skills.level(p, l) >= Skills.PERK_CAP)),
+        LEGEND(Formatting.GOLD, p -> Arrays.stream(Skills.Line.values()).anyMatch(l -> Skills.level(p, l) >= Skills.PERK_CAP)),
         BOSS_HUNTER(Formatting.DARK_RED, p -> done(p, "boss_hunter")),
         VOID_SLAYER(Formatting.DARK_PURPLE, p -> done(p, "void_lord")),
         MAGE_BANE(Formatting.BLUE, p -> done(p, "archmage")),
@@ -72,11 +74,11 @@ public final class Titles {
     public static final AttachmentType<Data> DATA = AttachmentRegistry.<Data>builder()
             .persistent(Data.CODEC).copyOnDeath().initializer(() -> Data.EMPTY)
             .syncWith(PacketCodecs.codec(Data.CODEC), AttachmentSyncPredicate.targetOnly())
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "titles"));
+            .buildAndRegister(id("titles"));
     private static final String TEAM_PREFIX = "mimod_title_";
 
     private static boolean done(ServerPlayerEntity player, String advancement) {
-        var entry = player.server.getAdvancementLoader().get(Identifier.of(DragonRealmMod.MOD_ID, advancement));
+        var entry = player.server.getAdvancementLoader().get(id(advancement));
         return entry != null && player.getAdvancementTracker().getProgress(entry).isDone();
     }
 

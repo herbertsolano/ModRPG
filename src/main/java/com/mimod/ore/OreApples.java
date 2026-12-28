@@ -1,8 +1,5 @@
 package com.mimod.ore;
 
-import com.mimod.DragonRealmMod;
-import java.util.EnumMap;
-import java.util.Map;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -10,8 +7,12 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Manzanas de cada mena (menos el oro, que ya es vanilla): la normal (8 del material) y la encantada
@@ -46,7 +47,7 @@ public final class OreApples {
     }
 
     private static Item register(String name, Item.Settings settings) {
-        return Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name), new Item(settings));
+        return Registry.register(Registries.ITEM, id(name), new Item(settings));
     }
 
     public static void init() {}

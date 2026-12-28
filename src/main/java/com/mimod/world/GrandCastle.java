@@ -2,11 +2,14 @@ package com.mimod.world;
 
 import com.mimod.entity.ModEntities;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.attribute.DefaultAttributeRegistry;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -14,6 +17,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Castillo gigante: el trono lanza oleadas con todos los monstruos del juego y al final sale el Emperador del Castillo. */
 public final class GrandCastle {
@@ -32,7 +37,7 @@ public final class GrandCastle {
         List<EntityType<? extends MobEntity>> list = new ArrayList<>();
         for (EntityType<?> type : Registries.ENTITY_TYPE) {
             if (type.getSpawnGroup() != SpawnGroup.MONSTER || EXCLUDED.contains(type) || type == ModEntities.CASTLE_EMPEROR
-                    || ModEntities.BOSSES.contains(type) || !DefaultAttributeRegistry.hasDefinitionFor((EntityType<? extends net.minecraft.entity.LivingEntity>) type)) continue;
+                    || ModEntities.BOSSES.contains(type) || !DefaultAttributeRegistry.hasDefinitionFor((EntityType<? extends LivingEntity>) type)) continue;
             if (health(type) <= 120) list.add((EntityType<? extends MobEntity>) type);
         }
         list.sort(Comparator.comparingDouble(GrandCastle::health).thenComparing(t -> Registries.ENTITY_TYPE.getId(t).toString()));
@@ -41,7 +46,7 @@ public final class GrandCastle {
 
     @SuppressWarnings("unchecked")
     private static double health(EntityType<?> type) {
-        var container = DefaultAttributeRegistry.get((EntityType<? extends net.minecraft.entity.LivingEntity>) type);
+        var container = DefaultAttributeRegistry.get((EntityType<? extends LivingEntity>) type);
         return container.has(EntityAttributes.GENERIC_MAX_HEALTH) ? container.getBaseValue(EntityAttributes.GENERIC_MAX_HEALTH) : 20;
     }
 
@@ -53,8 +58,8 @@ public final class GrandCastle {
     public static class Throne extends Dungeons.CoreBlock {
         public Throne(Settings settings) {
             super(settings, List.of(), List.of(ModEntities.CASTLE_EMPEROR), false,
-                    net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.LOOT_TABLE,
-                            net.minecraft.util.Identifier.of("mimod", "chests/castle_throne")));
+                    RegistryKey.of(RegistryKeys.LOOT_TABLE,
+                            id("chests/castle_throne")));
         }
 
         @Override

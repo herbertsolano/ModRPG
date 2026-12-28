@@ -80,6 +80,8 @@ import java.util.function.Function;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import static com.mimod.DragonRealmMod.id;
+
 /**
  * Cómo se ve cada cosa. Las criaturas usan modelos propios ({@link RigModel}, assets/mimod/rigs/<nombre>.json, de tools/gen_rigs.py);
  * el Dragón Abisal tiene su propia clase de modelo ({@link AbyssalDragonModel}).
@@ -89,7 +91,7 @@ final class Renderers {
 
     /** Capas de modelo ya registradas: varias entidades comparten rig y registrar una dos veces cierra el juego al arrancar. */
     private static final Set<String> LAYERS = new HashSet<>();
-    private static final EntityModelLayer ABYSSAL_DRAGON = new EntityModelLayer(Ui.id("abyssal_dragon"), "main");
+    private static final EntityModelLayer ABYSSAL_DRAGON = new EntityModelLayer(id("abyssal_dragon"), "main");
     /** Oficios con ropa propia en el rig village_person (VILLAGE_PEOPLE en gen_rigs.py); el resto viste como «none». */
     private static final Set<String> VILLAGE_JOBS = Set.of("none", "nitwit", "farmer", "fisherman", "shepherd", "fletcher", "librarian",
             "cartographer", "cleric", "armorer", "weaponsmith", "toolsmith", "butcher", "leatherworker", "mason", "jeweler", "totem_carver",
@@ -130,9 +132,9 @@ final class Renderers {
 
     /** Modelos de objeto que cambian según el objeto: madera del cofre, nivel de la caña y rumbo de la brújula. */
     private static void items() {
-        for (Block chest : BigChests.ALL) ModelPredicateProviderRegistry.register(chest.asItem(), Ui.id("wood"),
+        for (Block chest : BigChests.ALL) ModelPredicateProviderRegistry.register(chest.asItem(), id("wood"),
                 (stack, world, entity, seed) -> BigChests.BigChestItem.wood(stack).ordinal() / 100F);
-        ModelPredicateProviderRegistry.register(Items.FISHING_ROD, Ui.id("rod_tier"), (stack, world, entity, seed) -> Fishing.tier(stack) / 3F);
+        ModelPredicateProviderRegistry.register(Items.FISHING_ROD, id("rod_tier"), (stack, world, entity, seed) -> Fishing.tier(stack) / 3F);
         ModelPredicateProviderRegistry.register(Dungeons.EXPLORER_COMPASS, Identifier.ofVanilla("angle"), new CompassAnglePredicateProvider((world, stack, entity) -> {
             var tracker = stack.get(DataComponentTypes.LODESTONE_TRACKER);
             return tracker == null ? null : tracker.target().orElse(null);
@@ -193,7 +195,7 @@ final class Renderers {
     /** {@code texture}: textura según la criatura (variantes); null = la del rig. */
     private static <T extends MobEntity> void rig(EntityType<T> type, String name, Function<T, Identifier> texture) {
         RigDefinition definition = RigDefinition.load(name);
-        EntityModelLayer layer = new EntityModelLayer(Ui.id(name), "main");
+        EntityModelLayer layer = new EntityModelLayer(id(name), "main");
         if (LAYERS.add(name)) EntityModelLayerRegistry.registerModelLayer(layer, definition::texturedModelData);
         EntityRendererRegistry.register(type, ctx -> new RigRenderer<>(ctx, definition, layer) {
             @Override
@@ -204,7 +206,7 @@ final class Renderers {
     }
 
     private static Identifier texture(String name) {
-        return Ui.id("textures/entity/" + name + ".png");
+        return id("textures/entity/" + name + ".png");
     }
 
     /** Aldeano normal como persona: ropa de su oficio, hombre o mujer y tono de piel fijos según su UUID. */

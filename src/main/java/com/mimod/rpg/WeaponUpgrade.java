@@ -1,7 +1,7 @@
 package com.mimod.rpg;
 
-import com.mimod.DragonRealmMod;
 import com.mimod.item.ModItems;
+import com.mimod.magic.Magic;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.block.AbstractBlock;
@@ -21,7 +21,9 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.MaceItem;
+import net.minecraft.item.MiningToolItem;
 import net.minecraft.item.RangedWeaponItem;
+import net.minecraft.item.ShearsItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.TridentItem;
 import net.minecraft.network.codec.PacketCodecs;
@@ -40,6 +42,8 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+import static com.mimod.DragonRealmMod.id;
+
 /**
  * Mejora de armas de +1 a +10 en la forja de mejora, gastando cristales de refinamiento. Cada nivel da +0,6 de daño
  * (cuerpo a cuerpo) o +6 % de daño de flecha (arcos y ballestas). Cuanto más alto, más fácil fallar; al fallar desde +3
@@ -54,18 +58,18 @@ public final class WeaponUpgrade {
     public static final double DAMAGE_PER_LEVEL = 0.6;
     /** Velocidad de picado por nivel en picos, hachas, palas, azadas y tijeras (como Eficiencia: se suma a la herramienta). */
     public static final double MINING_PER_LEVEL = 1.5;
-    private static final Identifier MODIFIER = Identifier.of(DragonRealmMod.MOD_ID, "weapon_upgrade");
-    private static final Identifier MINING_MODIFIER = Identifier.of(DragonRealmMod.MOD_ID, "tool_upgrade");
+    private static final Identifier MODIFIER = id("weapon_upgrade");
+    private static final Identifier MINING_MODIFIER = id("tool_upgrade");
 
     public static final ComponentType<Integer> LEVEL = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "upgrade_level"),
+            id("upgrade_level"),
             ComponentType.<Integer>builder().codec(Codec.intRange(0, MAX)).packetCodec(PacketCodecs.VAR_INT).build());
 
     public enum Result { SUCCESS, FAIL, DOWNGRADE, MAXED, NOT_A_WEAPON, NO_CRYSTALS }
 
-    public static final Block FORGE = Registry.register(Registries.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, "upgrade_forge"),
+    public static final Block FORGE = Registry.register(Registries.BLOCK, id("upgrade_forge"),
             new ForgeBlock(AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(5F, 1200F).requiresTool().sounds(BlockSoundGroup.ANVIL)));
-    public static final Item FORGE_ITEM = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "upgrade_forge"),
+    public static final Item FORGE_ITEM = Registry.register(Registries.ITEM, id("upgrade_forge"),
             new BlockItem(FORGE, new Item.Settings()));
 
     public static int level(ItemStack stack) {
@@ -75,8 +79,8 @@ public final class WeaponUpgrade {
     public static boolean upgradable(ItemStack stack) {
         Item item = stack.getItem();
         return item instanceof SwordItem || item instanceof AxeItem || item instanceof TridentItem || item instanceof MaceItem
-                || item instanceof RangedWeaponItem || item instanceof net.minecraft.item.MiningToolItem || item instanceof net.minecraft.item.ShearsItem
-                || item instanceof com.mimod.magic.Magic.StaffItem;
+                || item instanceof RangedWeaponItem || item instanceof MiningToolItem || item instanceof ShearsItem
+                || item instanceof Magic.StaffItem;
     }
 
     /** Cristales que cuesta pasar de +n al siguiente. */
@@ -94,7 +98,7 @@ public final class WeaponUpgrade {
         for (var entry : current.modifiers()) {
             if (!entry.modifier().id().equals(MODIFIER) && !entry.modifier().id().equals(MINING_MODIFIER)) builder.add(entry.attribute(), entry.modifier(), entry.slot());
         }
-        boolean tool = stack.getItem() instanceof net.minecraft.item.MiningToolItem || stack.getItem() instanceof net.minecraft.item.ShearsItem;
+        boolean tool = stack.getItem() instanceof MiningToolItem || stack.getItem() instanceof ShearsItem;
         boolean weapon = !tool || stack.getItem() instanceof AxeItem;
         if (level > 0 && weapon) builder.add(EntityAttributes.GENERIC_ATTACK_DAMAGE,
                 new EntityAttributeModifier(MODIFIER, DAMAGE_PER_LEVEL * level, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND);

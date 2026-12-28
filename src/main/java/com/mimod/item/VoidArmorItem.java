@@ -1,5 +1,8 @@
 package com.mimod.item;
 
+import com.mimod.DragonRealmMod;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -12,12 +15,10 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import com.mimod.DragonRealmMod;
 
 import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Armadura del Vacío: cada pieza reduce un 10 % el daño de los enemigos del mod
@@ -25,7 +26,7 @@ import java.util.List;
  */
 public class VoidArmorItem extends ArmorItem {
     public static final TagKey<EntityType<?>> REALM_ENEMIES =
-            TagKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(DragonRealmMod.MOD_ID, "realm_enemies"));
+            TagKey.of(RegistryKeys.ENTITY_TYPE, id("realm_enemies"));
     public static final float REDUCTION_PER_PIECE = 0.10F;
 
     public VoidArmorItem(RegistryEntry<ArmorMaterial> material, Type type, Settings settings) {

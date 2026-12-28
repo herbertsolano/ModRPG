@@ -1,7 +1,6 @@
 package com.mimod.client;
 
 import com.mimod.rpg.SkillTree;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -9,6 +8,7 @@ import net.minecraft.util.Formatting;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /** Árbol de habilidades: tres ramas con sus nodos unidos por líneas; clic en un nodo = aprender un rango. */
 public class SkillTreeScreen extends MenuScreen {
@@ -24,14 +24,14 @@ public class SkillTreeScreen extends MenuScreen {
         super(Tab.TREE);
     }
 
-    static void onSync(SkillTree.SyncPayload payload) {
+    static void onSync(SkillTree.State payload) {
         ranks = Map.copyOf(payload.ranks());
         points = payload.points();
     }
 
     /** Rama en profundidad: cada hijo justo debajo de su padre, así las líneas no se cruzan. */
     private static void grow(List<SkillTree.Node> nodes, String parent, int depth, int row, List<Leaf> out) {
-        for (SkillTree.Node node : nodes) if (java.util.Objects.equals(node.parent(), parent)) {
+        for (SkillTree.Node node : nodes) if (Objects.equals(node.parent(), parent)) {
             out.add(new Leaf(node, depth, row));
             grow(nodes, node.id(), depth + 1, out.size() - 1, out);
         }
@@ -61,10 +61,10 @@ public class SkillTreeScreen extends MenuScreen {
             grow(SkillTree.branch(b), null, 0, -1, leaves);
             rows(new Rows(left() + b * columnW(), top() + 13, columnW() - UiLayout.PAD, bottom() - top() - 35, ROW, leaves::size,
                     (ctx, i, x, y, w, mx) -> leaf(ctx, leaves, i, x, y, w, mx))
-                    .plain().choose(i -> false, i -> ClientPlayNetworking.send(new SkillTree.LearnPayload(leaves.get(i).node().id()))));
+                    .plain().choose(i -> false, i -> SkillTree.LEARN.send(leaves.get(i).node().id())));
         }
         button((left() + right()) / 2 - 65, bottom() - 16, 130, 16, Text.translatable("skill_tree.mimod.reset_button", SkillTree.RESET_LEVELS),
-                () -> ClientPlayNetworking.send(new SkillTree.LearnPayload("reset")));
+                () -> SkillTree.LEARN.send("reset"));
     }
 
     private void leaf(DrawContext ctx, List<Leaf> leaves, int i, int x, int y, int w, int mx) {

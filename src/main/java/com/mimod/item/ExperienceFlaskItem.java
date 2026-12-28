@@ -1,6 +1,5 @@
 package com.mimod.item;
 
-import com.mimod.DragonRealmMod;
 import com.mojang.serialization.Codec;
 import net.minecraft.component.ComponentType;
 import net.minecraft.entity.player.PlayerEntity;
@@ -16,16 +15,17 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
 import java.util.List;
 
+import static com.mimod.DragonRealmMod.id;
+
 /** Guarda experiencia: clic derecho mete toda la tuya; Mayúsculas + clic derecho te la devuelve. */
 public class ExperienceFlaskItem extends Item {
     public static final ComponentType<Integer> STORED = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "stored_experience"),
+            id("stored_experience"),
             ComponentType.<Integer>builder().codec(Codec.intRange(0, Integer.MAX_VALUE)).packetCodec(PacketCodecs.VAR_INT).build());
 
     public ExperienceFlaskItem(Settings settings) {

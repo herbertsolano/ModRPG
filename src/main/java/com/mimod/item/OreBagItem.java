@@ -1,10 +1,7 @@
 package com.mimod.item;
 
-import com.mimod.DragonRealmMod;
 import com.mojang.serialization.Codec;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import net.minecraft.component.ComponentChanges;
 import net.minecraft.component.ComponentType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -19,9 +16,14 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Bolsa de minerales: mientras está en el inventario guarda sola las menas y las piedras que recoges; clic derecho la vacía.
@@ -31,9 +33,9 @@ import net.minecraft.world.World;
 public class OreBagItem extends Item {
     /** Capacidad de la bolsa de cuero; cada nivel la duplica. */
     public static final int CAPACITY = 1024;
-    public static final TagKey<Item> ITEMS = TagKey.of(RegistryKeys.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "ore_bag_items"));
+    public static final TagKey<Item> ITEMS = TagKey.of(RegistryKeys.ITEM, id("ore_bag_items"));
     public static final ComponentType<Map<Item, Integer>> CONTENTS = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "ore_bag_contents"),
+            id("ore_bag_contents"),
             ComponentType.<Map<Item, Integer>>builder().codec(Codec.unboundedMap(Registries.ITEM.getCodec(), Codec.intRange(1, Integer.MAX_VALUE)))
                     .packetCodec(PacketCodecs.registryCodec(Codec.unboundedMap(Registries.ITEM.getCodec(), Codec.INT))).build());
     private static boolean emptying;
@@ -59,7 +61,7 @@ public class OreBagItem extends Item {
 
     /** Al recoger un objeto: lo guarda en la primera bolsa con sitio. Devuelve true si entró entero. */
     public static boolean collect(PlayerEntity player, ItemStack stack) {
-        if (emptying || stack.isEmpty() || !stack.isIn(ITEMS) || stack.getComponentChanges() != net.minecraft.component.ComponentChanges.EMPTY) return false;
+        if (emptying || stack.isEmpty() || !stack.isIn(ITEMS) || stack.getComponentChanges() != ComponentChanges.EMPTY) return false;
         var inventory = player.getInventory();
         for (int i = 0; i < inventory.size() && !stack.isEmpty(); i++) {
             ItemStack bag = inventory.getStack(i);

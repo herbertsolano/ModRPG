@@ -3,7 +3,6 @@ package com.mimod.client;
 import com.mimod.storage.Storage;
 import com.mimod.storage.StorageNetwork;
 import com.mimod.storage.StorageScreenHandler;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -61,7 +60,7 @@ public class StorageScreen extends StationScreen<StorageScreenHandler> {
     /** Con algo en el cursor lo guarda; si no, saca el objeto pulsado (derecho: la mitad; Mayúsculas: al inventario). */
     private void click(int index, ItemStack stack, int button) {
         boolean store = !handler.getCursorStack().isEmpty();
-        if (store || !stack.isEmpty()) ClientPlayNetworking.send(new Storage.ClickPayload(store ? ItemStack.EMPTY : stack, button, hasShiftDown()));
+        if (store || !stack.isEmpty()) Storage.CLICK.send(new Storage.Click(store ? ItemStack.EMPTY : stack, button, hasShiftDown()));
     }
 
     /** 950, 1.5k, 23k, 4.0M. */

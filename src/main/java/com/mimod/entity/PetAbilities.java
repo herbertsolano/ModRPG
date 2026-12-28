@@ -1,8 +1,5 @@
 package com.mimod.entity;
 
-import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -16,6 +13,11 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec3d;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Habilidades que aprenden las mascotas y monturas domadas al subir de nivel. Las usan solas en combate
@@ -49,7 +51,7 @@ public final class PetAbilities {
     private static final Map<LivingEntity, Long> READY_AT = new WeakHashMap<>();
 
     public static List<Ability> known(int level, int maxLevel, boolean ownBreath) {
-        return java.util.Arrays.stream(Ability.values()).filter(a -> a.unlocked(level, maxLevel) && !(ownBreath && a == Ability.BREATH)).toList();
+        return Arrays.stream(Ability.values()).filter(a -> a.unlocked(level, maxLevel) && !(ownBreath && a == Ability.BREATH)).toList();
     }
 
     /** Elige la habilidad: rugido si hay 3 o más enemigos cerca, si no aliento, si no embestida. */

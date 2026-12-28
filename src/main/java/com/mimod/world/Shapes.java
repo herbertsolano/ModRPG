@@ -10,7 +10,6 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
@@ -18,6 +17,8 @@ import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Formas por campos de distancia (idea de BCLib, SDF): una forma es una función que da la distancia a su borde
@@ -124,16 +125,16 @@ public final class Shapes {
     }
 
     public static final Feature<DefaultFeatureConfig> BOULDER = Registry.register(Registries.FEATURE,
-            Identifier.of(DragonRealmMod.MOD_ID, "boulder"), new BoulderFeature());
+            id("boulder"), new BoulderFeature());
     public static final Feature<DefaultFeatureConfig> STALACTITE = Registry.register(Registries.FEATURE,
-            Identifier.of(DragonRealmMod.MOD_ID, "stalactite"), new StalactiteFeature());
+            id("stalactite"), new StalactiteFeature());
 
     private Shapes() {}
 
     public static void init() {
         BiomeModifications.addFeature(c -> c.getBiomeKey().getValue().getNamespace().equals(DragonRealmMod.MOD_ID), GenerationStep.Feature.LOCAL_MODIFICATIONS,
-                RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of(DragonRealmMod.MOD_ID, "boulder")));
+                RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("boulder")));
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Feature.UNDERGROUND_DECORATION,
-                RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of(DragonRealmMod.MOD_ID, "stalactite")));
+                RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("stalactite")));
     }
 }

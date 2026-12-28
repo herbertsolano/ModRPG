@@ -1,26 +1,20 @@
 package com.mimod.entity;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.block.EntityBlock;
 import com.mimod.item.ModItems;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.ShapeContext;
+import net.minecraft.block.CampfireBlock;
+import net.minecraft.block.MapColor;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.MapColor;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
@@ -33,6 +27,7 @@ import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -45,15 +40,23 @@ import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Identifier;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Rarity;
+import net.minecraft.util.Unit;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeKeys;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Dragones elementales (idea de Ice and Fire; código y arte propios): de fuego, de hielo y del rayo.
@@ -94,7 +97,7 @@ public final class ElementalDragons {
                 BlockPos p = pos.offset(d);
                 BlockState s = world.getBlockState(p);
                 if (this == FIRE && (s.isIn(BlockTags.FIRE) || world.getFluidState(p).isIn(FluidTags.LAVA)
-                        || s.isIn(BlockTags.CAMPFIRES) && s.get(net.minecraft.block.CampfireBlock.LIT))) return true;
+                        || s.isIn(BlockTags.CAMPFIRES) && s.get(CampfireBlock.LIT))) return true;
                 if (this == ICE && world.getFluidState(p).isIn(FluidTags.WATER)) return true;
             }
             return false;
@@ -120,7 +123,7 @@ public final class ElementalDragons {
             TYPES.put(e, ModEntities.register(e.id + "_dragon", EntityType.Builder.create(ElementalDragonEntity::new, SpawnGroup.CREATURE)
                     .dimensions(3.4F, 2.8F).eyeHeight(2.3F).passengerAttachments(2.8F).maxTrackingRange(12), e.egg1, e.egg2));
             Item scale = Registry.register(Registries.ITEM, id(e.id + "_dragon_scale"), new Item(new Item.Settings().rarity(Rarity.RARE)
-                    .component(net.minecraft.component.DataComponentTypes.FIRE_RESISTANT, net.minecraft.util.Unit.INSTANCE)));
+                    .component(DataComponentTypes.FIRE_RESISTANT, Unit.INSTANCE)));
             SCALES.put(e, scale);
             RegistryEntry<ArmorMaterial> material = ModItems.gemMaterial(e.id + "_dragon_scale", scale, 16, 3.0F, 0.1F);
             MATERIALS.put(e, material);
@@ -129,18 +132,14 @@ public final class ElementalDragons {
                     .mapColor(MapColor.BLACK).strength(1.5F).luminance(s -> 3).nonOpaque()));
             Registry.register(Registries.ITEM, id(e.id + "_dragon_egg"), new BlockItem(egg, new Item.Settings().maxCount(1).rarity(Rarity.EPIC)) {
                 @Override
-                public void appendTooltip(ItemStack stack, TooltipContext context, List<net.minecraft.text.Text> tooltip, net.minecraft.item.tooltip.TooltipType type) {
-                    tooltip.add(net.minecraft.text.Text.translatable(getTranslationKey() + ".desc").formatted(net.minecraft.util.Formatting.GRAY));
+                public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+                    tooltip.add(Text.translatable(getTranslationKey() + ".desc").formatted(Formatting.GRAY));
                 }
             });
             EGGS.put(e, egg);
         }
         EGG_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("elemental_dragon_egg"),
                 BlockEntityType.Builder.create(EggEntity::new, EGGS.values().toArray(Block[]::new)).build());
-    }
-
-    private static Identifier id(String path) {
-        return Identifier.of(DragonRealmMod.MOD_ID, path);
     }
 
     public static Element elementOf(EntityType<?> type) {
@@ -177,33 +176,12 @@ public final class ElementalDragons {
 
     // ------------------------------------------------------------------ huevo
 
-    public static class EggBlock extends BlockWithEntity {
-        private static final VoxelShape SHAPE = Block.createCuboidShape(4, 0, 4, 12, 13, 12);
+    public static class EggBlock extends EntityBlock {
         public final Element element;
 
         public EggBlock(Element element, Settings settings) {
-            super(settings);
+            super(settings, createCuboidShape(4, 0, 4, 12, 13, 12), EggEntity::new);
             this.element = element;
-        }
-
-        @Override
-        protected com.mojang.serialization.MapCodec<? extends BlockWithEntity> getCodec() {
-            return createCodec(s -> new EggBlock(element, s));
-        }
-
-        @Override
-        protected BlockRenderType getRenderType(BlockState state) {
-            return BlockRenderType.MODEL;
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
-        }
-
-        @Override
-        public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-            return new EggEntity(pos, state);
         }
 
         @Override

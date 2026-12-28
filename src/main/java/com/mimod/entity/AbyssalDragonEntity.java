@@ -4,6 +4,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.Flutterer;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -22,11 +23,13 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 
 import java.util.EnumSet;
+import java.util.List;
 
 /**
  * Dragón Abisal — dragón volador de las Tierras del Vacío con modelo propio.
@@ -45,14 +48,7 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
     }
 
     public static DefaultAttributeContainer.Builder createAttributes() {
-        return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 80.0)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 10.0)
-                .add(EntityAttributes.GENERIC_ARMOR, 8.0)
-                .add(EntityAttributes.GENERIC_FLYING_SPEED, 0.7)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.35)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48.0)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.6);
+        return Brawler.attributes(80, 10, 8, 0.35, 0.6, 48).add(EntityAttributes.GENERIC_FLYING_SPEED, 0.7);
     }
 
     @Override
@@ -74,17 +70,17 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
     }
 
     /** Hitbox por partes: la cabeza recibe ×1.5, las alas ×0.8 y la cola ×0.6. */
-    public static final java.util.List<BigCreatures.PartSpec> PARTS = java.util.List.of(
+    public static final List<BigCreatures.PartSpec> PARTS = List.of(
             new BigCreatures.PartSpec("head", 2.2, 0.8, 0, 1.2F, 1.5F),
             new BigCreatures.PartSpec("wing_r", 0, 0.9, 2.6, 1.4F, 0.8F),
             new BigCreatures.PartSpec("wing_l", 0, 0.9, -2.6, 1.4F, 0.8F),
             new BigCreatures.PartSpec("tail", -2.6, 0.4, 0, 1.0F, 0.6F),
             new BigCreatures.PartSpec("tail_tip", -4.2, 0.3, 0, 0.8F, 0.6F));
-    private java.util.List<BigCreatures.Part> parts;
+    private List<BigCreatures.Part> parts;
     private int breathTicks;
 
-    public java.util.List<BigCreatures.Part> parts() {
-        return parts == null ? java.util.List.of() : parts;
+    public List<BigCreatures.Part> parts() {
+        return parts == null ? List.of() : parts;
     }
 
     @Override
@@ -131,7 +127,7 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
      * Vuelo dirigido: la velocidad se mezcla con la dirección al destino (sin inercia que lo haga orbitar) y frena al llegar.
      * Con FlightMoveControl se pasaba del punto y daba vueltas alrededor de él.
      */
-    private class SteeringMoveControl extends net.minecraft.entity.ai.control.MoveControl {
+    private class SteeringMoveControl extends MoveControl {
         SteeringMoveControl() {
             super(AbyssalDragonEntity.this);
         }
@@ -163,7 +159,7 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
             double max = speed * getAttributeValue(EntityAttributes.GENERIC_FLYING_SPEED);
             Vec3d wanted = to.multiply(Math.min(max, dist * 0.25) / dist); // frena al acercarse
             setVelocity(getVelocity().multiply(0.85).add(wanted.multiply(0.15)));
-            float yaw = (float) (net.minecraft.util.math.MathHelper.atan2(to.z, to.x) * 180.0 / Math.PI) - 90.0F;
+            float yaw = (float) (MathHelper.atan2(to.z, to.x) * 180.0 / Math.PI) - 90.0F;
             setYaw(wrapDegrees(getYaw(), yaw, 12.0F));
             bodyYaw = getYaw();
             setForwardSpeed(0);
@@ -199,7 +195,7 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
 
     private boolean ticks(double x, double z) {
         BlockPos pos = BlockPos.ofFloored(x, getY(), z);
-        return getWorld() instanceof net.minecraft.server.world.ServerWorld server ? server.shouldTickEntity(pos) : getWorld().isChunkLoaded(pos);
+        return getWorld() instanceof ServerWorld server ? server.shouldTickEntity(pos) : getWorld().isChunkLoaded(pos);
     }
 
     /** Sin objetivo: planea a puntos altos al azar. */

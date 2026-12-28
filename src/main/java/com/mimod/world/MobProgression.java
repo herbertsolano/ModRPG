@@ -1,31 +1,45 @@
 package com.mimod.world;
 
-import java.util.List;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-
-import com.mimod.DragonRealmMod;
+import com.mimod.config.ServerConfig;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.WitherEntity;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.AbstractPiglinEntity;
 import net.minecraft.entity.mob.AbstractSkeletonEntity;
 import net.minecraft.entity.mob.DrownedEntity;
 import net.minecraft.entity.mob.ElderGuardianEntity;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.WardenEntity;
 import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.World;
 
+import java.util.List;
 import java.util.Optional;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Los monstruos vanilla (y los mini) se vuelven más duros con los días del mundo: armaduras y armas
@@ -59,24 +73,24 @@ public final class MobProgression {
 
     public static void init() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-            if (automatic && com.mimod.config.ServerConfig.on(com.mimod.config.ServerConfig.Option.MOB_LEVELS) && entity instanceof HostileEntity mob && applies(mob) && mob.addCommandTag(TAG)) {
-                boolean blood = WorldEvents.active() == WorldEvents.Type.BLOOD_MOON && world.getRegistryKey() == net.minecraft.world.World.OVERWORLD;
+            if (automatic && ServerConfig.on(ServerConfig.Option.MOB_LEVELS) && entity instanceof HostileEntity mob && applies(mob) && mob.addCommandTag(TAG)) {
+                boolean blood = WorldEvents.active() == WorldEvents.Type.BLOOD_MOON && world.getRegistryKey() == World.OVERWORLD;
                 apply(mob, tier(world), world, blood);
                 if (Seasons.current(world) == Seasons.Season.WINTER) setLevel(mob, level(mob) + 1);
             }
         });
         // Más experiencia cuanto más nivel tenga.
-        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             int level = level(entity);
-            if (level > 1 && source.getAttacker() instanceof net.minecraft.entity.player.PlayerEntity && entity.getWorld() instanceof ServerWorld world)
-                net.minecraft.entity.ExperienceOrbEntity.spawn(world, entity.getPos(), level);
+            if (level > 1 && source.getAttacker() instanceof PlayerEntity && entity.getWorld() instanceof ServerWorld world)
+                ExperienceOrbEntity.spawn(world, entity.getPos(), level);
         });
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> lastDay = -1);
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> lastDay = -1);
         // Aviso en el chat cuando cambia el nivel de dificultad de los monstruos.
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
             long day = server.getOverworld().getTimeOfDay() / 24000L;
             if (day == lastDay) return;
-            net.minecraft.text.Text message = lastDay < 0 ? null : announcement(lastDay, day);
+            Text message = lastDay < 0 ? null : announcement(lastDay, day);
             lastDay = day;
             if (message != null) server.getPlayerManager().broadcast(message, false);
         });
@@ -85,11 +99,11 @@ public final class MobProgression {
     private static long lastDay = -1;
 
     /** Mensaje del chat al pasar del día {@code from} al {@code to}, o null si el nivel no cambia. */
-    public static net.minecraft.text.Text announcement(long from, long to) {
+    public static Text announcement(long from, long to) {
         int before = tierForDay(from), after = tierForDay(to);
         if (before == after) return null;
-        return net.minecraft.text.Text.translatable(after > before ? "progression.mimod.harder" : "progression.mimod.easier", after, THRESHOLDS.length)
-                .formatted(after > before ? net.minecraft.util.Formatting.RED : net.minecraft.util.Formatting.GREEN);
+        return Text.translatable(after > before ? "progression.mimod.harder" : "progression.mimod.easier", after, THRESHOLDS.length)
+                .formatted(after > before ? Formatting.RED : Formatting.GREEN);
     }
 
     /** Monstruos vanilla y los mini; sin jefes. */
@@ -112,7 +126,7 @@ public final class MobProgression {
     }
 
     // ---- nivel de cada monstruo: sale al azar dentro del rango de la etapa (días) ----
-    private static final Identifier LEVEL_MODIFIER = Identifier.of(DragonRealmMod.MOD_ID, "mob_level");
+    private static final Identifier LEVEL_MODIFIER = id("mob_level");
     public static final double HEALTH_PER_LEVEL = 0.06, DAMAGE_PER_LEVEL = 0.04;
 
     /** Rango de nivel por etapa: 0 → 1..4, 1 → 3..7, 2 → 6..10 … 5 → 15..19. */
@@ -129,14 +143,14 @@ public final class MobProgression {
     }
 
     /** Nivel de la criatura (0 = sin nivel). Se guarda como modificador de vida máxima, que llega también al cliente. */
-    public static int level(net.minecraft.entity.LivingEntity entity) {
+    public static int level(LivingEntity entity) {
         var health = entity.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
         var modifier = health == null ? null : health.getModifier(LEVEL_MODIFIER);
         return modifier == null ? 0 : (int) Math.round(modifier.value() / HEALTH_PER_LEVEL) + 1;
     }
 
     /** Pone el nivel: +6 % de vida y +4 % de daño por cada nivel por encima del 1. */
-    public static void setLevel(net.minecraft.entity.mob.MobEntity mob, int level) {
+    public static void setLevel(MobEntity mob, int level) {
         var health = mob.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
         if (health != null) {
             health.removeModifier(LEVEL_MODIFIER);
@@ -151,7 +165,7 @@ public final class MobProgression {
     }
 
     /** Efectos que puede traer un monstruo (para siempre): cada uno con {@link #EFFECT_CHANCE} (luna de sangre: {@link #BLOOD_EFFECT_CHANCE}). */
-    public static final List<net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.effect.StatusEffect>> EFFECTS = List.of(
+    public static final List<RegistryEntry<StatusEffect>> EFFECTS = List.of(
             StatusEffects.STRENGTH, StatusEffects.SPEED, StatusEffects.RESISTANCE, StatusEffects.FIRE_RESISTANCE,
             StatusEffects.REGENERATION, StatusEffects.JUMP_BOOST);
     public static final float EFFECT_CHANCE = 0.05F, BLOOD_EFFECT_CHANCE = 0.15F;
@@ -195,6 +209,6 @@ public final class MobProgression {
     }
 
     private static ItemStack enchant(ItemStack stack, int tier, Random random, ServerWorld world) {
-        return net.minecraft.enchantment.EnchantmentHelper.enchant(random, stack, 5 + 5 * tier, world.getRegistryManager(), Optional.empty());
+        return EnchantmentHelper.enchant(random, stack, 5 + 5 * tier, world.getRegistryManager(), Optional.empty());
     }
 }

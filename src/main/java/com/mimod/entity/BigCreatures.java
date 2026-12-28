@@ -1,6 +1,6 @@
 package com.mimod.entity;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.world.PlayerHome;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
@@ -25,7 +25,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -35,6 +34,8 @@ import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Técnicas para criaturas grandes (inspiradas en Ice and Fire, código propio):
@@ -116,7 +117,7 @@ public final class BigCreatures {
         for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(box.minX, box.minY + 0.5, box.minZ), BlockPos.ofFloored(box.maxX, box.maxY, box.maxZ))) {
             BlockState state = world.getBlockState(p);
             float hardness = state.getHardness(world, p);
-            if (com.mimod.world.PlayerHome.protects(world, p)) continue;
+            if (PlayerHome.protects(world, p)) continue;
             if (state.isAir() || hardness < 0 || hardness > 2.0F || world.getBlockEntity(p) != null || !state.getFluidState().isEmpty()) continue;
             world.breakBlock(p, true, mob);
             if (++broken >= 6) break;
@@ -126,7 +127,7 @@ public final class BigCreatures {
 
     // ------------------------------------------------------------------ hitbox por partes
 
-    public static final EntityType<Part> PART = Registry.register(Registries.ENTITY_TYPE, Identifier.of(DragonRealmMod.MOD_ID, "creature_part"),
+    public static final EntityType<Part> PART = Registry.register(Registries.ENTITY_TYPE, id("creature_part"),
             EntityType.Builder.<Part>create(Part::new, SpawnGroup.MISC).dimensions(1F, 1F).disableSummon().disableSaving()
                     .maxTrackingRange(10).trackingTickInterval(1).build());
 

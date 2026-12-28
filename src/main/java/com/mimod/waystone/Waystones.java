@@ -1,11 +1,9 @@
 package com.mimod.waystone;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.Channel;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
@@ -15,7 +13,6 @@ import net.minecraft.item.Item;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -25,13 +22,14 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.GlobalPos;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Piedras de viaje: registro, descubrimiento por jugador, sincronización con el mapa y viajes. */
 public final class Waystones {
@@ -58,41 +56,13 @@ public final class Waystones {
     }
 
     /** Servidor → cliente: piedras descubiertas que siguen existiendo. */
-    public record ListPayload(List<Entry> entries) implements CustomPayload {
-        public static final Id<ListPayload> ID = new Id<>(id("waystones"));
-        public static final PacketCodec<RegistryByteBuf, ListPayload> CODEC = Entry.CODEC.collect(PacketCodecs.toList()).xmap(ListPayload::new, ListPayload::entries);
-
-        @Override
-        public Id<? extends CustomPayload> getId() {
-            return ID;
-        }
-    }
+    public static final Channel<List<Entry>> LIST = Channel.toClient("waystones", Entry.CODEC.collect(PacketCodecs.toList()));
 
     /** Servidor → cliente: abrir el mapa centrado en una piedra. */
-    public record OpenMapPayload(BlockPos focus) implements CustomPayload {
-        public static final Id<OpenMapPayload> ID = new Id<>(id("open_map"));
-        public static final PacketCodec<RegistryByteBuf, OpenMapPayload> CODEC = BlockPos.PACKET_CODEC.<RegistryByteBuf>cast().xmap(OpenMapPayload::new, OpenMapPayload::focus);
-
-        @Override
-        public Id<? extends CustomPayload> getId() {
-            return ID;
-        }
-    }
+    public static final Channel<BlockPos> OPEN_MAP = Channel.toClient("open_map", BlockPos.PACKET_CODEC);
 
     /** Cliente → servidor: viajar a una piedra descubierta. */
-    public record TravelPayload(GlobalPos target) implements CustomPayload {
-        public static final Id<TravelPayload> ID = new Id<>(id("travel"));
-        public static final PacketCodec<RegistryByteBuf, TravelPayload> CODEC = GlobalPos.PACKET_CODEC.<RegistryByteBuf>cast().xmap(TravelPayload::new, TravelPayload::target);
-
-        @Override
-        public Id<? extends CustomPayload> getId() {
-            return ID;
-        }
-    }
-
-    private static Identifier id(String path) {
-        return Identifier.of(DragonRealmMod.MOD_ID, path);
-    }
+    public static final Channel<GlobalPos> TRAVEL = Channel.toServer("travel", GlobalPos.PACKET_CODEC, Waystones::travel);
 
     public static String register(ServerWorld world, BlockPos pos, String customName) {
         return WaystoneState.get(world.getServer()).register(GlobalPos.create(world.getRegistryKey(), pos.toImmutable()), customName, world.getRandom());
@@ -131,11 +101,11 @@ public final class Waystones {
     }
 
     public static void sync(ServerPlayerEntity player) {
-        if (ServerPlayNetworking.canSend(player, ListPayload.ID)) ServerPlayNetworking.send(player, new ListPayload(known(player)));
+        LIST.send(player, known(player));
     }
 
     static void openMap(ServerPlayerEntity player, BlockPos focus) {
-        if (ServerPlayNetworking.canSend(player, OpenMapPayload.ID)) ServerPlayNetworking.send(player, new OpenMapPayload(focus));
+        OPEN_MAP.send(player, focus);
     }
 
     public static int cost(ServerPlayerEntity player, GlobalPos target) {
@@ -165,10 +135,6 @@ public final class Waystones {
     }
 
     public static void init() {
-        PayloadTypeRegistry.playS2C().register(ListPayload.ID, ListPayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(OpenMapPayload.ID, OpenMapPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(TravelPayload.ID, TravelPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(TravelPayload.ID, (payload, context) -> travel(context.player(), payload.target()));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sync(handler.player));
     }
 }

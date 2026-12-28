@@ -12,6 +12,7 @@ import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -33,8 +34,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** Baratijas (idea de Artifacts): artefactos con un poder propio, además de su vida. */
@@ -81,7 +84,7 @@ public final class Trinkets {
 
     static {
         for (Spec spec : SPECS)
-            ITEMS.add(Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, spec.id()),
+            ITEMS.add(Registry.register(Registries.ITEM, DragonRealmMod.id(spec.id()),
                     new TrinketItem(spec, new Item.Settings().rarity(spec.rarity()))));
     }
 
@@ -103,8 +106,8 @@ public final class Trinkets {
     }
 
     /** Poder de cada baratija puesta (el multiplicador de rareza y nivel, {@link ArtifactItem#power}; la más fuerte si se repite). */
-    public static java.util.Map<Power, Float> strengths(PlayerEntity player) {
-        java.util.Map<Power, Float> map = new java.util.EnumMap<>(Power.class);
+    public static Map<Power, Float> strengths(PlayerEntity player) {
+        Map<Power, Float> map = new EnumMap<>(Power.class);
         if (!player.hasAttached(Artifacts.INVENTORY)) return map;
         ArtifactInventory inventory = Artifacts.inventory(player);
         for (int i = 0; i < inventory.size(); i++) {
@@ -144,7 +147,7 @@ public final class Trinkets {
             new Attr(Power.REACH, EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE, 1.5, EntityAttributeModifier.Operation.ADD_VALUE));
 
     static Identifier modifierId(Attr a) {
-        return Identifier.of(DragonRealmMod.MOD_ID, "trinket_" + a.power().name().toLowerCase());
+        return DragonRealmMod.id("trinket_" + a.power().name().toLowerCase());
     }
 
     static void effect(PlayerEntity player, RegistryEntry<StatusEffect> effect, int amplifier) {
@@ -153,7 +156,7 @@ public final class Trinkets {
 
     /** Aplica atributos y efectos (cada 10 ticks). */
     public static void apply(PlayerEntity player) {
-        java.util.Map<Power, Float> strengths = strengths(player);
+        Map<Power, Float> strengths = strengths(player);
         Set<Power> powers = strengths.keySet();
         for (Attr a : ATTRIBUTES) {
             EntityAttributeInstance instance = player.getAttributeInstance(a.attribute());
@@ -215,13 +218,13 @@ public final class Trinkets {
 
     /** Reacciones cuando el que lleva baratijas golpea ({@code attacker}) o recibe un golpe ({@code victim}). */
     public static void onHit(PlayerEntity attacker, LivingEntity target, float damage) {
-        java.util.Map<Power, Float> powers = strengths(attacker);
+        Map<Power, Float> powers = strengths(attacker);
         if (powers.containsKey(Power.LEECH)) attacker.heal(damage * 0.2F * powers.get(Power.LEECH));
         if (powers.containsKey(Power.EMBER)) target.setOnFireFor(4 * powers.get(Power.EMBER));
     }
 
     public static void onHurt(PlayerEntity victim, DamageSource source, float damage) {
-        java.util.Map<Power, Float> strengths = strengths(victim);
+        Map<Power, Float> strengths = strengths(victim);
         Set<Power> powers = strengths.keySet();
         if (powers.isEmpty()) return;
         if (source.getAttacker() instanceof LivingEntity attacker && attacker != victim) {
@@ -252,7 +255,7 @@ public final class Trinkets {
             if (entity instanceof PlayerEntity player) onHurt(player, source, taken);
         });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-                !(entity instanceof ServerPlayerEntity player && source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD)
+                !(entity instanceof ServerPlayerEntity player && source.isOf(DamageTypes.OUT_OF_WORLD)
                         && has(player, Power.RETURN) && returnHome(player)));
     }
 }

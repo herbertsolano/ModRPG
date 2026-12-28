@@ -1,7 +1,6 @@
 package com.mimod.client;
 
 import com.mimod.config.ServerConfig;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 
@@ -36,7 +35,7 @@ public class ModOptionsScreen extends MenuScreen {
             option(ctx, SERVER[i].key, x, ry, w, mx, SERVER[i].toggle() ? null : Text.literal(String.valueOf(value)), value != 0);
         }));
         if (operator()) server.choose(i -> false,
-                i -> ClientPlayNetworking.send(new ServerConfig.SetPayload(i, SERVER[i].next(ServerConfig.get(SERVER[i])))));
+                i -> ServerConfig.SET.send(new ServerConfig.Change(i, SERVER[i].next(ServerConfig.get(SERVER[i])))));
     }
 
     /** Nombre a la izquierda y, a la derecha, su valor o un interruptor si {@code value} es null. */

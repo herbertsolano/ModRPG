@@ -24,8 +24,8 @@ public class StorageCableBlock extends ConnectingBlock {
     }
 
     @Override
-    protected MapCodec<StorageCableBlock> getCodec() {
-        return CODEC;
+    protected MapCodec<? extends ConnectingBlock> getCodec() {
+        return MapCodec.unit(this);
     }
 
     /** El tubo pasa por aquí: otro tubo, el terminal o un contenedor. */

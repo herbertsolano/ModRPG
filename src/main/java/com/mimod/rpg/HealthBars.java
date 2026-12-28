@@ -1,8 +1,8 @@
 package com.mimod.rpg;
 
+import com.mimod.world.MobProgression;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
-import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -35,6 +35,6 @@ public final class HealthBars {
 
     /** Nivel a mostrar: el de la criatura (sale según los días del mundo). */
     public static int level(LivingEntity entity, long dayTime) {
-        return com.mimod.world.MobProgression.level(entity);
+        return MobProgression.level(entity);
     }
 }

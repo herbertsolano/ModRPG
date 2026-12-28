@@ -1,13 +1,10 @@
 package com.mimod.adventure;
 
+import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
-import com.mimod.nether.NetherMobs;
-import java.util.List;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -18,6 +15,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
+
+import java.util.List;
 
 /**
  * Jefes de los biomas del cielo (salen del altar de la pagoda de cerezo y de la fortaleza de hielo):
@@ -37,7 +36,7 @@ public final class SkyBosses {
     public static final int BLAST_EVERY = 120;
     public static final double BLAST_RADIUS = 7;
 
-    public static class SkyBoss extends NetherMobs.Brawler {
+    public static class SkyBoss extends Brawler {
         private int blast = BLAST_EVERY;
 
         public SkyBoss(EntityType<? extends HostileEntity> type, World world) {
@@ -88,15 +87,8 @@ public final class SkyBosses {
         }
     }
 
-    private static DefaultAttributeContainer.Builder attributes(double health, double damage, double armor, double speed) {
-        return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, health)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, damage).add(EntityAttributes.GENERIC_ARMOR, armor)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, speed).add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.9)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32);
-    }
-
     public static void init() {
-        FabricDefaultAttributeRegistry.register(CHERRY_GUARDIAN, attributes(450, 11, 10, 0.26));
-        FabricDefaultAttributeRegistry.register(FROST_QUEEN, attributes(510, 12, 8, 0.28));
+        FabricDefaultAttributeRegistry.register(CHERRY_GUARDIAN, Brawler.attributes(450, 11, 10, 0.26, 0.9, 32));
+        FabricDefaultAttributeRegistry.register(FROST_QUEEN, Brawler.attributes(510, 12, 8, 0.28, 0.9, 32));
     }
 }

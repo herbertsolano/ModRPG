@@ -1,6 +1,5 @@
 package com.mimod.client;
 
-import com.mimod.DragonRealmMod;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -39,10 +38,6 @@ public final class Ui {
 
     static TextRenderer font() {
         return MinecraftClient.getInstance().textRenderer;
-    }
-
-    static Identifier id(String path) {
-        return Identifier.of(DragonRealmMod.MOD_ID, path);
     }
 
     // ---------------------------------------------------------------- marcos

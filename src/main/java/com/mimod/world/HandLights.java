@@ -15,6 +15,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -37,7 +38,7 @@ public final class HandLights {
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> clear(handler.player));
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-            var all = new java.util.ArrayList<>(PLACED.values());
+            var all = new ArrayList<>(PLACED.values());
             PLACED.clear();
             all.forEach(HandLights::remove);
         });

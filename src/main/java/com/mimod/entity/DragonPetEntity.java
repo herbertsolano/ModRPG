@@ -1,5 +1,6 @@
 package com.mimod.entity;
 
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
@@ -18,13 +19,17 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -33,6 +38,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -47,7 +53,7 @@ public class DragonPetEntity extends TameableEntity {
     private int xp;
     /** Hambre 0..100: baja 2 cada 30 s; con más de 30 crece solo con la edad (+4 de experiencia por minuto). */
     private int hunger = 100;
-    private net.minecraft.util.math.BlockPos home;
+    private BlockPos home;
     private int hoard, breathTicks, breathCooldown;
 
     public DragonPetEntity(EntityType<? extends TameableEntity> type, World world) {
@@ -129,7 +135,7 @@ public class DragonPetEntity extends TameableEntity {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack stack = player.getStackInHand(hand);
         if (!isOwner(player)) return super.interactMob(player, hand);
-        if (stack.isOf(net.minecraft.item.Items.GOLD_INGOT)) {
+        if (stack.isOf(Items.GOLD_INGOT)) {
             if (!getWorld().isClient) {
                 home = getBlockPos();
                 hoard = countHoard();
@@ -137,7 +143,7 @@ public class DragonPetEntity extends TameableEntity {
             }
             return ActionResult.success(getWorld().isClient);
         }
-        if (stack.isIn(net.minecraft.registry.tag.ItemTags.MEAT)) {
+        if (stack.isIn(ItemTags.MEAT)) {
             if (!getWorld().isClient) {
                 stack.decrementUnlessCreative(1, player);
                 heal(6);
@@ -169,16 +175,16 @@ public class DragonPetEntity extends TameableEntity {
     // ------------------------------------------------------------ vida de dragón: hambre, edad, guarida, sueño y aliento
 
     public int hunger() { return hunger; }
-    public net.minecraft.util.math.BlockPos home() { return home; }
-    public void setHome(net.minecraft.util.math.BlockPos pos) { home = pos; }
+    public BlockPos home() { return home; }
+    public void setHome(BlockPos pos) { home = pos; }
     public int hoard() { return hoard; }
 
     /** Bloques de oro a 3 bloques de la guarida (el tesoro). */
     public int countHoard() {
         if (home == null) return 0;
         int n = 0;
-        for (var p : net.minecraft.util.math.BlockPos.iterate(home.add(-3, -1, -3), home.add(3, 2, 3)))
-            if (getWorld().getBlockState(p).isOf(net.minecraft.block.Blocks.GOLD_BLOCK)) n++;
+        for (var p : BlockPos.iterate(home.add(-3, -1, -3), home.add(3, 2, 3)))
+            if (getWorld().getBlockState(p).isOf(Blocks.GOLD_BLOCK)) n++;
         return n;
     }
 
@@ -193,7 +199,7 @@ public class DragonPetEntity extends TameableEntity {
         if (isTamed()) PetAbilities.tick(this, getLevel(), MAX_LEVEL, true);
         if (age % 600 == 0) hunger = Math.max(0, hunger - 2);
         if (age % 1200 == 0 && hunger > 30) addXp(4);
-        if (hunger == 0 && age % 100 == 0) addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.WEAKNESS, 120));
+        if (hunger == 0 && age % 100 == 0) addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 120));
         boolean free = !hasPassengers() && getTarget() == null && !isSitting();
         // De noche vuelve a su guarida y duerme; con tesoro (4+ bloques de oro) cerca se cura y se hace más fuerte.
         if (home != null) {
@@ -203,8 +209,8 @@ public class DragonPetEntity extends TameableEntity {
             boolean sleep = wantsSleep(world, free, d);
             if (sleep != sleeping()) setInSittingPose(sleep || isSitting());
             if (hoard >= 4 && d < 8 * 8 && age % 100 == 0) {
-                addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.REGENERATION, 120, 0));
-                addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.STRENGTH, 120, 0));
+                addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 120, 0));
+                addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 120, 0));
             }
         }
         if (sleeping() && age % 100 == 0) heal(1);
@@ -305,7 +311,7 @@ public class DragonPetEntity extends TameableEntity {
         setLevel(nbt.getInt("PetLevel"));
         xp = nbt.getInt("PetXp");
         hunger = nbt.contains("PetHunger") ? nbt.getInt("PetHunger") : 100;
-        home = nbt.contains("PetHome") ? net.minecraft.util.math.BlockPos.fromLong(nbt.getLong("PetHome")) : null;
+        home = nbt.contains("PetHome") ? BlockPos.fromLong(nbt.getLong("PetHome")) : null;
     }
 
     @Override

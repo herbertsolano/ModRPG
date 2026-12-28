@@ -16,14 +16,14 @@ public final class ClassHud {
     static final int[] COOLDOWN = new int[3];
     static int mana, maxMana, spell = -1;
 
-    static void onSync(Classes.SyncPayload p) {
+    static void onSync(Classes.State p) {
         chosen = p.chosen();
         COOLDOWN[0] = p.cd0();
         COOLDOWN[1] = p.cd1();
         COOLDOWN[2] = p.cd2();
     }
 
-    static void onSync(Magic.SyncPayload p) {
+    static void onSync(Magic.State p) {
         mana = p.mana();
         maxMana = p.max();
         spell = p.spell();

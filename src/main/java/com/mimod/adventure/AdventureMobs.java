@@ -1,25 +1,22 @@
 package com.mimod.adventure;
 
+import com.mimod.entity.Boss;
 import com.mimod.entity.BossBarSupport;
+import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.rpg.WeaponUpgrade;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.SpawnRestriction;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.damage.DamageSource;
@@ -34,7 +31,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -60,7 +56,7 @@ public final class AdventureMobs {
             EntityType.Builder.create(DwarfSmithEntity::new, SpawnGroup.MISC).dimensions(0.7F, 1.3F).eyeHeight(1.1F).maxTrackingRange(10), 0x5A3A20, 0xC08040);
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(CRYSTAL_GOLEM, CrystalGolemEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(CRYSTAL_GOLEM, Brawler.attributes(330, 12, 14, 0.24, 1, 32));
         FabricDefaultAttributeRegistry.register(ROC, HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 40)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48).add(EntityAttributes.GENERIC_ARMOR, 2));
         FabricDefaultAttributeRegistry.register(DWARF_SMITH, MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 40)
@@ -70,7 +66,7 @@ public final class AdventureMobs {
     }
 
     /** Guardián de la geoda gigante: golpea con Lentitud; en la segunda fase gana Resistencia y estalla cada 5 s. */
-    public static class CrystalGolemEntity extends HostileEntity {
+    public static class CrystalGolemEntity extends Brawler implements Boss {
         private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.crystal_golem", Formatting.LIGHT_PURPLE, BossBar.Color.PINK);
         private int shatter = 100;
 
@@ -79,28 +75,14 @@ public final class AdventureMobs {
             experiencePoints = 150;
         }
 
-        public static DefaultAttributeContainer.Builder createAttributes() {
-            return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 330).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 12)
-                    .add(EntityAttributes.GENERIC_ARMOR, 14).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.24)
-                    .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0).add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32);
-        }
-
         @Override
         protected void initGoals() {
-            goalSelector.add(1, new SwimGoal(this));
-            goalSelector.add(2, new MeleeAttackGoal(this, 1.0, true));
-            goalSelector.add(7, new WanderAroundFarGoal(this, 0.6));
-            goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 12.0F));
-            goalSelector.add(9, new LookAroundGoal(this));
-            targetSelector.add(1, new RevengeGoal(this));
-            targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+            fight(1.0, true);
         }
 
         @Override
         public boolean tryAttack(Entity target) {
-            boolean hit = super.tryAttack(target);
-            if (hit && target instanceof LivingEntity living) living.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1), this);
-            return hit;
+            return Brawler.curse(super.tryAttack(target), this, target, StatusEffects.SLOWNESS, 60, 1);
         }
 
         /** Estallido de cristal: 6 de daño y Lentitud a los jugadores a 6 bloques. Devuelve a cuántos alcanzó. */
@@ -126,9 +108,7 @@ public final class AdventureMobs {
             }
         }
 
-        @Override public boolean cannotDespawn() { return true; }
-        @Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); bossBar.add(player); }
-        @Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bossBar.remove(player); }
+        @Override public BossBarSupport bossBar() { return bossBar; }
         @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.BLOCK_AMETHYST_BLOCK_HIT; }
         @Override protected SoundEvent getDeathSound() { return SoundEvents.BLOCK_AMETHYST_CLUSTER_BREAK; }
     }

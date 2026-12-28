@@ -1,42 +1,36 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.block.FacingBlock;
 import com.mojang.datafixers.util.Pair;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.StateManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.Structure;
 
 import java.util.List;
 
+import static com.mimod.DragonRealmMod.id;
+
 /** Poste indicador (idea de Explorify): al usarlo dice qué estructura explorable queda más cerca, a qué distancia y hacia dónde. */
 public final class Guideposts {
-    public static final GuidepostBlock GUIDEPOST = Registry.register(Registries.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, "guidepost"),
+    public static final GuidepostBlock GUIDEPOST = Registry.register(Registries.BLOCK, id("guidepost"),
             new GuidepostBlock(AbstractBlock.Settings.copy(Blocks.OAK_FENCE).nonOpaque()));
-    public static final Item GUIDEPOST_ITEM = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "guidepost"),
+    public static final Item GUIDEPOST_ITEM = Registry.register(Registries.ITEM, id("guidepost"),
             new BlockItem(GUIDEPOST, new Item.Settings()));
     static final String[] DIRECTIONS = {"south", "southwest", "west", "northwest", "north", "northeast", "east", "southeast"};
 
@@ -49,7 +43,7 @@ public final class Guideposts {
         var tag = world.getRegistryManager().get(RegistryKeys.STRUCTURE).getEntryList(Dungeons.EXPLORABLE);
         if (tag.isEmpty()) return null;
         List<RegistryEntry<Structure>> targets = tag.get().stream()
-                .filter(e -> !e.matchesId(Identifier.of(DragonRealmMod.MOD_ID, "guidepost"))).toList();
+                .filter(e -> !e.matchesId(id("guidepost"))).toList();
         return world.getChunkManager().getChunkGenerator().locateStructure(world, RegistryEntryList.of(targets), from, radiusChunks, false);
     }
 
@@ -70,32 +64,9 @@ public final class Guideposts {
                 Text.translatable("guidepost.mimod.dir." + direction(from, to)));
     }
 
-    public static class GuidepostBlock extends HorizontalFacingBlock {
-        static final VoxelShape SHAPE = Block.createCuboidShape(6, 0, 6, 10, 16, 10);
-
+    public static class GuidepostBlock extends FacingBlock {
         public GuidepostBlock(Settings settings) {
-            super(settings);
-            setDefaultState(getStateManager().getDefaultState().with(FACING, net.minecraft.util.math.Direction.NORTH));
-        }
-
-        @Override
-        protected MapCodec<? extends HorizontalFacingBlock> getCodec() {
-            return createCodec(GuidepostBlock::new);
-        }
-
-        @Override
-        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-            builder.add(FACING);
-        }
-
-        @Override
-        public BlockState getPlacementState(ItemPlacementContext ctx) {
-            return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
+            super(settings, createCuboidShape(6, 0, 6, 10, 16, 10));
         }
 
         @Override

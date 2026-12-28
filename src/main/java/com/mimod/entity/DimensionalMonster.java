@@ -1,6 +1,5 @@
 package com.mimod.entity;
 
-import com.mimod.DragonRealmMod;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
@@ -15,8 +14,10 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 
+import static com.mimod.DragonRealmMod.id;
+
 /** Monstruo cuya variante (textura) sale de la dimensión donde aparece; se guarda como "Variant". */
-public abstract class DimensionalMonster extends HostileEntity {
+public abstract class DimensionalMonster extends Brawler {
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(DimensionalMonster.class, TrackedDataHandlerRegistry.INTEGER);
 
     protected DimensionalMonster(EntityType<? extends HostileEntity> type, World world) {
@@ -57,6 +58,6 @@ public abstract class DimensionalMonster extends HostileEntity {
 
     /** textures/entity/&lt;tipo&gt;_&lt;variante&gt;.png */
     public Identifier texture() {
-        return Identifier.of(DragonRealmMod.MOD_ID, "textures/entity/" + Registries.ENTITY_TYPE.getId(getType()).getPath() + "_" + getVariant().id() + ".png");
+        return id("textures/entity/" + Registries.ENTITY_TYPE.getId(getType()).getPath() + "_" + getVariant().id() + ".png");
     }
 }

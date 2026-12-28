@@ -1,19 +1,15 @@
 package com.mimod.village;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.Channel;
+import com.mimod.quest.Story;
 import com.mimod.rpg.Reputation;
+import com.mimod.rpg.Skills;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -21,10 +17,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -34,9 +28,19 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.village.VillagerProfession;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.UUID;
+import java.util.stream.Stream;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Aldeanos con vida propia: cada uno tiene nombre, personalidad, gustos y una relación (-100 a 100) con cada jugador.
@@ -111,12 +115,12 @@ public final class VillagerLife {
     }
 
     public static final AttachmentType<Life> LIFE = AttachmentRegistry.<Life>builder().persistent(Life.CODEC)
-            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "villager_life"));
+            .buildAndRegister(id("villager_life"));
     /** Con quién está casado el jugador (UUID del aldeano, vacío si nadie). */
     public static final AttachmentType<String> SPOUSE = AttachmentRegistry.<String>builder().persistent(Codec.STRING).copyOnDeath()
-            .initializer(() -> "").buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "spouse"));
+            .initializer(() -> "").buildAndRegister(id("spouse"));
 
-    public static final Item RING = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "engagement_ring"),
+    public static final Item RING = Registry.register(Registries.ITEM, id("engagement_ring"),
             new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE)));
 
     private static final List<String> MALE = List.of("Alonso", "Bruno", "Diego", "Esteban", "Fermín", "Gonzalo", "Hernán", "Iñigo", "Julián",
@@ -141,8 +145,8 @@ public final class VillagerLife {
         Random rng = new Random(villager.getUuid().getMostSignificantBits());
         boolean female = rng.nextBoolean();
         List<Item> likes = new ArrayList<>(LIKES), dislikes = new ArrayList<>(DISLIKES);
-        java.util.Collections.shuffle(likes, rng);
-        java.util.Collections.shuffle(dislikes, rng);
+        Collections.shuffle(likes, rng);
+        Collections.shuffle(dislikes, rng);
         life = new Life((female ? FEMALE : MALE).get(rng.nextInt(20)), female, Personality.values()[rng.nextInt(Personality.values().length)],
                 likes.subList(0, 3).stream().map(i -> Registries.ITEM.getId(i).toString()).toList(),
                 dislikes.subList(0, 2).stream().map(i -> Registries.ITEM.getId(i).toString()).toList(), Map.of(), Map.of(), "", "");
@@ -165,8 +169,8 @@ public final class VillagerLife {
     /** Cambia la relación; las subidas grandes también suben la reputación con las aldeas. */
     public static void change(VillagerEntity villager, ServerPlayerEntity player, int amount) {
         if (amount > 0) {
-            amount += com.mimod.rpg.Skills.relationBonus(player);
-            com.mimod.rpg.Skills.onRelation(player, amount);
+            amount += Skills.relationBonus(player);
+            Skills.onRelation(player, amount);
         }
         setRelation(villager, player, life(villager).relation(player) + amount);
         if (amount >= 4) Reputation.add(player, 1);
@@ -286,14 +290,14 @@ public final class VillagerLife {
                 villager.setAttached(LIFE, with(life(villager), life(villager).relations(), life(villager).days(), player.getUuidAsString()));
                 player.setAttached(SPOUSE, villager.getUuidAsString());
                 Reputation.add(player, 20);
-                var advancement = player.getServer().getAdvancementLoader().get(Identifier.of(DragonRealmMod.MOD_ID, "married"));
+                var advancement = player.getServer().getAdvancementLoader().get(id("married"));
                 if (advancement != null) player.getAdvancementTracker().grantCriterion(advancement, "married");
                 change(villager, player, 10);
                 villager.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1F, 1F);
                 return line("propose.yes", player.getName());
             }
             case STORY -> {
-                return com.mimod.quest.Story.talk(player);
+                return Story.talk(player);
             }
             case DIVORCE -> {
                 if (!life.marriedTo(player)) return line("divorce.no");
@@ -325,54 +329,47 @@ public final class VillagerLife {
     // ------------------------------------------------------------------------------------------- red
 
     /** Abre (o refresca) el menú: nombre, personalidad, relación, lo que dijo y qué botones se pueden usar. */
-    public record MenuPayload(int entity, Text name, String personality, int relation, Text line, int flags) implements CustomPayload {
-        public static final Id<MenuPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "villager_menu"));
-        public static final PacketCodec<RegistryByteBuf, MenuPayload> CODEC = PacketCodec.tuple(
-                PacketCodecs.VAR_INT, MenuPayload::entity, TextCodecs.REGISTRY_PACKET_CODEC, MenuPayload::name,
-                PacketCodecs.STRING, MenuPayload::personality, PacketCodecs.VAR_INT, MenuPayload::relation,
-                TextCodecs.REGISTRY_PACKET_CODEC, MenuPayload::line, PacketCodecs.VAR_INT, MenuPayload::flags, MenuPayload::new);
+    public record Menu(int entity, Text name, String personality, int relation, Text line, int flags) {
         public static final int MARRIED = 1, CAN_FLIRT = 2, CAN_PROPOSE = 4, CAN_CHILD = 8, CAN_HIRE = 16, BABY = 32;
-
-        @Override
-        public Id<? extends CustomPayload> getId() {
-            return ID;
-        }
     }
 
-    public record ActionPayload(int entity, String action) implements CustomPayload {
-        public static final Id<ActionPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "villager_action"));
-        public static final PacketCodec<RegistryByteBuf, ActionPayload> CODEC = PacketCodec.tuple(
-                PacketCodecs.VAR_INT, ActionPayload::entity, PacketCodecs.STRING, ActionPayload::action, ActionPayload::new);
+    public static final Channel<Menu> MENU = Channel.toClient("villager_menu", PacketCodec.tuple(PacketCodecs.VAR_INT, Menu::entity,
+            TextCodecs.REGISTRY_PACKET_CODEC, Menu::name, PacketCodecs.STRING, Menu::personality, PacketCodecs.VAR_INT, Menu::relation,
+            TextCodecs.REGISTRY_PACKET_CODEC, Menu::line, PacketCodecs.VAR_INT, Menu::flags, Menu::new));
 
-        @Override
-        public Id<? extends CustomPayload> getId() {
-            return ID;
-        }
+    public static final Channel<Order> ORDER = Channel.toServer("villager_action", Order.CODEC, VillagerLife::obey);
+
+    private static void obey(ServerPlayerEntity player, Order order) {
+        Action action = Stream.of(Action.values()).filter(a -> a.name().equals(order.action())).findFirst().orElse(null);
+        if (action == null || !(player.getServerWorld().getEntityById(order.entity()) instanceof VillagerEntity villager) || villager.squaredDistanceTo(player) > 8 * 8) return;
+        Text said = act(player, villager, action, day(player.getServerWorld()));
+        if (villager.isAlive() && action != Action.TRADE) openMenu(player, villager, said);
+        else player.sendMessage(Text.literal("<" + life(villager).name() + "> ").append(said), false);
     }
 
     public static int flags(PlayerEntity player, VillagerEntity villager) {
         Life l = life(villager);
         int r = l.relation(player), f = 0;
         boolean free = l.spouse().isEmpty() && player.getAttachedOrElse(SPOUSE, "").isEmpty();
-        if (l.marriedTo(player)) f |= MenuPayload.MARRIED;
-        if (!villager.isBaby() && r >= FLIRT_MIN) f |= MenuPayload.CAN_FLIRT;
-        if (!villager.isBaby() && free && r >= MARRY_MIN) f |= MenuPayload.CAN_PROPOSE;
-        if (l.marriedTo(player) && r >= CHILD_MIN) f |= MenuPayload.CAN_CHILD;
-        if (!villager.isBaby() && r >= HIRE_MIN) f |= MenuPayload.CAN_HIRE;
-        if (villager.isBaby()) f |= MenuPayload.BABY;
+        if (l.marriedTo(player)) f |= Menu.MARRIED;
+        if (!villager.isBaby() && r >= FLIRT_MIN) f |= Menu.CAN_FLIRT;
+        if (!villager.isBaby() && free && r >= MARRY_MIN) f |= Menu.CAN_PROPOSE;
+        if (l.marriedTo(player) && r >= CHILD_MIN) f |= Menu.CAN_CHILD;
+        if (!villager.isBaby() && r >= HIRE_MIN) f |= Menu.CAN_HIRE;
+        if (villager.isBaby()) f |= Menu.BABY;
         return f;
     }
 
     public static void openMenu(ServerPlayerEntity player, VillagerEntity villager, Text line) {
         Life l = life(villager);
-        ServerPlayNetworking.send(player, new MenuPayload(villager.getId(), villager.getDisplayName(), l.personality().name(), l.relation(player), line,
+        MENU.send(player, new Menu(villager.getId(), villager.getDisplayName(), l.personality().name(), l.relation(player), line,
                 flags(player, villager)));
     }
 
     /** Regalos que trae el cónyuge por la mañana (idea de MCA). */
-    public static final List<net.minecraft.item.Item> SPOUSE_GIFTS = List.of(net.minecraft.item.Items.BREAD, net.minecraft.item.Items.COOKIE,
-            net.minecraft.item.Items.POPPY, net.minecraft.item.Items.DANDELION, net.minecraft.item.Items.APPLE, net.minecraft.item.Items.EMERALD,
-            net.minecraft.item.Items.PUMPKIN_PIE, net.minecraft.item.Items.CAKE);
+    public static final List<Item> SPOUSE_GIFTS = List.of(Items.BREAD, Items.COOKIE,
+            Items.POPPY, Items.DANDELION, Items.APPLE, Items.EMERALD,
+            Items.PUMPKIN_PIE, Items.CAKE);
 
     /** Si tu cónyuge está cerca por la mañana, te da un regalo una vez al día. */
     public static boolean spouseGift(ServerPlayerEntity player) {
@@ -382,10 +379,10 @@ public final class VillagerLife {
     public static boolean giveSpouseGift(ServerPlayerEntity player) {
         String id = player.getAttachedOrElse(SPOUSE, "");
         if (id.isEmpty()) return false;
-        if (!(player.getServerWorld().getEntity(java.util.UUID.fromString(id)) instanceof VillagerEntity spouse)
+        if (!(player.getServerWorld().getEntity(UUID.fromString(id)) instanceof VillagerEntity spouse)
                 || !life(spouse).marriedTo(player) || spouse.squaredDistanceTo(player) > 24 * 24) return false;
         if (used(spouse, player, "spouse_gift", day(player.getServerWorld()), 1)) return false;
-        var gift = new net.minecraft.item.ItemStack(SPOUSE_GIFTS.get(spouse.getRandom().nextInt(SPOUSE_GIFTS.size())));
+        var gift = new ItemStack(SPOUSE_GIFTS.get(spouse.getRandom().nextInt(SPOUSE_GIFTS.size())));
         player.sendMessage(Text.literal("<" + life(spouse).name() + "> ").append(line("spouse.gift", gift.getName())), false);
         player.getInventory().offerOrDrop(gift);
         spouse.playSound(SoundEvents.ENTITY_VILLAGER_CELEBRATE, 1F, 1F);
@@ -393,23 +390,8 @@ public final class VillagerLife {
     }
 
     public static void init() {
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTicks() % 200 == 0) server.getPlayerManager().getPlayerList().forEach(VillagerLife::spouseGift);
-        });
-        PayloadTypeRegistry.playS2C().register(MenuPayload.ID, MenuPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(ActionPayload.ID, ActionPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(ActionPayload.ID, (payload, context) -> {
-            ServerPlayerEntity player = context.player();
-            if (!(player.getServerWorld().getEntityById(payload.entity()) instanceof VillagerEntity villager) || villager.squaredDistanceTo(player) > 8 * 8) return;
-            Action action;
-            try {
-                action = Action.valueOf(payload.action());
-            } catch (IllegalArgumentException e) {
-                return;
-            }
-            Text said = act(player, villager, action, day(player.getServerWorld()));
-            if (villager.isAlive() && action != Action.TRADE) openMenu(player, villager, said);
-            else player.sendMessage(Text.literal("<" + life(villager).name() + "> ").append(said), false);
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity instanceof VillagerEntity villager) life(villager);

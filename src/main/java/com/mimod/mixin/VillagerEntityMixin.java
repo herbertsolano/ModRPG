@@ -1,9 +1,16 @@
 package com.mimod.mixin;
 
 import com.mimod.rpg.Reputation;
+import com.mimod.rpg.Skills;
+import com.mimod.village.VillagerLife;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Items;
+import net.minecraft.item.SpawnEggItem;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.village.TradeOffer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,17 +25,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(VillagerEntity.class)
 public abstract class VillagerEntityMixin {
     @Inject(method = "interactMob", at = @At("HEAD"), cancellable = true)
-    private void mimod$openLifeMenu(PlayerEntity player, net.minecraft.util.Hand hand, CallbackInfoReturnable<net.minecraft.util.ActionResult> cir) {
-        if (com.mimod.village.VillagerLife.BYPASS.get() || hand != net.minecraft.util.Hand.MAIN_HAND) return;
+    private void mimod$openLifeMenu(PlayerEntity player, Hand hand, CallbackInfoReturnable<ActionResult> cir) {
+        if (VillagerLife.BYPASS.get() || hand != Hand.MAIN_HAND) return;
         var held = player.getStackInHand(hand);
-        if (held.isOf(net.minecraft.item.Items.NAME_TAG) || held.isOf(net.minecraft.item.Items.LEAD)
-                || held.getItem() instanceof net.minecraft.item.SpawnEggItem) return;
+        if (held.isOf(Items.NAME_TAG) || held.isOf(Items.LEAD)
+                || held.getItem() instanceof SpawnEggItem) return;
         VillagerEntity self = (VillagerEntity) (Object) this;
         if (!self.isAlive() || self.isSleeping()) return;
         if (player instanceof ServerPlayerEntity serverPlayer) {
-            com.mimod.village.VillagerLife.openMenu(serverPlayer, self, net.minecraft.text.Text.translatable("villager.mimod.hello"));
+            VillagerLife.openMenu(serverPlayer, self, Text.translatable("villager.mimod.hello"));
         }
-        cir.setReturnValue(net.minecraft.util.ActionResult.success(self.getWorld().isClient));
+        cir.setReturnValue(ActionResult.success(self.getWorld().isClient));
     }
 
     @Inject(method = "prepareOffersFor", at = @At("TAIL"))
@@ -46,7 +53,7 @@ public abstract class VillagerEntityMixin {
     private void mimod$tradeReputation(TradeOffer offer, CallbackInfo ci) {
         if (((VillagerEntity) (Object) this).getCustomer() instanceof ServerPlayerEntity player) {
             Reputation.add(player, 1);
-            com.mimod.rpg.Skills.onTrade(player);
+            Skills.onTrade(player);
         }
     }
 }

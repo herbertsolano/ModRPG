@@ -1,5 +1,6 @@
 package com.mimod.client;
 
+import com.mimod.DragonRealmMod;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.texture.NativeImage;
@@ -19,7 +20,7 @@ final class MapView {
     private Shown shown;
 
     MapView(String name) {
-        id = Ui.id("dynamic/" + name);
+        id = DragonRealmMod.id("dynamic/" + name);
     }
 
     /** Dibuja en (left, top) un mapa de w x h centrado en (x, z), con {@code scale} píxeles por bloque. */

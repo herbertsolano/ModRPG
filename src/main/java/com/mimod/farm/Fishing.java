@@ -1,19 +1,13 @@
 package com.mimod.farm;
 
-import com.mimod.DragonRealmMod;
 import com.mimod.mixin.FishingBobberAccessor;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.type.FoodComponent;
-import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
@@ -33,7 +27,6 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -41,6 +34,13 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static com.mimod.DragonRealmMod.id;
 
 /** Pesca de verdad: peces propios de cada bioma y dimensión, peces legendarios y cañas mejorables
  *  (caña vanilla con el componente {@code mimod:rod_tier}: 1 hierro, 2 diamante, 3 netherita; recetas de herrería). */
@@ -84,10 +84,6 @@ public final class Fishing {
         LEGENDARY.put(Water.THE_END, star);
         LEGENDARY.put(Water.VOID_LANDS, star);
         LEGENDARY.put(Water.DRAGON_REALM, flame);
-    }
-
-    private static Identifier id(String name) {
-        return Identifier.of(DragonRealmMod.MOD_ID, name);
     }
 
     private static void fish(Water water, String name, int nutrition) {

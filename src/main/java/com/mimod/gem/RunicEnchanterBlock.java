@@ -1,8 +1,7 @@
 package com.mimod.gem;
 
-import net.minecraft.block.Block;
+import com.mimod.block.ShapedBlock;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
@@ -10,21 +9,12 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 /** Encantador rúnico: abre la pantalla para elegir encantamiento. */
-public class RunicEnchanterBlock extends Block {
-    private static final VoxelShape SHAPE = Block.createCuboidShape(0, 0, 0, 16, 12, 16);
-
+public class RunicEnchanterBlock extends ShapedBlock {
     public RunicEnchanterBlock(Settings settings) {
-        super(settings);
-    }
-
-    @Override
-    protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return SHAPE;
+        super(settings, createCuboidShape(0, 0, 0, 16, 12, 16));
     }
 
     @Override

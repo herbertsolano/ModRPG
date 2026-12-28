@@ -1,6 +1,5 @@
 package com.mimod.farm;
 
-import com.mimod.DragonRealmMod;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.component.type.FoodComponent;
@@ -18,14 +17,14 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ClickType;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
-import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Bolsa de comida: guarda varias comidas distintas (3 o 6 tipos) y se come directamente de ella, empezando por la que
@@ -40,8 +39,8 @@ public class FoodBagItem extends Item {
         this.kinds = kinds;
     }
 
-    public static final FoodBagItem SMALL = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "food_bag"), new FoodBagItem(3));
-    public static final FoodBagItem LARGE = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "large_food_bag"), new FoodBagItem(6));
+    public static final FoodBagItem SMALL = Registry.register(Registries.ITEM, id("food_bag"), new FoodBagItem(3));
+    public static final FoodBagItem LARGE = Registry.register(Registries.ITEM, id("large_food_bag"), new FoodBagItem(6));
 
     public static List<ItemStack> contents(ItemStack bag) {
         List<ItemStack> list = new ArrayList<>();

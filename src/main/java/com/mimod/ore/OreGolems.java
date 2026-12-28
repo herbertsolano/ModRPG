@@ -1,10 +1,11 @@
 package com.mimod.ore;
 
+import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.Map;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CarvedPumpkinBlock;
 import net.minecraft.block.pattern.BlockPattern;
@@ -12,10 +13,19 @@ import net.minecraft.block.pattern.BlockPatternBuilder;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.SpawnLocationTypes;
+import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Un gólem por mena (el de hierro ya es vanilla). Se construyen como el de hierro: 4 bloques en T y una calabaza tallada. */
 public final class OreGolems {
@@ -44,11 +54,11 @@ public final class OreGolems {
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(CORRUPTED, CorruptedGolemEntity.createAttributes());
-        net.minecraft.entity.SpawnRestriction.register(CORRUPTED, net.minecraft.entity.SpawnLocationTypes.ON_GROUND,
-                net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (t, world, reason, pos, random) -> pos.getY() < 30
-                        && !world.isSkyVisible(pos) && net.minecraft.entity.mob.HostileEntity.canSpawnInDark(t, world, reason, pos, random));
-        net.fabricmc.fabric.api.biome.v1.BiomeModifications.addSpawn(net.fabricmc.fabric.api.biome.v1.BiomeSelectors.foundInOverworld(),
+        FabricDefaultAttributeRegistry.register(CORRUPTED, Brawler.attributes(180, 14, 8, 0.23, 0.8, 24));
+        SpawnRestriction.register(CORRUPTED, SpawnLocationTypes.ON_GROUND,
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (t, world, reason, pos, random) -> pos.getY() < 30
+                        && !world.isSkyVisible(pos) && HostileEntity.canSpawnInDark(t, world, reason, pos, random));
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(),
                 SpawnGroup.MONSTER, CORRUPTED, 3, 1, 1);
         TYPES.forEach((ore, type) -> FabricDefaultAttributeRegistry.register(type, IronGolemEntity.createIronGolemAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, ore.health).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, ore.damage)
@@ -68,8 +78,8 @@ public final class OreGolems {
             golem.setPlayerCreated(true);
             golem.refreshPositionAndAngles(at.getX() + 0.5, at.getY() + 0.05, at.getZ() + 0.5, 0.0F, 0.0F);
             world.spawnEntity(golem);
-            for (var player : world.getNonSpectatingEntities(net.minecraft.server.network.ServerPlayerEntity.class, golem.getBoundingBox().expand(5))) {
-                net.minecraft.advancement.criterion.Criteria.SUMMONED_ENTITY.trigger(player, golem);
+            for (var player : world.getNonSpectatingEntities(ServerPlayerEntity.class, golem.getBoundingBox().expand(5))) {
+                Criteria.SUMMONED_ENTITY.trigger(player, golem);
             }
             CarvedPumpkinBlock.updatePatternBlocks(world, result);
             return golem;

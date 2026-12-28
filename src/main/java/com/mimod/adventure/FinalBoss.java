@@ -1,16 +1,13 @@
 package com.mimod.adventure;
 
-import com.mimod.DragonRealmMod;
 import com.mimod.entity.BigCreatures;
+import com.mimod.entity.Boss;
 import com.mimod.entity.BossAbilities;
 import com.mimod.entity.BossBarSupport;
+import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.item.BossFragments;
 import com.mimod.item.ModItems;
-import com.mimod.nether.NetherMobs;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -36,6 +33,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
+import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -44,12 +42,19 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Jefe final, el Devorador de Reinos: se invoca con el Sello de los Reinos y solo vistiendo la armadura definitiva.
@@ -72,7 +77,7 @@ public final class FinalBoss {
     /** Los jefes que puede invocar: los 24 menos el leviatán (solo vive en el agua). */
     public static List<EntityType<?>> summonPool() {
         return BossFragments.BOSSES.stream().filter(id -> !id.equals("leviathan"))
-                .<EntityType<?>>map(id -> Registries.ENTITY_TYPE.get(Identifier.of(DragonRealmMod.MOD_ID, id))).toList();
+                .<EntityType<?>>map(id -> Registries.ENTITY_TYPE.get(id(id))).toList();
     }
 
     /** Ticks que se queda cargando cada ataque (con aviso en pantalla) antes de lanzarlo. */
@@ -87,24 +92,24 @@ public final class FinalBoss {
         VOID_STEP(4, ParticleTypes.PORTAL), SINGULARITY(4, ParticleTypes.REVERSE_PORTAL), DEVOUR(4, ParticleTypes.SOUL);
 
         public final int phase;
-        final net.minecraft.particle.ParticleEffect particle;
+        final ParticleEffect particle;
 
-        Attack(int phase, net.minecraft.particle.ParticleEffect particle) {
+        Attack(int phase, ParticleEffect particle) {
             this.phase = phase;
             this.particle = particle;
         }
 
         public String key() {
-            return "final.mimod.attack." + name().toLowerCase(java.util.Locale.ROOT);
+            return "final.mimod.attack." + name().toLowerCase(Locale.ROOT);
         }
 
         /** Los ataques que ya puede usar en la fase {@code phase}: 3 por cada fase alcanzada. */
         public static List<Attack> unlocked(int phase) {
-            return java.util.Arrays.stream(values()).filter(a -> a.phase <= phase).toList();
+            return Arrays.stream(values()).filter(a -> a.phase <= phase).toList();
         }
     }
 
-    public static class Devourer extends NetherMobs.Brawler {
+    public static class Devourer extends Brawler implements Boss {
         private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.realm_devourer", Formatting.DARK_PURPLE, BossBar.Color.PURPLE);
         private final List<UUID> minions = new ArrayList<>();
         private int startedPhase = -1;
@@ -373,9 +378,7 @@ public final class FinalBoss {
             }
         }
 
-        @Override public boolean cannotDespawn() { return true; }
-        @Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); bossBar.add(player); }
-        @Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bossBar.remove(player); }
+        @Override public BossBarSupport bossBar() { return bossBar; }
     }
 
     /** Sello de los Reinos: invoca al Devorador delante del jugador, solo con las 4 piezas de la armadura definitiva puestas. */
@@ -412,10 +415,6 @@ public final class FinalBoss {
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(REALM_DEVOURER, HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 1024).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 22)
-                .add(EntityAttributes.GENERIC_ARMOR, 24).add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 12)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3).add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48));
+        FabricDefaultAttributeRegistry.register(REALM_DEVOURER, Brawler.attributes(1024, 22, 24, 0.3, 1, 48).add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 12));
     }
 }

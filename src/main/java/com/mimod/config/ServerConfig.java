@@ -1,17 +1,12 @@
 package com.mimod.config;
 
-import com.mimod.DragonRealmMod;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import com.mimod.Channel;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.minecraft.network.RegistryByteBuf;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -103,19 +98,12 @@ public final class ServerConfig {
         ConfigFile.save("server", p, "Dragon Realm: goblins, eventos del mundo, niveles de monstruos (1 = si, 0 = no) y montones por cajon");
     }
 
-    public record SyncPayload(List<Integer> values) implements CustomPayload {
-        public static final Id<SyncPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "config_sync"));
-        public static final PacketCodec<RegistryByteBuf, SyncPayload> CODEC =
-                PacketCodecs.VAR_INT.collect(PacketCodecs.toList()).<RegistryByteBuf>cast().xmap(SyncPayload::new, SyncPayload::values);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
-    }
+    public static final Channel<List<Integer>> SYNC = Channel.toClient("config_sync", PacketCodecs.VAR_INT.collect(PacketCodecs.toList()));
 
-    public record SetPayload(int option, int value) implements CustomPayload {
-        public static final Id<SetPayload> ID = new Id<>(Identifier.of(DragonRealmMod.MOD_ID, "config_set"));
-        public static final PacketCodec<RegistryByteBuf, SetPayload> CODEC = PacketCodec.tuple(PacketCodecs.VAR_INT, SetPayload::option,
-                PacketCodecs.VAR_INT, SetPayload::value, SetPayload::new);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
-    }
+    public record Change(int option, int value) {}
+
+    public static final Channel<Change> SET = Channel.toServer("config_set", PacketCodec.tuple(PacketCodecs.VAR_INT, Change::option,
+            PacketCodecs.VAR_INT, Change::value, Change::new), (player, change) -> change(player, change.option, change.value));
 
     public static List<Integer> values() {
         List<Integer> list = new ArrayList<>();
@@ -124,8 +112,7 @@ public final class ServerConfig {
     }
 
     public static void sync(ServerPlayerEntity player) {
-        if (player.networkHandler == null || !ServerPlayNetworking.canSend(player, SyncPayload.ID)) return;
-        ServerPlayNetworking.send(player, new SyncPayload(values()));
+        SYNC.send(player, values());
     }
 
     /** Solo los operadores (nivel 2) cambian las opciones del servidor. */
@@ -136,9 +123,6 @@ public final class ServerConfig {
     }
 
     public static void init() {
-        PayloadTypeRegistry.playS2C().register(SyncPayload.ID, SyncPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(SetPayload.ID, SetPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(SetPayload.ID, (payload, context) -> change(context.player(), payload.option(), payload.value()));
         ServerLifecycleEvents.SERVER_STARTING.register(server -> load());
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> sync(handler.player)));
     }

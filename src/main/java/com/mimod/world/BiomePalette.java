@@ -1,7 +1,7 @@
 package com.mimod.world;
 
-import com.mimod.DragonRealmMod;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -19,9 +19,12 @@ import net.minecraft.structure.processor.StructureProcessorType;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Procesador {@code mimod:biome_palette} (idea de Formations): al colocar una estructura cambia la madera de roble por la del
@@ -31,7 +34,7 @@ public final class BiomePalette extends StructureProcessor {
     public static final BiomePalette INSTANCE = new BiomePalette();
     public static final MapCodec<BiomePalette> CODEC = MapCodec.unit(INSTANCE);
     public static final StructureProcessorType<BiomePalette> TYPE = Registry.register(Registries.STRUCTURE_PROCESSOR,
-            Identifier.of(DragonRealmMod.MOD_ID, "biome_palette"), () -> CODEC);
+            id("biome_palette"), () -> CODEC);
 
     private BiomePalette() {}
 
@@ -67,7 +70,7 @@ public final class BiomePalette extends StructureProcessor {
 
     /** Color de la cama según la posición de la cabecera (así las dos mitades coinciden). */
     public static BlockState recolorBed(BlockState state, BlockPos pos) {
-        if (!(state.getBlock() instanceof net.minecraft.block.BedBlock)) return state;
+        if (!(state.getBlock() instanceof BedBlock)) return state;
         BlockPos head = state.get(Properties.BED_PART) == BedPart.HEAD ? pos : pos.offset(state.get(Properties.HORIZONTAL_FACING));
         DyeColor color = DyeColor.values()[Math.floorMod((int) (head.asLong() * 31 + (head.asLong() >>> 17)), 16)];
         Block bed = Registries.BLOCK.get(Identifier.ofVanilla(color.getName() + "_bed"));
@@ -77,7 +80,7 @@ public final class BiomePalette extends StructureProcessor {
     /** Bioma sin salir de los chunks que se están generando (una pieza grande puede pasarse; {@code getBiome} se cerraba). */
     public static RegistryEntry<Biome> biomeAt(WorldView world, BlockPos pos) {
         // En la generación solo los chunks a distancia ≤ 1 del centro tienen biomas garantizados.
-        if (world instanceof net.minecraft.world.ChunkRegion region && region.getCenterPos().getChebyshevDistance(pos.getX() >> 4, pos.getZ() >> 4) > 1)
+        if (world instanceof ChunkRegion region && region.getCenterPos().getChebyshevDistance(pos.getX() >> 4, pos.getZ() >> 4) > 1)
             pos = region.getCenterPos().getCenterAtY(pos.getY());
         return world.getBiomeForNoiseGen(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
     }

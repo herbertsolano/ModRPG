@@ -1,8 +1,8 @@
 package com.mimod.gem;
 
-import com.mimod.DragonRealmMod;
 import com.mimod.item.CraftRarity;
 import com.mimod.item.SwordAbilities;
+import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -31,8 +31,11 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+
+import static com.mimod.DragonRealmMod.id;
 
 /**
  * Gemas que se encajan en armas y armaduras (huecos según la rareza: 1, 1, 2, 2, 3) y el Encantador rúnico,
@@ -59,26 +62,26 @@ public final class Gems {
     }
 
     public static final ComponentType<List<String>> COMPONENT = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "gems"),
-            ComponentType.<List<String>>builder().codec(com.mojang.serialization.Codec.STRING.listOf())
+            id("gems"),
+            ComponentType.<List<String>>builder().codec(Codec.STRING.listOf())
                     .packetCodec(PacketCodecs.STRING.collect(PacketCodecs.toList())).build());
 
-    public static final Map<Type, Item> ITEMS = new java.util.EnumMap<>(Type.class);
+    public static final Map<Type, Item> ITEMS = new EnumMap<>(Type.class);
 
     static {
         for (Type type : Type.values()) {
-            ITEMS.put(type, Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, type.id),
+            ITEMS.put(type, Registry.register(Registries.ITEM, id(type.id),
                     new GemItem(type, new Item.Settings().maxCount(16).rarity(Rarity.RARE))));
         }
     }
 
-    public static final Block RUNIC_ENCHANTER = Registry.register(Registries.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, "runic_enchanter"),
+    public static final Block RUNIC_ENCHANTER = Registry.register(Registries.BLOCK, id("runic_enchanter"),
             new RunicEnchanterBlock(AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).requiresTool().strength(5.0F, 1200.0F)
                     .luminance(state -> 7).sounds(BlockSoundGroup.STONE)));
-    public static final Item RUNIC_ENCHANTER_ITEM = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "runic_enchanter"),
+    public static final Item RUNIC_ENCHANTER_ITEM = Registry.register(Registries.ITEM, id("runic_enchanter"),
             new BlockItem(RUNIC_ENCHANTER, new Item.Settings().rarity(Rarity.EPIC)));
     public static final ScreenHandlerType<EnchanterScreenHandler> SCREEN_HANDLER = Registry.register(Registries.SCREEN_HANDLER,
-            Identifier.of(DragonRealmMod.MOD_ID, "runic_enchanter"), new ScreenHandlerType<>(EnchanterScreenHandler::new, FeatureFlags.VANILLA_FEATURES));
+            id("runic_enchanter"), new ScreenHandlerType<>(EnchanterScreenHandler::new, FeatureFlags.VANILLA_FEATURES));
 
     public static Type type(Item item) {
         return item instanceof GemItem gem ? gem.type : null;
@@ -109,7 +112,7 @@ public final class Gems {
         if (current.size() >= sockets(stack) || type.weapon == armor) return false;
         AttributeModifierSlot slot = armor ? AttributeModifierSlot.forEquipmentSlot(((ArmorItem) stack.getItem()).getSlotType())
                 : AttributeModifierSlot.MAINHAND;
-        Identifier id = Identifier.of(DragonRealmMod.MOD_ID, "gem_" + current.size());
+        Identifier id = id("gem_" + current.size());
         switch (type) {
             case RUBY -> addModifier(stack, EntityAttributes.GENERIC_ATTACK_DAMAGE, new EntityAttributeModifier(id, 2.0, EntityAttributeModifier.Operation.ADD_VALUE), slot);
             case SAPPHIRE -> addModifier(stack, EntityAttributes.GENERIC_MAX_HEALTH, new EntityAttributeModifier(id, 2.0, EntityAttributeModifier.Operation.ADD_VALUE), slot);

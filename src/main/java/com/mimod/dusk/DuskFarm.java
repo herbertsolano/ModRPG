@@ -1,12 +1,12 @@
 package com.mimod.dusk;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.block.FacingEntityBlock;
+import com.mimod.block.ShapedBlock;
+import com.mimod.block.SyncedEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PlantBlock;
 import net.minecraft.block.ShapeContext;
@@ -17,7 +17,6 @@ import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -33,10 +32,10 @@ import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
@@ -45,13 +44,11 @@ import net.minecraft.world.World;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import static com.mimod.DragonRealmMod.id;
+
 /** Arbustos de bayas de mena (cobre, hierro), tendedero de secado y frasco de luciérnagas. */
 public final class DuskFarm {
     private DuskFarm() {}
-
-    private static Identifier id(String name) {
-        return Identifier.of(DragonRealmMod.MOD_ID, name);
-    }
 
     private static <T extends Block> T block(String name, T block) {
         Registry.register(Registries.BLOCK, id(name), block);
@@ -100,7 +97,7 @@ public final class DuskFarm {
 
         @Override
         protected MapCodec<? extends PlantBlock> getCodec() {
-            return createCodec(s -> new OreBerryBush(drop, s));
+            return MapCodec.unit(this);
         }
 
         @Override
@@ -116,7 +113,7 @@ public final class DuskFarm {
         /** Sobre tierra, musgo o piedra. */
         @Override
         protected boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {
-            return floor.isSideSolidFullSquare(world, pos, net.minecraft.util.math.Direction.UP);
+            return floor.isSideSolidFullSquare(world, pos, Direction.UP);
         }
 
         @Override
@@ -150,38 +147,17 @@ public final class DuskFarm {
     }
 
     /** Tendedero: cuelga una pieza; pasado {@link #DRY_TICKS} se seca (carne → cecina, carne podrida → cuero…). */
-    public static class DryingRackBlock extends BlockWithEntity {
+    public static class DryingRackBlock extends FacingEntityBlock {
         private static final VoxelShape SHAPE = Block.createCuboidShape(0, 0, 6, 16, 16, 10);
         private static final VoxelShape SHAPE_X = Block.createCuboidShape(6, 0, 0, 10, 16, 16);
 
         public DryingRackBlock(Settings settings) {
-            super(settings);
-            setDefaultState(getStateManager().getDefaultState().with(Properties.HORIZONTAL_FACING, net.minecraft.util.math.Direction.NORTH));
-        }
-
-        @Override
-        protected MapCodec<DryingRackBlock> getCodec() {
-            return createCodec(DryingRackBlock::new);
-        }
-
-        @Override
-        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-            builder.add(Properties.HORIZONTAL_FACING);
-        }
-
-        @Override
-        public BlockState getPlacementState(ItemPlacementContext ctx) {
-            return getDefaultState().with(Properties.HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+            super(settings, RackEntity::new);
         }
 
         @Override
         protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return state.get(Properties.HORIZONTAL_FACING).getAxis() == net.minecraft.util.math.Direction.Axis.Z ? SHAPE : SHAPE_X;
-        }
-
-        @Override
-        protected BlockRenderType getRenderType(BlockState state) {
-            return BlockRenderType.MODEL;
+            return state.get(Properties.HORIZONTAL_FACING).getAxis() == Direction.Axis.Z ? SHAPE : SHAPE_X;
         }
 
         @Override
@@ -213,17 +189,12 @@ public final class DuskFarm {
         }
 
         @Override
-        public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-            return new RackEntity(pos, state);
-        }
-
-        @Override
         public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
             return world.isClient ? null : validateTicker(type, RACK_ENTITY, RackEntity::tick);
         }
     }
 
-    public static class RackEntity extends BlockEntity {
+    public static class RackEntity extends SyncedEntity {
         public ItemStack item = ItemStack.EMPTY;
         public int progress;
 
@@ -234,8 +205,7 @@ public final class DuskFarm {
         public void hang(ItemStack stack) {
             item = stack;
             progress = 0;
-            markDirty();
-            if (world != null) world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_LISTENERS);
+            changed();
         }
 
         /** Avanza {@code ticks} el secado (los tests lo llaman directamente). */
@@ -266,29 +236,12 @@ public final class DuskFarm {
             item = nbt.contains("Item") ? ItemStack.fromNbtOrEmpty(registries, nbt.getCompound("Item")) : ItemStack.EMPTY;
             progress = nbt.getInt("Progress");
         }
-
-        @Override
-        public net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket toUpdatePacket() {
-            return net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket.create(this);
-        }
-
-        @Override
-        public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
-            return createNbt(registries);
-        }
     }
 
     /** Frasco de luciérnagas: luz 15 y destellos. */
-    public static class FireflyJarBlock extends Block {
-        private static final VoxelShape SHAPE = Block.createCuboidShape(4, 0, 4, 12, 11, 12);
-
+    public static class FireflyJarBlock extends ShapedBlock {
         public FireflyJarBlock(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return SHAPE;
+            super(settings, createCuboidShape(4, 0, 4, 12, 11, 12));
         }
 
         @Override

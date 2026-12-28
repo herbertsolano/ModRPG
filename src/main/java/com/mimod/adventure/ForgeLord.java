@@ -1,6 +1,9 @@
 package com.mimod.adventure;
 
+import com.mimod.entity.BigCreatures;
+import com.mimod.entity.Boss;
 import com.mimod.entity.BossBarSupport;
+import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.entity.RigPoser;
 import com.mimod.item.ModItems;
@@ -11,27 +14,20 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.entity.ai.goal.RevengeGoal;
-import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -72,7 +68,7 @@ public final class ForgeLord {
     private ForgeLord() {}
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(FORGE_LORD, ForgeLordEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(FORGE_LORD, Brawler.attributes(420, 12, 16, 0.24, 1, 40));
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             BlockPos pos = hit.getBlockPos();
             if (!player.getStackInHand(hand).isOf(FORGE_EMBER) || !world.getBlockState(pos).isOf(Blocks.BLAST_FURNACE)) return ActionResult.PASS;
@@ -95,7 +91,7 @@ public final class ForgeLord {
         return boss;
     }
 
-    public static class ForgeLordEntity extends HostileEntity implements RigPoser {
+    public static class ForgeLordEntity extends Brawler implements RigPoser, Boss {
         private static final TrackedData<Integer> POSE = DataTracker.registerData(ForgeLordEntity.class, TrackedDataHandlerRegistry.INTEGER);
         private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.forge_lord", Formatting.GOLD, BossBar.Color.RED);
         public int poseTick, cooldown = 60, phase = 1;
@@ -109,12 +105,6 @@ public final class ForgeLord {
             experiencePoints = 300;
         }
 
-        public static DefaultAttributeContainer.Builder createAttributes() {
-            return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 420).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 12)
-                    .add(EntityAttributes.GENERIC_ARMOR, 16).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.24)
-                    .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0).add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40);
-        }
-
         @Override
         protected void initDataTracker(DataTracker.Builder builder) {
             super.initDataTracker(builder);
@@ -123,13 +113,7 @@ public final class ForgeLord {
 
         @Override
         protected void initGoals() {
-            goalSelector.add(1, new SwimGoal(this));
-            goalSelector.add(3, new MeleeAttackGoal(this, 1.0, true));
-            goalSelector.add(7, new WanderAroundFarGoal(this, 0.6));
-            goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 16.0F));
-            goalSelector.add(9, new LookAroundGoal(this));
-            targetSelector.add(1, new RevengeGoal(this));
-            targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+            fight(1.0, true);
         }
 
         public Pose pose() {
@@ -186,7 +170,7 @@ public final class ForgeLord {
                 hits++;
             }
             world.spawnParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.2, getZ(), 8, 2.5, 0.1, 2.5, 0);
-            world.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.DEEPSLATE.getDefaultState()),
+            world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.DEEPSLATE.getDefaultState()),
                     getX(), getY() + 0.1, getZ(), 60, 3, 0.1, 3, 0.2);
             playSound(SoundEvents.BLOCK_ANVIL_LAND, 2F, 0.6F);
             return hits;
@@ -286,7 +270,7 @@ public final class ForgeLord {
             super.mobTick();
             bossBar.update(this);
             if (!(getWorld() instanceof ServerWorld world)) return;
-            if (age % 20 == 0) com.mimod.entity.BigCreatures.scare(this, 16);
+            if (age % 20 == 0) BigCreatures.scare(this, 16);
             int now = healthPhase();
             if (now > phase && pose() == Pose.NONE) {
                 phase = now;
@@ -305,25 +289,23 @@ public final class ForgeLord {
 
         @Override
         public boolean damage(DamageSource source, float amount) {
-            if (source.isOf(net.minecraft.entity.damage.DamageTypes.FALL)) return false;
+            if (source.isOf(DamageTypes.FALL)) return false;
             return super.damage(source, pose() == Pose.SPIN ? amount * 0.5F : amount); // girando, el martillo lo cubre
         }
 
-        @Override public boolean cannotDespawn() { return true; }
-        @Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); bossBar.add(player); }
-        @Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bossBar.remove(player); }
+        @Override public BossBarSupport bossBar() { return bossBar; }
         @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_IRON_GOLEM_STEP; }
         @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_IRON_GOLEM_HURT; }
         @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_IRON_GOLEM_DEATH; }
 
         @Override
-        public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) {
+        public void writeCustomDataToNbt(NbtCompound nbt) {
             super.writeCustomDataToNbt(nbt);
             nbt.putInt("Phase", phase);
         }
 
         @Override
-        public void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound nbt) {
+        public void readCustomDataFromNbt(NbtCompound nbt) {
             super.readCustomDataFromNbt(nbt);
             phase = Math.max(1, nbt.getInt("Phase"));
         }

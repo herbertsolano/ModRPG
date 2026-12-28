@@ -1,10 +1,10 @@
 package com.mimod.storage;
 
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import com.mimod.ContainerMenu;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 import java.util.List;
 
 /** Solo tiene las ranuras del jugador; el contenido de la red va por paquetes ({@link Storage}). */
-public class StorageScreenHandler extends ScreenHandler {
+public class StorageScreenHandler extends ContainerMenu {
     public static final int GRID_X = 8, GRID_Y = 18, COLUMNS = 9, ROWS = 6, INVENTORY_Y = 140;
     private final World world;
     private final BlockPos terminal;
@@ -27,14 +27,11 @@ public class StorageScreenHandler extends ScreenHandler {
     }
 
     public StorageScreenHandler(int syncId, PlayerInventory playerInventory, World world, BlockPos terminal, boolean remote) {
-        super(Storage.SCREEN_HANDLER, syncId);
+        super(Storage.SCREEN_HANDLER, syncId, new SimpleInventory());
         this.world = world;
         this.terminal = terminal;
         this.remote = remote;
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 9; col++) addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, INVENTORY_Y + row * 18));
-        }
-        for (int col = 0; col < 9; col++) addSlot(new Slot(playerInventory, col, 8 + col * 18, INVENTORY_Y + 58));
+        player(playerInventory, 8, INVENTORY_Y);
     }
 
     public StorageNetwork network() {
@@ -98,7 +95,7 @@ public class StorageScreenHandler extends ScreenHandler {
         List<StorageNetwork.Entry> contents = network().contents();
         if (!force && lastSent != null && same(lastSent, contents)) return;
         lastSent = contents;
-        if (ServerPlayNetworking.canSend(player, Storage.ContentsPayload.ID)) ServerPlayNetworking.send(player, new Storage.ContentsPayload(contents));
+        Storage.CONTENTS.send(player, contents);
     }
 
     private static boolean same(List<StorageNetwork.Entry> a, List<StorageNetwork.Entry> b) {
