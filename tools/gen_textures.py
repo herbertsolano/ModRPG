@@ -1766,6 +1766,7 @@ def gen_gems_enchanter():
             dd = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
             if 5 < dd < 6.2 or 1.5 < dd < 2.4:
                 top.putpixel((x, y), rune)
+    out("block/runic_enchanter_top.png", top)
     bottom = noise_tex(1402, (20, 14, 30), 8, (12, 8, 18), 0.12)
     gold = {"O": (70, 45, 10, 255), "G": (210, 160, 40, 255), "Y": (255, 225, 100, 255), "E": (110, 30, 140, 255), "A": (200, 120, 240, 255)}
     out("item/cyclops_crown.png", item_from_art(TOTEM_CORE, gold))
@@ -1838,7 +1839,6 @@ def gen_gems_enchanter():
         for d in ("villager", "zombie_villager"):
             out(f"entity/{d}/profession/{prof}.png", cloth)
     out("block/runic_enchanter_side.png", side)
-    out("block/runic_enchanter_top.png", top)
     out("block/runic_enchanter_bottom.png", bottom)
 
 
