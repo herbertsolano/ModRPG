@@ -2,10 +2,10 @@ package com.mimod.entity;
 
 import com.mimod.config.ServerConfig;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.WanderingTraderEntity;
 import net.minecraft.item.Item;
@@ -47,10 +47,12 @@ public final class Goblins {
 
     public static final EntityType<GoblinTrader> GOBLIN_TRADER = ModEntities.register("goblin_trader",
             EntityType.Builder.<GoblinTrader>create((type, world) -> new GoblinTrader(type, world, false), SpawnGroup.CREATURE)
-                    .dimensions(0.5F, 1.3F), 0x4E8A2E, 0x8A5A2A);
+                    .dimensions(0.5F, 1.3F),
+            MobEntity.createMobAttributes(), 0x4E8A2E, 0x8A5A2A);
     public static final EntityType<GoblinTrader> NETHER_GOBLIN_TRADER = ModEntities.register("nether_goblin_trader",
             EntityType.Builder.<GoblinTrader>create((type, world) -> new GoblinTrader(type, world, true), SpawnGroup.CREATURE)
-                    .dimensions(0.5F, 1.3F).makeFireImmune(), 0xA03A28, 0xE0B030);
+                    .dimensions(0.5F, 1.3F).makeFireImmune(),
+            MobEntity.createMobAttributes(), 0xA03A28, 0xE0B030);
 
     private Goblins() {}
 
@@ -113,17 +115,10 @@ public final class Goblins {
         if (kind == null || !world.getEntitiesByClass(GoblinTrader.class, new Box(near).expand(96), e -> true).isEmpty())
             return null;
         BlockPos pos = spot(world, near, world.getRandom());
-        if (pos == null) return null;
-        GoblinTrader goblin = kind.create(world);
-        if (goblin == null) return null;
-        goblin.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, world.getRandom().nextFloat() * 360, 0);
-        world.spawnEntity(goblin);
-        return goblin;
+        return pos == null ? null : kind.spawn(world, pos, SpawnReason.EVENT);
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(GOBLIN_TRADER, MobEntity.createMobAttributes());
-        FabricDefaultAttributeRegistry.register(NETHER_GOBLIN_TRADER, MobEntity.createMobAttributes());
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             if (world.getTime() % 1200 != 600 || !ServerConfig.on(ServerConfig.Option.GOBLINS)) return;
             for (ServerPlayerEntity player : world.getPlayers())

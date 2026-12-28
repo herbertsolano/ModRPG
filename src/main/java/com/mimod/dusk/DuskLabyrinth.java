@@ -5,15 +5,11 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 
@@ -89,11 +85,11 @@ public final class DuskLabyrinth {
         int bx = Math.max(1, Math.min(SIZE - 2, far[0])), bz = Math.max(1, Math.min(SIZE - 2, far[1]));
         carve(world, cell(origin, bx - 1, bz - 1), CELL * 3 - 1, CELL * 3 - 1);
         BlockPos bossCell = cell(origin, bx, bz).add(1, 0, 1);
-        MobEntity boss = spawn(world, DuskBosses.MINOTAUR_KING, bossCell);
+        MobEntity boss = RandomDungeons.spawn(world, DuskBosses.MINOTAUR_KING, bossCell);
         if (boss != null) boss.addCommandTag(RandomDungeons.BOSS_TAG);
         for (int i = 0; i < MINOTAURS; i++) {
             int cx = 1 + random.nextInt(SIZE - 1), cz = 1 + random.nextInt(SIZE - 1);
-            if (Math.abs(cx - bx) > 1 || Math.abs(cz - bz) > 1) spawn(world, DuskBosses.MINOTAUR, cell(origin, cx, cz).add(1, 0, 1));
+            if (Math.abs(cx - bx) > 1 || Math.abs(cz - bz) > 1) RandomDungeons.spawn(world, DuskBosses.MINOTAUR, cell(origin, cx, cz).add(1, 0, 1));
         }
         for (int i = 0; i < CHESTS; i++) {
             BlockPos chest = cell(origin, random.nextInt(SIZE), random.nextInt(SIZE));
@@ -109,26 +105,8 @@ public final class DuskLabyrinth {
             world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
     }
 
-    private static MobEntity spawn(ServerWorld world, EntityType<? extends MobEntity> type, BlockPos pos) {
-        MobEntity mob = type.create(world);
-        if (mob == null) return null;
-        mob.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, world.random.nextFloat() * 360, 0);
-        mob.initialize(world, world.getLocalDifficulty(pos), SpawnReason.STRUCTURE, null);
-        mob.setPersistent();
-        world.spawnEntity(mob);
-        return mob;
-    }
-
     /** Crea un laberinto en un sitio al azar de la dimensión de mazmorras y lleva allí al jugador. */
     public static Built enter(ServerPlayerEntity player) {
-        ServerWorld world = RandomDungeons.dungeonWorld(player.getServer());
-        if (world == null || player.getWorld() == world) return null;
-        player.setAttached(RandomDungeons.RETURN, new RandomDungeons.ReturnPoint(player.getWorld().getRegistryKey().getValue(), player.getBlockPos()));
-        Random random = Random.create(player.getRandom().nextLong());
-        BlockPos origin = new BlockPos(-(1 + random.nextInt(20000)) * 256, BASE_Y, (1 + random.nextInt(20000)) * 256);
-        Built built = build(world, origin, random);
-        player.teleport(world, built.start().getX() + 0.5, built.start().getY(), built.start().getZ() + 0.5, player.getYaw(), player.getPitch());
-        player.sendMessage(Text.translatable("dusk.mimod.labyrinth_enter").formatted(Formatting.GOLD), false);
-        return built;
+        return RandomDungeons.enter(player, -1, DuskLabyrinth::build, Built::start, "dusk.mimod.labyrinth_enter");
     }
 }

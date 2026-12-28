@@ -42,16 +42,22 @@ public final class BiomeTowers {
     private BiomeTowers() {}
 
     /** Lo que define a un jefe de altar: quién es, sus esbirros, sus estadísticas, nombre y botín. */
+    /** Jefe del altar: criatura, esbirros, vida, daño, tamaño y equipo ({@code AIR} = nada). */
+    public record Champion(EntityType<? extends MobEntity> boss, List<EntityType<? extends MobEntity>> minions,
+                           double health, double damage, double scale, Item weapon, Item helmet) {}
+
     public interface BossSpec {
-        EntityType<? extends MobEntity> boss();
-        List<EntityType<? extends MobEntity>> minions();
-        double health();
-        double damage();
-        double scale();
-        Item weapon();
-        Item helmet();
-        Text title();
+        Champion champion();
+        String name();
         RegistryKey<LootTable> loot();
+
+        default String key() {
+            return name().toLowerCase();
+        }
+
+        default Text title() {
+            return Text.translatable("champion.mimod." + key());
+        }
     }
 
     public enum BiomeBoss implements BossSpec {
@@ -78,38 +84,17 @@ public final class BiomeTowers {
                 220, 12, 1.4, Items.IRON_AXE, Items.IRON_HELMET);
 
         final Predicate<RegistryEntry<Biome>> biomes;
-        public final EntityType<? extends MobEntity> boss;
-        public final List<EntityType<? extends MobEntity>> minions;
-        final double health, damage, scale;
-        final Item weapon, helmet;
+        private final Champion champion;
 
         BiomeBoss(Predicate<RegistryEntry<Biome>> biomes, EntityType<? extends MobEntity> boss, List<EntityType<? extends MobEntity>> minions,
                   double health, double damage, double scale, Item weapon, Item helmet) {
             this.biomes = biomes;
-            this.boss = boss;
-            this.minions = minions;
-            this.health = health;
-            this.damage = damage;
-            this.scale = scale;
-            this.weapon = weapon;
-            this.helmet = helmet;
+            this.champion = new Champion(boss, minions, health, damage, scale, weapon, helmet);
         }
-
-        public String key() {
-            return name().toLowerCase();
-        }
-
-        @Override public EntityType<? extends MobEntity> boss() { return boss; }
-        @Override public List<EntityType<? extends MobEntity>> minions() { return minions; }
-        @Override public double health() { return health; }
-        @Override public double damage() { return damage; }
-        @Override public double scale() { return scale; }
-        @Override public Item weapon() { return weapon; }
-        @Override public Item helmet() { return helmet; }
 
         @Override
-        public Text title() {
-            return Text.translatable("champion.mimod." + key());
+        public Champion champion() {
+            return champion;
         }
 
         /** Botín del cofre en que se convierte el altar (y del jefe al morir). */
@@ -150,22 +135,23 @@ public final class BiomeTowers {
 
         @Override
         protected List<EntityType<? extends MobEntity>> wave(ServerWorld world, BlockPos pos, int number) {
-            return spec(world, pos).minions();
+            return spec(world, pos).champion().minions();
         }
 
         @Override
         protected EntityType<? extends MobEntity> boss(ServerWorld world, BlockPos pos) {
-            return spec(world, pos).boss();
+            return spec(world, pos).champion().boss();
         }
 
         @Override
         protected void prepareBoss(ServerWorld world, BlockPos pos, MobEntity mob) {
-            BossSpec boss = spec(world, pos);
+            BossSpec spec = spec(world, pos);
+            Champion boss = spec.champion();
             if (boss.weapon() != Items.AIR) mob.equipStack(EquipmentSlot.MAINHAND, new ItemStack(boss.weapon()));
             if (boss.helmet() != Items.AIR) mob.equipStack(EquipmentSlot.HEAD, new ItemStack(boss.helmet()));
             for (EquipmentSlot slot : EquipmentSlot.values()) mob.setEquipmentDropChance(slot, 0F);
             if (ModEntities.BOSSES.contains(mob.getType())) mob.addCommandTag("mimod_own_bar");
-            Champions.promote(mob, Champions.levelAt(world, pos), boss.health() * 1.5, boss.damage(), boss.scale(), boss.title(), boss.loot());
+            Champions.promote(mob, Champions.levelAt(world, pos), boss.health() * 1.5, boss.damage(), boss.scale(), spec.title(), spec.loot());
         }
 
         @Override

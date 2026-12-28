@@ -1,12 +1,11 @@
 package com.mimod.entity;
 
+import com.mimod.world.Waves;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
@@ -46,14 +45,13 @@ public final class CreeperVariants {
     private static EntityType<VariantCreeper> creeper(String name, Kind kind, boolean fireImmune, int egg1, int egg2) {
         var builder = EntityType.Builder.<VariantCreeper>create(VariantCreeper::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.7F).maxTrackingRange(8);
         if (fireImmune) builder.makeFireImmune();
-        EntityType<VariantCreeper> type = ModEntities.register(name, builder, egg1, egg2);
+        EntityType<VariantCreeper> type = ModEntities.register(name, builder, CreeperEntity.createCreeperAttributes(), egg1, egg2);
         KIND_OF.put(type, kind);
         return type;
     }
 
     public static void init() {
         for (var type : ALL) {
-            FabricDefaultAttributeRegistry.register(type, CreeperEntity.createCreeperAttributes());
             SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
         }
         BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_OVERWORLD).and(c -> c.getBiome().getTemperature() < 0.15F),
@@ -133,8 +131,8 @@ public final class CreeperVariants {
                 world.spawnEntity(cloud);
             }
             case STORM -> {
-                lightning(world, pos);
-                for (PlayerEntity p : players) lightning(world, p.getBlockPos());
+                Waves.lightning(world, pos.toBottomCenterPos(), false);
+                for (PlayerEntity p : players) Waves.lightning(world, p.getBlockPos().toBottomCenterPos(), false);
             }
             case ENDER -> {
                 for (PlayerEntity p : players) {
@@ -147,10 +145,4 @@ public final class CreeperVariants {
         }
     }
 
-    private static void lightning(ServerWorld world, BlockPos pos) {
-        LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
-        if (bolt == null) return;
-        bolt.refreshPositionAfterTeleport(pos.toBottomCenterPos());
-        world.spawnEntity(bolt);
-    }
 }

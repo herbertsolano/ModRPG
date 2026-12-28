@@ -497,9 +497,9 @@ public class ModGameTests implements FabricGameTest {
 
     // ------------------------------------------------------------------ equipo
 
-    private static final List<Item> VOID_SET = List.of(ModItems.VOID_HELMET, ModItems.VOID_CHESTPLATE, ModItems.VOID_LEGGINGS, ModItems.VOID_BOOTS);
-    private static final List<Item> WARDEN_SET = List.of(ModItems.WARDEN_HELMET, ModItems.WARDEN_CHESTPLATE, ModItems.WARDEN_LEGGINGS, ModItems.WARDEN_BOOTS);
-    private static final List<Item> WITHER_SET = List.of(ModItems.WITHER_HELMET, ModItems.WITHER_CHESTPLATE, ModItems.WITHER_LEGGINGS, ModItems.WITHER_BOOTS);
+    private static final List<Item> VOID_SET = List.of(ModItems.VOID_ARMOR.get(0), ModItems.VOID_ARMOR.get(1), ModItems.VOID_ARMOR.get(2), ModItems.VOID_ARMOR.get(3));
+    private static final List<Item> WARDEN_SET = List.of(ModItems.WARDEN_ARMOR.get(0), ModItems.WARDEN_ARMOR.get(1), ModItems.WARDEN_ARMOR.get(2), ModItems.WARDEN_ARMOR.get(3));
+    private static final List<Item> WITHER_SET = List.of(ModItems.WITHER_ARMOR.get(0), ModItems.WITHER_ARMOR.get(1), ModItems.WITHER_ARMOR.get(2), ModItems.WITHER_ARMOR.get(3));
     private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     private static ZombieEntity armoredZombie(TestContext ctx, List<Item> armor) {
@@ -534,7 +534,7 @@ public class ModGameTests implements FabricGameTest {
                 && attack(ModItems.VOID_SWORD) < attack(Items.NETHERITE_SWORD), "Daño de la espada del vacío");
         ctx.assertTrue(attack(ModItems.WITHER_SWORD) == 7.0, "Daño de la espada del Wither: " + attack(ModItems.WITHER_SWORD));
         ctx.assertTrue(attack(ModItems.DRAGON_SWORD) == 9.0, "Daño de la espada del dragón: " + attack(ModItems.DRAGON_SWORD));
-        int voidDurability = new ItemStack(ModItems.VOID_CHESTPLATE).getMaxDamage();
+        int voidDurability = new ItemStack(ModItems.VOID_ARMOR.get(1)).getMaxDamage();
         ctx.assertTrue(voidDurability > new ItemStack(Items.DIAMOND_CHESTPLATE).getMaxDamage()
                 && voidDurability < new ItemStack(Items.NETHERITE_CHESTPLATE).getMaxDamage(), "Durabilidad de la pechera");
         ctx.complete();
@@ -916,7 +916,7 @@ public class ModGameTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void wardenBootsMakeNoVibrations(TestContext ctx) {
-        ctx.assertTrue(armoredZombie(ctx, List.of(ModItems.WARDEN_HELMET)).occludeVibrationSignals() == false, "Sin botas hace ruido");
+        ctx.assertTrue(armoredZombie(ctx, List.of(ModItems.WARDEN_ARMOR.get(0))).occludeVibrationSignals() == false, "Sin botas hace ruido");
         ZombieEntity silent = armoredZombie(ctx, WARDEN_SET);
         ctx.assertTrue(silent.occludeVibrationSignals(), "Con las botas del Warden no debe generar vibraciones");
         ctx.complete();
@@ -940,7 +940,7 @@ public class ModGameTests implements FabricGameTest {
         var effect = attacker.getStatusEffect(StatusEffects.WITHER);
         ctx.assertTrue(effect != null && effect.getDuration() <= 40 && effect.getAmplifier() == 1, "Set completo: Wither II 2 s, efecto " + effect);
         ZombieEntity other = ctx.spawnEntity(EntityType.ZOMBIE, new BlockPos(3, 2, 1));
-        armoredZombie(ctx, List.of(ModItems.WITHER_HELMET)).damage(ctx.getWorld().getDamageSources().mobAttack(other), 4.0F);
+        armoredZombie(ctx, List.of(ModItems.WITHER_ARMOR.get(0))).damage(ctx.getWorld().getDamageSources().mobAttack(other), 4.0F);
         effect = other.getStatusEffect(StatusEffects.WITHER);
         ctx.assertTrue(effect != null && effect.getAmplifier() == 0, "Una pieza: Wither I, efecto " + effect);
         ctx.complete();
@@ -2714,7 +2714,7 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(lines.get(lines.size() - 1).getString().equals("Dragon Realm") && lines.get(1).getString().contains("/ 36"), "Panel de criatura incompleto");
         var manager = ctx.getWorld().getRecipeManager();
         var registries = ctx.getWorld().getRegistryManager();
-        ctx.assertTrue(RecipeLookup.recipesFor(manager, ModItems.LEVIATHAN_SWORD, registries).size() == 1, "No encuentra la receta de la espada");
+        ctx.assertTrue(RecipeLookup.recipesFor(manager, ModItems.LEVIATHAN_TOOLS.get(0), registries).size() == 1, "No encuentra la receta de la espada");
         ctx.assertTrue(RecipeLookup.usesOf(manager, ModItems.LEVIATHAN_SCALE).size() >= 12, "No encuentra los usos de la escama");
         // Lista de objetos junto al inventario: a la derecha del panel y sin pisarlo; si no cabe, no se muestra.
         int[] grid = UiLayout.itemPanel(640, 360, 408);
@@ -4602,8 +4602,8 @@ public class ModGameTests implements FabricGameTest {
         var biomes = ctx.getWorld().getRegistryManager().get(RegistryKeys.BIOME);
         Function<String, BiomeTowers.BiomeBoss> of = id -> BiomeTowers.BiomeBoss.of(
                 biomes.entryOf(RegistryKey.of(RegistryKeys.BIOME, id(id))));
-        ctx.assertTrue(of.apply("sky_gardens").boss() == SkyBosses.CHERRY_GUARDIAN, "jardines del cielo");
-        ctx.assertTrue(of.apply("frost_spires").boss() == SkyBosses.FROST_QUEEN, "agujas heladas");
+        ctx.assertTrue(of.apply("sky_gardens").champion().boss() == SkyBosses.CHERRY_GUARDIAN, "jardines del cielo");
+        ctx.assertTrue(of.apply("frost_spires").champion().boss() == SkyBosses.FROST_QUEEN, "agujas heladas");
         for (int x = 0; x < 7; x++) for (int z = 0; z < 7; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
         for (var type : SkyBosses.ALL) {
             ServerPlayerEntity player = survivalPlayer(ctx, 2);
@@ -4939,7 +4939,7 @@ public class ModGameTests implements FabricGameTest {
     public void undergroundLairsExistWithLoot(TestContext ctx) {
         for (var lair : Underground.Lair.values()) {
             if (lair == Underground.Lair.NONE) continue;
-            ctx.assertTrue(lair.boss() != null && !lair.minions().isEmpty(), "Guarida sin jefe: " + lair);
+            ctx.assertTrue(lair.champion().boss() != null && !lair.champion().minions().isEmpty(), "Guarida sin jefe: " + lair);
             ctx.assertTrue(ctx.getWorld().getServer().getReloadableRegistries().getLootTable(lair.loot()) != LootTable.EMPTY,
                     "Falta el botín de " + lair);
         }
@@ -5875,7 +5875,7 @@ public class ModGameTests implements FabricGameTest {
         }
         long all = Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals(DragonRealmMod.MOD_ID)).count();
         ctx.assertTrue(shown == all, "En las pestañas hay " + shown + " objetos de " + all);
-        ctx.assertTrue(CreativeTab.of(ModItems.VOID_SWORD) == CreativeTab.WEAPONS && CreativeTab.of(ModItems.VOID_BOOTS) == CreativeTab.ARMOR
+        ctx.assertTrue(CreativeTab.of(ModItems.VOID_SWORD) == CreativeTab.WEAPONS && CreativeTab.of(ModItems.VOID_ARMOR.get(3)) == CreativeTab.ARMOR
                 && CreativeTab.of(Magic.WOODEN_STAFF) == CreativeTab.MAGIC && CreativeTab.of(ModEntities.ABYSSAL_EGG) == CreativeTab.CREATURES
                 && CreativeTab.of(Farming.HERBAL_REMEDY) == CreativeTab.FOOD && CreativeTab.of(Storage.TERMINAL.asItem()) == CreativeTab.BLOCKS, "Pestaña equivocada");
         ctx.complete();

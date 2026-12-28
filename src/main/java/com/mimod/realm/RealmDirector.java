@@ -101,11 +101,7 @@ public final class RealmDirector {
         BlockPos pos = new BlockPos(x, y, z);
         if (!world.isChunkLoaded(pos) || !world.isAir(pos) || !world.isAir(pos.up())) return;
 
-        VoidWyvernEntity wyvern = ModEntities.VOID_WYVERN.create(world);
-        if (wyvern == null) return;
-        wyvern.refreshPositionAndAngles(x + 0.5, y, z + 0.5, world.random.nextFloat() * 360F, 0);
-        wyvern.initialize(world, world.getLocalDifficulty(pos), SpawnReason.EVENT, null);
-        world.spawnEntity(wyvern);
+        ModEntities.VOID_WYVERN.spawn(world, pos, SpawnReason.EVENT);
     }
 
     // ---------------------------------------------------------------- jefes
@@ -133,13 +129,9 @@ public final class RealmDirector {
             case RealmState.STAGE_SORCERER -> ModEntities.VOID_SORCERER;
             default -> ModEntities.VOID_TITAN;
         };
-        MobEntity boss = type.create(world);
-        if (boss == null) return;
-
         BlockPos pos = findGroundNear(world, near.getBlockPos(), hub);
-        boss.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, world.random.nextFloat() * 360F, 0);
-        boss.initialize(world, world.getLocalDifficulty(pos), SpawnReason.EVENT, null);
-        world.spawnEntity(boss);
+        MobEntity boss = type.spawn(world, pos, SpawnReason.EVENT);
+        if (boss == null) return;
         state.setActiveBoss(boss.getUuid(), now);
 
         announce(world, Text.translatable("message.mimod.boss_spawned", boss.getDisplayName()).formatted(Formatting.GOLD));

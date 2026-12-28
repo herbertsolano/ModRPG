@@ -10,12 +10,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.ExperienceDroppingBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.item.ArmorMaterial;
-import net.minecraft.item.AxeItem;
-import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.PickaxeItem;
-import net.minecraft.item.ShovelItem;
-import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterial;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -67,14 +62,9 @@ public final class OverworldGems {
             deepslateOre = Register.block("deepslate_" + id + "_ore", new ExperienceDroppingBlock(UniformIntProvider.create(3, 7),
                     AbstractBlock.Settings.copy(Blocks.DEEPSLATE_DIAMOND_ORE).mapColor(color)));
             block = Register.block(id + "_block", new Block(AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).mapColor(color)));
-            armorMaterial = ModItems.gemMaterial(id, gem, 15, toughness, knockback);
-            armor = ModItems.gemArmor(id, armorMaterial, 34, Rarity.UNCOMMON, false);
-            tools = List.of(
-                    Register.item(id + "_sword", new SwordItem(tool, new Item.Settings().attributeModifiers(SwordItem.createAttributeModifiers(tool, 3, -2.4F)))),
-                    Register.item(id + "_pickaxe", new PickaxeItem(tool, new Item.Settings().attributeModifiers(PickaxeItem.createAttributeModifiers(tool, 1.0F, -2.8F)))),
-                    Register.item(id + "_axe", new AxeItem(tool, new Item.Settings().attributeModifiers(AxeItem.createAttributeModifiers(tool, 5.0F, -3.0F)))),
-                    Register.item(id + "_shovel", new ShovelItem(tool, new Item.Settings().attributeModifiers(ShovelItem.createAttributeModifiers(tool, 1.5F, -3.0F)))),
-                    Register.item(id + "_hoe", new HoeItem(tool, new Item.Settings().attributeModifiers(HoeItem.createAttributeModifiers(tool, -3.0F, 0.0F)))));
+            armorMaterial = Gear.material(id, gem, 15, toughness, knockback);
+            armor = Gear.armor(id, armorMaterial, 34, Rarity.UNCOMMON, false);
+            tools = Gear.tools(id, tool, Rarity.COMMON);
         }
     }
 

@@ -10,6 +10,7 @@ import com.mimod.item.UseItem;
 import com.mimod.rpg.Classes;
 import com.mimod.rpg.Skills;
 import com.mimod.rpg.WeaponUpgrade;
+import com.mimod.world.Waves;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -17,7 +18,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectCategory;
@@ -505,15 +505,14 @@ public final class Magic {
             case "SHADOW_WOLVES" -> {
                 int n = power >= 1.5F ? 3 : 2;
                 for (int i = 0; i < n; i++) {
-                    WolfEntity wolf = EntityType.WOLF.create(world);
+                    WolfEntity wolf = Waves.place(world, EntityType.WOLF, player.getBlockPos().add(i - 1, 0, 1), w -> {
+                        w.setTamed(true, true);
+                        w.setOwner(player);
+                        w.setCustomName(Text.translatable("spell.mimod.shadow_wolf"));
+                        w.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 600, 1));
+                        w.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 600, 0));
+                    });
                     if (wolf == null) continue;
-                    wolf.refreshPositionAndAngles(player.getX() + i - 1, player.getY(), player.getZ() + 1, player.getYaw(), 0);
-                    wolf.setTamed(true, true);
-                    wolf.setOwner(player);
-                    wolf.setCustomName(Text.translatable("spell.mimod.shadow_wolf"));
-                    wolf.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 600, 1));
-                    wolf.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 600, 0));
-                    world.spawnEntity(wolf);
                     SUMMONS.add(new Summon(wolf, world.getTime() + 600));
                     world.spawnParticles(ParticleTypes.SMOKE, wolf.getX(), wolf.getY() + 0.5, wolf.getZ(), 20, 0.3, 0.3, 0.3, 0.02);
                 }
@@ -810,14 +809,7 @@ public final class Magic {
                 Vec3d at = e == null ? aim(player, t.range()) : e.getPos();
                 for (int i = 0; i < t.count(); i++) {
                     Vec3d p = i == 0 ? at : at.add(world.random.nextGaussian() * t.radius() / 2, 0, world.random.nextGaussian() * t.radius() / 2);
-                    if (spell.school == School.LIGHTNING) {
-                        LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
-                        if (bolt != null) {
-                            bolt.refreshPositionAfterTeleport(p);
-                            bolt.setCosmetic(true);
-                            world.spawnEntity(bolt);
-                        }
-                    }
+                    if (spell.school == School.LIGHTNING) Waves.lightning(world, p, true);
                     world.spawnParticles(particle, p.x, p.y + 0.5, p.z, 30, 0.8, 0.8, 0.8, 0.05);
                     for (LivingEntity f : around(player, p, 2)) { hit(player, f, dmg, spell); hit++; }
                 }
@@ -948,12 +940,7 @@ public final class Magic {
     /** Rayo (sin quemar nada) en {@code at} que hiere a los enemigos a 2 bloques. */
     private static int bolt(ServerPlayerEntity player, Vec3d at, float damage) {
         ServerWorld world = player.getServerWorld();
-        LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
-        if (bolt == null) return 0;
-        bolt.refreshPositionAfterTeleport(at);
-        bolt.setChanneler(player);
-        bolt.setCosmetic(true);
-        world.spawnEntity(bolt);
+        Waves.lightning(world, at, true);
         int hit = 0;
         for (LivingEntity e : around(player, at, 2)) {
             e.damage(magic(player), damage);

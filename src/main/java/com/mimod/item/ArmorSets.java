@@ -78,7 +78,7 @@ public final class ArmorSets {
 
     /** Efectos del set (cada segundo) y planeo con draconita (Mayúsculas al caer). Público para los tests. */
     public static void tick(PlayerEntity player, boolean refreshEffects) {
-        if (player.getEquippedStack(EquipmentSlot.HEAD).isOf(ModItems.WARDEN_HELMET)) player.removeStatusEffect(StatusEffects.DARKNESS);
+        if (player.getEquippedStack(EquipmentSlot.HEAD).isOf(ModItems.WARDEN_ARMOR.get(0))) player.removeStatusEffect(StatusEffects.DARKNESS);
         RegistryEntry<ArmorMaterial> set = fullSet(player);
         if (set == null) return;
         if (refreshEffects) {

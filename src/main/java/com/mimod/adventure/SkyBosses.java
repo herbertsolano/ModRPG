@@ -2,7 +2,6 @@ package com.mimod.adventure;
 
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.damage.DamageSource;
@@ -27,9 +26,11 @@ public final class SkyBosses {
     private SkyBosses() {}
 
     public static final EntityType<SkyBoss> CHERRY_GUARDIAN = ModEntities.register("cherry_guardian",
-            EntityType.Builder.create(SkyBoss::new, SpawnGroup.MONSTER).dimensions(1.0F, 2.6F).maxTrackingRange(10), 0xF4B6C8, 0x5A3A2A);
+            EntityType.Builder.create(SkyBoss::new, SpawnGroup.MONSTER).dimensions(1.0F, 2.6F).maxTrackingRange(10),
+            Brawler.attributes(450, 11, 10, 0.26, 0.9, 32), 0xF4B6C8, 0x5A3A2A);
     public static final EntityType<SkyBoss> FROST_QUEEN = ModEntities.register("frost_queen",
-            EntityType.Builder.create(SkyBoss::new, SpawnGroup.MONSTER).dimensions(0.8F, 2.4F).maxTrackingRange(10), 0xD8F0FF, 0x3A6AB0);
+            EntityType.Builder.create(SkyBoss::new, SpawnGroup.MONSTER).dimensions(0.8F, 2.4F).maxTrackingRange(10),
+            Brawler.attributes(510, 12, 8, 0.28, 0.9, 32), 0xD8F0FF, 0x3A6AB0);
     public static final List<EntityType<SkyBoss>> ALL = List.of(CHERRY_GUARDIAN, FROST_QUEEN);
 
     /** Cada cuánto lanza su ataque de área (ticks); la mitad bajo la mitad de vida. */
@@ -88,7 +89,5 @@ public final class SkyBosses {
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(CHERRY_GUARDIAN, Brawler.attributes(450, 11, 10, 0.26, 0.9, 32));
-        FabricDefaultAttributeRegistry.register(FROST_QUEEN, Brawler.attributes(510, 12, 8, 0.28, 0.9, 32));
     }
 }

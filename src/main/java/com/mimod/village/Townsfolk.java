@@ -3,7 +3,6 @@ package com.mimod.village;
 import com.mimod.Channel;
 import com.mimod.entity.ModEntities;
 import com.mimod.rpg.WeaponUpgrade;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -71,7 +70,9 @@ public final class Townsfolk {
     private Townsfolk() {}
 
     public static final EntityType<BlacksmithEntity> BLACKSMITH = ModEntities.register("village_blacksmith",
-            EntityType.Builder.create(BlacksmithEntity::new, SpawnGroup.MISC).dimensions(0.6F, 1.95F).eyeHeight(1.62F).maxTrackingRange(10), 0x3A3A40, 0xC06030);
+            EntityType.Builder.create(BlacksmithEntity::new, SpawnGroup.MISC).dimensions(0.6F, 1.95F).eyeHeight(1.62F).maxTrackingRange(10),
+            MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 30)
+                    .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25), 0x3A3A40, 0xC06030);
 
     /** Trabajos de los jornaleros: precio (esmeraldas por 3 días) y herramienta que llevan. */
     public enum Job {
@@ -99,7 +100,11 @@ public final class Townsfolk {
         int[][] colors = {{0x6B8E23, 0xD2B48C}, {0x5A5A5A, 0xE0B040}, {0x8A8A9A, 0x203070}, {0x7A4A20, 0x2F6F2F}, {0x8E2B2B, 0xE8C070}};
         for (Job job : Job.values()) {
             job.type = ModEntities.register("hired_" + job.key(), EntityType.Builder.<HirelingEntity>create(HirelingEntity::new, SpawnGroup.MISC)
-                    .dimensions(0.6F, 1.95F).eyeHeight(1.62F).maxTrackingRange(10), colors[job.ordinal()][0], colors[job.ordinal()][1]);
+                    .dimensions(0.6F, 1.95F).eyeHeight(1.62F).maxTrackingRange(10),
+                    MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, job == Job.GUARD ? 40 : 24)
+                    .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, job == Job.GUARD ? 7 : 2)
+                    .add(EntityAttributes.GENERIC_ARMOR, job == Job.GUARD ? 8 : 0).add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24),
+                    colors[job.ordinal()][0], colors[job.ordinal()][1]);
         }
     }
 
@@ -109,13 +114,6 @@ public final class Townsfolk {
 
     public static void init() {
         VillageGuards.init();
-        FabricDefaultAttributeRegistry.register(BLACKSMITH, MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 30)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25));
-        for (Job job : Job.values()) {
-            FabricDefaultAttributeRegistry.register(job.type, MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, job == Job.GUARD ? 40 : 24)
-                    .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, job == Job.GUARD ? 7 : 2)
-                    .add(EntityAttributes.GENERIC_ARMOR, job == Job.GUARD ? 8 : 0).add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24));
-        }
     }
 
     // ------------------------------------------------------------------------------------------- herrero

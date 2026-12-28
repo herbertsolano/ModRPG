@@ -9,7 +9,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
@@ -41,29 +40,22 @@ import java.util.Map;
 public final class Cooking {
     private Cooking() {}
 
-    static Item food(String name, int nutrition, float saturation, boolean bowl, StatusEffectInstance effect) {
-        FoodComponent.Builder food = new FoodComponent.Builder().nutrition(nutrition).saturationModifier(saturation);
-        if (bowl) food.usingConvertsTo(Items.BOWL);
-        if (effect != null) food.statusEffect(effect, 1F);
-        return Register.item(name, new Item(new Item.Settings().food(food.build()).maxCount(bowl ? 16 : 64)));
-    }
-
     // ---------------------------------------------------------------- objetos
-    public static final Item BEEF_PATTY = food("beef_patty", 2, 0.2F, false, null);
-    public static final Item BACON = food("bacon", 2, 0.2F, false, null);
-    public static final Item CHICKEN_CUTS = food("chicken_cuts", 1, 0.2F, false, new StatusEffectInstance(StatusEffects.HUNGER, 300));
-    public static final Item FISH_FILLET = food("fish_fillet", 1, 0.2F, false, null);
-    public static final Item COOKED_BEEF_PATTY = food("cooked_beef_patty", 5, 0.7F, false, null);
-    public static final Item COOKED_BACON = food("cooked_bacon", 5, 0.7F, false, null);
-    public static final Item COOKED_CHICKEN_CUTS = food("cooked_chicken_cuts", 4, 0.6F, false, null);
-    public static final Item COOKED_FISH_FILLET = food("cooked_fish_fillet", 4, 0.6F, false, null);
-    public static final Item BURGER = food("burger", 12, 0.9F, false, new StatusEffectInstance(StatusEffects.SATURATION, 20));
-    public static final Item BEEF_STEW = food("beef_stew", 12, 0.9F, true, new StatusEffectInstance(StatusEffects.REGENERATION, 200));
-    public static final Item CHICKEN_SOUP = food("chicken_soup", 10, 0.9F, true, new StatusEffectInstance(StatusEffects.RESISTANCE, 1200));
-    public static final Item FISH_STEW = food("fish_stew", 10, 0.9F, true, new StatusEffectInstance(StatusEffects.WATER_BREATHING, 2400));
-    public static final Item RATATOUILLE = food("ratatouille", 12, 0.9F, true, new StatusEffectInstance(StatusEffects.ABSORPTION, 1200));
-    public static final Item PEANUT_STEW = food("peanut_stew", 11, 0.9F, true, new StatusEffectInstance(StatusEffects.STRENGTH, 1200));
-    public static final Item BACON_AND_EGGS = food("bacon_and_eggs", 11, 0.9F, true, new StatusEffectInstance(StatusEffects.HASTE, 1200));
+    public static final Item BEEF_PATTY = Farming.meal("beef_patty", 2, 0.2F, false, null);
+    public static final Item BACON = Farming.meal("bacon", 2, 0.2F, false, null);
+    public static final Item CHICKEN_CUTS = Farming.meal("chicken_cuts", 1, 0.2F, false, new StatusEffectInstance(StatusEffects.HUNGER, 300));
+    public static final Item FISH_FILLET = Farming.meal("fish_fillet", 1, 0.2F, false, null);
+    public static final Item COOKED_BEEF_PATTY = Farming.meal("cooked_beef_patty", 5, 0.7F, false, null);
+    public static final Item COOKED_BACON = Farming.meal("cooked_bacon", 5, 0.7F, false, null);
+    public static final Item COOKED_CHICKEN_CUTS = Farming.meal("cooked_chicken_cuts", 4, 0.6F, false, null);
+    public static final Item COOKED_FISH_FILLET = Farming.meal("cooked_fish_fillet", 4, 0.6F, false, null);
+    public static final Item BURGER = Farming.meal("burger", 12, 0.9F, false, new StatusEffectInstance(StatusEffects.SATURATION, 20));
+    public static final Item BEEF_STEW = Farming.meal("beef_stew", 12, 0.9F, true, new StatusEffectInstance(StatusEffects.REGENERATION, 200));
+    public static final Item CHICKEN_SOUP = Farming.meal("chicken_soup", 10, 0.9F, true, new StatusEffectInstance(StatusEffects.RESISTANCE, 1200));
+    public static final Item FISH_STEW = Farming.meal("fish_stew", 10, 0.9F, true, new StatusEffectInstance(StatusEffects.WATER_BREATHING, 2400));
+    public static final Item RATATOUILLE = Farming.meal("ratatouille", 12, 0.9F, true, new StatusEffectInstance(StatusEffects.ABSORPTION, 1200));
+    public static final Item PEANUT_STEW = Farming.meal("peanut_stew", 11, 0.9F, true, new StatusEffectInstance(StatusEffects.STRENGTH, 1200));
+    public static final Item BACON_AND_EGGS = Farming.meal("bacon_and_eggs", 11, 0.9F, true, new StatusEffectInstance(StatusEffects.HASTE, 1200));
 
     /** Lo que da la tabla de cortar: ingrediente → (trozo, cantidad). */
     public static final Map<Item, ItemStack> CUTS = Map.of(Items.BEEF, new ItemStack(BEEF_PATTY, 2), Items.PORKCHOP, new ItemStack(BACON, 2),

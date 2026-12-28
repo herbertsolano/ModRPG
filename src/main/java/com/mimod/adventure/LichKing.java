@@ -6,12 +6,11 @@ import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.DimensionMobs;
 import com.mimod.entity.ModEntities;
-import com.mimod.item.ModItems;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import com.mimod.item.Gear;
+import com.mimod.world.Waves;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -42,13 +41,12 @@ public final class LichKing {
 
     public static final EntityType<LichKingEntity> LICH_KING = ModEntities.register("lich_king",
             EntityType.Builder.create(LichKingEntity::new, SpawnGroup.MONSTER).dimensions(0.8F, 2.6F).eyeHeight(2.3F).makeFireImmune().maxTrackingRange(10),
-            0x1A2A2A, 0x70F0E0);
+            Brawler.attributes(320, 10, 12, 0.26, 0.9, 40), 0x1A2A2A, 0x70F0E0);
     public static final Item LICH_BONE = Register.item("lich_bone", new Item(new Item.Settings().rarity(Rarity.EPIC)));
-    public static final RegistryEntry<ArmorMaterial> BONE_ARMOR_MATERIAL = ModItems.gemMaterial("lich_bone", LICH_BONE, 18, 3.0F, 0.1F);
-    public static final List<Item> BONE_ARMOR = ModItems.gemArmor("lich_bone", BONE_ARMOR_MATERIAL, 40, Rarity.EPIC, false);
+    public static final RegistryEntry<ArmorMaterial> BONE_ARMOR_MATERIAL = Gear.material("lich_bone", LICH_BONE, 18, 3.0F, 0.1F);
+    public static final List<Item> BONE_ARMOR = Gear.armor("lich_bone", BONE_ARMOR_MATERIAL, 40, Rarity.EPIC, false);
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(LICH_KING, Brawler.attributes(320, 10, 12, 0.26, 0.9, 40));
     }
 
     public static class LichKingEntity extends Brawler implements Boss {
@@ -93,12 +91,7 @@ public final class LichKing {
             int count = BossBarSupport.phaseTwo(this) ? 4 : 2;
             for (int i = 0; i < count; i++) {
                 EntityType<? extends MobEntity> type = i % 2 == 1 && BossBarSupport.phaseTwo(this) ? DimensionMobs.GHOST : EntityType.SKELETON;
-                MobEntity minion = type.create(world);
-                if (minion == null) continue;
-                minion.refreshPositionAndAngles(getX() + random.nextGaussian() * 2, getY(), getZ() + random.nextGaussian() * 2, random.nextFloat() * 360, 0);
-                minion.initialize(world, world.getLocalDifficulty(getBlockPos()), SpawnReason.MOB_SUMMONED, null);
-                minion.setTarget(getTarget());
-                world.spawnEntity(minion);
+                Waves.call(world, this, type, random.nextGaussian() * 2, 0, random.nextGaussian() * 2);
             }
             world.spawnParticles(ParticleTypes.SOUL, getX(), getY() + 0.2, getZ(), 40, 2, 0.2, 2, 0.02);
             playSound(SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, 1.5F, 0.7F);

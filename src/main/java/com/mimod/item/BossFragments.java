@@ -66,7 +66,7 @@ public final class BossFragments {
                     () -> Ingredient.ofItems(Registries.ITEM.get(Identifier.ofVanilla("netherite_ingot"))),
                     List.of(new ArmorMaterial.Layer(id("ultimate"))), 5.0F, 0.25F));
     /** Casco, peto, grebas y botas definitivos: mejores que la netherita, no arden. */
-    public static final List<Item> ULTIMATE_ARMOR = ModItems.gemArmor("ultimate", ULTIMATE_MATERIAL, 60, Rarity.EPIC, true);
+    public static final List<Item> ULTIMATE_ARMOR = Gear.armor("ultimate", ULTIMATE_MATERIAL, 60, Rarity.EPIC, true);
 
     private static EnumMap<ArmorItem.Type, Integer> defense() {
         EnumMap<ArmorItem.Type, Integer> map = new EnumMap<>(ArmorItem.Type.class);

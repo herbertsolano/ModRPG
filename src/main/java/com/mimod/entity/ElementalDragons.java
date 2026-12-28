@@ -2,10 +2,9 @@ package com.mimod.entity;
 
 import com.mimod.Register;
 import com.mimod.block.EntityBlock;
-import com.mimod.item.ModItems;
+import com.mimod.item.Gear;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -116,13 +115,13 @@ public final class ElementalDragons {
     static {
         for (Element e : Element.values()) {
             TYPES.put(e, ModEntities.register(e.id + "_dragon", EntityType.Builder.create(ElementalDragonEntity::new, SpawnGroup.CREATURE)
-                    .dimensions(3.4F, 2.8F).eyeHeight(2.3F).passengerAttachments(2.8F).maxTrackingRange(12), e.egg1, e.egg2));
+                    .dimensions(3.4F, 2.8F).eyeHeight(2.3F).passengerAttachments(2.8F).maxTrackingRange(12), ElementalDragonEntity.createAttributes(), e.egg1, e.egg2));
             Item scale = Register.item(e.id + "_dragon_scale", new Item(new Item.Settings().rarity(Rarity.RARE)
                     .component(DataComponentTypes.FIRE_RESISTANT, Unit.INSTANCE)));
             SCALES.put(e, scale);
-            RegistryEntry<ArmorMaterial> material = ModItems.gemMaterial(e.id + "_dragon_scale", scale, 16, 3.0F, 0.1F);
+            RegistryEntry<ArmorMaterial> material = Gear.material(e.id + "_dragon_scale", scale, 16, 3.0F, 0.1F);
             MATERIALS.put(e, material);
-            ARMOR.put(e, ModItems.gemArmor(e.id + "_dragon_scale", material, 40, Rarity.RARE, e == Element.FIRE));
+            ARMOR.put(e, Gear.armor(e.id + "_dragon_scale", material, 40, Rarity.RARE, e == Element.FIRE));
             EggBlock egg = Register.bare(e.id + "_dragon_egg", new EggBlock(e, AbstractBlock.Settings.copy(Blocks.DRAGON_EGG)
                     .mapColor(MapColor.BLACK).strength(1.5F).luminance(s -> 3).nonOpaque()));
             Register.item(e.id + "_dragon_egg", new BlockItem(egg, new Item.Settings().maxCount(1).rarity(Rarity.EPIC)));
@@ -138,7 +137,6 @@ public final class ElementalDragons {
 
     public static void init() {
         TYPES.values().forEach(type -> {
-            FabricDefaultAttributeRegistry.register(type, ElementalDragonEntity.createAttributes());
             SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
                     (t, world, reason, pos, random) -> world.isSkyVisible(pos) && world.getBlockState(pos.down()).isSolidBlock(world, pos.down())
                             && (reason != SpawnReason.NATURAL || random.nextInt(3) == 0));
@@ -200,16 +198,12 @@ public final class ElementalDragons {
         public ElementalDragonEntity hatch(ServerWorld world, BlockPos pos) {
             Element element = element();
             world.removeBlock(pos, false);
-            ElementalDragonEntity baby = element.type().create(world);
+            ElementalDragonEntity baby = element.type().spawn(world, dragon -> {
+                if (owner == null) return;
+                dragon.setTamed(true, true);
+                dragon.setOwnerUuid(owner);
+            }, pos, SpawnReason.BREEDING, false, false);
             if (baby == null) return null;
-            baby.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, world.random.nextFloat() * 360, 0);
-            baby.setLevel(1);
-            baby.setHealth(baby.getMaxHealth());
-            if (owner != null) {
-                baby.setTamed(true, true);
-                baby.setOwnerUuid(owner);
-            }
-            world.spawnEntity(baby);
             world.playSound(null, pos, SoundEvents.ENTITY_TURTLE_EGG_HATCH, SoundCategory.BLOCKS, 1.2F, 0.7F);
             world.spawnParticles(element.particle, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 30, 0.4, 0.4, 0.4, 0.05);
             return baby;

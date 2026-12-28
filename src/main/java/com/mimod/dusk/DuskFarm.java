@@ -1,6 +1,7 @@
 package com.mimod.dusk;
 
 import com.mimod.Register;
+import com.mimod.block.EntityBlock;
 import com.mimod.block.FacingEntityBlock;
 import com.mimod.block.ShapedBlock;
 import com.mimod.block.SyncedEntity;
@@ -39,6 +40,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -170,19 +172,12 @@ public final class DuskFarm {
         }
 
         @Override
-        protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-            if (!state.isOf(newState.getBlock()) && world.getBlockEntity(pos) instanceof RackEntity rack && !rack.item.isEmpty())
-                Block.dropStack(world, pos, rack.item);
-            super.onStateReplaced(state, world, pos, newState, moved);
-        }
-
-        @Override
         public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
             return world.isClient ? null : validateTicker(type, RACK_ENTITY, RackEntity::tick);
         }
     }
 
-    public static class RackEntity extends SyncedEntity {
+    public static class RackEntity extends SyncedEntity implements EntityBlock.Contents {
         public ItemStack item = ItemStack.EMPTY;
         public int progress;
 
@@ -223,6 +218,11 @@ public final class DuskFarm {
             super.readNbt(nbt, registries);
             item = nbt.contains("Item") ? ItemStack.fromNbtOrEmpty(registries, nbt.getCompound("Item")) : ItemStack.EMPTY;
             progress = nbt.getInt("Progress");
+        }
+
+        @Override
+        public List<ItemStack> contents() {
+            return List.of(item);
         }
     }
 

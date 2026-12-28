@@ -4,7 +4,6 @@ import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -31,23 +30,23 @@ public final class NetherBeasts {
     private NetherBeasts() {}
 
     public static final EntityType<MagmaBullEntity> MAGMA_BULL = ModEntities.register("magma_bull",
-            EntityType.Builder.create(MagmaBullEntity::new, SpawnGroup.MONSTER).dimensions(1.0F, 1.5F).makeFireImmune().maxTrackingRange(10), 0x3A1A12, 0xFF6A1A);
+            EntityType.Builder.create(MagmaBullEntity::new, SpawnGroup.MONSTER).dimensions(1.0F, 1.5F).makeFireImmune().maxTrackingRange(10),
+            Brawler.attributes(40, 7, 0, 0.27, 0.8, 24), 0x3A1A12, 0xFF6A1A);
     public static final EntityType<CrimsonSheepEntity> CRIMSON_SHEEP = ModEntities.register("crimson_sheep",
-            EntityType.Builder.create(CrimsonSheepEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 1.3F).makeFireImmune().maxTrackingRange(8), 0x8A1420, 0x2A0A10);
+            EntityType.Builder.create(CrimsonSheepEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 1.3F).makeFireImmune().maxTrackingRange(8),
+            Brawler.attributes(22, 4, 0, 0.28, 0, 24), 0x8A1420, 0x2A0A10);
     public static final EntityType<EmberHenEntity> EMBER_HEN = ModEntities.register("ember_hen",
-            EntityType.Builder.create(EmberHenEntity::new, SpawnGroup.MONSTER).dimensions(0.5F, 0.8F).makeFireImmune().maxTrackingRange(8), 0x5A2A1A, 0xFFB030);
+            EntityType.Builder.create(EmberHenEntity::new, SpawnGroup.MONSTER).dimensions(0.5F, 0.8F).makeFireImmune().maxTrackingRange(8),
+            Brawler.attributes(10, 2, 0, 0.30, 0, 24), 0x5A2A1A, 0xFFB030);
     public static final EntityType<AshHareEntity> ASH_HARE = ModEntities.register("ash_hare",
-            EntityType.Builder.create(AshHareEntity::new, SpawnGroup.MONSTER).dimensions(0.5F, 0.6F).makeFireImmune().maxTrackingRange(8), 0x4A4448, 0xC03020);
+            EntityType.Builder.create(AshHareEntity::new, SpawnGroup.MONSTER).dimensions(0.5F, 0.6F).makeFireImmune().maxTrackingRange(8),
+            Brawler.attributes(12, 3, 0, 0.42, 0, 24), 0x4A4448, 0xC03020);
     public static final EntityType<BasaltGoatEntity> BASALT_GOAT = ModEntities.register("basalt_goat",
-            EntityType.Builder.create(BasaltGoatEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 1.3F).makeFireImmune().maxTrackingRange(8), 0x2E2C30, 0xE0D8C8);
+            EntityType.Builder.create(BasaltGoatEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 1.3F).makeFireImmune().maxTrackingRange(8),
+            Brawler.attributes(26, 5, 0, 0.30, 0.4, 24), 0x2E2C30, 0xE0D8C8);
     public static final List<EntityType<? extends HostileEntity>> ALL = List.of(MAGMA_BULL, CRIMSON_SHEEP, EMBER_HEN, ASH_HARE, BASALT_GOAT);
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(MAGMA_BULL, Brawler.attributes(40, 7, 0, 0.27, 0.8, 24));
-        FabricDefaultAttributeRegistry.register(CRIMSON_SHEEP, Brawler.attributes(22, 4, 0, 0.28, 0, 24));
-        FabricDefaultAttributeRegistry.register(EMBER_HEN, Brawler.attributes(10, 2, 0, 0.30, 0, 24));
-        FabricDefaultAttributeRegistry.register(ASH_HARE, Brawler.attributes(12, 3, 0, 0.42, 0, 24));
-        FabricDefaultAttributeRegistry.register(BASALT_GOAT, Brawler.attributes(26, 5, 0, 0.30, 0.4, 24));
         for (var type : ALL)
             SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnIgnoreLightLevel);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.NETHER_WASTES), SpawnGroup.MONSTER, MAGMA_BULL, 12, 1, 2);

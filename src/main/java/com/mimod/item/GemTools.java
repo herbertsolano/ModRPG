@@ -1,27 +1,22 @@
 package com.mimod.item;
 
-import com.mimod.Register;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.item.AxeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.PickaxeItem;
-import net.minecraft.item.ShovelItem;
-import net.minecraft.item.ToolMaterial;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Rarity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -36,37 +31,15 @@ import java.util.function.Predicate;
 public final class GemTools {
     private GemTools() {}
 
-    public static final Item UMBRITE_PICKAXE = pickaxe("umbrite", ModToolMaterials.UMBRITE);
-    public static final Item DRACONITE_PICKAXE = pickaxe("draconite", ModToolMaterials.DRACONITE);
-    public static final Item RESONITE_PICKAXE = pickaxe("resonite", ModToolMaterials.RESONITE);
-    public static final List<Item> AXES = List.of(axe("umbrite", ModToolMaterials.UMBRITE), axe("draconite", ModToolMaterials.DRACONITE),
-            axe("resonite", ModToolMaterials.RESONITE));
-    public static final List<Item> SHOVELS = List.of(shovel("umbrite", ModToolMaterials.UMBRITE), shovel("draconite", ModToolMaterials.DRACONITE),
-            shovel("resonite", ModToolMaterials.RESONITE));
+    public static final List<Item> PICKAXES = gemTools(Gear.Tool.PICKAXE), AXES = gemTools(Gear.Tool.AXE), SHOVELS = gemTools(Gear.Tool.SHOVEL);
+    public static final Item UMBRITE_PICKAXE = PICKAXES.get(0), DRACONITE_PICKAXE = PICKAXES.get(1), RESONITE_PICKAXE = PICKAXES.get(2);
     public static final int VEIN_LIMIT = 32, TREE_LIMIT = 96;
     private static boolean chaining;
 
-    private static Item.Settings settings(String name) {
-        return name.equals("umbrite") ? new Item.Settings() : new Item.Settings().fireproof();
-    }
-
-    private static Item pickaxe(String name, ToolMaterial material) {
-        return Register.item(name + "_pickaxe", new PickaxeItem(material, settings(name).attributeModifiers(PickaxeItem.createAttributeModifiers(material, 1.0F, -2.8F))));
-    }
-
-    private static Item axe(String name, ToolMaterial material) {
-        return Register.item(name + "_axe", new AxeItem(material, settings(name).attributeModifiers(AxeItem.createAttributeModifiers(material, 5.0F, -3.0F))));
-    }
-
-    private static Item shovel(String name, ToolMaterial material) {
-        return Register.item(name + "_shovel", new ShovelItem(material, settings(name).attributeModifiers(ShovelItem.createAttributeModifiers(material, 1.5F, -3.0F))));
-    }
-
-    public static List<Item> all() {
-        List<Item> all = new ArrayList<>(List.of(UMBRITE_PICKAXE, DRACONITE_PICKAXE, RESONITE_PICKAXE));
-        all.addAll(AXES);
-        all.addAll(SHOVELS);
-        return all;
+    private static List<Item> gemTools(Gear.Tool tool) {
+        return List.of(Gear.tool("umbrite", ModToolMaterials.UMBRITE, tool, Rarity.COMMON, false),
+                Gear.tool("draconite", ModToolMaterials.DRACONITE, tool, Rarity.COMMON, true),
+                Gear.tool("resonite", ModToolMaterials.RESONITE, tool, Rarity.COMMON, true));
     }
 
     /** Herramientas que rompen 3x3 (como el mazo). */
@@ -79,7 +52,7 @@ public final class GemTools {
 
     /** Clave de la descripción de la habilidad, o null. */
     public static String tooltip(Item item) {
-        if (!all().contains(item)) return null;
+        if (!PICKAXES.contains(item) && !AXES.contains(item) && !SHOVELS.contains(item)) return null;
         String path = Registries.ITEM.getId(item).getPath();
         String key = TOOLTIPS.getOrDefault(path, TOOLTIPS.get(path.substring(path.indexOf('_') + 1)));
         return "tooltip.mimod.gem_tool." + key;

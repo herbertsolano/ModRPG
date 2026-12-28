@@ -330,7 +330,7 @@ public final class PlayerHome {
         ServerWorld world = (ServerWorld) home.getWorld();
         BlockPos to = landing(world, home.getPos());
         player.stopRiding();
-        player.teleport(world, to.getX() + 0.5, to.getY(), to.getZ() + 0.5, player.getYaw(), player.getPitch());
+        Waves.teleport(player, world, to);
         world.playSound(null, to, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 1F, 1F);
         READY.put(player.getUuid(), now + cooldownMinutes(home.level()) * 1200L);
         return null;

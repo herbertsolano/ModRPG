@@ -291,7 +291,7 @@ public final class Winery {
         return level;
     }
 
-    public static class BarrelEntity extends BlockEntity {
+    public static class BarrelEntity extends BlockEntity implements EntityBlock.Contents {
         public Brew brew;
         public int fruits, servings;
         public long sealedAt;
@@ -347,7 +347,7 @@ public final class Winery {
         public ItemStack takeBack() {
             if (sealed() || fruits == 0) return ItemStack.EMPTY;
             // Las botellas de la miel ya se devolvieron al echarla
-            ItemStack out = brew == Brew.MEAD ? new ItemStack(Items.HONEYCOMB, fruits) : new ItemStack(brew.base(), fruits);
+            ItemStack out = fruit();
             fruits = 0;
             brew = null;
             changed();
@@ -390,6 +390,16 @@ public final class Winery {
             servings = brew == null ? 0 : nbt.getInt("Servings");
             sealedAt = nbt.getLong("SealedAt");
             speed = nbt.contains("Speed") ? nbt.getFloat("Speed") : 1F;
+        }
+
+        /** La fruta echada, tal como se devuelve. */
+        private ItemStack fruit() {
+            return new ItemStack(brew == Brew.MEAD ? Items.HONEYCOMB : brew.base(), fruits);
+        }
+
+        @Override
+        public List<ItemStack> contents() {
+            return sealed() || fruits == 0 ? List.of() : List.of(fruit());
         }
     }
 
@@ -443,12 +453,6 @@ public final class Winery {
             return ActionResult.CONSUME;
         }
 
-        @Override
-        protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-            if (!newState.isOf(this) && !world.isClient && world.getBlockEntity(pos) instanceof BarrelEntity barrel && !barrel.sealed() && barrel.fruits > 0)
-                dropStack(world, pos, barrel.brew == Brew.MEAD ? new ItemStack(Items.HONEYCOMB, barrel.fruits) : new ItemStack(barrel.brew.base(), barrel.fruits));
-            super.onStateReplaced(state, world, pos, newState, moved);
-        }
     }
 
     // ---------------------------------------------------------------- registro

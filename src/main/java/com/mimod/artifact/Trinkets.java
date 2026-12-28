@@ -2,11 +2,10 @@ package com.mimod.artifact;
 
 import com.mimod.DragonRealmMod;
 import com.mimod.Register;
+import com.mimod.world.Waves;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -206,7 +205,7 @@ public final class Trinkets {
                 BlockPos spawn = player.getSpawnPointPosition() != null ? player.getSpawnPointPosition() : world.getSpawnPos();
                 player.fallDistance = 0;
                 player.setVelocity(Vec3d.ZERO);
-                player.teleport(world, spawn.getX() + 0.5, spawn.getY() + 1, spawn.getZ() + 0.5, player.getYaw(), player.getPitch());
+                Waves.teleport(player, world, spawn.up());
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 100, 4));
                 return true;
             }
@@ -228,13 +227,8 @@ public final class Trinkets {
         if (source.getAttacker() instanceof LivingEntity attacker && attacker != victim) {
             if (powers.contains(Power.THORNS)) attacker.damage(victim.getDamageSources().thorns(victim), Math.max(1, damage * 0.3F * strengths.get(Power.THORNS)));
             if (powers.contains(Power.SPARK) && victim.getWorld() instanceof ServerWorld world && victim.getRandom().nextFloat() < 0.2F * strengths.get(Power.SPARK)) {
-                LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
-                if (bolt != null) {
-                    bolt.refreshPositionAfterTeleport(attacker.getPos());
-                    bolt.setCosmetic(true);
-                    world.spawnEntity(bolt);
-                    attacker.damage(world.getDamageSources().lightningBolt(), 5);
-                }
+                Waves.lightning(world, attacker.getPos(), true);
+                attacker.damage(world.getDamageSources().lightningBolt(), 5);
             }
         }
         if (powers.contains(Power.PANIC)) victim.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 100, strengths.get(Power.PANIC) >= 2 ? 2 : 1, true, false, true));

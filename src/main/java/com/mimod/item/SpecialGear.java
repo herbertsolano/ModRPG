@@ -42,7 +42,7 @@ public final class SpecialGear {
 
     /** Las botas del Warden: ni vibraciones ni sonido de pasos. */
     public static boolean silentSteps(Entity entity) {
-        return entity instanceof LivingEntity living && living.getEquippedStack(EquipmentSlot.FEET).isOf(ModItems.WARDEN_BOOTS);
+        return entity instanceof LivingEntity living && living.getEquippedStack(EquipmentSlot.FEET).isOf(ModItems.WARDEN_ARMOR.get(3));
     }
 
     static void init() {

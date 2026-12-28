@@ -1,18 +1,18 @@
 package com.mimod.entity;
 
 import com.mimod.rpg.BanditDeals;
+import com.mimod.world.Waves;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
@@ -44,12 +44,12 @@ import java.util.function.BiConsumer;
 public final class OverworldMonsters {
     private OverworldMonsters() {}
 
-    public static final EntityType<Monster> BANDIT = monster("bandit", 0.6F, 1.95F, 0x5A3A22, 0x8A1A1A);
-    public static final EntityType<Monster> SCORPION = monster("scorpion", 1.2F, 0.7F, 0x8A5A20, 0x2A1A0A);
-    public static final EntityType<Monster> BOG_LURKER = monster("bog_lurker", 0.8F, 2.0F, 0x3A4A2A, 0x6A8A3A);
-    public static final EntityType<Monster> FROST_WRAITH = monster("frost_wraith", 0.6F, 2.0F, 0xC8E0F0, 0x4A80C0);
+    public static final EntityType<Monster> BANDIT = monster("bandit", 0.6F, 1.95F, Brawler.attributes(24, 5, 0, 0.3, 0, 32), 0x5A3A22, 0x8A1A1A);
+    public static final EntityType<Monster> SCORPION = monster("scorpion", 1.2F, 0.7F, Brawler.attributes(20, 4, 0, 0.32, 0, 32), 0x8A5A20, 0x2A1A0A);
+    public static final EntityType<Monster> BOG_LURKER = monster("bog_lurker", 0.8F, 2.0F, Brawler.attributes(30, 5, 0, 0.23, 0, 32), 0x3A4A2A, 0x6A8A3A);
+    public static final EntityType<Monster> FROST_WRAITH = monster("frost_wraith", 0.6F, 2.0F, Brawler.attributes(26, 5, 0, 0.27, 0, 32), 0xC8E0F0, 0x4A80C0);
     /** Jefe de los bandidos: manda en los campamentos y en los asaltos; bajo la mitad de vida llama a 2 bandidos. */
-    public static final EntityType<Monster> BANDIT_CHIEF = monster("bandit_chief", 0.7F, 2.2F, 0x3A2416, 0xD4A020);
+    public static final EntityType<Monster> BANDIT_CHIEF = monster("bandit_chief", 0.7F, 2.2F, Brawler.attributes(90, 8, 6, 0.3, 0.5, 32), 0x3A2416, 0xD4A020);
     public static final List<EntityType<Monster>> ALL = List.of(BANDIT, SCORPION, BOG_LURKER, FROST_WRAITH, BANDIT_CHIEF);
     public static final String CALLED_TAG = "mimod_chief_called";
 
@@ -67,8 +67,8 @@ public final class OverworldMonsters {
                 target.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 100, 0), self);
             });
 
-    private static EntityType<Monster> monster(String name, float width, float height, int egg1, int egg2) {
-        return ModEntities.register(name, EntityType.Builder.create(Monster::new, SpawnGroup.MONSTER).dimensions(width, height).maxTrackingRange(8), egg1, egg2);
+    private static EntityType<Monster> monster(String name, float width, float height, DefaultAttributeContainer.Builder attributes, int egg1, int egg2) {
+        return ModEntities.register(name, EntityType.Builder.create(Monster::new, SpawnGroup.MONSTER).dimensions(width, height).maxTrackingRange(8), attributes, egg1, egg2);
     }
 
     public static class Monster extends Brawler {
@@ -123,15 +123,7 @@ public final class OverworldMonsters {
         /** El jefe llama a 2 bandidos a su lado. */
         public List<Monster> callBandits(ServerWorld world) {
             List<Monster> called = new ArrayList<>();
-            for (int i = 0; i < 2; i++) {
-                Monster bandit = BANDIT.create(world);
-                if (bandit == null) continue;
-                bandit.refreshPositionAndAngles(getX() + random.nextBetween(-2, 2), getY(), getZ() + random.nextBetween(-2, 2), getYaw(), 0);
-                bandit.initialize(world, world.getLocalDifficulty(getBlockPos()), SpawnReason.REINFORCEMENT, null);
-                bandit.setTarget(getTarget());
-                world.spawnEntity(bandit);
-                called.add(bandit);
-            }
+            for (int i = 0; i < 2; i++) called.add(Waves.call(world, this, BANDIT, random.nextBetween(-2, 2), 0, random.nextBetween(-2, 2)));
             playSound(SoundEvents.EVENT_RAID_HORN.value(), 2F, 1.4F);
             return called;
         }
@@ -157,11 +149,6 @@ public final class OverworldMonsters {
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(BANDIT, Brawler.attributes(24, 5, 0, 0.3, 0, 32));
-        FabricDefaultAttributeRegistry.register(SCORPION, Brawler.attributes(20, 4, 0, 0.32, 0, 32));
-        FabricDefaultAttributeRegistry.register(BOG_LURKER, Brawler.attributes(30, 5, 0, 0.23, 0, 32));
-        FabricDefaultAttributeRegistry.register(FROST_WRAITH, Brawler.attributes(26, 5, 0, 0.27, 0, 32));
-        FabricDefaultAttributeRegistry.register(BANDIT_CHIEF, Brawler.attributes(90, 8, 6, 0.3, 0.5, 32));
         for (var type : ALL) {
             SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
         }

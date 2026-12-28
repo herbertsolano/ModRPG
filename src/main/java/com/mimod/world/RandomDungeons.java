@@ -20,7 +20,6 @@ import net.minecraft.block.LanternBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -54,6 +53,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 
 import static com.mimod.DragonRealmMod.id;
 
@@ -253,14 +253,8 @@ public final class RandomDungeons {
         for (int i = 0; i < count; i++) spawn(world, pool.get(random.nextInt(pool.size())), center.add(random.nextInt(7) - 3, 0, random.nextInt(7) - 3));
     }
 
-    private static MobEntity spawn(ServerWorld world, EntityType<? extends MobEntity> type, BlockPos pos) {
-        MobEntity mob = type.create(world);
-        if (mob == null) return null;
-        mob.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, world.random.nextFloat() * 360, 0);
-        mob.initialize(world, world.getLocalDifficulty(pos), SpawnReason.STRUCTURE, null);
-        mob.setPersistent();
-        world.spawnEntity(mob);
-        return mob;
+    public static MobEntity spawn(ServerWorld world, EntityType<? extends MobEntity> type, BlockPos pos) {
+        return Waves.place(world, type, pos, MobEntity::setPersistent);
     }
 
     /** Jefes posibles: rey liche, golem de cristal, trol de las montañas y horror de sculk. */
@@ -312,14 +306,29 @@ public final class RandomDungeons {
 
     /** Crea una mazmorra nueva en un sitio al azar de la dimensión y lleva allí al jugador. */
     public static Built enter(ServerPlayerEntity player) {
+        return enter(player, 1, RandomDungeons::build, Built::start, "dungeon.mimod.enter");
+    }
+
+    public interface Builder<B> {
+        B build(ServerWorld world, BlockPos origin, Random random);
+    }
+
+    /** Apunta la vuelta del jugador y da la dimensión de mazmorras; null si no existe o ya está dentro. */
+    static ServerWorld depart(ServerPlayerEntity player) {
         ServerWorld world = dungeonWorld(player.getServer());
         if (world == null || player.getWorld() == world) return null;
         player.setAttached(RETURN, new ReturnPoint(player.getWorld().getRegistryKey().getValue(), player.getBlockPos()));
+        return world;
+    }
+
+    /** Construye en un sitio al azar ({@code side} = 1 o -1, para no pisar otras) y lleva allí al jugador. */
+    public static <B> B enter(ServerPlayerEntity player, int side, Builder<B> builder, Function<B, BlockPos> start, String message) {
+        ServerWorld world = depart(player);
+        if (world == null) return null;
         Random random = Random.create(player.getRandom().nextLong());
-        BlockPos origin = new BlockPos((1 + random.nextInt(20000)) * 256, BASE_Y, (1 + random.nextInt(20000)) * 256);
-        Built built = build(world, origin, random);
-        player.teleport(world, built.start().getX() + 0.5, built.start().getY(), built.start().getZ() + 0.5, player.getYaw(), player.getPitch());
-        player.sendMessage(Text.translatable("dungeon.mimod.enter").formatted(Formatting.GOLD), false);
+        B built = builder.build(world, new BlockPos(side * (1 + random.nextInt(20000)) * 256, BASE_Y, (1 + random.nextInt(20000)) * 256), random);
+        Waves.teleport(player, world, start.apply(built));
+        player.sendMessage(Text.translatable(message).formatted(Formatting.GOLD), false);
         return built;
     }
 
@@ -330,7 +339,7 @@ public final class RandomDungeons {
         if (target == null) target = player.getServer().getOverworld();
         BlockPos pos = back != null ? back.pos() : target.getSpawnPos();
         player.removeAttached(RETURN);
-        player.teleport(target, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYaw(), player.getPitch());
+        Waves.teleport(player, target, pos);
     }
 
     /** Abre la reja: quita todos los bloques de cerrojo unidos al tocado. Devuelve cuántos quitó. */

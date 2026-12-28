@@ -5,7 +5,6 @@ import com.mimod.world.CrystalForest;
 import com.mimod.world.StrangeCaves;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
@@ -31,25 +30,33 @@ public final class Mounts {
     private Mounts() {}
 
     public static final EntityType<MountEntity> GIANT_WOLF = ModEntities.register("giant_wolf", EntityType.Builder.create(MountEntity::new,
-            SpawnGroup.CREATURE).dimensions(1.3F, 1.9F).eyeHeight(1.6F).passengerAttachments(1.75F).maxTrackingRange(10), 0x8E8E94, 0xE0E0E6);
+            SpawnGroup.CREATURE).dimensions(1.3F, 1.9F).eyeHeight(1.6F).passengerAttachments(1.75F).maxTrackingRange(10),
+            MountEntity.Kind.GIANT_WOLF.attributes(), 0x8E8E94, 0xE0E0E6);
     public static final EntityType<MountEntity> VOID_BEETLE = ModEntities.register("void_beetle", EntityType.Builder.create(MountEntity::new,
-            SpawnGroup.CREATURE).dimensions(1.6F, 1.2F).eyeHeight(0.8F).passengerAttachments(1.15F).maxTrackingRange(10), 0x1E0E32, 0xB070FF);
+            SpawnGroup.CREATURE).dimensions(1.6F, 1.2F).eyeHeight(0.8F).passengerAttachments(1.15F).maxTrackingRange(10),
+            MountEntity.Kind.VOID_BEETLE.attributes(), 0x1E0E32, 0xB070FF);
     public static final EntityType<MountEntity> GRIFFIN = ModEntities.register("griffin", EntityType.Builder.create(MountEntity::new,
-            SpawnGroup.CREATURE).dimensions(1.5F, 1.8F).eyeHeight(1.6F).passengerAttachments(1.7F).maxTrackingRange(10), 0x8A5A30, 0xF0F0F0);
+            SpawnGroup.CREATURE).dimensions(1.5F, 1.8F).eyeHeight(1.6F).passengerAttachments(1.7F).maxTrackingRange(10),
+            MountEntity.Kind.GRIFFIN.attributes(), 0x8A5A30, 0xF0F0F0);
     public static final EntityType<MountEntity> FIRE_FOX = ModEntities.register("fire_fox", EntityType.Builder.create(MountEntity::new,
-            SpawnGroup.CREATURE).dimensions(0.6F, 0.7F).eyeHeight(0.5F).makeFireImmune().maxTrackingRange(10), 0xE0601A, 0xFFD040);
+            SpawnGroup.CREATURE).dimensions(0.6F, 0.7F).eyeHeight(0.5F).makeFireImmune().maxTrackingRange(10),
+            MountEntity.Kind.FIRE_FOX.attributes(), 0xE0601A, 0xFFD040);
     public static final EntityType<MountEntity> OWL = ModEntities.register("owl", EntityType.Builder.create(MountEntity::new,
-            SpawnGroup.CREATURE).dimensions(0.5F, 0.8F).eyeHeight(0.65F).maxTrackingRange(10), 0x6E5034, 0xE8D8B0);
+            SpawnGroup.CREATURE).dimensions(0.5F, 0.8F).eyeHeight(0.65F).maxTrackingRange(10),
+            MountEntity.Kind.OWL.attributes(), 0x6E5034, 0xE8D8B0);
     public static final EntityType<AbyssalMantaEntity> ABYSSAL_MANTA = ModEntities.register("abyssal_manta", EntityType.Builder.create(AbyssalMantaEntity::new,
-            SpawnGroup.WATER_CREATURE).dimensions(2.2F, 0.7F).eyeHeight(0.4F).passengerAttachments(0.7F).maxTrackingRange(10), 0x14306B, 0x2BC4B8);
+            SpawnGroup.WATER_CREATURE).dimensions(2.2F, 0.7F).eyeHeight(0.4F).passengerAttachments(0.7F).maxTrackingRange(10),
+            MountEntity.Kind.ABYSSAL_MANTA.attributes(), 0x14306B, 0x2BC4B8);
     public static final EntityType<MountEntity> LEVIATHAN_HATCHLING = ModEntities.register("leviathan_hatchling", EntityType.Builder.create(MountEntity::new,
-            SpawnGroup.CREATURE).dimensions(0.8F, 0.7F).eyeHeight(0.5F).maxTrackingRange(10), 0x0E3A44, 0x30C8B8);
+            SpawnGroup.CREATURE).dimensions(0.8F, 0.7F).eyeHeight(0.5F).maxTrackingRange(10),
+            MountEntity.Kind.LEVIATHAN_HATCHLING.attributes(), 0x0E3A44, 0x30C8B8);
     /** Huevo que suelta a veces el leviatán: al ponerlo nace una cría ya domada. */
     public static final Item LEVIATHAN_EGG = Register.item("leviathan_egg", new SummonItem(() -> LEVIATHAN_HATCHLING, null, new Item.Settings().maxCount(1)
                     .rarity(Rarity.EPIC)));
     /** Raptor de las cuevas primitivas (world/StrangeCaves); el huevo en ámbar lo hace nacer domado. */
     public static final EntityType<MountEntity> RAPTOR = ModEntities.register("raptor", EntityType.Builder.create(MountEntity::new,
-            SpawnGroup.CREATURE).dimensions(1.1F, 1.7F).eyeHeight(1.5F).passengerAttachments(1.35F).maxTrackingRange(10), 0x5A783C, 0xE0A040);
+            SpawnGroup.CREATURE).dimensions(1.1F, 1.7F).eyeHeight(1.5F).passengerAttachments(1.35F).maxTrackingRange(10),
+            MountEntity.Kind.RAPTOR.attributes(), 0x5A783C, 0xE0A040);
     public static final Item RAPTOR_EGG = Register.item("raptor_egg", new SummonItem(() -> RAPTOR, null, new Item.Settings().maxCount(1).rarity(Rarity.RARE)));
     public static final Map<EntityType<?>, MountEntity.Kind> KIND_OF = Map.of(
             GIANT_WOLF, MountEntity.Kind.GIANT_WOLF, VOID_BEETLE, MountEntity.Kind.VOID_BEETLE, GRIFFIN, MountEntity.Kind.GRIFFIN,
@@ -59,7 +66,6 @@ public final class Mounts {
     public static void init() {
         KIND_OF.forEach((type, kind) -> {
             @SuppressWarnings("unchecked") EntityType<MountEntity> mount = (EntityType<MountEntity>) type;
-            FabricDefaultAttributeRegistry.register(mount, kind.attributes());
             if (kind == MountEntity.Kind.ABYSSAL_MANTA) {
                 SpawnRestriction.register(mount, SpawnLocationTypes.IN_WATER, Heightmap.Type.OCEAN_FLOOR,
                         (t, world, reason, pos, random) -> world.getFluidState(pos).isIn(FluidTags.WATER));

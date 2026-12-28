@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -186,30 +185,23 @@ public final class DimensionEvents {
         long near = world.getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(32), m -> m.getCommandTags().contains(TAG)).size();
         int spawned = 0;
         for (int i = 0; i < count && near + spawned < cap; i++) {
-            MobEntity mob = types.get(world.random.nextInt(types.size())).create(world);
+            MobEntity mob = Waves.place(world, types.get(world.random.nextInt(types.size())), groundNear(world, player.getBlockPos(), 8, 18), m -> {
+                m.addCommandTag(TAG);
+                m.setTarget(player);
+            });
             if (mob == null) continue;
-            BlockPos pos = groundNear(world, player.getBlockPos(), 8, 18);
-            mob.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, world.random.nextFloat() * 360, 0);
-            mob.initialize(world, world.getLocalDifficulty(pos), SpawnReason.EVENT, null);
-            mob.addCommandTag(TAG);
-            mob.setTarget(player);
-            if (world.spawnEntity(mob)) {
-                spawned++;
-                world.spawnParticles(event.particle, mob.getX(), mob.getY() + 1, mob.getZ(), 20, 0.4, 0.6, 0.4, 0.02);
-            }
+            spawned++;
+            world.spawnParticles(event.particle, mob.getX(), mob.getY() + 1, mob.getZ(), 20, 0.4, 0.6, 0.4, 0.02);
         }
         return spawned;
     }
 
     public static GreatWorm.GreatWormEntity spawnWorm(ServerWorld world, PlayerEntity player) {
-        GreatWorm.GreatWormEntity worm = GreatWorm.GREAT_WORM.create(world);
-        if (worm == null) return null;
-        BlockPos pos = groundNear(world, player.getBlockPos(), 10, 16);
-        worm.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
-        worm.addCommandTag(TAG);
-        worm.setTarget(player);
-        world.spawnEntity(worm);
-        BossBarSupport.summon(world, worm, ModEntities.MINE_WORM, 3);
+        GreatWorm.GreatWormEntity worm = Waves.place(world, GreatWorm.GREAT_WORM, groundNear(world, player.getBlockPos(), 10, 16), w -> {
+            w.addCommandTag(TAG);
+            w.setTarget(player);
+        });
+        if (worm != null) BossBarSupport.summon(world, worm, ModEntities.MINE_WORM, 3);
         return worm;
     }
 
@@ -280,11 +272,7 @@ public final class DimensionEvents {
             case THUNDERSTORM -> {
                 if (world.random.nextInt(3) != 0) return 0;
                 Vec3d at = player.getPos().add(world.random.nextGaussian() * 8, 0, world.random.nextGaussian() * 8);
-                LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
-                if (bolt == null) return 0;
-                bolt.refreshPositionAfterTeleport(at);
-                bolt.setCosmetic(true);
-                world.spawnEntity(bolt);
+                Waves.lightning(world, at, true);
                 if (at.distanceTo(player.getPos()) < 3) player.damage(world.getDamageSources().lightningBolt(), 4F);
                 return 1;
             }

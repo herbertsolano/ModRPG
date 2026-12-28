@@ -179,7 +179,6 @@ public final class WorldEvents {
         });
     }
 
-    /** Luna de sangre: el monstruo sale con Fuerza y Velocidad. */
     /** Luna de sangre: tope de monstruos a 48 bloques de cada jugador para las apariciones extra. */
     public static final int BLOOD_MOON_CAP = 30;
     private static final List<EntityType<? extends HostileEntity>> BLOOD_MOON_MOBS = List.of(
@@ -191,13 +190,7 @@ public final class WorldEvents {
     public static HostileEntity bloodMoonSpawn(ServerWorld world, BlockPos ground) {
         if (!world.getBlockState(ground.down()).isSolidBlock(world, ground.down()) || !world.getBlockState(ground).isAir()
                 || !world.getBlockState(ground.up()).isAir()) return null;
-        HostileEntity mob = BLOOD_MOON_MOBS.get(world.random.nextInt(BLOOD_MOON_MOBS.size())).create(world);
-        if (mob == null) return null;
-        mob.refreshPositionAndAngles(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, world.random.nextFloat() * 360F, 0F);
-        mob.initialize(world, world.getLocalDifficulty(ground), SpawnReason.EVENT, null);
-        bloodMoon(mob);
-        world.spawnEntity(mob);
-        return mob;
+        return Waves.place(world, BLOOD_MOON_MOBS.get(world.random.nextInt(BLOOD_MOON_MOBS.size())), ground, WorldEvents::bloodMoon);
     }
 
     public static void bloodMoon(HostileEntity hostile) {
@@ -287,13 +280,7 @@ public final class WorldEvents {
         int count = Math.min(6 - near, 1 + world.random.nextInt(2));
         for (int i = 0; i < count; i++) {
             EntityType<? extends MobEntity> type = world.random.nextBoolean() ? ModEntities.VOID_CROSSBOWMAN : ModEntities.VOID_WATCHER;
-            MobEntity mob = type.create(world);
-            if (mob == null) continue;
-            BlockPos at = around(world, player.getBlockPos(), 12, 20);
-            mob.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, world.random.nextFloat() * 360F, 0F);
-            mob.initialize(world, world.getLocalDifficulty(at), SpawnReason.EVENT, null);
-            mob.addCommandTag(INVADER_TAG);
-            world.spawnEntity(mob);
+            Waves.place(world, type, around(world, player.getBlockPos(), 12, 20), mob -> mob.addCommandTag(INVADER_TAG));
         }
         return Math.max(count, 0);
     }

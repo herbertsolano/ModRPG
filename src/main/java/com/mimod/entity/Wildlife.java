@@ -2,7 +2,6 @@ package com.mimod.entity;
 
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SweetBerryBushBlock;
@@ -406,7 +405,7 @@ public final class Wildlife {
     /** Animal con clase propia (comportamientos únicos, ver {@link QuirkyFauna}). */
     public static <T extends WildAnimal> EntityType<T> animal(String name, EntityType.EntityFactory<T> factory, Traits traits, float width, float height, int egg1, int egg2) {
         EntityType<T> type = ModEntities.register(name, EntityType.Builder.<T>create(factory, SpawnGroup.CREATURE)
-                .dimensions(width, height).maxTrackingRange(10), egg1, egg2);
+                .dimensions(width, height).maxTrackingRange(10), attributes(traits), egg1, egg2);
         TRAITS.put(type, traits);
         return type;
     }
@@ -438,6 +437,8 @@ public final class Wildlife {
         var builder = AnimalEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, t.health())
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, t.speed()).add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24);
         if (t.aggressive()) builder.add(EntityAttributes.GENERIC_ATTACK_DAMAGE, t.damage());
+        if (t == OSTRICH_TRAITS || t == MOOSE_TRAITS) builder.add(EntityAttributes.GENERIC_STEP_HEIGHT, 1); // se montan
+        if (t == MOOSE_TRAITS) builder.add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.6);
         return builder;
     }
 
@@ -447,16 +448,6 @@ public final class Wildlife {
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(DEER, attributes(DEER_TRAITS));
-        FabricDefaultAttributeRegistry.register(BROWN_BEAR, attributes(BEAR_TRAITS));
-        FabricDefaultAttributeRegistry.register(SEAL, attributes(SEAL_TRAITS));
-        FabricDefaultAttributeRegistry.register(MONKEY, attributes(MONKEY_TRAITS));
-        FabricDefaultAttributeRegistry.register(CROCODILE, attributes(CROCODILE_TRAITS));
-        FabricDefaultAttributeRegistry.register(BOAR, attributes(BOAR_TRAITS));
-        FabricDefaultAttributeRegistry.register(OSTRICH, attributes(OSTRICH_TRAITS).add(EntityAttributes.GENERIC_STEP_HEIGHT, 1.0));
-        FabricDefaultAttributeRegistry.register(MOOSE, attributes(MOOSE_TRAITS).add(EntityAttributes.GENERIC_STEP_HEIGHT, 1.0)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.6));
-        FabricDefaultAttributeRegistry.register(CAPYBARA, attributes(CAPYBARA_TRAITS));
         Predicate<BlockState> grass = s -> s.isIn(BlockTags.ANIMALS_SPAWNABLE_ON);
         spawn(DEER, grass);
         spawn(BROWN_BEAR, grass);

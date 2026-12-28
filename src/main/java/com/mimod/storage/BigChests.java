@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.block.*;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.enums.ChestType;
@@ -37,7 +38,6 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.ItemActionResult;
-import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.hit.BlockHitResult;
@@ -137,17 +137,8 @@ public final class BigChests {
 
         @Override
         protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-            if (!world.isClient && world.getBlockEntity(pos) instanceof BigChestEntity chest) {
-                player.openHandledScreen(chest);
-                world.playSound(null, pos, SoundEvents.BLOCK_BARREL_OPEN, SoundCategory.BLOCKS, 0.6F, 0.9F);
-            }
-            return ActionResult.success(world.isClient);
-        }
-
-        @Override
-        protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-            ItemScatterer.onStateReplaced(state, newState, world, pos);
-            super.onStateReplaced(state, world, pos, newState, moved);
+            world.playSound(null, pos, SoundEvents.BLOCK_BARREL_OPEN, SoundCategory.BLOCKS, 0.6F, 0.9F);
+            return super.onUse(state, world, pos, player, hit);
         }
 
         @Override

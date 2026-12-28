@@ -230,18 +230,10 @@ public final class Drawers {
             if (!taken.isEmpty() && !player.giveItemStack(taken)) player.dropItem(taken, false);
         }
 
-        @Override
-        protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-            if (!state.isOf(newState.getBlock()) && world.getBlockEntity(pos) instanceof DrawerEntity drawer) {
-                for (ItemStack s : drawer.dropAll()) ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), s);
-            }
-            super.onStateReplaced(state, world, pos, newState, moved);
-        }
-
     }
 
     // ------------------------------------------------------------------ contenido del cajón
-    public static class DrawerEntity extends SyncedEntity implements BulkStorage, SidedInventory {
+    public static class DrawerEntity extends SyncedEntity implements EntityBlock.Contents, BulkStorage, SidedInventory {
         /** Niveles de mayor a menor; el último es la unidad base (1). Vacío = cajón sin tipo. */
         public final List<Tier> tiers = new ArrayList<>();
         public int count;
@@ -404,7 +396,7 @@ public final class Drawers {
             changed();
         }
 
-        public List<ItemStack> dropAll() {
+        public List<ItemStack> contents() {
             List<ItemStack> out = new ArrayList<>();
             for (int i = 0; i < tiers.size() && count > 0; i++) {
                 Tier t = tiers.get(i);
@@ -621,7 +613,7 @@ public final class Drawers {
         }
     }
 
-    public static class ControllerEntity extends BlockEntity implements SidedInventory {
+    public static class ControllerEntity extends BlockEntity implements EntityBlock.Contents, SidedInventory {
         public ControllerEntity(BlockPos pos, BlockState state) {
             super(CONTROLLER_ENTITY, pos, state);
         }
@@ -643,6 +635,11 @@ public final class Drawers {
         }
         @Override public boolean canPlayerUse(PlayerEntity player) { return false; }
         @Override public void clear() {}
+
+        @Override
+        public List<ItemStack> contents() {
+            return List.of(); // solo da paso a los cajones
+        }
     }
 
 }

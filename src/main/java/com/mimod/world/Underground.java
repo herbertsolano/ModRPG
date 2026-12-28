@@ -17,7 +17,6 @@ import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -49,32 +48,15 @@ public final class Underground {
         CITY(ModEntities.SCULK_BRUTE, List.of(ModEntities.LOST_MINER, ModEntities.DEEP_CRAWLER, ModEntities.MINE_WEAVER),
                 320, 14, 1.2, Items.AIR, Items.AIR);
 
-        private final EntityType<? extends MobEntity> boss;
-        private final List<EntityType<? extends MobEntity>> minions;
-        private final double health, damage, scale;
-        private final Item weapon, helmet;
+        private final BiomeTowers.Champion champion;
 
         Lair(EntityType<? extends MobEntity> boss, List<EntityType<? extends MobEntity>> minions, double health, double damage, double scale,
              Item weapon, Item helmet) {
-            this.boss = boss;
-            this.minions = minions;
-            this.health = health;
-            this.damage = damage;
-            this.scale = scale;
-            this.weapon = weapon;
-            this.helmet = helmet;
+            this.champion = new BiomeTowers.Champion(boss, minions, health, damage, scale, weapon, helmet);
         }
 
-        public String key() { return name().toLowerCase(); }
+        @Override public BiomeTowers.Champion champion() { return champion; }
         @Override public String asString() { return key(); }
-        @Override public EntityType<? extends MobEntity> boss() { return boss; }
-        @Override public List<EntityType<? extends MobEntity>> minions() { return minions; }
-        @Override public double health() { return health; }
-        @Override public double damage() { return damage; }
-        @Override public double scale() { return scale; }
-        @Override public Item weapon() { return weapon; }
-        @Override public Item helmet() { return helmet; }
-        @Override public Text title() { return Text.translatable("champion.mimod." + key()); }
 
         /** Estructura que guarda este jefe (y nombre de su cofre de botín). */
         public String structure() {

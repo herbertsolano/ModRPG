@@ -2,12 +2,11 @@ package com.mimod.item;
 
 import com.mimod.Register;
 import com.mimod.rpg.Skills;
+import com.mimod.world.Waves;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.component.ComponentType;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -372,12 +371,7 @@ public final class SwordAbilities {
 
     /** Rayo solo visual (no quema al jugador ni el suelo) con el daño aplicado aparte. */
     private static void strike(ServerWorld world, PlayerEntity player, LivingEntity target, float damage) {
-        LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
-        if (bolt != null) {
-            bolt.refreshPositionAfterTeleport(target.getPos());
-            bolt.setCosmetic(true);
-            world.spawnEntity(bolt);
-        }
+        Waves.lightning(world, target.getPos(), true);
         target.damage(world.getDamageSources().playerAttack(player), damage);
         target.setOnFireFor(4);
     }

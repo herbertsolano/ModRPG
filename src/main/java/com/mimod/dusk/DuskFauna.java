@@ -4,7 +4,6 @@ import com.mimod.entity.ModEntities;
 import com.mimod.entity.Wildlife;
 import com.mimod.entity.Wildlife.Traits;
 import com.mimod.entity.Wildlife.WildAnimal;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -44,13 +43,10 @@ public final class DuskFauna {
     public static final EntityType<WildAnimal> RAVEN = Wildlife.animal("raven", RAVEN_TRAITS, 0.5F, 0.6F, 0x16161E, 0x4A4A6A);
 
     public static final EntityType<FireflyEntity> FIREFLY = ModEntities.register("firefly",
-            EntityType.Builder.create(FireflyEntity::new, SpawnGroup.AMBIENT).dimensions(0.3F, 0.3F).maxTrackingRange(6), 0x3A4A10, 0xF0F060);
+            EntityType.Builder.create(FireflyEntity::new, SpawnGroup.AMBIENT).dimensions(0.3F, 0.3F).maxTrackingRange(6),
+            FireflyEntity.createAttributes(), 0x3A4A10, 0xF0F060);
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(SQUIRREL, Wildlife.attributes(SQUIRREL_TRAITS));
-        FabricDefaultAttributeRegistry.register(PENGUIN, Wildlife.attributes(PENGUIN_TRAITS));
-        FabricDefaultAttributeRegistry.register(RAVEN, Wildlife.attributes(RAVEN_TRAITS));
-        FabricDefaultAttributeRegistry.register(FIREFLY, FireflyEntity.createAttributes());
         Predicate<BlockState> ground = s -> s.isIn(BlockTags.ANIMALS_SPAWNABLE_ON) || s.isOf(Blocks.PODZOL) || s.isOf(Blocks.MOSS_BLOCK);
         Wildlife.spawn(SQUIRREL, ground);
         Wildlife.spawn(RAVEN, ground);

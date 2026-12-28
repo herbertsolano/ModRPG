@@ -28,7 +28,6 @@ import static com.mimod.DragonRealmMod.id;
 public final class ModBlocks {
     private ModBlocks() {}
 
-
     /** Bloques de portal: se crean dentro de un marco válido al usar su objeto de encendido (ver ModPortals). */
     public static final RealmPortalBlock DRAGON_PORTAL = Register.bare("dragon_portal",
             new RealmPortalBlock(() -> ModPortals.DRAGON_REALM, portalSettings()));
@@ -64,27 +63,17 @@ public final class ModBlocks {
     public static final Block DRAGON_ASH = Register.block("dragon_ash", new Block(AbstractBlock.Settings.create()
             .mapColor(MapColor.GRAY).strength(0.5F).sounds(BlockSoundGroup.SAND)));
 
-    public static final Block VOID_LOG = Register.block("void_log", new PillarBlock(AbstractBlock.Settings.create()
-            .mapColor(MapColor.PURPLE).instrument(NoteBlockInstrument.BASS)
-            .strength(2.0F).sounds(BlockSoundGroup.WOOD).burnable()));
+    public static final Block VOID_LOG = Register.block("void_log", new PillarBlock(AbstractBlock.Settings.copy(Blocks.OAK_LOG).mapColor(MapColor.PURPLE)));
 
-    public static final Block VOID_PLANKS = Register.block("void_planks", new Block(AbstractBlock.Settings.create()
-            .mapColor(MapColor.PURPLE).instrument(NoteBlockInstrument.BASS)
-            .strength(2.0F, 3.0F).sounds(BlockSoundGroup.WOOD).burnable()));
+    public static final Block VOID_PLANKS = Register.block("void_planks", new Block(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).mapColor(MapColor.PURPLE)));
 
-    public static final Block VOID_LEAVES = Register.block("void_leaves", new LeavesBlock(AbstractBlock.Settings.create()
-            .mapColor(MapColor.PURPLE).strength(0.2F).ticksRandomly().sounds(BlockSoundGroup.GRASS)
-            .nonOpaque().allowsSpawning((s, w, p, t) -> false).suffocates((s, w, p) -> false)
-            .blockVision((s, w, p) -> false).burnable().pistonBehavior(PistonBehavior.DESTROY)
-            .solidBlock((s, w, p) -> false)));
+    public static final Block VOID_LEAVES = Register.block("void_leaves", new LeavesBlock(AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).mapColor(MapColor.PURPLE)));
 
     public static final SaplingGenerator VOID_TREE_GENERATOR = new SaplingGenerator("mimod_void", Optional.empty(),
             Optional.of(RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, id("void_tree"))),
             Optional.empty());
 
-    public static final Block VOID_SAPLING = Register.block("void_sapling", new SaplingBlock(VOID_TREE_GENERATOR,
-            AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).noCollision().ticksRandomly().breakInstantly()
-                    .sounds(BlockSoundGroup.GRASS).pistonBehavior(PistonBehavior.DESTROY)));
+    public static final Block VOID_SAPLING = Register.block("void_sapling", new SaplingBlock(VOID_TREE_GENERATOR, AbstractBlock.Settings.copy(Blocks.OAK_SAPLING).mapColor(MapColor.PURPLE)));
 
     public static final Block VOID_BLOOM = Register.block("void_bloom", new FlowerBlock(StatusEffects.NIGHT_VISION, 8.0F,
             AbstractBlock.Settings.create().mapColor(MapColor.CYAN).noCollision().breakInstantly()

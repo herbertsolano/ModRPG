@@ -6,7 +6,6 @@ import com.mimod.entity.BossAbilities;
 import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -41,15 +40,20 @@ public final class RealmBosses {
     private RealmBosses() {}
 
     public static final EntityType<RealmBoss> DRAGON_MATRIARCH = ModEntities.register("dragon_matriarch",
-            EntityType.Builder.create(RealmBoss::new, SpawnGroup.MONSTER).dimensions(2.0F, 2.4F).maxTrackingRange(10).makeFireImmune(), 0x8A1E10, 0xF0B040);
+            EntityType.Builder.create(RealmBoss::new, SpawnGroup.MONSTER).dimensions(2.0F, 2.4F).maxTrackingRange(10).makeFireImmune(),
+            Brawler.attributes(700, 15, 14, 0.25, 0.95, 40), 0x8A1E10, 0xF0B040);
     public static final EntityType<RealmBoss> SCALE_HERALD = ModEntities.register("scale_herald",
-            EntityType.Builder.create(RealmBoss::new, SpawnGroup.MONSTER).dimensions(1.0F, 2.8F).maxTrackingRange(10).makeFireImmune(), 0x5A1A18, 0xE0C060);
+            EntityType.Builder.create(RealmBoss::new, SpawnGroup.MONSTER).dimensions(1.0F, 2.8F).maxTrackingRange(10).makeFireImmune(),
+            Brawler.attributes(600, 16, 16, 0.3, 0.95, 40), 0x5A1A18, 0xE0C060);
     public static final EntityType<RealmBoss> ECHO_GUARDIAN = ModEntities.register("echo_guardian",
-            EntityType.Builder.create(RealmBoss::new, SpawnGroup.MONSTER).dimensions(1.4F, 3.0F).maxTrackingRange(10), 0x0A2430, 0x40F0E0);
+            EntityType.Builder.create(RealmBoss::new, SpawnGroup.MONSTER).dimensions(1.4F, 3.0F).maxTrackingRange(10),
+            Brawler.attributes(650, 14, 12, 0.26, 0.95, 40), 0x0A2430, 0x40F0E0);
     public static final EntityType<RealmBoss> SCULK_WEAVER = ModEntities.register("sculk_weaver",
-            EntityType.Builder.create(RealmBoss::new, SpawnGroup.MONSTER).dimensions(1.8F, 1.4F).maxTrackingRange(10), 0x0C1A26, 0x7AE0FF);
+            EntityType.Builder.create(RealmBoss::new, SpawnGroup.MONSTER).dimensions(1.8F, 1.4F).maxTrackingRange(10),
+            Brawler.attributes(560, 12, 10, 0.32, 0.95, 40), 0x0C1A26, 0x7AE0FF);
     public static final EntityType<RealmBoss> ABYSSAL_KRAKEN = ModEntities.register("abyssal_kraken",
-            EntityType.Builder.create(RealmBoss::new, SpawnGroup.MONSTER).dimensions(2.4F, 2.6F).maxTrackingRange(10), 0x3A1040, 0x60FFD0);
+            EntityType.Builder.create(RealmBoss::new, SpawnGroup.MONSTER).dimensions(2.4F, 2.6F).maxTrackingRange(10),
+            Brawler.attributes(720, 15, 12, 0.3, 0.95, 40), 0x3A1040, 0x60FFD0);
     public static final List<EntityType<RealmBoss>> ALL = List.of(DRAGON_MATRIARCH, SCALE_HERALD, ECHO_GUARDIAN, SCULK_WEAVER, ABYSSAL_KRAKEN);
 
     /** Ticks entre ataques especiales en cada fase. */
@@ -142,11 +146,7 @@ public final class RealmBosses {
                     yield 1;
                 }
                 case 1 -> {
-                    Vec3d behind = target.getPos().subtract(target.getRotationVector().multiply(2));
-                    world.spawnParticles(ParticleTypes.SCULK_SOUL, getX(), getBodyY(0.5), getZ(), 30, 0.5, 1, 0.5, 0.05);
-                    requestTeleport(behind.x, target.getY(), behind.z);
-                    target.damage(getDamageSources().mobAttack(this), 8F);
-                    target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 80, 1), this);
+                    BossAbilities.stepBehind(this, world, target, ParticleTypes.SCULK_SOUL, 2, 8, 80);
                     yield 1;
                 }
                 default -> {
@@ -213,10 +213,5 @@ public final class RealmBosses {
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(DRAGON_MATRIARCH, Brawler.attributes(700, 15, 14, 0.25, 0.95, 40));
-        FabricDefaultAttributeRegistry.register(SCALE_HERALD, Brawler.attributes(600, 16, 16, 0.3, 0.95, 40));
-        FabricDefaultAttributeRegistry.register(ECHO_GUARDIAN, Brawler.attributes(650, 14, 12, 0.26, 0.95, 40));
-        FabricDefaultAttributeRegistry.register(SCULK_WEAVER, Brawler.attributes(560, 12, 10, 0.32, 0.95, 40));
-        FabricDefaultAttributeRegistry.register(ABYSSAL_KRAKEN, Brawler.attributes(720, 15, 12, 0.3, 0.95, 40));
     }
 }

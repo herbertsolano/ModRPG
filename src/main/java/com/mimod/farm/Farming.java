@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.CropBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.MapColor;
@@ -16,7 +17,6 @@ import net.minecraft.block.PillarBlock;
 import net.minecraft.block.PlantBlock;
 import net.minecraft.block.SaplingBlock;
 import net.minecraft.block.SaplingGenerator;
-import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.LivingEntity;
@@ -230,7 +230,7 @@ public final class Farming {
             new StatusEffectInstance(StatusEffects.RESISTANCE, 1200), new StatusEffectInstance(StatusEffects.ABSORPTION, 2400, 1), new StatusEffectInstance(StatusEffects.STRENGTH, 1200));
 
     // ---------------------------------------------------------------- comidas
-    private static Item meal(String name, int nutrition, float saturation, boolean bowl, StatusEffectInstance effect) {
+    static Item meal(String name, int nutrition, float saturation, boolean bowl, StatusEffectInstance effect) {
         FoodComponent.Builder food = new FoodComponent.Builder().nutrition(nutrition).saturationModifier(saturation);
         if (bowl) food.usingConvertsTo(Items.BOWL);
         if (effect != null) food.statusEffect(effect, 1F);
@@ -256,16 +256,10 @@ public final class Farming {
     public static final SaplingGenerator MAPLE_GENERATOR = new SaplingGenerator("mimod_maple", Optional.empty(),
             Optional.of(RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, id("maple_tree"))), Optional.empty());
 
-    public static final Block MAPLE_LOG = Register.bare("maple_log", new PillarBlock(AbstractBlock.Settings.create().mapColor(MapColor.BROWN)
-            .instrument(NoteBlockInstrument.BASS).strength(2.0F).sounds(BlockSoundGroup.WOOD).burnable()));
-    public static final Block MAPLE_PLANKS = Register.bare("maple_planks", new Block(AbstractBlock.Settings.create().mapColor(MapColor.ORANGE)
-            .instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sounds(BlockSoundGroup.WOOD).burnable()));
-    public static final Block MAPLE_LEAVES = Register.bare("maple_leaves", new LeavesBlock(AbstractBlock.Settings.create().mapColor(MapColor.RED)
-            .strength(0.2F).ticksRandomly().sounds(BlockSoundGroup.GRASS).nonOpaque().allowsSpawning((s, w, p, t) -> false)
-            .suffocates((s, w, p) -> false).blockVision((s, w, p) -> false).burnable().pistonBehavior(PistonBehavior.DESTROY)
-            .solidBlock((s, w, p) -> false)));
-    public static final Block MAPLE_SAPLING = Register.bare("maple_sapling", new SaplingBlock(MAPLE_GENERATOR, AbstractBlock.Settings.create()
-            .mapColor(MapColor.RED).noCollision().ticksRandomly().breakInstantly().sounds(BlockSoundGroup.GRASS).pistonBehavior(PistonBehavior.DESTROY)));
+    public static final Block MAPLE_LOG = Register.bare("maple_log", new PillarBlock(AbstractBlock.Settings.copy(Blocks.OAK_LOG).mapColor(MapColor.BROWN)));
+    public static final Block MAPLE_PLANKS = Register.bare("maple_planks", new Block(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).mapColor(MapColor.ORANGE)));
+    public static final Block MAPLE_LEAVES = Register.bare("maple_leaves", new LeavesBlock(AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).mapColor(MapColor.RED)));
+    public static final Block MAPLE_SAPLING = Register.bare("maple_sapling", new SaplingBlock(MAPLE_GENERATOR, AbstractBlock.Settings.copy(Blocks.OAK_SAPLING).mapColor(MapColor.RED)));
     public static final List<Block> WOOD = List.of(MAPLE_LOG, MAPLE_PLANKS, MAPLE_LEAVES, MAPLE_SAPLING);
 
     static {

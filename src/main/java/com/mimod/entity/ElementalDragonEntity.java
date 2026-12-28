@@ -1,6 +1,7 @@
 package com.mimod.entity;
 
 import com.mimod.entity.ElementalDragons.Element;
+import com.mimod.world.Waves;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LightningEntity;
@@ -122,14 +123,7 @@ public class ElementalDragonEntity extends DragonPetEntity {
         }
         // El dragón del rayo adulto llama rayos sobre su objetivo de vez en cuando.
         if (element() == Element.LIGHTNING && getLevel() >= RIDE_LEVEL && age % 80 == 0 && getTarget() != null && getTarget().isAlive()
-                && getWorld() instanceof ServerWorld world && squaredDistanceTo(getTarget()) < 16 * 16) {
-            LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
-            if (bolt != null) {
-                bolt.refreshPositionAfterTeleport(getTarget().getPos());
-                bolt.setCosmetic(false);
-                world.spawnEntity(bolt);
-            }
-        }
+                && getWorld() instanceof ServerWorld world && squaredDistanceTo(getTarget()) < 16 * 16) Waves.lightning(world, getTarget().getPos(), false);
     }
 
     @Override

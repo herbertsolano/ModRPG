@@ -5,7 +5,6 @@ import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.rpg.WeaponUpgrade;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -49,18 +48,18 @@ public final class AdventureMobs {
     private AdventureMobs() {}
 
     public static final EntityType<CrystalGolemEntity> CRYSTAL_GOLEM = ModEntities.register("crystal_golem",
-            EntityType.Builder.create(CrystalGolemEntity::new, SpawnGroup.MONSTER).dimensions(1.4F, 2.9F).maxTrackingRange(12), 0x6E3FA8, 0xE6C8FF);
+            EntityType.Builder.create(CrystalGolemEntity::new, SpawnGroup.MONSTER).dimensions(1.4F, 2.9F).maxTrackingRange(12),
+            Brawler.attributes(330, 12, 14, 0.24, 1, 32), 0x6E3FA8, 0xE6C8FF);
     public static final EntityType<RocEntity> ROC = ModEntities.register("roc",
-            EntityType.Builder.create(RocEntity::new, SpawnGroup.MONSTER).dimensions(1.6F, 0.8F).eyeHeight(0.3F).maxTrackingRange(10), 0x8A5A30, 0xF0E6D0);
+            EntityType.Builder.create(RocEntity::new, SpawnGroup.MONSTER).dimensions(1.6F, 0.8F).eyeHeight(0.3F).maxTrackingRange(10),
+            HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 40)
+                    .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48).add(EntityAttributes.GENERIC_ARMOR, 2), 0x8A5A30, 0xF0E6D0);
     public static final EntityType<DwarfSmithEntity> DWARF_SMITH = ModEntities.register("dwarf_smith",
-            EntityType.Builder.create(DwarfSmithEntity::new, SpawnGroup.MISC).dimensions(0.7F, 1.3F).eyeHeight(1.1F).maxTrackingRange(10), 0x5A3A20, 0xC08040);
+            EntityType.Builder.create(DwarfSmithEntity::new, SpawnGroup.MISC).dimensions(0.7F, 1.3F).eyeHeight(1.1F).maxTrackingRange(10),
+            MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 40)
+                    .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25).add(EntityAttributes.GENERIC_ARMOR, 6), 0x5A3A20, 0xC08040);
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(CRYSTAL_GOLEM, Brawler.attributes(330, 12, 14, 0.24, 1, 32));
-        FabricDefaultAttributeRegistry.register(ROC, HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 40)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48).add(EntityAttributes.GENERIC_ARMOR, 2));
-        FabricDefaultAttributeRegistry.register(DWARF_SMITH, MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 40)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25).add(EntityAttributes.GENERIC_ARMOR, 6));
         SpawnRestriction.register(ROC, SpawnLocationTypes.UNRESTRICTED, Heightmap.Type.MOTION_BLOCKING,
                 (t, world, reason, pos, random) -> world.getDifficulty() != Difficulty.PEACEFUL && world.getBlockState(pos).isAir());
     }

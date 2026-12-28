@@ -14,7 +14,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -152,21 +151,16 @@ public final class EndlessTower {
     }
 
     private static MobEntity spawn(ServerWorld world, EntityType<?> type, BlockPos pos) {
-        Entity entity = type.create(world);
-        if (!(entity instanceof MobEntity mob)) return null;
-        mob.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, world.random.nextFloat() * 360F, 0);
-        mob.initialize(world, world.getLocalDifficulty(pos), SpawnReason.EVENT, null);
-        mob.setPersistent();
-        mob.addCommandTag(TAG);
-        world.spawnEntity(mob);
-        return mob;
+        return Waves.place(world, type, pos, entity -> {
+            entity.addCommandTag(TAG);
+            if (entity instanceof MobEntity mob) mob.setPersistent();
+        }) instanceof MobEntity mob ? mob : null;
     }
 
     /** Empieza una subida: lleva al jugador a una sala nueva en la dimensión de mazmorras. */
     public static Run enter(ServerPlayerEntity player) {
-        ServerWorld world = RandomDungeons.dungeonWorld(player.getServer());
-        if (world == null || player.getWorld() == world) return null;
-        player.setAttached(RandomDungeons.RETURN, new RandomDungeons.ReturnPoint(player.getWorld().getRegistryKey().getValue(), player.getBlockPos()));
+        ServerWorld world = RandomDungeons.depart(player);
+        if (world == null) return null;
         Random random = player.getRandom();
         BlockPos origin = new BlockPos((1 + random.nextInt(20000)) * 256 + 128, RandomDungeons.BASE_Y, (1 + random.nextInt(20000)) * 256 + 128);
         Run run = new Run(origin);
@@ -182,7 +176,7 @@ public final class EndlessTower {
         run.mobs.clear();
         buildFloor(world, run.origin, run.floor);
         BlockPos c = center(run.origin);
-        if (player.getWorld() != world) player.teleport(world, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, player.getYaw(), player.getPitch());
+        if (player.getWorld() != world) Waves.teleport(player, world, c);
         else player.requestTeleport(c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
         spawnFloor(world, run.origin, run.floor, world.random).forEach(m -> run.mobs.add(m.getUuid()));
         player.sendMessage(Text.translatable(isBossFloor(run.floor) ? "tower.mimod.boss_floor" : "tower.mimod.floor", run.floor)

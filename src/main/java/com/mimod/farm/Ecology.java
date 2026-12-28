@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -148,7 +147,6 @@ public final class Ecology {
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(COCONUT_CRAB, Wildlife.attributes(CRAB_TRAITS));
         Wildlife.spawn(COCONUT_CRAB, s -> s.isOf(Blocks.SAND) || s.isIn(BlockTags.ANIMALS_SPAWNABLE_ON));
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.BEACH), SpawnGroup.CREATURE, COCONUT_CRAB, 6, 1, 2);
         // ardillas y pingüinos del Bosque del Ocaso también en el mundo normal

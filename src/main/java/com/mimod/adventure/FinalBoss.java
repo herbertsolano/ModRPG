@@ -9,12 +9,11 @@ import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.item.BossFragments;
 import com.mimod.item.UseItem;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import com.mimod.world.Waves;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -66,7 +65,8 @@ public final class FinalBoss {
     private FinalBoss() {}
 
     public static final EntityType<Devourer> REALM_DEVOURER = ModEntities.register("realm_devourer",
-            EntityType.Builder.create(Devourer::new, SpawnGroup.MONSTER).dimensions(2.0F, 5.0F).maxTrackingRange(12).makeFireImmune(), 0x120818, 0xFFC850);
+            EntityType.Builder.create(Devourer::new, SpawnGroup.MONSTER).dimensions(2.0F, 5.0F).maxTrackingRange(12).makeFireImmune(),
+            Brawler.attributes(1024, 22, 24, 0.3, 1, 48).add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 12), 0x120818, 0xFFC850);
     public static final Item REALM_SIGIL = Register.item("realm_sigil", new UseItem(new Item.Settings().rarity(Rarity.EPIC).fireproof().maxCount(1)
             .component(DataComponentTypes.LORE, new LoreComponent(IntStream.rangeClosed(1, 3).<Text>mapToObj(i -> Text.translatable("item.mimod.realm_sigil.lore" + i)).toList())),
             true, FinalBoss::summon));
@@ -303,10 +303,7 @@ public final class FinalBoss {
                 });
                 case STORM_JUDGMENT -> near.forEach(p -> {
                     for (int i = 0; i < 3; i++) {
-                        LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
-                        if (bolt == null) continue;
-                        bolt.refreshPositionAfterTeleport(p.getPos().add(i == 0 ? 0 : random.nextGaussian() * 3, 0, i == 0 ? 0 : random.nextGaussian() * 3));
-                        world.spawnEntity(bolt);
+                        Waves.lightning(world, p.getPos().add(i == 0 ? 0 : random.nextGaussian() * 3, 0, i == 0 ? 0 : random.nextGaussian() * 3), false);
                     }
                 });
                 case FROST_LANCES -> near.forEach(p -> {
@@ -316,11 +313,7 @@ public final class FinalBoss {
                     world.spawnParticles(ParticleTypes.SNOWFLAKE, p.getX(), p.getBodyY(0.5), p.getZ(), 40, 0.5, 1, 0.5, 0.05);
                 });
                 case VOID_STEP -> {
-                    Vec3d behind = target.getPos().subtract(target.getRotationVector().multiply(2.5));
-                    world.spawnParticles(ParticleTypes.PORTAL, getX(), getBodyY(0.5), getZ(), 80, 1, 2, 1, 0.4);
-                    requestTeleport(behind.x, target.getY(), behind.z);
-                    target.damage(getDamageSources().mobAttack(this), 18F);
-                    target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 100, 1), this);
+                    BossAbilities.stepBehind(this, world, target, ParticleTypes.PORTAL, 2.5, 18, 100);
                     return 1;
                 }
                 case SINGULARITY -> {
@@ -385,7 +378,6 @@ public final class FinalBoss {
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(REALM_DEVOURER, Brawler.attributes(1024, 22, 24, 0.3, 1, 48).add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 12));
     }
 
     /** Sello de los reinos: solo lo abre quien viste la armadura definitiva completa. */

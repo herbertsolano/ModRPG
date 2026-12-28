@@ -36,7 +36,6 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -140,17 +139,6 @@ public final class Decorations {
             super(settings, createCuboidShape(2, 0, 2, 14, 10, 14), BasketEntity::new);
         }
 
-        @Override
-        protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-            if (!world.isClient && world.getBlockEntity(pos) instanceof BasketEntity basket) player.openHandledScreen(basket);
-            return ActionResult.success(world.isClient);
-        }
-
-        @Override
-        protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-            ItemScatterer.onStateReplaced(state, newState, world, pos);
-            super.onStateReplaced(state, world, pos, newState, moved);
-        }
     }
 
     public static class BasketEntity extends LootableContainerBlockEntity {

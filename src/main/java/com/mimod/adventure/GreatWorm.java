@@ -4,7 +4,6 @@ import com.mimod.entity.Boss;
 import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EntityType;
@@ -32,10 +31,9 @@ public final class GreatWorm {
 
     public static final EntityType<GreatWormEntity> GREAT_WORM = ModEntities.register("great_worm",
             EntityType.Builder.create(GreatWormEntity::new, SpawnGroup.MONSTER).dimensions(2.0F, 1.6F).eyeHeight(1.0F).maxTrackingRange(10),
-            0x96684F, 0x46201A);
+            Brawler.attributes(260, 12, 8, 0.28, 1, 40), 0x96684F, 0x46201A);
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(GREAT_WORM, Brawler.attributes(260, 12, 8, 0.28, 1, 40));
     }
 
     public static class GreatWormEntity extends Brawler implements Boss {

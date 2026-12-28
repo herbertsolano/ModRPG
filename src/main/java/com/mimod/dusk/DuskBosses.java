@@ -6,7 +6,6 @@ import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.entity.RigPartHider;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -50,19 +49,27 @@ public final class DuskBosses {
     private DuskBosses() {}
 
     public static final EntityType<NagaEntity> NAGA = ModEntities.register("naga",
-            EntityType.Builder.create(NagaEntity::new, SpawnGroup.MONSTER).dimensions(1.8F, 1.6F).maxTrackingRange(10), 0x327A3C, 0xC8BE6E);
+            EntityType.Builder.create(NagaEntity::new, SpawnGroup.MONSTER).dimensions(1.8F, 1.6F).maxTrackingRange(10),
+            Brawler.attributes(200, 9, 8, 0.3, 0.8, 40), 0x327A3C, 0xC8BE6E);
     public static final EntityType<DuskLichEntity> DUSK_LICH = ModEntities.register("dusk_lich",
-            EntityType.Builder.create(DuskLichEntity::new, SpawnGroup.MONSTER).dimensions(0.8F, 2.6F).maxTrackingRange(10), 0x3C1E5A, 0xFAA05A);
+            EntityType.Builder.create(DuskLichEntity::new, SpawnGroup.MONSTER).dimensions(0.8F, 2.6F).maxTrackingRange(10),
+            Brawler.attributes(220, 6, 4, 0.26, 0.8, 40), 0x3C1E5A, 0xFAA05A);
     public static final EntityType<MinotaurKingEntity> MINOTAUR_KING = ModEntities.register("minotaur_king",
-            EntityType.Builder.create(MinotaurKingEntity::new, SpawnGroup.MONSTER).dimensions(1.4F, 3.4F).maxTrackingRange(10), 0x6E4628, 0xE6BE3C);
+            EntityType.Builder.create(MinotaurKingEntity::new, SpawnGroup.MONSTER).dimensions(1.4F, 3.4F).maxTrackingRange(10),
+            Brawler.attributes(320, 14, 10, 0.3, 0.8, 40), 0x6E4628, 0xE6BE3C);
     public static final EntityType<HydraEntity> HYDRA = ModEntities.register("hydra",
-            EntityType.Builder.create(HydraEntity::new, SpawnGroup.MONSTER).dimensions(3.6F, 3.2F).maxTrackingRange(12), 0x3C5A46, 0xFF7820);
+            EntityType.Builder.create(HydraEntity::new, SpawnGroup.MONSTER).dimensions(3.6F, 3.2F).maxTrackingRange(12),
+            Brawler.attributes(400, 12, 12, 0.22, 0.8, 40), 0x3C5A46, 0xFF7820);
     public static final EntityType<SnowQueenEntity> SNOW_QUEEN = ModEntities.register("snow_queen",
-            EntityType.Builder.create(SnowQueenEntity::new, SpawnGroup.MONSTER).dimensions(0.8F, 2.5F).maxTrackingRange(10), 0x96C8F0, 0xEBF0FA);
+            EntityType.Builder.create(SnowQueenEntity::new, SpawnGroup.MONSTER).dimensions(0.8F, 2.5F).maxTrackingRange(10),
+            Brawler.attributes(300, 8, 6, 0.25, 0.8, 40), 0x96C8F0, 0xEBF0FA);
     public static final EntityType<IceShieldEntity> ICE_SHIELD = ModEntities.register("ice_shield",
-            EntityType.Builder.create(IceShieldEntity::new, SpawnGroup.MISC).dimensions(0.8F, 1.4F).maxTrackingRange(10), 0xAADCFF, 0xFFFFFF);
+            EntityType.Builder.create(IceShieldEntity::new, SpawnGroup.MISC).dimensions(0.8F, 1.4F).maxTrackingRange(10),
+            MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 16)
+                    .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0), 0xAADCFF, 0xFFFFFF);
     public static final EntityType<MinotaurEntity> MINOTAUR = ModEntities.register("minotaur",
-            EntityType.Builder.create(MinotaurEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 2.6F).maxTrackingRange(8), 0x6E4628, 0x1E140F);
+            EntityType.Builder.create(MinotaurEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 2.6F).maxTrackingRange(8),
+            Brawler.attributes(40, 7, 4, 0.27, 0, 16), 0x6E4628, 0x1E140F);
 
     public static EntityType<? extends MobEntity> type(DuskForest.Boss boss) {
         return switch (boss) {
@@ -75,14 +82,6 @@ public final class DuskBosses {
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(NAGA, Brawler.attributes(200, 9, 8, 0.3, 0.8, 40));
-        FabricDefaultAttributeRegistry.register(DUSK_LICH, Brawler.attributes(220, 6, 4, 0.26, 0.8, 40));
-        FabricDefaultAttributeRegistry.register(MINOTAUR_KING, Brawler.attributes(320, 14, 10, 0.3, 0.8, 40));
-        FabricDefaultAttributeRegistry.register(HYDRA, Brawler.attributes(400, 12, 12, 0.22, 0.8, 40));
-        FabricDefaultAttributeRegistry.register(SNOW_QUEEN, Brawler.attributes(300, 8, 6, 0.25, 0.8, 40));
-        FabricDefaultAttributeRegistry.register(ICE_SHIELD, MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 16)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0));
-        FabricDefaultAttributeRegistry.register(MINOTAUR, Brawler.attributes(40, 7, 4, 0.27, 0, 16));
     }
 
     /**

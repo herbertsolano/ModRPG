@@ -1,6 +1,7 @@
 package com.mimod.world;
 
 import com.mimod.Register;
+import com.mimod.block.EntityBlock;
 import com.mimod.block.FacingEntityBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockState;
@@ -20,7 +21,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -51,17 +51,9 @@ public final class Graves {
             return ActionResult.CONSUME;
         }
 
-        @Override
-        protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-            if (!state.isOf(newState.getBlock()) && world.getBlockEntity(pos) instanceof GraveEntity grave) {
-                grave.items.forEach(s -> ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), s));
-                grave.items.clear();
-            }
-            super.onStateReplaced(state, world, pos, newState, moved);
-        }
     }
 
-    public static class GraveEntity extends BlockEntity {
+    public static class GraveEntity extends BlockEntity implements EntityBlock.Contents {
         public final List<ItemStack> items = new ArrayList<>();
         public UUID owner;
         public String ownerName = "";
@@ -94,6 +86,11 @@ public final class Graves {
             list.stream().filter(s -> !s.isEmpty()).forEach(items::add);
             owner = nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
             ownerName = nbt.getString("OwnerName");
+        }
+
+        @Override
+        public List<ItemStack> contents() {
+            return items;
         }
     }
 

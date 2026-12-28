@@ -29,6 +29,7 @@ import net.minecraft.world.gen.feature.util.FeatureContext;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 import static com.mimod.DragonRealmMod.id;
 
@@ -199,31 +200,28 @@ public final class BetterDungeons {
             }
         }
         if (rails.isEmpty()) return placed;
-        if (random.nextInt(5) == 0) {
-            BlockPos rail = rails.get(random.nextInt(rails.size()));
-            for (Direction d : Direction.Type.HORIZONTAL) {
-                BlockPos p = rail.offset(d);
-                if (world.isAir(p) && world.getBlockState(p.down()).isSolid()) {
-                    set(world, p, Blocks.BARREL.getDefaultState());
-                    LootableInventory.setLootTable(world, random, p, MINE_LOOT);
-                    placed++;
-                    break;
-                }
-            }
-        }
-        if (random.nextInt(8) == 0) {
-            BlockPos rail = rails.get(random.nextInt(rails.size()));
-            for (Direction d : Direction.Type.HORIZONTAL) {
-                BlockPos p = rail.offset(d);
-                if (world.isAir(p) && world.getBlockState(p.down()).isSolid()) {
-                    set(world, p, Blocks.SKELETON_SKULL.getDefaultState());
-                    if (world.isAir(p.offset(d.rotateYClockwise()))) set(world, p.offset(d.rotateYClockwise()), Blocks.TORCH.getDefaultState());
-                    placed++;
-                    break;
-                }
-            }
-        }
+        if (random.nextInt(5) == 0) placed += besideRail(world, rails, random, (p, d) -> {
+            set(world, p, Blocks.BARREL.getDefaultState());
+            LootableInventory.setLootTable(world, random, p, MINE_LOOT);
+        });
+        if (random.nextInt(8) == 0) placed += besideRail(world, rails, random, (p, d) -> {
+            set(world, p, Blocks.SKELETON_SKULL.getDefaultState());
+            BlockPos torch = p.offset(d.rotateYClockwise());
+            if (world.isAir(torch)) set(world, torch, Blocks.TORCH.getDefaultState());
+        });
         return placed;
+    }
+
+    /** Pone algo en el primer hueco con suelo junto a un raíl al azar. Devuelve 1 si había hueco. */
+    private static int besideRail(StructureWorldAccess world, List<BlockPos> rails, Random random, BiConsumer<BlockPos, Direction> place) {
+        BlockPos rail = rails.get(random.nextInt(rails.size()));
+        for (Direction d : Direction.Type.HORIZONTAL) {
+            BlockPos p = rail.offset(d);
+            if (!world.isAir(p) || !world.getBlockState(p.down()).isSolid()) continue;
+            place.accept(p, d);
+            return 1;
+        }
+        return 0;
     }
 
     /** Centro de una viga de soporte: tablas a ambos lados y, debajo de las de los extremos, postes de valla. */

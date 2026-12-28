@@ -1,8 +1,7 @@
 package com.mimod.item.totem;
 
+import com.mimod.world.Waves;
 import net.minecraft.entity.EntityStatuses;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTypes;
@@ -89,11 +88,7 @@ public class DeathTotemItem extends Item {
             case STORM -> {
                 entity.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 200, 1));
                 for (LivingEntity e : enemies(entity, world, 10).stream().limit(5).toList()) {
-                    LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
-                    if (bolt == null) continue;
-                    bolt.setCosmetic(true);
-                    bolt.refreshPositionAfterTeleport(e.getPos());
-                    world.spawnEntity(bolt);
+                    Waves.lightning(world, e.getPos(), true);
                     e.damage(world.getDamageSources().lightningBolt(), 10.0F);
                     e.setOnFireFor(4);
                 }

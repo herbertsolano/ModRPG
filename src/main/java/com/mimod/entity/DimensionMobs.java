@@ -1,16 +1,15 @@
 package com.mimod.entity;
 
 import com.mimod.DragonRealmMod;
+import com.mimod.world.Waves;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.pathing.PathNodeType;
@@ -22,7 +21,6 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -63,6 +61,8 @@ public final class DimensionMobs {
                        double health, double damage, double speed, double armor, int egg1, int egg2, Predicate<BiomeSelectionContext> biomes,
                        boolean water, boolean fire, boolean dark) {}
 
+    /** Mini-jefes: el triple de vida, más grandes, barra de jefe y golpe al suelo más a menudo. */
+    public static final Set<String> MINI_BOSSES = Set.of("highland_troll", "sculk_horror");
     public static final Map<EntityType<?>, Spec> SPECS = new LinkedHashMap<>();
     public static final List<EntityType<Mob>> ALL = new ArrayList<>();
     /** Por dimensión (id) → sus 3 criaturas, para el test y el README. */
@@ -132,7 +132,7 @@ public final class DimensionMobs {
         };
         EntityType.Builder<Mob> builder = EntityType.Builder.create(Mob::new, SpawnGroup.MONSTER).dimensions(size[0], size[1]).maxTrackingRange(8);
         if (spec.fire()) builder.makeFireImmune();
-        EntityType<Mob> type = ModEntities.register(spec.id(), builder, spec.egg1(), spec.egg2());
+        EntityType<Mob> type = ModEntities.register(spec.id(), builder, attributes(spec), spec.egg1(), spec.egg2());
         SPECS.put(type, spec);
         ALL.add(type);
         if (ghost(spec)) GHOST = type;
@@ -152,7 +152,6 @@ public final class DimensionMobs {
     public static void init() {
         ALL.forEach(type -> {
             Spec spec = spec(type);
-            FabricDefaultAttributeRegistry.register(type, attributes(spec));
             if (spec.water()) {
                 SpawnRestriction.register(type, SpawnLocationTypes.IN_WATER, Heightmap.Type.OCEAN_FLOOR,
                         (t, world, reason, pos, random) -> world.getFluidState(pos).isIn(FluidTags.WATER));
@@ -163,9 +162,6 @@ public final class DimensionMobs {
             if (!ghost(spec)) BiomeModifications.addSpawn(spec.biomes(), SpawnGroup.MONSTER, type, spec.dark() ? 25 : 30, 1, 2);
         });
     }
-
-    /** Mini-jefes: el triple de vida, más grandes, barra de jefe y golpe al suelo más a menudo. */
-    public static final Set<String> MINI_BOSSES = Set.of("highland_troll", "sculk_horror");
 
     public static boolean miniBoss(Spec spec) {
         return MINI_BOSSES.contains(spec.id());
@@ -370,15 +366,8 @@ public final class DimensionMobs {
         private void callHelp(ServerWorld world) {
             for (var entry : BY_DIMENSION.entrySet()) {
                 if (!entry.getValue().contains(getType())) continue;
-                for (EntityType<Mob> type : entry.getValue()) {
-                    if (type == getType()) continue;
-                    MobEntity helper = type.create(world);
-                    if (helper == null) continue;
-                    helper.refreshPositionAndAngles(getX() + random.nextGaussian(), getY(), getZ() + random.nextGaussian(), getYaw(), 0);
-                    helper.initialize(world, world.getLocalDifficulty(getBlockPos()), SpawnReason.MOB_SUMMONED, null);
-                    helper.setTarget(getTarget());
-                    world.spawnEntity(helper);
-                }
+                for (EntityType<Mob> type : entry.getValue())
+                    if (type != getType()) Waves.call(world, this, type, random.nextGaussian(), 0, random.nextGaussian());
             }
             world.spawnParticles(spec().particle(), getX(), getBodyY(0.5), getZ(), 40, 1, 1, 1, 0.1);
         }

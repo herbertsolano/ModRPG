@@ -4,8 +4,8 @@ import com.mimod.config.ServerConfig;
 import com.mimod.entity.Goblins;
 import com.mimod.entity.ModEntities;
 import com.mimod.rpg.Reputation;
+import com.mimod.world.Waves;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.SpawnGroup;
@@ -36,7 +36,8 @@ import net.minecraft.world.World;
 /** Guardias de aldea (idea de Guard Villagers): patrullan cerca de las casas, atacan a los monstruos y a quien la aldea odia. */
 public final class VillageGuards {
     public static final EntityType<GuardEntity> GUARD = ModEntities.register("village_guard",
-            EntityType.Builder.create(GuardEntity::new, SpawnGroup.MISC).dimensions(0.6F, 1.95F).eyeHeight(1.62F).maxTrackingRange(10), 0x8A8A9A, 0x8E2B2B);
+            EntityType.Builder.create(GuardEntity::new, SpawnGroup.MISC).dimensions(0.6F, 1.95F).eyeHeight(1.62F).maxTrackingRange(10),
+            GuardEntity.attributes(), 0x8A8A9A, 0x8E2B2B);
     /** Guardias por aldea (en 64 bloques). */
     public static final int PER_VILLAGE = 2;
 
@@ -102,16 +103,10 @@ public final class VillageGuards {
         if (world.getEntitiesByClass(GuardEntity.class, new Box(near).expand(64), e -> true).size() >= PER_VILLAGE) return null;
         BlockPos pos = Goblins.spot(world, near, world.getRandom());
         if (pos == null || !world.isSkyVisible(pos)) return null;
-        GuardEntity guard = GUARD.create(world);
-        if (guard == null) return null;
-        guard.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, world.getRandom().nextFloat() * 360, 0);
-        guard.post(pos);
-        world.spawnEntity(guard);
-        return guard;
+        return Waves.place(world, GUARD, pos, guard -> guard.post(pos));
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(GUARD, GuardEntity.attributes());
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             if (world.getRegistryKey() != World.OVERWORLD || world.getTime() % 600 != 300 || !ServerConfig.on(ServerConfig.Option.GUARDS)) return;
             for (ServerPlayerEntity player : world.getPlayers()) if (!player.isSpectator()) reinforce(world, player.getBlockPos());

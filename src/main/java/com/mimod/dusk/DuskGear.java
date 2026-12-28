@@ -3,13 +3,13 @@ package com.mimod.dusk;
 import com.mimod.Register;
 import com.mimod.block.FacingBlock;
 import com.mimod.item.UseItem;
+import com.mimod.world.Waves;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
@@ -99,13 +99,11 @@ public final class DuskGear {
                         .formatted(Formatting.DARK_RED), true);
                 return null;
             }
-            MobEntity mob = DuskBosses.type(boss).create(world);
+            MobEntity mob = Waves.place(world, DuskBosses.type(boss), pos.add(0, 1, 3), m -> {
+                m.setPersistent();
+                m.setTarget(player);
+            });
             if (mob == null) return null;
-            mob.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 3.5, 180, 0);
-            mob.initialize(world, world.getLocalDifficulty(pos), SpawnReason.EVENT, null);
-            mob.setPersistent();
-            mob.setTarget(player);
-            world.spawnEntity(mob);
             world.setBlockState(pos, state.with(USED, true));
             world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 40, 0.5, 0.5, 0.5, 0.05);
             world.playSound(null, pos, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1F, 1.2F);

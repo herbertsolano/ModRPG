@@ -4,7 +4,6 @@ import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CarvedPumpkinBlock;
@@ -35,7 +34,8 @@ public final class OreGolems {
     public static final Map<EntityType<?>, OreKind> ORE_OF = new HashMap<>();
     private static final Map<OreKind, BlockPattern> PATTERNS = new EnumMap<>(OreKind.class);
     public static final EntityType<CorruptedGolemEntity> CORRUPTED = ModEntities.register("corrupted_golem",
-            EntityType.Builder.create(CorruptedGolemEntity::new, SpawnGroup.MONSTER).dimensions(1.4F, 2.7F).maxTrackingRange(10), 0x2A1A3A, 0xB050FF);
+            EntityType.Builder.create(CorruptedGolemEntity::new, SpawnGroup.MONSTER).dimensions(1.4F, 2.7F).maxTrackingRange(10),
+            Brawler.attributes(180, 14, 8, 0.23, 0.8, 24), 0x2A1A3A, 0xB050FF);
 
     static {
         for (OreKind ore : OreKind.values()) {
@@ -43,7 +43,10 @@ public final class OreGolems {
             EntityType.Builder<OreGolemEntity> builder = EntityType.Builder.create(OreGolemEntity::new, SpawnGroup.MISC)
                     .dimensions(1.4F, 2.7F).maxTrackingRange(10);
             if (ore == OreKind.NETHERITE || ore == OreKind.DRACONITE || ore == OreKind.COAL) builder = builder.makeFireImmune();
-            EntityType<OreGolemEntity> type = ModEntities.register(ore.id + "_golem", builder, ore.color, ore.accent);
+            EntityType<OreGolemEntity> type = ModEntities.register(ore.id + "_golem", builder,
+                    IronGolemEntity.createIronGolemAttributes()
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, ore.health).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, ore.damage)
+                .add(EntityAttributes.GENERIC_ARMOR, ore.armor).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, ore.speed), ore.color, ore.accent);
             TYPES.put(ore, type);
             ORE_OF.put(type, ore);
             PATTERNS.put(ore, BlockPatternBuilder.start().aisle("~^~", "###", "~#~")
@@ -54,15 +57,11 @@ public final class OreGolems {
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(CORRUPTED, Brawler.attributes(180, 14, 8, 0.23, 0.8, 24));
         SpawnRestriction.register(CORRUPTED, SpawnLocationTypes.ON_GROUND,
                 Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (t, world, reason, pos, random) -> pos.getY() < 30
                         && !world.isSkyVisible(pos) && HostileEntity.canSpawnInDark(t, world, reason, pos, random));
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(),
                 SpawnGroup.MONSTER, CORRUPTED, 3, 1, 1);
-        TYPES.forEach((ore, type) -> FabricDefaultAttributeRegistry.register(type, IronGolemEntity.createIronGolemAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, ore.health).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, ore.damage)
-                .add(EntityAttributes.GENERIC_ARMOR, ore.armor).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, ore.speed)));
     }
 
     /** Llamado al poner una calabaza tallada: si forma un gólem de mena, lo crea. Devuelve el gólem o null. */

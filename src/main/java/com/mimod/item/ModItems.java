@@ -7,29 +7,18 @@ import com.mimod.artifact.RelicItem;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
-import net.minecraft.item.AxeItem;
-import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.PickaxeItem;
-import net.minecraft.item.ShovelItem;
-import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterial;
 import net.minecraft.item.ToolMaterials;
 import net.minecraft.loot.LootPool;
 import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.loot.function.SetCountLootFunction;
 import net.minecraft.loot.provider.number.UniformLootNumberProvider;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Rarity;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 
 import static com.mimod.DragonRealmMod.id;
@@ -91,51 +80,14 @@ public final class ModItems {
     public static final List<Item> RELICS = List.of(LIGHTHOUSE_LENS, FOREMAN_LAMP, WITCH_RING, MONK_ROSARY, CAPTAIN_DOUBLOON, CHAMPION_LAUREL, GRAVEDIGGER_RING, LEVIATHAN_CROWN);
     public static final Item FROST_TALISMAN = Register.item("frost_talisman", new ArtifactItem(ArtifactSlot.CHARM, 10, new Item.Settings().rarity(Rarity.EPIC)));
 
-    // ---------------------------------------------------------------- armadura del vacío
-    /** Defensa igual al diamante/netherita (3/8/6/3); dureza 2.5 (diamante 2, netherita 3). */
-    public static final RegistryEntry<ArmorMaterial> VOID_ARMOR_MATERIAL = Registry.registerReference(
-            Registries.ARMOR_MATERIAL, id("void"),
-            new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), 15, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
-                    () -> Ingredient.ofItems(VOID_SHARD),
-                    List.of(new ArmorMaterial.Layer(id("void"))),
-                    2.5F, 0.05F));
-    /** Durabilidad: diamante 33, netherita 37. */
-    private static final int VOID_DURABILITY = 35;
-
-    public static final Item VOID_HELMET = Register.item("void_helmet", voidArmor(ArmorItem.Type.HELMET));
-    public static final Item VOID_CHESTPLATE = Register.item("void_chestplate", voidArmor(ArmorItem.Type.CHESTPLATE));
-    public static final Item VOID_LEGGINGS = Register.item("void_leggings", voidArmor(ArmorItem.Type.LEGGINGS));
-    public static final Item VOID_BOOTS = Register.item("void_boots", voidArmor(ArmorItem.Type.BOOTS));
-
-    // ---------------------------------------------------------------- armadura del Warden
-    /** Defensa de netherita, dureza 4 (netherita 3), resistencia al empuje 0.15. */
-    public static final RegistryEntry<ArmorMaterial> WARDEN_ARMOR_MATERIAL = Registry.registerReference(
-            Registries.ARMOR_MATERIAL, id("warden"),
-            new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), 15, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
-                    () -> Ingredient.ofItems(WARDEN_INGOT),
-                    List.of(new ArmorMaterial.Layer(id("warden"))),
-                    4.0F, 0.15F));
-    private static final int WARDEN_DURABILITY = 42;
-
-    public static final Item WARDEN_HELMET = Register.item("warden_helmet", wardenArmor(ArmorItem.Type.HELMET));
-    public static final Item WARDEN_CHESTPLATE = Register.item("warden_chestplate", wardenArmor(ArmorItem.Type.CHESTPLATE));
-    public static final Item WARDEN_LEGGINGS = Register.item("warden_leggings", wardenArmor(ArmorItem.Type.LEGGINGS));
-    public static final Item WARDEN_BOOTS = Register.item("warden_boots", wardenArmor(ArmorItem.Type.BOOTS));
-
-    // ---------------------------------------------------------------- armadura del Wither
-    /** Defensa de netherita, dureza 3.5; quien golpea al portador recibe Marchitamiento. */
-    public static final RegistryEntry<ArmorMaterial> WITHER_ARMOR_MATERIAL = Registry.registerReference(
-            Registries.ARMOR_MATERIAL, id("wither"),
-            new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), 15, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
-                    () -> Ingredient.ofItems(WITHER_ESSENCE),
-                    List.of(new ArmorMaterial.Layer(id("wither"))),
-                    3.5F, 0.1F));
-    private static final int WITHER_DURABILITY = 40;
-
-    public static final Item WITHER_HELMET = Register.item("wither_helmet", witherArmor(ArmorItem.Type.HELMET));
-    public static final Item WITHER_CHESTPLATE = Register.item("wither_chestplate", witherArmor(ArmorItem.Type.CHESTPLATE));
-    public static final Item WITHER_LEGGINGS = Register.item("wither_leggings", witherArmor(ArmorItem.Type.LEGGINGS));
-    public static final Item WITHER_BOOTS = Register.item("wither_boots", witherArmor(ArmorItem.Type.BOOTS));
+    // ---------------------------------------------------------------- armaduras del vacío, del Warden y del Wither (dureza: diamante 2, netherita 3)
+    public static final RegistryEntry<ArmorMaterial> VOID_ARMOR_MATERIAL = Gear.material("void", VOID_SHARD, 15, 2.5F, 0.05F);
+    public static final RegistryEntry<ArmorMaterial> WARDEN_ARMOR_MATERIAL = Gear.material("warden", WARDEN_INGOT, 15, 4.0F, 0.15F);
+    /** Quien golpea al portador recibe Marchitamiento. */
+    public static final RegistryEntry<ArmorMaterial> WITHER_ARMOR_MATERIAL = Gear.material("wither", WITHER_ESSENCE, 15, 3.5F, 0.1F);
+    public static final List<Item> VOID_ARMOR = Gear.armor("void", VOID_ARMOR_MATERIAL, 35, Rarity.COMMON, false);
+    public static final List<Item> WARDEN_ARMOR = Gear.armor("warden", WARDEN_ARMOR_MATERIAL, 42, Rarity.EPIC, true);
+    public static final List<Item> WITHER_ARMOR = Gear.armor("wither", WITHER_ARMOR_MATERIAL, 40, Rarity.EPIC, true);
 
     // ---------------------------------------------------------------- gemas de las menas y sus armaduras
     public static final Item UMBRITE = Register.item("umbrite", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
@@ -145,62 +97,26 @@ public final class ModItems {
     public static final Item CYCLOPS_EYE = Register.item("cyclops_eye", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
 
     /** Defensa de netherita; cada mena es más difícil de conseguir y su armadura más dura. Se fabrican sobre armadura de diamante. */
-    public static final RegistryEntry<ArmorMaterial> UMBRITE_ARMOR_MATERIAL = gemMaterial("umbrite", UMBRITE, 18, 3.0F, 0.1F);
-    public static final RegistryEntry<ArmorMaterial> DRACONITE_ARMOR_MATERIAL = gemMaterial("draconite", DRACONITE, 20, 3.5F, 0.1F);
-    public static final RegistryEntry<ArmorMaterial> RESONITE_ARMOR_MATERIAL = gemMaterial("resonite", RESONITE, 22, 4.0F, 0.15F);
-    public static final List<Item> UMBRITE_ARMOR = gemArmor("umbrite", UMBRITE_ARMOR_MATERIAL, 38, Rarity.UNCOMMON, false);
-    public static final List<Item> DRACONITE_ARMOR = gemArmor("draconite", DRACONITE_ARMOR_MATERIAL, 40, Rarity.RARE, true);
-    public static final List<Item> RESONITE_ARMOR = gemArmor("resonite", RESONITE_ARMOR_MATERIAL, 44, Rarity.EPIC, true);
+    public static final RegistryEntry<ArmorMaterial> UMBRITE_ARMOR_MATERIAL = Gear.material("umbrite", UMBRITE, 18, 3.0F, 0.1F);
+    public static final RegistryEntry<ArmorMaterial> DRACONITE_ARMOR_MATERIAL = Gear.material("draconite", DRACONITE, 20, 3.5F, 0.1F);
+    public static final RegistryEntry<ArmorMaterial> RESONITE_ARMOR_MATERIAL = Gear.material("resonite", RESONITE, 22, 4.0F, 0.15F);
+    public static final List<Item> UMBRITE_ARMOR = Gear.armor("umbrite", UMBRITE_ARMOR_MATERIAL, 38, Rarity.UNCOMMON, false);
+    public static final List<Item> DRACONITE_ARMOR = Gear.armor("draconite", DRACONITE_ARMOR_MATERIAL, 40, Rarity.RARE, true);
+    public static final List<Item> RESONITE_ARMOR = Gear.armor("resonite", RESONITE_ARMOR_MATERIAL, 44, Rarity.EPIC, true);
 
     /** Escamas del leviatán (las suelta al morir): armadura que deja respirar bajo el agua, herramientas y armas. */
     public static final Item LEVIATHAN_SCALE = Register.item("leviathan_scale", new Item(new Item.Settings().rarity(Rarity.EPIC)));
-    public static final RegistryEntry<ArmorMaterial> LEVIATHAN_ARMOR_MATERIAL = gemMaterial("leviathan", LEVIATHAN_SCALE, 20, 3.5F, 0.15F);
-    public static final List<Item> LEVIATHAN_ARMOR = gemArmor("leviathan", LEVIATHAN_ARMOR_MATERIAL, 42, Rarity.EPIC, false);
-    public static final Item LEVIATHAN_SWORD = Register.item("leviathan_sword", new SwordItem(ModToolMaterials.LEVIATHAN, new Item.Settings().rarity(Rarity.EPIC)
-            .attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.LEVIATHAN, 3, -2.4F))));
-    public static final Item LEVIATHAN_PICKAXE = Register.item("leviathan_pickaxe", new PickaxeItem(ModToolMaterials.LEVIATHAN, new Item.Settings().rarity(Rarity.EPIC)
-            .attributeModifiers(PickaxeItem.createAttributeModifiers(ModToolMaterials.LEVIATHAN, 1.0F, -2.8F))));
-    public static final Item LEVIATHAN_AXE = Register.item("leviathan_axe", new AxeItem(ModToolMaterials.LEVIATHAN, new Item.Settings().rarity(Rarity.EPIC)
-            .attributeModifiers(AxeItem.createAttributeModifiers(ModToolMaterials.LEVIATHAN, 5.0F, -3.0F))));
-    public static final Item LEVIATHAN_SHOVEL = Register.item("leviathan_shovel", new ShovelItem(ModToolMaterials.LEVIATHAN, new Item.Settings().rarity(Rarity.EPIC)
-            .attributeModifiers(ShovelItem.createAttributeModifiers(ModToolMaterials.LEVIATHAN, 1.5F, -3.0F))));
-    public static final Item LEVIATHAN_HOE = Register.item("leviathan_hoe", new HoeItem(ModToolMaterials.LEVIATHAN, new Item.Settings().rarity(Rarity.EPIC)
-            .attributeModifiers(HoeItem.createAttributeModifiers(ModToolMaterials.LEVIATHAN, -4.0F, 0.0F))));
-    public static final List<Item> LEVIATHAN_TOOLS = List.of(LEVIATHAN_SWORD, LEVIATHAN_PICKAXE, LEVIATHAN_AXE, LEVIATHAN_SHOVEL, LEVIATHAN_HOE);
-
-    public static RegistryEntry<ArmorMaterial> gemMaterial(String name, Item gem, int enchantability, float toughness, float knockback) {
-        return Registry.registerReference(Registries.ARMOR_MATERIAL, id(name),
-                new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), enchantability, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
-                        () -> Ingredient.ofItems(gem), List.of(new ArmorMaterial.Layer(id(name))),
-                        toughness, knockback));
-    }
-
-    /** Casco, peto, grebas y botas. */
-    public static List<Item> gemArmor(String name, RegistryEntry<ArmorMaterial> material, int durability, Rarity rarity, boolean fireproof) {
-        return List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS).stream().<Item>map(type -> {
-            Item.Settings settings = new Item.Settings().rarity(rarity).maxDamage(type.getMaxDamage(durability));
-            if (fireproof) settings.fireproof();
-            return Register.item(name + "_" + type.getName(), new ArmorItem(material, type, settings));
-        }).toList();
-    }
+    public static final RegistryEntry<ArmorMaterial> LEVIATHAN_ARMOR_MATERIAL = Gear.material("leviathan", LEVIATHAN_SCALE, 20, 3.5F, 0.15F);
+    public static final List<Item> LEVIATHAN_ARMOR = Gear.armor("leviathan", LEVIATHAN_ARMOR_MATERIAL, 42, Rarity.EPIC, false);
+    public static final List<Item> LEVIATHAN_TOOLS = Gear.tools("leviathan", ModToolMaterials.LEVIATHAN, Rarity.EPIC);
 
     // ---------------------------------------------------------------- herramientas y armas
-    public static final Item VOID_SWORD = Register.item("void_sword", new SwordItem(ModToolMaterials.VOID,
-            new Item.Settings().attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.VOID, 3, -2.4F))));
-    public static final Item VOID_AXE = Register.item("void_axe", new AxeItem(ModToolMaterials.VOID,
-            new Item.Settings().attributeModifiers(AxeItem.createAttributeModifiers(ModToolMaterials.VOID, 5.0F, -3.0F))));
-    public static final Item VOID_PICKAXE = Register.item("void_pickaxe", new PickaxeItem(ModToolMaterials.VOID,
-            new Item.Settings().attributeModifiers(PickaxeItem.createAttributeModifiers(ModToolMaterials.VOID, 1.0F, -2.8F))));
-    public static final Item WITHER_SWORD = Register.item("wither_sword", new SwordItem(ModToolMaterials.WITHER,
-            new Item.Settings().rarity(Rarity.EPIC).fireproof()
-                    .attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.WITHER, 3, -2.4F))));
-    public static final Item DRAGON_SWORD = Register.item("dragon_sword", new SwordItem(ModToolMaterials.DRAGON,
-            new Item.Settings().rarity(Rarity.EPIC).fireproof()
-                    .attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.DRAGON, 3, -2.4F))));
-
-    public static final Item WARDEN_SWORD = Register.item("warden_sword", new SwordItem(ModToolMaterials.WARDEN,
-            new Item.Settings().rarity(Rarity.EPIC).fireproof()
-                    .attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.WARDEN, 3, -2.4F))));
+    public static final Item VOID_SWORD = Gear.tool("void", ModToolMaterials.VOID, Gear.Tool.SWORD, Rarity.COMMON, false);
+    public static final Item VOID_AXE = Gear.tool("void", ModToolMaterials.VOID, Gear.Tool.AXE, Rarity.COMMON, false);
+    public static final Item VOID_PICKAXE = Gear.tool("void", ModToolMaterials.VOID, Gear.Tool.PICKAXE, Rarity.COMMON, false);
+    public static final Item WITHER_SWORD = Gear.tool("wither", ModToolMaterials.WITHER, Gear.Tool.SWORD, Rarity.EPIC, true);
+    public static final Item DRAGON_SWORD = Gear.tool("dragon", ModToolMaterials.DRAGON, Gear.Tool.SWORD, Rarity.EPIC, true);
+    public static final Item WARDEN_SWORD = Gear.tool("warden", ModToolMaterials.WARDEN, Gear.Tool.SWORD, Rarity.EPIC, true);
 
     // ---------------------------------------------------------------- mazos (3x3)
     public static final List<Item> HAMMERS = List.of(
@@ -250,21 +166,6 @@ public final class ModItems {
         return Register.item(material + "_hammer", new HammerItem(toolMaterial, settings));
     }
 
-    private static Item voidArmor(ArmorItem.Type type) {
-        return new ArmorItem(VOID_ARMOR_MATERIAL, type,
-                new Item.Settings().maxDamage(type.getMaxDamage(VOID_DURABILITY)));
-    }
-
-    private static Item wardenArmor(ArmorItem.Type type) {
-        return new ArmorItem(WARDEN_ARMOR_MATERIAL, type,
-                new Item.Settings().rarity(Rarity.EPIC).fireproof().maxDamage(type.getMaxDamage(WARDEN_DURABILITY)));
-    }
-
-    private static Item witherArmor(ArmorItem.Type type) {
-        return new ArmorItem(WITHER_ARMOR_MATERIAL, type,
-                new Item.Settings().rarity(Rarity.EPIC).fireproof().maxDamage(type.getMaxDamage(WITHER_DURABILITY)));
-    }
-
     public static void init() {
         HammerItem.registerAreaMining();
         OverworldGems.init();
@@ -287,17 +188,5 @@ public final class ModItems {
                 builder.pool(LootPool.builder().with(ItemEntry.builder(WARDEN_INGOT)));
             }
         });
-    }
-
-    private static final class Util {
-        static EnumMap<ArmorItem.Type, Integer> defense(int boots, int leggings, int chest, int helmet, int body) {
-            EnumMap<ArmorItem.Type, Integer> map = new EnumMap<>(ArmorItem.Type.class);
-            map.put(ArmorItem.Type.BOOTS, boots);
-            map.put(ArmorItem.Type.LEGGINGS, leggings);
-            map.put(ArmorItem.Type.CHESTPLATE, chest);
-            map.put(ArmorItem.Type.HELMET, helmet);
-            map.put(ArmorItem.Type.BODY, body);
-            return map;
-        }
     }
 }

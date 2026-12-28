@@ -38,7 +38,7 @@ import static com.mimod.DragonRealmMod.id;
 public enum CreativeTab {
     CREATURES(() -> ModEntities.ABYSSAL_EGG, item -> item instanceof SpawnEggItem || item instanceof SummonItem
             || block(item) instanceof ElementalDragons.EggBlock),
-    ARMOR(() -> ModItems.VOID_CHESTPLATE, item -> item instanceof ArmorItem || item instanceof ArtifactItem),
+    ARMOR(() -> ModItems.VOID_ARMOR.get(1), item -> item instanceof ArmorItem || item instanceof ArtifactItem),
     MAGIC(() -> Magic.CRYSTAL_STAFF, item -> item instanceof Magic.StaffItem || item instanceof Magic.SpellBookItem || item instanceof DuskGear.ChargedItem
             || item instanceof DeathTotemItem || item instanceof PassiveTotemItem || Gems.type(item) != null),
     WEAPONS(() -> ModItems.VOID_SWORD, item -> item.getComponents().contains(DataComponentTypes.MAX_DAMAGE)),

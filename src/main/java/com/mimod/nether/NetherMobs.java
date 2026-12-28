@@ -6,7 +6,6 @@ import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -46,23 +45,22 @@ public final class NetherMobs {
     private NetherMobs() {}
 
     public static final EntityType<MagmaHoundEntity> MAGMA_HOUND = ModEntities.register("magma_hound",
-            EntityType.Builder.create(MagmaHoundEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 0.9F).makeFireImmune().maxTrackingRange(8), 0x3A1A0A, 0xFF7A1A);
+            EntityType.Builder.create(MagmaHoundEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 0.9F).makeFireImmune().maxTrackingRange(8),
+            Brawler.attributes(30, 6, 0, 0.36, 0, 32), 0x3A1A0A, 0xFF7A1A);
     public static final EntityType<SoulWispEntity> SOUL_WISP = ModEntities.register("soul_wisp",
-            EntityType.Builder.create(SoulWispEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.2F).makeFireImmune().maxTrackingRange(8), 0x2A3A40, 0x60F0FF);
+            EntityType.Builder.create(SoulWispEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.2F).makeFireImmune().maxTrackingRange(8),
+            BlazeEntity.createBlazeAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 16)
+                    .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3), 0x2A3A40, 0x60F0FF);
     public static final EntityType<CrimsonSpiderEntity> CRIMSON_SPIDER = ModEntities.register("crimson_spider",
-            EntityType.Builder.create(CrimsonSpiderEntity::new, SpawnGroup.MONSTER).dimensions(1.4F, 0.9F).makeFireImmune().maxTrackingRange(8), 0x6A0E14, 0xE0402A);
+            EntityType.Builder.create(CrimsonSpiderEntity::new, SpawnGroup.MONSTER).dimensions(1.4F, 0.9F).makeFireImmune().maxTrackingRange(8),
+            SpiderEntity.createSpiderAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 26)
+                    .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 4).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.32), 0x6A0E14, 0xE0402A);
     public static final EntityType<PiglinKingEntity> PIGLIN_KING = ModEntities.register("piglin_king",
             EntityType.Builder.create(PiglinKingEntity::new, SpawnGroup.MONSTER).dimensions(1.2F, 3.0F).eyeHeight(2.6F).makeFireImmune().maxTrackingRange(16),
-            0xE0A060, 0xF5D040);
+            Brawler.attributes(675, 16, 10, 0.3, 1, 40), 0xE0A060, 0xF5D040);
     public static final List<EntityType<? extends HostileEntity>> MOBS = List.of(MAGMA_HOUND, SOUL_WISP, CRIMSON_SPIDER);
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(MAGMA_HOUND, Brawler.attributes(30, 6, 0, 0.36, 0, 32));
-        FabricDefaultAttributeRegistry.register(SOUL_WISP, BlazeEntity.createBlazeAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 16)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3));
-        FabricDefaultAttributeRegistry.register(CRIMSON_SPIDER, SpiderEntity.createSpiderAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 26)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 4).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.32));
-        FabricDefaultAttributeRegistry.register(PIGLIN_KING, Brawler.attributes(675, 16, 10, 0.3, 1, 40));
         for (var type : MOBS) {
             SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnIgnoreLightLevel);
         }

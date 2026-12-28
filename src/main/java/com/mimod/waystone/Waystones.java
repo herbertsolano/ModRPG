@@ -2,6 +2,7 @@ package com.mimod.waystone;
 
 import com.mimod.Channel;
 import com.mimod.Register;
+import com.mimod.world.Waves;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -125,7 +126,7 @@ public final class Waystones {
         }
         player.addExperienceLevels(-cost);
         BlockPos pos = target.pos();
-        player.teleport(world, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, player.getYaw(), player.getPitch());
+        Waves.teleport(player, world, pos.up());
         world.playSound(null, pos, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 1.0F, 1.0F);
         return true;
     }

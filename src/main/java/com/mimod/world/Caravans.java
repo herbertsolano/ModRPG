@@ -5,7 +5,6 @@ import com.mimod.rpg.Reputation;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.TraderLlamaEntity;
 import net.minecraft.entity.passive.WanderingTraderEntity;
@@ -41,10 +40,8 @@ public final class Caravans {
 
     /** Caravana cerca de {@code pos}, camino de un destino a {@link #TRIP} bloques. Devuelve el comerciante. */
     public static WanderingTraderEntity spawn(ServerWorld world, BlockPos pos) {
-        WanderingTraderEntity trader = EntityType.WANDERING_TRADER.create(world);
+        WanderingTraderEntity trader = Waves.place(world, EntityType.WANDERING_TRADER, pos, t -> {});
         if (trader == null) return null;
-        trader.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
-        trader.initialize(world, world.getLocalDifficulty(pos), SpawnReason.EVENT, null);
         double angle = world.random.nextDouble() * Math.PI * 2;
         BlockPos to = world.getTopPosition(Heightmap.Type.WORLD_SURFACE,
                 pos.add(MathHelper.floor(Math.cos(angle) * TRIP), 0, MathHelper.floor(Math.sin(angle) * TRIP)));
@@ -54,13 +51,9 @@ public final class Caravans {
         trader.addCommandTag(TO + to.getX() + "," + to.getZ());
         trader.addCommandTag(SINCE + world.getTime());
         trader.setCustomName(Text.translatable("caravan.mimod.name"));
-        world.spawnEntity(trader);
-        for (int i = 0; i < 2; i++) {
-            TraderLlamaEntity llama = EntityType.TRADER_LLAMA.create(world);
-            if (llama == null) continue;
-            llama.refreshPositionAndAngles(pos.getX() + 1.5 + i, pos.getY(), pos.getZ() + 0.5, 0, 0);
-            world.spawnEntity(llama);
-            llama.attachLeash(trader, true);
+        for (int i = 1; i <= 2; i++) {
+            TraderLlamaEntity llama = Waves.place(world, EntityType.TRADER_LLAMA, pos.east(i), l -> {});
+            if (llama != null) llama.attachLeash(trader, true);
         }
         tell(world, pos, Text.translatable("caravan.mimod.start").formatted(Formatting.GOLD));
         return trader;

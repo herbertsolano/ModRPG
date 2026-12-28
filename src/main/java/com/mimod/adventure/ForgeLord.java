@@ -8,7 +8,6 @@ import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.entity.RigPoser;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -62,13 +61,12 @@ public final class ForgeLord {
 
     public static final EntityType<ForgeLordEntity> FORGE_LORD = ModEntities.register("forge_lord",
             EntityType.Builder.create(ForgeLordEntity::new, SpawnGroup.MONSTER).dimensions(1.6F, 3.0F).eyeHeight(2.6F).makeFireImmune().maxTrackingRange(10),
-            0x4A4A52, 0xFF8A2A);
+            Brawler.attributes(420, 12, 16, 0.24, 1, 40), 0x4A4A52, 0xFF8A2A);
     public static final Item FORGE_EMBER = Register.item("forge_ember", new Item(new Item.Settings().rarity(Rarity.RARE).maxCount(16)));
 
     private ForgeLord() {}
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(FORGE_LORD, Brawler.attributes(420, 12, 16, 0.24, 1, 40));
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             BlockPos pos = hit.getBlockPos();
             if (!player.getStackInHand(hand).isOf(FORGE_EMBER) || !world.getBlockState(pos).isOf(Blocks.BLAST_FURNACE)) return ActionResult.PASS;
@@ -81,11 +79,8 @@ public final class ForgeLord {
     }
 
     public static ForgeLordEntity summon(ServerWorld world, BlockPos pos) {
-        ForgeLordEntity boss = FORGE_LORD.create(world);
+        ForgeLordEntity boss = FORGE_LORD.spawn(world, pos, SpawnReason.MOB_SUMMONED);
         if (boss == null) return null;
-        boss.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
-        boss.initialize(world, world.getLocalDifficulty(pos), SpawnReason.MOB_SUMMONED, null);
-        world.spawnEntity(boss);
         world.spawnParticles(ParticleTypes.LAVA, boss.getX(), boss.getY() + 1, boss.getZ(), 40, 1, 1, 1, 0.1);
         boss.playSound(SoundEvents.BLOCK_ANVIL_LAND, 2F, 0.5F);
         return boss;

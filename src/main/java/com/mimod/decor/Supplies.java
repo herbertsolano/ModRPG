@@ -23,13 +23,14 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
-import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+
+import java.util.List;
 
 /**
  * Decoraciones útiles (idea de Supplementaries): frasco de cristal que guarda y muestra un montón de un objeto,
@@ -60,15 +61,9 @@ public final class Supplies {
             return ActionResult.CONSUME;
         }
 
-        @Override
-        protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-            if (!state.isOf(newState.getBlock()) && world.getBlockEntity(pos) instanceof JarEntity jar && !jar.stack.isEmpty())
-                ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), jar.stack);
-            super.onStateReplaced(state, world, pos, newState, moved);
-        }
     }
 
-    public static class JarEntity extends SyncedEntity {
+    public static class JarEntity extends SyncedEntity implements EntityBlock.Contents {
         public ItemStack stack = ItemStack.EMPTY;
 
         public JarEntity(BlockPos pos, BlockState state) {
@@ -105,6 +100,11 @@ public final class Supplies {
         protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
             super.readNbt(nbt, registries);
             stack = nbt.contains("Item") ? ItemStack.fromNbt(registries, nbt.get("Item")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public List<ItemStack> contents() {
+            return List.of(stack);
         }
     }
 

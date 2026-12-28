@@ -2,7 +2,6 @@ package com.mimod.entity;
 
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityType;
@@ -185,9 +184,6 @@ public final class QuirkyFauna {
     private QuirkyFauna() {}
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(RACCOON, Wildlife.attributes(RACCOON_TRAITS));
-        FabricDefaultAttributeRegistry.register(PANGOLIN, Wildlife.attributes(PANGOLIN_TRAITS));
-        FabricDefaultAttributeRegistry.register(MOLE, Wildlife.attributes(MOLE_TRAITS));
         Wildlife.spawn(RACCOON, s -> s.isIn(BlockTags.ANIMALS_SPAWNABLE_ON));
         Wildlife.spawn(PANGOLIN, s -> s.isIn(BlockTags.ANIMALS_SPAWNABLE_ON) || s.isOf(Blocks.COARSE_DIRT));
         Wildlife.spawn(MOLE, s -> s.isIn(BlockTags.DIRT));

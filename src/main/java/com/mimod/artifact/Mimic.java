@@ -2,7 +2,6 @@ package com.mimod.artifact;
 
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -16,7 +15,8 @@ import net.minecraft.world.World;
 /** Mímico (idea de Artifacts): parece un cofre quieto; muerde si te acercas o lo golpeas y suelta una baratija. */
 public class Mimic extends HostileEntity {
     public static final EntityType<Mimic> MIMIC = ModEntities.register("mimic",
-            EntityType.Builder.create(Mimic::new, SpawnGroup.MONSTER).dimensions(0.9F, 0.9F), 0x8A5A2A, 0x3A2A1A);
+            EntityType.Builder.create(Mimic::new, SpawnGroup.MONSTER).dimensions(0.9F, 0.9F),
+            attributes(), 0x8A5A2A, 0x3A2A1A);
 
     public Mimic(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
@@ -62,7 +62,6 @@ public class Mimic extends HostileEntity {
     }
 
     public static void init() {
-        FabricDefaultAttributeRegistry.register(MIMIC, attributes());
         Trinkets.init();
     }
 }
