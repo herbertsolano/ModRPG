@@ -1,82 +1,89 @@
 package com.mimod.client;
 
 import com.mimod.rpg.Bestiary;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 
-/** Diario del explorador: una página por criatura matada (vida, muertes, botín visto y biomas), con flechas para pasar. */
-public class JournalScreen extends Screen {
-    private static final int W = 240, H = 200;
-    private List<Map.Entry<String, Bestiary.Entry>> pages = List.of();
-    private int page, left, top;
+import java.util.Comparator;
+import java.util.List;
+
+/** Diario del explorador: a la izquierda las criaturas derrotadas; a la derecha la elegida en 3D, con su vida, botín y biomas. */
+public class JournalScreen extends MenuScreen {
+    /** Criatura abierta; se recuerda al volver. */
+    public static int selected;
+    private List<Page> pages = List.of();
+
+    private record Page(EntityType<?> type, Bestiary.Entry entry) {}
+
+    private LivingEntity model;
 
     public JournalScreen() {
-        super(Text.translatable("screen.mimod.journal"));
+        super(Tab.JOURNAL);
     }
 
     @Override
-    protected void init() {
-        left = (width - W) / 2;
-        top = (height - H) / 2;
-        List<Map.Entry<String, Bestiary.Entry>> list = new ArrayList<>(Bestiary.entries(client.player).entrySet());
-        list.sort(Map.Entry.comparingByKey());
-        pages = list;
-        addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> page = Math.max(0, page - 1)).dimensions(left + 8, top + H - 26, 20, 18).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> page = Math.min(Math.max(0, pages.size() - 1), page + 1))
-                .dimensions(left + W - 28, top + H - 26, 20, 18).build());
+    protected Text summary() {
+        return pages.isEmpty() ? null : Text.translatable("ui.mimod.creatures", pages.size());
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        super.render(ctx, mouseX, mouseY, delta);
-        ctx.fill(left, top, left + W, top + H, 0xC0201810);
-        ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, top + 6, 0xFFD24A);
+    protected void build() {
+        pages = Bestiary.entries(client.player).entrySet().stream().map(e -> new Page(Registries.ENTITY_TYPE.get(Identifier.of(e.getKey())), e.getValue()))
+                .sorted(Comparator.comparing(p -> p.type().getName().getString())).toList();
+        if (pages.isEmpty()) return;
+        rows(new Rows(left(), top(), Math.min(138, w * 2 / 5), bottom() - top(), 20, pages::size, this::row).choose(i -> i == selected, this::select));
+        select(Math.clamp(selected, 0, pages.size() - 1));
+    }
+
+    private void select(int i) {
+        selected = i;
+        Entity entity = pages.get(i).type().create(client.world);
+        model = entity instanceof LivingEntity living ? living : null;
+    }
+
+    private void row(DrawContext ctx, int i, int x, int y, int w, int mx) {
+        Page page = pages.get(i);
+        Text kills = Text.literal(String.valueOf(page.entry().kills()));
+        int numbers = textRenderer.getWidth(kills);
+        ctx.drawItem(LookHud.egg(page.type()), x + 4, y + 1);
+        if (!Ui.fit(ctx, page.type().getName(), x + 23, y + 5, w - 32 - numbers, i == selected ? Ui.BRASS : Ui.TEXT) && mx >= 0) Ui.tip(page.type().getName());
+        Ui.right(ctx, kills, x + w - 5, y + 5, Ui.MUTED);
+    }
+
+    @Override
+    protected void draw(DrawContext ctx, int mx, int my) {
         if (pages.isEmpty()) {
-            ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("screen.mimod.journal_empty"), width / 2, top + 60, 0xAAAAAA);
+            Ui.center(ctx, Text.translatable("screen.mimod.journal_empty"), x + w / 2, y + h / 2 - 4, Ui.MUTED);
             return;
         }
-        var entry = pages.get(page);
-        var type = Registries.ENTITY_TYPE.get(Identifier.of(entry.getKey()));
-        Bestiary.Entry e = entry.getValue();
-        int y = top + 22;
-        ctx.drawCenteredTextWithShadow(textRenderer, type.getName(), width / 2, y, 0xFFFFFF);
-        y += 16;
-        ctx.drawTextWithShadow(textRenderer, Text.translatable("screen.mimod.journal_kills", e.kills()), left + 10, y, 0xFFFFFF);
-        y += 12;
-        ctx.drawTextWithShadow(textRenderer, Text.translatable("screen.mimod.journal_health", Math.round(e.health()), Math.round(e.health()) / 2.0),
-                left + 10, y, 0xFF6060);
-        y += 16;
-        ctx.drawTextWithShadow(textRenderer, Text.translatable("screen.mimod.journal_drops"), left + 10, y, 0xFFD24A);
-        y += 11;
-        if (e.drops().isEmpty()) {
-            ctx.drawTextWithShadow(textRenderer, Text.translatable("screen.mimod.journal_nothing"), left + 16, y, 0x888888);
-            y += 10;
+        Page page = pages.get(selected);
+        Bestiary.Entry e = page.entry();
+        int px = left() + Math.min(138, w * 2 / 5) + 8, pw = right() - px, modelH = bottom() - top() - 118, ty = top() + modelH + 5;
+        Ui.creature(ctx, model, px, top(), pw, modelH, mx, my);
+        Ui.fit(ctx, page.type().getName(), px, ty, pw, Ui.BRASS);
+        Ui.fit(ctx, Text.translatable("screen.mimod.journal_kills", e.kills()), px, ty + 12, pw, Ui.TEXT);
+        Ui.fit(ctx, Text.translatable("screen.mimod.journal_health", Math.round(e.health()), Math.round(e.health()) / 2.0), px, ty + 22, pw, Ui.TEXT);
+        Ui.text(ctx, Text.translatable("screen.mimod.journal_drops"), px, ty + 35, Ui.MUTED);
+        if (e.drops().isEmpty()) Ui.fit(ctx, Text.translatable("screen.mimod.journal_nothing"), px, ty + 47, pw, Ui.OFF);
+        for (int i = 0; i < Math.min(e.drops().size(), pw / 19); i++) {
+            ItemStack stack = Registries.ITEM.get(Identifier.of(e.drops().get(i))).getDefaultStack();
+            int sx = px + 1 + i * 19, sy = ty + 46;
+            Ui.slot(ctx, sx, sy);
+            ctx.drawItem(stack, sx, sy);
+            if (mx >= sx && mx < sx + 16 && my >= sy && my < sy + 16) Ui.tip(stack, null);
         }
-        for (int i = 0; i < e.drops().size(); i++) {
-            var item = Registries.ITEM.get(Identifier.of(e.drops().get(i)));
-            ctx.drawItem(item.getDefaultStack(), left + 12 + (i % 4) * 56, y + (i / 4) * 18);
-            ctx.drawTextWithShadow(textRenderer, textRenderer.wrapLines(item.getName(), 36).get(0), left + 30 + (i % 4) * 56, y + 5 + (i / 4) * 18, 0xDDDDDD);
+        Ui.text(ctx, Text.translatable("screen.mimod.journal_biomes"), px, ty + 67, Ui.MUTED);
+        int by = ty + 77;
+        for (String biome : e.biomes()) if (!biome.isEmpty()) {
+            Ui.fit(ctx, Text.translatable(Util.createTranslationKey("biome", Identifier.of(biome))), px, by, pw, Ui.TEXT);
+            by += 9;
         }
-        y += ((e.drops().size() + 3) / 4) * 18 + 6;
-        ctx.drawTextWithShadow(textRenderer, Text.translatable("screen.mimod.journal_biomes"), left + 10, y, 0x80E080);
-        y += 11;
-        for (String biome : e.biomes()) {
-            ctx.drawTextWithShadow(textRenderer, Text.translatable(Util.createTranslationKey("biome", Identifier.of(biome))), left + 16, y, 0xDDDDDD);
-            y += 10;
-        }
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal((page + 1) + " / " + pages.size()), width / 2, top + H - 20, 0xAAAAAA);
-    }
-
-    @Override
-    public boolean shouldPause() {
-        return false;
     }
 }

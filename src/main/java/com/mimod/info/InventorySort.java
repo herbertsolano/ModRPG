@@ -1,6 +1,9 @@
 package com.mimod.info;
 
 import com.mimod.DragonRealmMod;
+import com.mimod.backpack.BackpackScreenHandler;
+import com.mimod.decor.Decorations;
+import com.mimod.storage.BigChests.BigChestHandler;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -16,6 +19,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.registry.Registries;
 import net.minecraft.screen.GenericContainerScreenHandler;
+import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ShulkerBoxScreenHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.state.property.Properties;
@@ -59,14 +63,15 @@ public final class InventorySort {
         inventory.markDirty();
     }
 
-    /** Ordena el cofre abierto o, si no hay, la mochila del jugador (sin la barra rápida). */
+    /** Ordena el contenedor abierto (cofre, cofre grande, shulker o mochila) o, si no hay, el inventario del jugador sin la barra rápida. */
     public static void sortFor(ServerPlayerEntity player) {
-        if (player.currentScreenHandler instanceof GenericContainerScreenHandler chest) sort(chest.getInventory(), 0, chest.getInventory().size());
-        else if (player.currentScreenHandler instanceof com.mimod.storage.BigChests.BigChestHandler big) sort(big.inventory, 0, big.inventory.size());
-        else if (player.currentScreenHandler instanceof ShulkerBoxScreenHandler box && box.slots.size() > 0)
-            sort(box.slots.getFirst().inventory, 0, 27);
-        else sort(player.getInventory(), 9, 36);
-        player.currentScreenHandler.sendContentUpdates();
+        ScreenHandler open = player.currentScreenHandler;
+        if (open instanceof GenericContainerScreenHandler || open instanceof ShulkerBoxScreenHandler || open instanceof BigChestHandler
+                || open instanceof BackpackScreenHandler) {
+            Inventory inventory = open.slots.getFirst().inventory;
+            sort(inventory, 0, inventory.size());
+        } else sort(player.getInventory(), 9, 36);
+        open.sendContentUpdates();
     }
 
     /** ¿Se puede sentar aquí? Escalera o losa de abajo, con aire encima. */
@@ -82,7 +87,7 @@ public final class InventorySort {
             if (hand != Hand.MAIN_HAND || player.isSneaking() || !player.getMainHandStack().isEmpty() || player.hasVehicle()) return ActionResult.PASS;
             var pos = hit.getBlockPos();
             if (!seat(world.getBlockState(pos)) || !world.getBlockState(pos.up()).isAir()) return ActionResult.PASS;
-            if (!world.isClient) com.mimod.decor.Decorations.sit(world, pos, player);
+            if (!world.isClient) Decorations.sit(world, pos, player);
             return ActionResult.success(world.isClient);
         });
     }

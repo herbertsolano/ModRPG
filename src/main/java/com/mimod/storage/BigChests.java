@@ -34,6 +34,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /** Cofres grandes: cobre 9×4, hierro 9×5, oro 9×6, diamante 12×6 y netherita 15×6. Tolvas, comparadores, ordenar y kits de mejora en el sitio. */
 public final class BigChests {
@@ -330,8 +331,10 @@ public final class BigChests {
     public static final BigChestBlock GOLD = block("gold_chest", 9, 6, 6F, false);
     public static final BigChestBlock DIAMOND = block("diamond_chest", 12, 6, 6F, false);
     public static final BigChestBlock NETHERITE = block("netherite_chest", 15, 6, 1200F, true);
+    /** De menor a mayor. */
+    public static final List<BigChestBlock> ALL = List.of(COPPER, IRON, GOLD, DIAMOND, NETHERITE);
     public static final BlockEntityType<BigChestEntity> ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE,
-            Identifier.of(DragonRealmMod.MOD_ID, "big_chest"), BlockEntityType.Builder.create(BigChestEntity::new, COPPER, IRON, GOLD, DIAMOND, NETHERITE).build());
+            Identifier.of(DragonRealmMod.MOD_ID, "big_chest"), BlockEntityType.Builder.create(BigChestEntity::new, ALL.toArray(Block[]::new)).build());
     public static final ScreenHandlerType<BigChestHandler> HANDLER = Registry.register(Registries.SCREEN_HANDLER, Identifier.of(DragonRealmMod.MOD_ID, "big_chest"),
             new net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType<>(BigChestHandler::new, net.minecraft.network.codec.PacketCodecs.VAR_INT.cast()));
     public static final UpgradeKit COPPER_KIT = kit("chest_upgrade_copper", () -> Blocks.CHEST, () -> COPPER);
@@ -341,8 +344,7 @@ public final class BigChests {
     public static final UpgradeKit NETHERITE_KIT = kit("chest_upgrade_netherite", () -> DIAMOND, () -> NETHERITE);
 
     public static List<Item> items() {
-        return List.of(COPPER.asItem(), IRON.asItem(), GOLD.asItem(), DIAMOND.asItem(), NETHERITE.asItem(),
-                COPPER_KIT, IRON_KIT, GOLD_KIT, DIAMOND_KIT, NETHERITE_KIT);
+        return Stream.concat(ALL.stream().map(Block::asItem), Stream.of(COPPER_KIT, IRON_KIT, GOLD_KIT, DIAMOND_KIT, NETHERITE_KIT)).toList();
     }
 
     public static void init() {}

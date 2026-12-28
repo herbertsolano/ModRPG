@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -14,11 +13,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -90,20 +84,9 @@ public final class ServerConfig {
         for (int i = 0; i < Math.min(values.size(), VALUES.length); i++) VALUES[i] = values.get(i);
     }
 
-    private static Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve(DragonRealmMod.MOD_ID + "-server.properties");
-    }
-
     public static void load() {
         reset();
-        Properties p = new Properties();
-        if (Files.exists(file())) {
-            try (Reader in = Files.newBufferedReader(file())) {
-                p.load(in);
-            } catch (IOException e) {
-                DragonRealmMod.LOGGER.warn("No se pudo leer la configuración del servidor", e);
-            }
-        }
+        Properties p = ConfigFile.load("server");
         for (Option o : Option.values()) {
             try {
                 VALUES[o.ordinal()] = Math.clamp(Integer.parseInt(p.getProperty(o.key, String.valueOf(o.def)).trim()), o.min, o.max);
@@ -117,11 +100,7 @@ public final class ServerConfig {
     public static void save() {
         Properties p = new Properties();
         for (Option o : Option.values()) p.setProperty(o.key, String.valueOf(get(o)));
-        try (Writer out = Files.newBufferedWriter(file())) {
-            p.store(out, "Dragon Realm: goblins, eventos del mundo, niveles de monstruos (1 = si, 0 = no) y montones por cajon");
-        } catch (IOException e) {
-            DragonRealmMod.LOGGER.warn("No se pudo guardar la configuración del servidor", e);
-        }
+        ConfigFile.save("server", p, "Dragon Realm: goblins, eventos del mundo, niveles de monstruos (1 = si, 0 = no) y montones por cajon");
     }
 
     public record SyncPayload(List<Integer> values) implements CustomPayload {

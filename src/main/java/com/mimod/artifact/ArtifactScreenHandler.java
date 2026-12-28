@@ -8,7 +8,7 @@ import net.minecraft.screen.slot.Slot;
 
 /** Ranuras de artefactos (0-4) + inventario del jugador (5-40). */
 public class ArtifactScreenHandler extends ScreenHandler {
-    public static final int SLOT_Y = 30, FIRST_X = 28, SPACING = 26;
+    public static final int SLOT_Y = 30, FIRST_X = 68, SPACING = 21;
     public final ArtifactInventory artifacts;
 
     public ArtifactScreenHandler(int syncId, PlayerInventory playerInventory) {

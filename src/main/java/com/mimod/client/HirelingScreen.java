@@ -2,68 +2,42 @@ package com.mimod.client;
 
 import com.mimod.village.Townsfolk.HirelingActionPayload;
 import com.mimod.village.Townsfolk.HirelingMenuPayload;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 
-/** Panel del jornalero contratado: oficio, días de contrato, puesto, estado, trabajos hechos y botones. */
-public class HirelingScreen extends Screen {
-    private static final int W = 240, H = 170;
-    private final HirelingMenuPayload data;
-    private int left, top;
+import java.util.List;
 
+/** Panel del jornalero contratado: oficio, contrato, puesto, trabajos hechos y órdenes. */
+public class HirelingScreen extends PersonScreen {
+    private final HirelingMenuPayload data;
+
+    /** {@code numbers} = días de contrato, trabajos hechos, precio de alargarlo y si te sigue (1). */
     public HirelingScreen(HirelingMenuPayload data) {
-        super(data.name());
+        super(data.entity(), data.name(), Items.EMERALD, 2, List.of(
+                deed(data, data.numbers().get(3) == 1 ? "stay" : "follow", "FOLLOW"), deed(data, "work_here", "WORK_HERE"),
+                deed(data, "extend", "EXTEND", data.numbers().get(2)), deed(data, "fire", "FIRE")));
         this.data = data;
     }
 
-    private int days() { return data.numbers().get(0); }
-    private int jobs() { return data.numbers().get(1); }
-    private int price() { return data.numbers().get(2); }
-    private boolean following() { return data.numbers().get(3) == 1; }
-
-    private void button(int i, Text label, String action) {
-        int x = left + 10 + (i % 2) * 112, y = top + 100 + (i / 2) * 24;
-        addDrawableChild(ButtonWidget.builder(label, b -> ClientPlayNetworking.send(new HirelingActionPayload(data.entity(), action)))
-                .dimensions(x, y, 108, 20).build());
+    private static Deed deed(HirelingMenuPayload data, String text, String action, Object... args) {
+        return new Deed("hireling.mimod.ui." + text, true, new HirelingActionPayload(data.entity(), action), args);
     }
 
     @Override
-    protected void init() {
-        if (days() <= 0) {
-            close();
-            return;
-        }
-        left = (width - W) / 2;
-        top = (height - H) / 2;
-        button(0, Text.translatable(following() ? "hireling.mimod.ui.stay" : "hireling.mimod.ui.follow"), "FOLLOW");
-        button(1, Text.translatable("hireling.mimod.ui.work_here"), "WORK_HERE");
-        button(2, Text.translatable("hireling.mimod.ui.extend", price()), "EXTEND");
-        button(3, Text.translatable("hireling.mimod.ui.fire"), "FIRE");
+    protected void build() {
+        if (data.numbers().get(0) > 0) super.build();
+        else close();
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        super.render(ctx, mouseX, mouseY, delta);
-        ctx.fill(left, top, left + W, top + H, 0xD0201810);
-        ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, top + 8, 0xFFD24A);
-        int y = top + 26;
-        Text[] lines = {
-                Text.translatable("hireling.mimod.ui.job", Text.translatable("hireling.mimod.job." + data.job())),
-                Text.translatable("hireling.mimod.ui.days", days()),
-                Text.translatable("hireling.mimod.ui.status", Text.translatable(following() ? "hireling.mimod.ui.status.following" : "hireling.mimod.ui.status.working")),
-                Text.translatable("hireling.mimod.ui.home", data.home().getX(), data.home().getY(), data.home().getZ()),
-                Text.translatable("hireling.mimod.ui.jobs", jobs())};
-        for (Text line : lines) {
-            ctx.drawTextWithShadow(textRenderer, line, left + 12, y, 0xFFFFFF);
-            y += 13;
-        }
-    }
-
-    @Override
-    public boolean shouldPause() {
-        return false;
+    protected void info(DrawContext ctx, int x, int y, int w) {
+        var home = data.home();
+        Text[] lines = {Text.translatable("hireling.mimod.ui.job", Text.translatable("hireling.mimod.job." + data.job())),
+                Text.translatable("hireling.mimod.ui.days", data.numbers().get(0)),
+                Text.translatable("hireling.mimod.ui.status", Text.translatable("hireling.mimod.ui.status." + (data.numbers().get(3) == 1 ? "following" : "working"))),
+                Text.translatable("hireling.mimod.ui.home", home.getX(), home.getY(), home.getZ()),
+                Text.translatable("hireling.mimod.ui.jobs", data.numbers().get(1))};
+        for (int i = 0; i < lines.length; i++) Ui.fit(ctx, lines[i], x, y + i * 13, w, Ui.TEXT);
     }
 }

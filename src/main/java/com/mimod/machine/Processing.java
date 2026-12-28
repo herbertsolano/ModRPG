@@ -361,7 +361,7 @@ public final class Processing {
     }
 
     public static class MachineScreenHandler extends ScreenHandler {
-        public static final int FUEL_X = 56, FUEL_Y = 53, INPUT_X = 56, INPUT_Y = 17, GAS_X = 26, GAS_Y = 35, UPGRADE_X = 152, UPGRADE_Y = 8,
+        public static final int FUEL_X = 56, FUEL_Y = 53, INPUT_X = 56, INPUT_Y = 17, GAS_X = 26, GAS_Y = 35, UPGRADE_X = 152, UPGRADE_Y = 18,
                 OUTPUT_X = 116, OUTPUT_Y = 35;
         public final Process process;
         private final net.minecraft.inventory.Inventory inventory;
@@ -388,9 +388,10 @@ public final class Processing {
             addProperties(properties);
         }
 
-        private static Slot filtered(net.minecraft.inventory.Inventory inv, int index, int x, int y, java.util.function.Predicate<ItemStack> ok) {
+        private Slot filtered(net.minecraft.inventory.Inventory inv, int index, int x, int y, java.util.function.Predicate<ItemStack> ok) {
             return new Slot(inv, index, x, y) {
                 @Override public boolean canInsert(ItemStack stack) { return ok.test(stack); }
+                @Override public boolean isEnabled() { return index != MachineEntity.GAS || process.gas != null; }
             };
         }
 

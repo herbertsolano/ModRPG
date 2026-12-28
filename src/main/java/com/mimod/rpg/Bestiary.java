@@ -17,6 +17,11 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.Registry;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -45,9 +50,25 @@ public final class Bestiary {
     }
 
     public static final Codec<Map<String, Entry>> CODEC = Codec.unboundedMap(Codec.STRING, Entry.CODEC);
+    /** Por la red van números de registro: con los nombres, un diario lleno no cabe en el paquete (32 KB) y se cerraría la partida. */
+    public static final PacketCodec<RegistryByteBuf, Map<String, Entry>> PACKET_CODEC = PacketCodecs.map(HashMap::new, id(RegistryKeys.ENTITY_TYPE), PacketCodec.tuple(
+            PacketCodecs.VAR_INT, Entry::kills, PacketCodecs.FLOAT, Entry::health,
+            id(RegistryKeys.ITEM).collect(PacketCodecs.toList()), Entry::drops, id(RegistryKeys.BIOME).collect(PacketCodecs.toList()), Entry::biomes, Entry::new));
+
+    private static <T> PacketCodec<RegistryByteBuf, String> id(RegistryKey<Registry<T>> key) {
+        return PacketCodec.of((id, buf) -> {
+            Registry<T> registry = buf.getRegistryManager().get(key);
+            buf.writeVarInt(registry.getRawId(registry.get(Identifier.of(id))));
+        }, buf -> {
+            Registry<T> registry = buf.getRegistryManager().get(key);
+            Identifier id = registry.getId(registry.get(buf.readVarInt()));
+            return id == null ? "" : id.toString(); // algo que ya no existe
+        });
+    }
+
     public static final AttachmentType<Map<String, Entry>> DATA = AttachmentRegistry.<Map<String, Entry>>builder()
             .persistent(CODEC).copyOnDeath().initializer(Map::of)
-            .syncWith(PacketCodecs.codec(CODEC), AttachmentSyncPredicate.targetOnly())
+            .syncWith(PACKET_CODEC, AttachmentSyncPredicate.targetOnly())
             .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "bestiary"));
 
     public static Map<String, Entry> entries(PlayerEntity player) {

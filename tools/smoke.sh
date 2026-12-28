@@ -8,7 +8,7 @@ rm -rf $RUN/saves $RUN/crash-reports $RUN/logs $RUN/smoke-*.txt
 mkdir -p $RUN/saves/smoke
 cp tools/shots/level.dat $RUN/saves/smoke/
 mkdir -p $RUN/saves/smoke/datapacks && cp -r tools/shots/datapack $RUN/saves/smoke/datapacks/shots
-printf 'onboardAccessibility:false\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:4\nsimulationDistance:5\nmaxFps:260\nsoundCategory_master:0.0\nskipMultiplayerWarning:true\n' > $RUN/options.txt
+printf 'onboardAccessibility:false\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:4\nsimulationDistance:5\nmaxFps:260\nsoundCategory_master:0.0\nskipMultiplayerWarning:true\nmenuBackgroundBlurriness:0\n' > $RUN/options.txt
 LIBGL_ALWAYS_SOFTWARE=1 timeout "${SMOKE_TIMEOUT:-1500}" xvfb-run -a -s "-screen 0 854x480x24" ./gradlew runClientSmoke --max-workers=2 < /dev/null > build/smoke.log 2>&1
 code=$?
 if [ ! -f $RUN/smoke-result.txt ]; then

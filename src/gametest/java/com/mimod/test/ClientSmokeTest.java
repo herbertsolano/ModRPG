@@ -2,6 +2,14 @@ package com.mimod.test;
 
 import com.mimod.DragonRealmMod;
 import com.mimod.client.*;
+import com.mimod.magic.Magic;
+import com.mimod.quest.QuestManager;
+import com.mimod.quest.QuestProgress;
+import com.mimod.quest.Quests;
+import com.mimod.rpg.Bestiary;
+import com.mimod.rpg.Reputation;
+import com.mimod.rpg.SkillTree;
+import com.mimod.rpg.Skills;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -127,8 +135,9 @@ public class ClientSmokeTest implements ClientModInitializer {
         steps.add(new Step(name, ticks, run, check));
     }
 
+    /** La pantalla se abrió y está bien colocada en todos los tamaños. */
     private String screenOpen() {
-        return client.currentScreen == null ? "no se abrió la pantalla" : null;
+        return client.currentScreen == null ? "no se abrió la pantalla" : LayoutAudit.screen(client, client.currentScreen);
     }
 
     /** Paso que corre en el servidor integrado; sus errores se apuntan como problemas. */
@@ -152,6 +161,12 @@ public class ClientSmokeTest implements ClientModInitializer {
         step("pantalla " + name, 4, () -> client.setScreen(screen.get()), this::screenOpen);
     }
 
+    /** Además de abrirla, pulsa por toda ella. */
+    private void pokedScreen(String name, Supplier<Screen> screen) {
+        screen(name, screen);
+        step("pulsar en " + name, 4, () -> {}, () -> LayoutAudit.poke(client, screen));
+    }
+
     private void closeScreen() {
         step("cerrar pantalla", 2, () -> {
             if (client.player != null) client.player.closeHandledScreen();
@@ -170,20 +185,42 @@ public class ClientSmokeTest implements ClientModInitializer {
             player.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
             player.teleport(world, 0.5, -60, 0.5, 0, 10);
         });
+        server("datos del jugador", 10, (world, player) -> fill(player));
         screens();
+        server("volver al sitio", 5, (world, player) -> player.teleport(world.getServer().getOverworld(), 0.5, -60, 0.5, 0, 10));
         blocks();
         items();
         entities();
         dimensions();
     }
 
+    /** Un jugador que lo ha visto todo: las listas largas y los nombres largos son los que descolocan una pantalla. */
+    private static void fill(ServerPlayerEntity player) {
+        List<String> spells = java.util.Arrays.stream(Magic.Spell.values()).map(Magic.Spell::key).toList();
+        player.setAttached(Magic.KNOWN, spells);
+        player.setAttached(Magic.EQUIPPED, spells.subList(0, 6));
+        List<String> drops = ours(Registries.ITEM).stream().limit(Bestiary.MAX_DROPS).map(i -> Registries.ITEM.getId(i).toString()).toList();
+        List<String> biomes = player.getServerWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.BIOME).getIds().stream()
+                .filter(id -> id.getNamespace().equals(DragonRealmMod.MOD_ID)).limit(Bestiary.MAX_BIOMES).map(Object::toString).toList();
+        player.setAttached(Bestiary.DATA, ours(Registries.ENTITY_TYPE).stream().filter(t -> t.create(player.getWorld()) instanceof MobEntity)
+                .collect(java.util.stream.Collectors.toMap(t -> Registries.ENTITY_TYPE.getId(t).toString(), t -> new Bestiary.Entry(1234, 1024.5F, drops, biomes))));
+        player.setAttached(Skills.PROGRESS, new Skills.Progress(java.util.Arrays.stream(Skills.Line.values())
+                .collect(java.util.stream.Collectors.toMap(Skills.Line::name, l -> 9000 + 700 * l.ordinal())), List.of(), List.of()));
+        player.setAttached(Reputation.POINTS, 420);
+        List<String> quests = Quests.ALL.stream().map(com.mimod.quest.Quest::id).toList();
+        player.setAttached(QuestManager.PROGRESS, new QuestProgress(java.util.Map.of(), java.util.Set.copyOf(quests.subList(0, quests.size() / 2))));
+        player.addExperienceLevels(200);
+        Magic.sync(player);
+        SkillTree.sync(player);
+    }
+
     private void screens() {
         screen("inventario", () -> new InventoryScreen(client.player));
-        screen("clases", ClassScreen::new);
-        screen("árbol", SkillTreeScreen::new);
-        screen("habilidades", SkillsScreen::new);
-        screen("grimorio", GrimoireScreen::new);
-        screen("misiones", QuestScreen::new);
+        pokedScreen("clases", ClassScreen::new);
+        pokedScreen("árbol", SkillTreeScreen::new);
+        pokedScreen("habilidades", SkillsScreen::new);
+        pokedScreen("grimorio", GrimoireScreen::new);
+        pokedScreen("misiones", QuestScreen::new);
         for (int i = 0; i < com.mimod.quest.Guide.CHAPTERS.size(); i++) {
             int chapter = i;
             step("guía: " + com.mimod.quest.Guide.CHAPTERS.get(i).id(), 2, () -> {
@@ -194,12 +231,23 @@ public class ClientSmokeTest implements ClientModInitializer {
         }
         closeScreen();
         server("abrir la guía desde el libro", 6, (world, player) -> com.mimod.quest.Guide.open(player), this::screenOpen);
-        screen("diario", JournalScreen::new);
+        pokedScreen("diario", JournalScreen::new);
+        step("diario: cada criatura", 2, () -> client.setScreen(new JournalScreen()), () -> {
+            java.util.Set<String> problems = new java.util.LinkedHashSet<>();
+            int count = client.player.getAttachedOrElse(Bestiary.DATA, java.util.Map.of()).size();
+            for (JournalScreen.selected = 0; JournalScreen.selected < count; JournalScreen.selected++) {
+                client.currentScreen.resize(client, 320, 240);
+                LayoutAudit.frame(client, client.currentScreen, -1, -1, problems);
+            }
+            JournalScreen.selected = 0;
+            return count < 100 ? "solo " + count + " criaturas" : LayoutAudit.result(problems);
+        });
         screen("opciones", ModOptionsScreen::new);
-        screen("mapa", () -> new WorldMapScreen(client.player.getBlockPos()));
-        screen("recetas", () -> new RecipeViewerScreen(Items.DIAMOND, false));
+        pokedScreen("mapa", () -> new WorldMapScreen(client.player.getBlockPos()));
+        pokedScreen("recetas", () -> new RecipeViewerScreen(Items.DIAMOND, false));
         screen("usos", () -> new RecipeViewerScreen(Items.DIAMOND, true));
         closeScreen();
+        step("HUD", 5, () -> {}, () -> LayoutAudit.hud(client));
         server("menú del aldeano", 6, (world, player) -> {
             VillagerEntity villager = EntityType.VILLAGER.create(world);
             spawn(world, villager);
@@ -235,20 +283,39 @@ public class ClientSmokeTest implements ClientModInitializer {
                     break;
                 }
         });
+        List<Block> plain = new ArrayList<>();
         for (Block block : ours(Registries.BLOCK)) {
             BlockState state = block.getDefaultState();
             if (!(block instanceof net.minecraft.block.BlockWithEntity) && state.getRenderType() == net.minecraft.block.BlockRenderType.MODEL) continue;
             String id = Registries.BLOCK.getId(block).getPath();
-            boolean menu = block instanceof com.mimod.storage.BigChests.BigChestBlock || block instanceof com.mimod.machine.FactoryFurnaceBlock
-                    || block instanceof com.mimod.gem.RunicEnchanterBlock || id.contains("terminal") || id.contains("basket");
-            server("bloque " + id, menu ? 6 : 4, (world, player) -> {
-                player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
-                world.setBlockState(SPOT, state, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
-                if (menu) state.onUse(world, player, new BlockHitResult(Vec3d.ofCenter(SPOT), Direction.NORTH, SPOT, false));
-            }, menu ? this::screenOpen : null);
-            closeScreen();
+            if (block instanceof com.mimod.storage.BigChests.BigChestBlock || block instanceof com.mimod.machine.FactoryFurnaceBlock
+                    || block instanceof com.mimod.machine.Processing.MachineBlock || block instanceof com.mimod.gem.RunicEnchanterBlock || id.contains("terminal") || id.contains("basket")) {
+                server("bloque " + id, 6, (world, player) -> {
+                    player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+                    world.setBlockState(SPOT, state, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                    state.onUse(world, player, new BlockHitResult(Vec3d.ofCenter(SPOT), Direction.NORTH, SPOT, false));
+                }, this::screenOpen);
+                closeScreen();
+            } else plain.add(block);
         }
-        server("quitar bloque", 2, (world, player) -> world.setBlockState(SPOT, net.minecraft.block.Blocks.AIR.getDefaultState()));
+        // Los demás, en paredes de 4 x 3 delante del jugador
+        batches("bloques", plain, 12, 5, (world, block, i) -> world.setBlockState(SPOT.add(i % 4 - 2, i / 4, 0), block.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE), null);
+        server("quitar bloques", 2, (world, player) -> BlockPos.iterate(SPOT.add(-2, 0, 0), SPOT.add(1, 2, 0)).forEach(pos -> world.setBlockState(pos, net.minecraft.block.Blocks.AIR.getDefaultState())));
+    }
+
+    private interface Placer<T> {
+        void place(ServerWorld world, T thing, int index);
+    }
+
+    /** Un paso por cada grupo de cosas, que se ponen a la vez; las criaturas del grupo anterior se quitan. */
+    private <T> void batches(String name, List<T> all, int size, int ticks, Placer<T> placer, java.util.function.Function<List<T>, String> check) {
+        for (int from = 0; from < all.size(); from += size) {
+            List<T> group = all.subList(from, Math.min(all.size(), from + size));
+            server(name + " " + group, ticks, (world, player) -> {
+                clear(world);
+                for (int i = 0; i < group.size(); i++) placer.place(world, group.get(i), i);
+            }, check == null ? null : () -> check.apply(group));
+        }
     }
 
     private void items() {
@@ -269,26 +336,25 @@ public class ClientSmokeTest implements ClientModInitializer {
             });
         }
         closeScreen();
-        for (Item item : all) {
-            if (item instanceof ArmorItem armor) server("armadura " + item, 3, (world, player) -> {
-                ArmorStandEntity stand = EntityType.ARMOR_STAND.create(world);
-                stand.equipStack(armor.getSlotType(), new ItemStack(item));
-                spawn(world, stand);
-            });
-        }
+        batches("armaduras", all.stream().filter(ArmorItem.class::isInstance).map(ArmorItem.class::cast).toList(), 6, 4, (world, armor, i) -> {
+            ArmorStandEntity stand = EntityType.ARMOR_STAND.create(world);
+            stand.equipStack(armor.getSlotType(), new ItemStack(armor));
+            place(world, stand, i);
+        }, null);
     }
 
     /** Entidades auxiliares que desaparecen sin su dueño. */
     private static final java.util.Set<String> NEED_OWNER = java.util.Set.of("creature_part", "seat", "ice_shield");
 
     private void entities() {
-        for (EntityType<?> type : ours(Registries.ENTITY_TYPE)) {
-            server("criatura " + Registries.ENTITY_TYPE.getId(type), 5, (world, player) -> {
-                Entity entity = type.create(world);
-                if (entity != null) spawn(world, entity);
-            }, NEED_OWNER.contains(Registries.ENTITY_TYPE.getId(type).getPath()) ? null : () -> java.util.stream.StreamSupport.stream(client.world.getEntities().spliterator(), false).anyMatch(e -> e.getType() == type)
-                    ? null : "no llegó al cliente");
-        }
+        batches("criaturas", ours(Registries.ENTITY_TYPE), 6, 6, (world, type, i) -> {
+            Entity entity = type.create(world);
+            if (entity != null) place(world, entity, i);
+        }, group -> {
+            var seen = java.util.stream.StreamSupport.stream(client.world.getEntities().spliterator(), false).map(Entity::getType).toList();
+            List<String> missing = group.stream().filter(t -> !seen.contains(t)).map(t -> Registries.ENTITY_TYPE.getId(t).getPath()).filter(id -> !NEED_OWNER.contains(id)).toList();
+            return missing.isEmpty() ? null : "no llegaron al cliente: " + missing;
+        });
     }
 
     private void dimensions() {
@@ -304,14 +370,23 @@ public class ClientSmokeTest implements ClientModInitializer {
         }
     }
 
-    /** Pone una sola criatura (sin inteligencia) delante del jugador. */
-    private static void spawn(ServerWorld world, Entity entity) {
+    private static void clear(ServerWorld world) {
         List<Entity> old = new ArrayList<>();
         world.iterateEntities().forEach(e -> {
             if (!(e instanceof ServerPlayerEntity)) old.add(e);
         });
         old.forEach(Entity::discard);
-        entity.refreshPositionAndAngles(SPOT.getX() + 0.5, SPOT.getY(), SPOT.getZ() + 0.5, 180, 0);
+    }
+
+    /** Pone una sola criatura (sin inteligencia) delante del jugador. */
+    private static void spawn(ServerWorld world, Entity entity) {
+        clear(world);
+        place(world, entity, 3);
+    }
+
+    /** Sin inteligencia y en fila, a 1 bloque una de otra. */
+    private static void place(ServerWorld world, Entity entity, int index) {
+        entity.refreshPositionAndAngles(SPOT.getX() + index - 2.5, SPOT.getY(), SPOT.getZ() + 0.5, 180, 0);
         if (entity instanceof MobEntity mob) mob.setAiDisabled(true);
         world.spawnEntity(entity);
     }

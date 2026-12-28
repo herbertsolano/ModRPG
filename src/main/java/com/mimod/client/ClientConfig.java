@@ -1,61 +1,48 @@
 package com.mimod.client;
 
-import com.mimod.DragonRealmMod;
-import net.fabricmc.loader.api.FabricLoader;
+import com.mimod.config.ConfigFile;
+import com.mimod.item.Durability;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Properties;
 
-/** Opciones del cliente en config/mimod-client.properties (se guardan al cambiarlas con su tecla). */
-public final class ClientConfig {
-    private ClientConfig() {}
+/** Opciones del cliente (config/mimod-client.properties): se guardan al cambiarlas. Opción nueva = una línea aquí y su texto. */
+public enum ClientConfig {
+    LOOK_HUD("lookHud"), MINI_MAP("miniMap"), ITEM_PANEL("itemPanel");
 
-    public static boolean lookHud = true;
-    public static boolean miniMap = true;
-    /** Lista de objetos junto a los inventarios ({@link ItemPanel}). */
-    public static boolean itemPanel = true;
     /** Cómo se ve la durabilidad en la descripción (tecla Ñ / punto y coma). */
-    public static com.mimod.item.Durability.Mode durability = com.mimod.item.Durability.Mode.BAR;
+    static Durability.Mode durability = Durability.Mode.BAR;
+    final String key;
+    private boolean on = true;
 
-    private static Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve(DragonRealmMod.MOD_ID + "-client.properties");
+    ClientConfig(String key) {
+        this.key = key;
     }
 
-    public static void load() {
-        Properties p = new Properties();
-        if (Files.exists(file())) {
-            try (Reader in = Files.newBufferedReader(file())) {
-                p.load(in);
-            } catch (IOException e) {
-                DragonRealmMod.LOGGER.warn("No se pudo leer la configuración del cliente", e);
-            }
-        }
-        lookHud = Boolean.parseBoolean(p.getProperty("lookHud", "true"));
-        miniMap = Boolean.parseBoolean(p.getProperty("miniMap", "true"));
-        itemPanel = Boolean.parseBoolean(p.getProperty("itemPanel", "true"));
-        try {
-            durability = com.mimod.item.Durability.Mode.valueOf(p.getProperty("durability", "BAR"));
-        } catch (IllegalArgumentException e) {
-            durability = com.mimod.item.Durability.Mode.BAR;
-        }
-        MiniMapHud.visible = miniMap;
+    public boolean on() {
+        return on;
+    }
+
+    public void toggle() {
+        on = !on;
         save();
     }
 
-    public static void save() {
+    static void nextDurability() {
+        durability = durability.next();
+        save();
+    }
+
+    static void load() {
+        Properties p = ConfigFile.load("client");
+        for (ClientConfig option : values()) option.on = Boolean.parseBoolean(p.getProperty(option.key, "true"));
+        for (Durability.Mode mode : Durability.Mode.values()) if (mode.name().equals(p.getProperty("durability"))) durability = mode;
+        save();
+    }
+
+    private static void save() {
         Properties p = new Properties();
-        p.setProperty("lookHud", String.valueOf(lookHud));
-        p.setProperty("miniMap", String.valueOf(MiniMapHud.visible));
-        p.setProperty("itemPanel", String.valueOf(itemPanel));
+        for (ClientConfig option : values()) p.setProperty(option.key, String.valueOf(option.on));
         p.setProperty("durability", durability.name());
-        try (Writer out = Files.newBufferedWriter(file())) {
-            p.store(out, "Dragon Realm: panel de lo que miras (lookHud) y minimapa (miniMap), lista de objetos del inventario (itemPanel)");
-        } catch (IOException e) {
-            DragonRealmMod.LOGGER.warn("No se pudo guardar la configuración del cliente", e);
-        }
+        ConfigFile.save("client", p, "Dragon Realm: panel de lo que miras (lookHud), minimapa (miniMap) y lista de objetos del inventario (itemPanel)");
     }
 }

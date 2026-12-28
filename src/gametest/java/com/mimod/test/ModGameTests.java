@@ -12,6 +12,9 @@ import com.mimod.entity.CrystalHareEntity;
 import com.mimod.artifact.ArtifactInventory;
 import com.mimod.artifact.ArtifactScreenHandler;
 import com.mimod.artifact.Artifacts;
+import com.mimod.client.MapShading;
+import com.mimod.client.Ui;
+import com.mimod.client.UiLayout;
 import com.mimod.item.CraftRarity;
 import com.mimod.item.ModItems;
 import com.mimod.item.ModPotions;
@@ -1466,17 +1469,73 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    /** Un diario con todas las criaturas del juego cabe en un paquete (32 KB) y llega igual al cliente. */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void fullJournalFitsInAPacket(TestContext ctx) {
+        var registries = ctx.getWorld().getRegistryManager();
+        List<String> drops = Registries.ITEM.getIds().stream().skip(500).limit(com.mimod.rpg.Bestiary.MAX_DROPS).map(Identifier::toString).toList();
+        List<String> biomes = registries.get(RegistryKeys.BIOME).getIds().stream().limit(com.mimod.rpg.Bestiary.MAX_BIOMES).map(Identifier::toString).toList();
+        var full = new java.util.HashMap<String, com.mimod.rpg.Bestiary.Entry>();
+        for (Identifier id : Registries.ENTITY_TYPE.getIds()) full.put(id.toString(), new com.mimod.rpg.Bestiary.Entry(5000, 1024, drops, biomes));
+        var buf = new net.minecraft.network.RegistryByteBuf(io.netty.buffer.Unpooled.buffer(), registries);
+        com.mimod.rpg.Bestiary.PACKET_CODEC.encode(buf, full);
+        ctx.assertTrue(full.size() > 250 && buf.readableBytes() < 32_000, "El diario lleno ocupa " + buf.readableBytes() + " bytes");
+        ctx.assertTrue(full.equals(com.mimod.rpg.Bestiary.PACKET_CODEC.decode(buf)), "El diario llega distinto al cliente");
+        // Lo mismo con todas las misiones hechas y todo explorado.
+        buf.clear();
+        var quests = new java.util.HashMap<String, Integer>();
+        for (Quest quest : Quests.ALL) quests.put(quest.id(), 64);
+        net.minecraft.network.codec.PacketCodecs.codec(com.mimod.quest.QuestProgress.CODEC).encode(buf, new com.mimod.quest.QuestProgress(quests, quests.keySet()));
+        ctx.assertTrue(buf.readableBytes() < 32_000, "Las misiones ocupan " + buf.readableBytes() + " bytes");
+        buf.clear();
+        List<String> places = registries.get(RegistryKeys.BIOME).getIds().stream().map(Identifier::toString).toList(), structures = registries.get(RegistryKeys.STRUCTURE).getIds().stream().map(Identifier::toString).toList();
+        net.minecraft.network.codec.PacketCodecs.codec(com.mimod.rpg.Skills.Progress.CODEC).encode(buf, new com.mimod.rpg.Skills.Progress(java.util.Map.of("COMBAT", 1), places, structures));
+        ctx.assertTrue(buf.readableBytes() < 32_000, "Lo explorado ocupa " + buf.readableBytes() + " bytes");
+        ctx.complete();
+    }
+
+    /** Interfaz: las ventanas caben en cualquier pantalla con sus pestañas, las barras de desplazamiento van y vuelven y cada tinta se lee sobre cada fondo. */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void interfaceFitsAndReads(TestContext ctx) {
+        for (int[] screen : new int[][]{{320, 240}, {427, 240}, {480, 270}, {640, 360}, {960, 540}}) for (int rail : new int[]{0, UiLayout.TAB}) {
+            int[] w = UiLayout.window(screen[0], screen[1], 396, 240, rail > 0);
+            ctx.assertTrue(w[0] - rail >= 2 && w[1] >= 2 && w[0] + w[2] <= screen[0] - 2 && w[1] + w[3] <= screen[1] - 2, "La ventana no cabe en " + screen[0] + "x" + screen[1]);
+        }
+        for (int pos = 0; pos <= 300; pos += 20) {
+            int[] thumb = UiLayout.thumb(100, 100, 400, pos);
+            ctx.assertTrue(thumb[0] >= 0 && thumb[0] + thumb[1] <= 100 && Math.abs(UiLayout.scrolled(100, 100, 400, thumb[0]) - pos) <= 4, "La barra no va y vuelve en " + pos);
+        }
+        for (int ink : new int[]{Ui.TEXT, Ui.MUTED, Ui.BRASS, Ui.GOOD, Ui.BAD, Ui.MANA}) for (int back : new int[]{Ui.PANEL, Ui.HEAD, Ui.CARD, Ui.HOVER, Ui.PICK, Ui.WELL})
+            ctx.assertTrue(contrast(ink, back) >= 4.5, "Contraste bajo: " + Integer.toHexString(ink) + " sobre " + Integer.toHexString(back));
+        ctx.complete();
+    }
+
+    /** Contraste entre dos colores según WCAG (de 1 a 21; 4,5 = texto normal legible). */
+    private static double contrast(int a, int b) {
+        double la = luminance(a), lb = luminance(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    }
+
+    private static double luminance(int rgb) {
+        double sum = 0;
+        for (int i = 0; i < 3; i++) {
+            double v = (rgb >> 16 - 8 * i & 0xFF) / 255.0;
+            sum += new double[]{0.2126, 0.7152, 0.0722}[i] * (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+        }
+        return sum;
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void miniMapSitsTopRightBelowEffects(TestContext ctx) {
-        int[] plain = com.mimod.client.MiniMapLayout.corner(400, 0), withEffects = com.mimod.client.MiniMapLayout.corner(400, 2);
+        int[] plain = UiLayout.miniMap(400, 0), withEffects = UiLayout.miniMap(400, 2);
         // Sombreado del mapa: relieve (lo alto, más claro), agua más oscura cuanto más honda y tinte de bioma RGB → ABGR.
-        ctx.assertTrue(com.mimod.client.MapShading.relief(70, 66, 66) > 1.2F && com.mimod.client.MapShading.relief(60, 64, 64) < 0.8F
-                && com.mimod.client.MapShading.relief(64, 64, 64) == 1.0F, "El relieve no sombrea");
-        ctx.assertTrue(com.mimod.client.MapShading.depth(1) > com.mimod.client.MapShading.depth(10)
-                && com.mimod.client.MapShading.depth(10) > com.mimod.client.MapShading.depth(30), "El agua honda no se oscurece");
-        ctx.assertTrue(com.mimod.client.MapShading.fromRgb(0x3F76E4) == 0xFFE4763F
-                && com.mimod.client.MapShading.shade(0xFF808080, 0.5F) == 0xFF404040, "Los colores del mapa no se convierten bien");
-        ctx.assertTrue(plain[0] + com.mimod.client.MiniMapLayout.SIZE <= 400 && plain[0] > 300 && plain[1] < 10, "El minimapa no está arriba a la derecha");
+        ctx.assertTrue(MapShading.relief(70, 66, 66) > 1.2F && MapShading.relief(60, 64, 64) < 0.8F
+                && MapShading.relief(64, 64, 64) == 1.0F, "El relieve no sombrea");
+        ctx.assertTrue(MapShading.depth(1) > MapShading.depth(10)
+                && MapShading.depth(10) > MapShading.depth(30), "El agua honda no se oscurece");
+        ctx.assertTrue(MapShading.fromRgb(0x3F76E4) == 0xFFE4763F
+                && MapShading.shade(0xFF808080, 0.5F) == 0xFF404040, "Los colores del mapa no se convierten bien");
+        ctx.assertTrue(plain[0] + UiLayout.MAP <= 400 && plain[0] > 300 && plain[1] < 10, "El minimapa no está arriba a la derecha");
         ctx.assertTrue(withEffects[1] >= 52, "El minimapa tapa los iconos de efectos");
         ctx.complete();
     }
@@ -2414,10 +2473,14 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(com.mimod.info.RecipeLookup.recipesFor(manager, ModItems.LEVIATHAN_SWORD, registries).size() == 1, "No encuentra la receta de la espada");
         ctx.assertTrue(com.mimod.info.RecipeLookup.usesOf(manager, ModItems.LEVIATHAN_SCALE).size() >= 12, "No encuentra los usos de la escama");
         // Lista de objetos junto al inventario: a la derecha del panel y sin pisarlo; si no cabe, no se muestra.
-        int[] grid = com.mimod.client.ItemPanelLayout.grid(640, 360, 408);
-        ctx.assertTrue(grid[1] == 9 && grid[0] >= 408 && grid[0] + grid[1] * 18 <= 640 && grid[2] >= 10, "La lista de objetos no cabe junto al inventario");
-        ctx.assertTrue(com.mimod.client.ItemPanelLayout.grid(320, 240, 248)[1] == 3, "Con poco sitio debería estrecharse");
-        ctx.assertTrue(com.mimod.client.ItemPanelLayout.grid(200, 240, 188)[1] == 0, "Sin sitio no debería mostrarse");
+        int[] grid = UiLayout.itemPanel(640, 360, 408);
+        ctx.assertTrue(grid[2] == 9 && grid[0] >= 408 && grid[0] + grid[2] * UiLayout.CELL <= 640 && grid[3] >= 10, "La lista de objetos no cabe junto al inventario");
+        ctx.assertTrue(UiLayout.itemPanel(320, 240, 248)[2] == 3, "Con poco sitio debería estrecharse");
+        ctx.assertTrue(UiLayout.itemPanel(200, 240, 188)[2] == 0, "Sin sitio no debería mostrarse");
+        // Mesa de herrería: el visor enseña sus tres huecos aunque la receta no los declare.
+        var smithing = manager.values().stream().map(net.minecraft.recipe.RecipeEntry::value).filter(r -> r instanceof net.minecraft.recipe.SmithingTransformRecipe).toList();
+        ctx.assertTrue(!smithing.isEmpty() && smithing.stream().allMatch(r -> com.mimod.info.RecipeLookup.ingredients(r).stream()
+                .filter(i -> !i.isEmpty()).count() >= 2), "El visor no enseña los ingredientes de herrería");
         removePlayer(ctx, player);
         ctx.complete();
     }

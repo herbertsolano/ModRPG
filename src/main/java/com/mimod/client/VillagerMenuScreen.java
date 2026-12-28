@@ -1,80 +1,48 @@
 package com.mimod.client;
 
-import com.mimod.village.VillagerLife;
 import com.mimod.village.VillagerLife.Action;
+import com.mimod.village.VillagerLife.ActionPayload;
 import com.mimod.village.VillagerLife.MenuPayload;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import com.mimod.village.VillagerLife.Personality;
+import com.mimod.village.VillagerLife.Tier;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 
-/** Menú del aldeano: quién es, cómo te quiere, lo último que dijo y los botones de interacción. */
-public class VillagerMenuScreen extends Screen {
-    private static final int W = 260, H = 220;
+import java.util.List;
+
+/** Menú del aldeano: quién es, cómo te quiere, lo último que dijo y lo que puedes hacer con él. */
+public class VillagerMenuScreen extends PersonScreen {
     private final MenuPayload data;
-    private int left, top;
 
     public VillagerMenuScreen(MenuPayload data) {
-        super(data.name());
+        super(data.entity(), data.name(), Items.POPPY, 3, List.of(deed(data, Action.TALK, 0), deed(data, Action.GREET, 0), deed(data, Action.JOKE, 0),
+                deed(data, Action.GIFT, 0), deed(data, Action.TRADE, -1), deed(data, Action.STORY, -1),
+                deed(data, Action.HIRE, MenuPayload.CAN_HIRE), deed(data, Action.FLIRT, MenuPayload.CAN_FLIRT), deed(data, Action.PROPOSE, MenuPayload.CAN_PROPOSE),
+                deed(data, Action.CHILD, MenuPayload.CAN_CHILD), deed(data, Action.DIVORCE, MenuPayload.MARRIED)));
         this.data = data;
     }
 
+    /** {@code need} = marca que la permite; 0 = siempre, -1 = solo con adultos. */
+    private static Deed deed(MenuPayload data, Action action, int need) {
+        boolean enabled = need == 0 || (need < 0 ? (data.flags() & MenuPayload.BABY) == 0 : (data.flags() & need) != 0);
+        return new Deed("villager.mimod.action." + action.name().toLowerCase(), enabled, new ActionPayload(data.entity(), action.name()));
+    }
+
     public int entity() {
-        return data.entity();
-    }
-
-    private void button(int i, Action action, boolean active) {
-        int x = left + 10 + (i % 3) * 82, y = top + 112 + (i / 3) * 22;
-        ButtonWidget b = ButtonWidget.builder(Text.translatable("villager.mimod.action." + action.name().toLowerCase()),
-                w -> ClientPlayNetworking.send(new VillagerLife.ActionPayload(data.entity(), action.name()))).dimensions(x, y, 78, 20).build();
-        b.active = active;
-        addDrawableChild(b);
+        return id;
     }
 
     @Override
-    protected void init() {
-        left = (width - W) / 2;
-        top = (height - H) / 2;
-        int f = data.flags();
-        boolean adult = (f & MenuPayload.BABY) == 0;
-        button(0, Action.TALK, true);
-        button(1, Action.GREET, true);
-        button(2, Action.JOKE, true);
-        button(3, Action.GIFT, true);
-        button(4, Action.TRADE, adult);
-        button(5, Action.HIRE, (f & MenuPayload.CAN_HIRE) != 0);
-        button(6, Action.FLIRT, (f & MenuPayload.CAN_FLIRT) != 0);
-        button(7, Action.PROPOSE, (f & MenuPayload.CAN_PROPOSE) != 0);
-        button(8, Action.CHILD, (f & MenuPayload.CAN_CHILD) != 0);
-        button(9, Action.STORY, adult);
-        button(10, Action.DIVORCE, (f & MenuPayload.MARRIED) != 0);
-    }
-
-    @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        super.render(ctx, mouseX, mouseY, delta);
-        ctx.fill(left, top, left + W, top + H, 0xD0201810);
-        ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, top + 8, 0xFFD24A);
-        var personality = VillagerLife.Personality.valueOf(data.personality()).label();
-        Text status = (data.flags() & MenuPayload.MARRIED) != 0 ? Text.translatable("villager.mimod.married")
-                : VillagerLife.Tier.of(data.relation()).label();
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("villager.mimod.info", personality, status), width / 2, top + 22, 0xCCCCCC);
-        // barra de relación de -100 a 100
-        int bx = left + 30, bw = W - 60, by = top + 38;
-        ctx.fill(bx, by, bx + bw, by + 6, 0xFF402020);
-        int mid = bx + bw / 2, end = mid + data.relation() * bw / 200;
-        ctx.fill(Math.min(mid, end), by, Math.max(mid, end), by + 6, data.relation() >= 0 ? 0xFFE04070 : 0xFF707070);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(data.relation() + " ❤"), width / 2, by + 9, 0xFFFFFF);
-        int y = top + 64;
-        for (var line : textRenderer.wrapLines(data.line(), W - 24)) {
-            ctx.drawTextWithShadow(textRenderer, line, left + 12, y, 0xF0E6C8);
-            y += 10;
-        }
-    }
-
-    @Override
-    public boolean shouldPause() {
-        return false;
+    protected void info(DrawContext ctx, int x, int y, int w) {
+        Text tier = (data.flags() & MenuPayload.MARRIED) != 0 ? Text.translatable("villager.mimod.married") : Tier.of(data.relation()).label();
+        Ui.fit(ctx, Text.translatable("villager.mimod.info", Personality.valueOf(data.personality()).label(), tier), x, y, w, Ui.MUTED);
+        // relación de -100 a 100: la barra sale del centro hacia el lado bueno o el malo
+        int barW = w - 34, middle = x + barW / 2, end = middle + data.relation() * barW / 200;
+        Ui.bar(ctx, x, y + 13, barW, 4, 0, Ui.GOOD);
+        ctx.fill(middle, y + 13, end, y + 17, data.relation() < 0 ? Ui.BAD : Ui.GOOD);
+        ctx.fill(middle, y + 12, middle + 1, y + 18, Ui.LINE);
+        Ui.right(ctx, Text.literal(data.relation() + " ❤"), x + w, y + 11, Ui.TEXT);
+        Ui.wrap(ctx, data.line(), x, y + 25, w, Ui.TEXT);
     }
 }
