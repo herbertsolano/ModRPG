@@ -1,5 +1,6 @@
 package com.mimod.world;
 
+import com.mimod.Register;
 import com.mimod.block.EntityBlock;
 import com.mimod.decor.Decorations;
 import com.mimod.decor.Supplies;
@@ -39,12 +40,9 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -233,11 +231,9 @@ public final class PlayerHome {
         }
     }
 
-    public static final HomeBlock HOME_STONE = Registry.register(Registries.BLOCK, id("home_stone"), new HomeBlock(AbstractBlock.Settings.create()
-            .strength(3F, 1200F).luminance(s -> 7).sounds(BlockSoundGroup.STONE).pistonBehavior(PistonBehavior.BLOCK)));
-    public static final Item HOME_STONE_ITEM = Registry.register(Registries.ITEM, id("home_stone"), new BlockItem(HOME_STONE, new Item.Settings().maxCount(1)));
-    public static final BlockEntityType<HomeEntity> ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("home_stone"),
-            BlockEntityType.Builder.create(HomeEntity::new, HOME_STONE).build());
+    public static final HomeBlock HOME_STONE = Register.block("home_stone", new HomeBlock(AbstractBlock.Settings.create()
+            .strength(3F, 1200F).luminance(s -> 7).sounds(BlockSoundGroup.STONE).pistonBehavior(PistonBehavior.BLOCK)), new Item.Settings().maxCount(1));
+    public static final BlockEntityType<HomeEntity> ENTITY = Register.entity("home_stone", HomeEntity::new, HOME_STONE);
 
     // ---------------------------------------------------------------- dueño
 

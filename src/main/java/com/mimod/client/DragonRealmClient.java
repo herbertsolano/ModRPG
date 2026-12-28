@@ -8,17 +8,16 @@ import com.mimod.config.ServerConfig;
 import com.mimod.farm.Diet;
 import com.mimod.gem.Gems;
 import com.mimod.info.InventorySort;
+import com.mimod.item.UseItem;
 import com.mimod.item.totem.Totems;
 import com.mimod.machine.Machines;
 import com.mimod.machine.Processing;
 import com.mimod.magic.Magic;
 import com.mimod.mixin.HandledScreenAccessor;
 import com.mimod.quest.Guide;
-import com.mimod.quest.QuestBookItem;
 import com.mimod.quest.QuestManager;
 import com.mimod.quest.QuestProgress;
 import com.mimod.quest.Quests;
-import com.mimod.rpg.Bestiary;
 import com.mimod.rpg.Classes;
 import com.mimod.rpg.SkillTree;
 import com.mimod.storage.BigChests;
@@ -49,6 +48,7 @@ import net.minecraft.client.gui.screen.ingame.ShulkerBoxScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.text.Text;
 
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -76,8 +76,7 @@ public class DragonRealmClient implements ClientModInitializer {
     }
 
     private static void screens() {
-        QuestBookItem.openScreen = Tab.QUESTS::open;
-        Bestiary.JournalItem.openScreen = Tab.JOURNAL::open;
+        for (Tab tab : List.of(Tab.GUIDE, Tab.QUESTS, Tab.JOURNAL)) UseItem.SCREENS.put(tab.icon.getItem(), tab::open);
         HandledScreens.register(Artifacts.SCREEN_HANDLER, ArtifactScreen::new);
         HandledScreens.register(Machines.FACTORY_SCREEN_HANDLER, FactoryScreen::new);
         HandledScreens.register(Processing.SCREEN_HANDLER, ProcessingScreen::new);

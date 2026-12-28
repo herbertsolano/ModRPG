@@ -1,5 +1,6 @@
 package com.mimod.adventure;
 
+import com.mimod.Register;
 import com.mimod.entity.Boss;
 import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
@@ -42,7 +43,7 @@ public final class LichKing {
     public static final EntityType<LichKingEntity> LICH_KING = ModEntities.register("lich_king",
             EntityType.Builder.create(LichKingEntity::new, SpawnGroup.MONSTER).dimensions(0.8F, 2.6F).eyeHeight(2.3F).makeFireImmune().maxTrackingRange(10),
             0x1A2A2A, 0x70F0E0);
-    public static final Item LICH_BONE = ModItems.register("lich_bone", new Item(new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item LICH_BONE = Register.item("lich_bone", new Item(new Item.Settings().rarity(Rarity.EPIC)));
     public static final RegistryEntry<ArmorMaterial> BONE_ARMOR_MATERIAL = ModItems.gemMaterial("lich_bone", LICH_BONE, 18, 3.0F, 0.1F);
     public static final List<Item> BONE_ARMOR = ModItems.gemArmor("lich_bone", BONE_ARMOR_MATERIAL, 40, Rarity.EPIC, false);
 

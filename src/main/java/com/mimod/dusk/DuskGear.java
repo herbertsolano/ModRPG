@@ -1,6 +1,8 @@
 package com.mimod.dusk;
 
+import com.mimod.Register;
 import com.mimod.block.FacingBlock;
+import com.mimod.item.UseItem;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -12,7 +14,6 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -20,8 +21,6 @@ import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterials;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -31,16 +30,13 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
 import net.minecraft.util.Rarity;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -51,45 +47,28 @@ import static com.mimod.DragonRealmMod.id;
 public final class DuskGear {
     private DuskGear() {}
 
-    private static <T extends Item> T item(String name, T item) {
-        return Registry.register(Registries.ITEM, id(name), item);
-    }
-
-    private static <T extends Block> T block(String name, T block, Item.Settings settings) {
-        Registry.register(Registries.BLOCK, id(name), block);
-        Registry.register(Registries.ITEM, id(name), new BlockItem(block, settings));
-        return block;
-    }
-
     /** Altar por jefe con zona (el rey minotauro sale del laberinto). */
     public static final Map<DuskForest.Boss, AltarBlock> ALTARS = new EnumMap<>(DuskForest.Boss.class);
     public static final Map<DuskForest.Boss, FacingBlock> TROPHIES = new EnumMap<>(DuskForest.Boss.class);
 
     static {
         for (DuskForest.Boss boss : DuskForest.Boss.values()) {
-            if (boss.biome != null) ALTARS.put(boss, block(boss.id + "_altar", new AltarBlock(boss, AbstractBlock.Settings.copy(Blocks.MOSSY_STONE_BRICKS)
+            if (boss.biome != null) ALTARS.put(boss, Register.block(boss.id + "_altar", new AltarBlock(boss, AbstractBlock.Settings.copy(Blocks.MOSSY_STONE_BRICKS)
                     .strength(-1.0F, 3600000.0F).dropsNothing().luminance(s -> s.get(AltarBlock.USED) ? 0 : 10)), new Item.Settings().rarity(Rarity.EPIC)));
-            TROPHIES.put(boss, block(boss.id + "_trophy", new FacingBlock(AbstractBlock.Settings.copy(Blocks.SKELETON_SKULL).strength(1.0F), Block.createCuboidShape(3, 0, 3, 13, 12, 13)),
+            TROPHIES.put(boss, Register.block(boss.id + "_trophy", new FacingBlock(AbstractBlock.Settings.copy(Blocks.SKELETON_SKULL).strength(1.0F), Block.createCuboidShape(3, 0, 3, 13, 12, 13)),
                     new Item.Settings().rarity(Rarity.EPIC)));
         }
     }
 
-    public static final Item NAGA_SCALE = item("naga_scale", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
-    public static final Item LABYRINTH_KEY = item("labyrinth_key", new LabyrinthKeyItem(new Item.Settings().rarity(Rarity.RARE).maxCount(16)));
-    public static final ChargedItem LICH_SCEPTER = item("lich_scepter", new ChargedItem(ChargedItem.Kind.LICH, 32));
-    public static final ChargedItem DEATH_TOME = item("death_tome", new ChargedItem(ChargedItem.Kind.DEATH, 24));
-    public static final ChargedItem FROST_SCEPTER = item("frost_scepter", new ChargedItem(ChargedItem.Kind.FROST, 32));
-    public static final ChainBallItem CHAIN_BALL = item("chain_ball", new ChainBallItem(new Item.Settings().rarity(Rarity.RARE).maxDamage(600)
+    public static final Item NAGA_SCALE = Register.item("naga_scale", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
+    public static final Item LABYRINTH_KEY = Register.item("labyrinth_key", new UseItem(new Item.Settings().rarity(Rarity.RARE).maxCount(16), true, DuskGear::openLabyrinth));
+    public static final ChargedItem LICH_SCEPTER = Register.item("lich_scepter", new ChargedItem(ChargedItem.Kind.LICH, 32));
+    public static final ChargedItem DEATH_TOME = Register.item("death_tome", new ChargedItem(ChargedItem.Kind.DEATH, 24));
+    public static final ChargedItem FROST_SCEPTER = Register.item("frost_scepter", new ChargedItem(ChargedItem.Kind.FROST, 32));
+    public static final ChainBallItem CHAIN_BALL = Register.item("chain_ball", new ChainBallItem(new Item.Settings().rarity(Rarity.RARE).maxDamage(600)
             .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.IRON, 7, -3.3F))));
 
     public static void init() {}
-
-    public static List<Item> items() {
-        List<Item> list = new ArrayList<>(List.of(NAGA_SCALE, LABYRINTH_KEY, LICH_SCEPTER, DEATH_TOME, FROST_SCEPTER, CHAIN_BALL));
-        ALTARS.values().forEach(a -> list.add(a.asItem()));
-        TROPHIES.values().forEach(t -> list.add(t.asItem()));
-        return list;
-    }
 
     // ------------------------------------------------------------------ altares
     /** Altar de invocación: lo despierta quien ya venció al jefe anterior; saca al jefe y queda apagado. */
@@ -142,38 +121,27 @@ public final class DuskGear {
 
     // ------------------------------------------------------------------ trofeos
     // ------------------------------------------------------------------ objetos de jefe
-    /** Llave del laberinto: dentro del Bosque del Ocaso, tras vencer al liche, abre un laberinto nuevo. */
-    public static class LabyrinthKeyItem extends Item {
-        public LabyrinthKeyItem(Settings settings) {
-            super(settings);
-        }
 
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-            ItemStack stack = user.getStackInHand(hand);
-            if (!(user instanceof ServerPlayerEntity player)) return TypedActionResult.success(stack);
-            if (world.getRegistryKey() != DuskForest.DIMENSION) {
-                player.sendMessage(Text.translatable("dusk.mimod.key_wrong_place").formatted(Formatting.RED), true);
-                return TypedActionResult.fail(stack);
-            }
-            if (!player.isCreative() && DuskForest.progress(player) < DuskForest.Boss.MINOTAUR_KING.ordinal()) {
-                player.sendMessage(Text.translatable("dusk.mimod.locked", DuskForest.Boss.values()[DuskForest.progress(player)].title())
-                        .formatted(Formatting.DARK_RED), true);
-                return TypedActionResult.fail(stack);
-            }
-            if (DuskLabyrinth.enter(player) != null) stack.decrementUnlessCreative(1, player);
-            return TypedActionResult.success(stack);
-        }
+    /** Llave del laberinto: solo en el Bosque del Ocaso y cuando ya toca ese jefe. */
+    private static boolean openLabyrinth(ServerPlayerEntity player, ItemStack key) {
+        if (player.getWorld().getRegistryKey() != DuskForest.DIMENSION) return UseItem.refuse(player, "dusk.mimod.key_wrong_place");
+        int done = DuskForest.progress(player);
+        if (!player.isCreative() && done < DuskForest.Boss.MINOTAUR_KING.ordinal())
+            return UseItem.refuse(player, "dusk.mimod.locked", DuskForest.Boss.values()[done].title());
+        return DuskLabyrinth.enter(player) != null;
     }
 
     /** Objeto con cargas (la durabilidad): cetro del liche (rayo), tomo de muerte (roba vida) y cetro de escarcha (congela). Se recarga en el yunque con escamas de naga. */
-    public static class ChargedItem extends Item {
+    public static class ChargedItem extends UseItem {
         public enum Kind { LICH, DEATH, FROST }
 
         public final Kind kind;
 
         public ChargedItem(Kind kind, int charges) {
-            super(new Item.Settings().maxDamage(charges).rarity(Rarity.EPIC));
+            super(new Item.Settings().maxDamage(charges).rarity(Rarity.EPIC), false, (player, stack) -> {
+                ((ChargedItem) stack.getItem()).fire(player, stack);
+                return true;
+            });
             this.kind = kind;
         }
 
@@ -204,28 +172,23 @@ public final class DuskGear {
         }
 
         @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-            ItemStack stack = user.getStackInHand(hand);
-            if (!world.isClient) fire(user, stack);
-            return TypedActionResult.success(stack, world.isClient);
-        }
-
-        @Override
         public boolean canRepair(ItemStack stack, ItemStack ingredient) {
             return ingredient.isOf(NAGA_SCALE);
         }
 
         @Override
         public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(Text.translatable("tooltip.mimod." + kind.name().toLowerCase() + "_charged").formatted(Formatting.GRAY));
             tooltip.add(Text.translatable("tooltip.mimod.charges", charges(stack) - 1, stack.getMaxDamage() - 1).formatted(Formatting.AQUA));
         }
     }
 
     /** Bola de cadena: arma pesada; con clic derecho la hace girar y golpea a todo lo que tiene delante. */
-    public static class ChainBallItem extends Item {
+    public static class ChainBallItem extends UseItem {
         public ChainBallItem(Settings settings) {
-            super(settings);
+            super(settings, false, (player, stack) -> {
+                ((ChainBallItem) stack.getItem()).swing(player, stack);
+                return true;
+            });
         }
 
         /** Barrido delante del jugador (3,5 bloques): daño y empujón. Devuelve a cuántos dio. */
@@ -247,13 +210,6 @@ public final class DuskGear {
         }
 
         @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-            ItemStack stack = user.getStackInHand(hand);
-            if (!world.isClient) swing(user, stack);
-            return TypedActionResult.success(stack, world.isClient);
-        }
-
-        @Override
         public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
             return true;
         }
@@ -268,10 +224,6 @@ public final class DuskGear {
             return ingredient.isOf(NAGA_SCALE) || ingredient.isOf(Items.IRON_BLOCK);
         }
 
-        @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(Text.translatable("tooltip.mimod.chain_ball").formatted(Formatting.GRAY));
-        }
     }
 
 }

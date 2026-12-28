@@ -1,5 +1,6 @@
 package com.mimod.entity;
 
+import com.mimod.Register;
 import com.mimod.block.EntityBlock;
 import com.mimod.item.ModItems;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
@@ -27,12 +28,9 @@ import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
@@ -40,8 +38,6 @@ import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.Unit;
 import net.minecraft.util.math.BlockPos;
@@ -50,7 +46,6 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeKeys;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -122,40 +117,23 @@ public final class ElementalDragons {
         for (Element e : Element.values()) {
             TYPES.put(e, ModEntities.register(e.id + "_dragon", EntityType.Builder.create(ElementalDragonEntity::new, SpawnGroup.CREATURE)
                     .dimensions(3.4F, 2.8F).eyeHeight(2.3F).passengerAttachments(2.8F).maxTrackingRange(12), e.egg1, e.egg2));
-            Item scale = Registry.register(Registries.ITEM, id(e.id + "_dragon_scale"), new Item(new Item.Settings().rarity(Rarity.RARE)
+            Item scale = Register.item(e.id + "_dragon_scale", new Item(new Item.Settings().rarity(Rarity.RARE)
                     .component(DataComponentTypes.FIRE_RESISTANT, Unit.INSTANCE)));
             SCALES.put(e, scale);
             RegistryEntry<ArmorMaterial> material = ModItems.gemMaterial(e.id + "_dragon_scale", scale, 16, 3.0F, 0.1F);
             MATERIALS.put(e, material);
             ARMOR.put(e, ModItems.gemArmor(e.id + "_dragon_scale", material, 40, Rarity.RARE, e == Element.FIRE));
-            EggBlock egg = Registry.register(Registries.BLOCK, id(e.id + "_dragon_egg"), new EggBlock(e, AbstractBlock.Settings.copy(Blocks.DRAGON_EGG)
+            EggBlock egg = Register.bare(e.id + "_dragon_egg", new EggBlock(e, AbstractBlock.Settings.copy(Blocks.DRAGON_EGG)
                     .mapColor(MapColor.BLACK).strength(1.5F).luminance(s -> 3).nonOpaque()));
-            Registry.register(Registries.ITEM, id(e.id + "_dragon_egg"), new BlockItem(egg, new Item.Settings().maxCount(1).rarity(Rarity.EPIC)) {
-                @Override
-                public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-                    tooltip.add(Text.translatable(getTranslationKey() + ".desc").formatted(Formatting.GRAY));
-                }
-            });
+            Register.item(e.id + "_dragon_egg", new BlockItem(egg, new Item.Settings().maxCount(1).rarity(Rarity.EPIC)));
             EGGS.put(e, egg);
         }
-        EGG_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("elemental_dragon_egg"),
-                BlockEntityType.Builder.create(EggEntity::new, EGGS.values().toArray(Block[]::new)).build());
+        EGG_ENTITY = Register.entity("elemental_dragon_egg", EggEntity::new, EGGS.values().toArray(Block[]::new));
     }
 
     public static Element elementOf(EntityType<?> type) {
         for (var entry : TYPES.entrySet()) if (entry.getValue() == type) return entry.getKey();
         return Element.FIRE;
-    }
-
-    /** Objetos para la pestaña creativa. */
-    public static List<Item> items() {
-        List<Item> items = new ArrayList<>();
-        for (Element e : Element.values()) {
-            items.add(e.scale());
-            items.addAll(e.armor());
-            items.add(e.egg().asItem());
-        }
-        return items;
     }
 
     public static void init() {

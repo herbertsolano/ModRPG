@@ -1,15 +1,12 @@
 package com.mimod.world;
 
+import com.mimod.Register;
 import com.mimod.block.FacingBlock;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
@@ -28,10 +25,8 @@ import static com.mimod.DragonRealmMod.id;
 
 /** Poste indicador (idea de Explorify): al usarlo dice qué estructura explorable queda más cerca, a qué distancia y hacia dónde. */
 public final class Guideposts {
-    public static final GuidepostBlock GUIDEPOST = Registry.register(Registries.BLOCK, id("guidepost"),
+    public static final GuidepostBlock GUIDEPOST = Register.block("guidepost",
             new GuidepostBlock(AbstractBlock.Settings.copy(Blocks.OAK_FENCE).nonOpaque()));
-    public static final Item GUIDEPOST_ITEM = Registry.register(Registries.ITEM, id("guidepost"),
-            new BlockItem(GUIDEPOST, new Item.Settings()));
     static final String[] DIRECTIONS = {"south", "southwest", "west", "northwest", "north", "northeast", "east", "southeast"};
 
     private Guideposts() {}

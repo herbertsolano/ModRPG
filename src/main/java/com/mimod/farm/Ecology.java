@@ -1,5 +1,6 @@
 package com.mimod.farm;
 
+import com.mimod.Register;
 import com.mimod.block.ShapedBlock;
 import com.mimod.dusk.DuskFauna;
 import com.mimod.entity.Wildlife;
@@ -10,7 +11,6 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
@@ -20,7 +20,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -28,8 +27,6 @@ import net.minecraft.loot.LootPool;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.condition.RandomChanceLootCondition;
 import net.minecraft.loot.entry.ItemEntry;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BiomeTags;
@@ -48,7 +45,6 @@ import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.PlacedFeature;
 
-import java.util.List;
 import java.util.Set;
 
 import static com.mimod.DragonRealmMod.id;
@@ -57,20 +53,10 @@ import static com.mimod.DragonRealmMod.id;
 public final class Ecology {
     private Ecology() {}
 
-    static <T extends Block> T block(String name, T block, boolean item) {
-        Registry.register(Registries.BLOCK, id(name), block);
-        if (item) Registry.register(Registries.ITEM, id(name), new BlockItem(block, new Item.Settings()));
-        return block;
-    }
-
-    static Item item(String name, Item item) {
-        return Registry.register(Registries.ITEM, id(name), item);
-    }
-
     static Item food(String name, int nutrition, float saturation, Item remainder) {
         FoodComponent.Builder food = new FoodComponent.Builder().nutrition(nutrition).saturationModifier(saturation);
         if (remainder != null) food.usingConvertsTo(remainder);
-        return item(name, new Item(new Item.Settings().food(food.build()).maxCount(remainder == null ? 64 : 16)));
+        return Register.item(name, new Item(new Item.Settings().food(food.build()).maxCount(remainder == null ? 64 : 16)));
     }
 
     // ---------------------------------------------------------------- bloques
@@ -139,9 +125,9 @@ public final class Ecology {
         return true;
     }
 
-    public static final CoconutBlock COCONUT = block("coconut", new CoconutBlock(AbstractBlock.Settings.copy(Blocks.MELON).strength(0.6F).nonOpaque()), true);
-    public static final ShellBlock SEASHELL = block("seashell", new ShellBlock(AbstractBlock.Settings.copy(Blocks.BONE_BLOCK).strength(0.2F).noCollision().nonOpaque()), true);
-    public static final ThinIceBlock THIN_ICE = block("thin_ice", new ThinIceBlock(AbstractBlock.Settings.copy(Blocks.ICE).strength(0.1F).dropsNothing()), true);
+    public static final CoconutBlock COCONUT = Register.block("coconut", new CoconutBlock(AbstractBlock.Settings.copy(Blocks.MELON).strength(0.6F).nonOpaque()));
+    public static final ShellBlock SEASHELL = Register.block("seashell", new ShellBlock(AbstractBlock.Settings.copy(Blocks.BONE_BLOCK).strength(0.2F).noCollision().nonOpaque()));
+    public static final ThinIceBlock THIN_ICE = Register.block("thin_ice", new ThinIceBlock(AbstractBlock.Settings.copy(Blocks.ICE).strength(0.1F).dropsNothing()));
 
     // ---------------------------------------------------------------- objetos
     public static final Item COCONUT_SLICE = food("coconut_slice", 3, 0.4F, null);
@@ -149,7 +135,7 @@ public final class Ecology {
     public static final Item PANCAKES = food("pancakes", 9, 0.9F, null);
     public static final Item CRAB_MEAT = food("crab_meat", 2, 0.2F, null);
     public static final Item COOKED_CRAB = food("cooked_crab", 6, 0.7F, null);
-    public static final Item CRAB_CLAW = item("crab_claw", new Item(new Item.Settings()));
+    public static final Item CRAB_CLAW = Register.item("crab_claw", new Item(new Item.Settings()));
     public static final Item PRICKLY_PEAR = food("prickly_pear", 2, 0.3F, null);
     public static final Item COOKED_PRICKLY_PEAR = food("cooked_prickly_pear", 5, 0.6F, null);
 
@@ -159,10 +145,6 @@ public final class Ecology {
 
     static RegistryKey<PlacedFeature> placed(String name) {
         return RegistryKey.of(RegistryKeys.PLACED_FEATURE, id(name));
-    }
-
-    public static List<Item> items() {
-        return List.of(COCONUT.asItem(), COCONUT_SLICE, SEASHELL.asItem(), CRAB_MEAT, COOKED_CRAB, CRAB_CLAW, MAPLE_SYRUP, PANCAKES, THIN_ICE.asItem(), PRICKLY_PEAR, COOKED_PRICKLY_PEAR);
     }
 
     public static void init() {

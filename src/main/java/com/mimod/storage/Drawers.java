@@ -1,12 +1,11 @@
 package com.mimod.storage;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.Register;
 import com.mimod.block.EntityBlock;
 import com.mimod.block.FacingEntityBlock;
 import com.mimod.block.SyncedEntity;
 import com.mimod.config.ServerConfig;
 import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -17,18 +16,14 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -90,41 +85,26 @@ public final class Drawers {
         }
     }
 
-    public static final DrawerBlock DRAWER = block("oak_drawer", new DrawerBlock(1, drawerSettings()));
-    public static final DrawerBlock COMPACTING_2 = block("compacting_drawer_2", new DrawerBlock(2, drawerSettings()));
-    public static final DrawerBlock COMPACTING_3 = block("compacting_drawer_3", new DrawerBlock(3, drawerSettings()));
-    public static final ControllerBlock CONTROLLER = block("drawer_controller",
+    public static final DrawerBlock DRAWER = Register.block("oak_drawer", new DrawerBlock(1, drawerSettings()));
+    public static final DrawerBlock COMPACTING_2 = Register.block("compacting_drawer_2", new DrawerBlock(2, drawerSettings()));
+    public static final DrawerBlock COMPACTING_3 = Register.block("compacting_drawer_3", new DrawerBlock(3, drawerSettings()));
+    public static final ControllerBlock CONTROLLER = Register.block("drawer_controller",
             new ControllerBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(2.5F)));
-    public static final BlockEntityType<DrawerEntity> DRAWER_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, DragonRealmMod.id("drawer"),
-            BlockEntityType.Builder.create(DrawerEntity::new, DRAWER, COMPACTING_2, COMPACTING_3).build());
-    public static final BlockEntityType<ControllerEntity> CONTROLLER_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, DragonRealmMod.id("drawer_controller"),
-            BlockEntityType.Builder.create(ControllerEntity::new, CONTROLLER).build());
-    public static final List<UpgradeItem> UPGRADES = new ArrayList<>();
-    public static final List<KeyItem> KEYS = new ArrayList<>();
+    public static final BlockEntityType<DrawerEntity> DRAWER_ENTITY = Register.entity("drawer", DrawerEntity::new, DRAWER, COMPACTING_2, COMPACTING_3);
+    public static final BlockEntityType<ControllerEntity> CONTROLLER_ENTITY = Register.entity("drawer_controller", ControllerEntity::new, CONTROLLER);
+    public static final List<Item> UPGRADES = new ArrayList<>();
+    public static final List<Item> KEYS = new ArrayList<>();
 
     static {
-        for (Upgrade u : Upgrade.values()) UPGRADES.add(Registry.register(Registries.ITEM, DragonRealmMod.id(u.id()), new UpgradeItem(u)));
-        for (Key k : Key.values()) KEYS.add(Registry.register(Registries.ITEM, DragonRealmMod.id(k.id()), new KeyItem(k)));
+        for (Upgrade u : Upgrade.values()) UPGRADES.add(Register.item(u.id(), new Item(new Item.Settings().maxCount(16))));
+        for (Key k : Key.values()) KEYS.add(Register.item(k.id(), new Item(new Item.Settings().maxCount(1))));
     }
 
     private static AbstractBlock.Settings drawerSettings() {
         return AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).strength(2.5F);
     }
 
-    private static <T extends Block> T block(String name, T block) {
-        Registry.register(Registries.BLOCK, DragonRealmMod.id(name), block);
-        Registry.register(Registries.ITEM, DragonRealmMod.id(name), new BlockItem(block, new Item.Settings()));
-        return block;
-    }
-
     public static void init() {}
-
-    public static List<Item> items() {
-        List<Item> list = new ArrayList<>(List.of(DRAWER.asItem(), COMPACTING_2.asItem(), COMPACTING_3.asItem(), CONTROLLER.asItem()));
-        list.addAll(UPGRADES);
-        list.addAll(KEYS);
-        return list;
-    }
 
     /** "1.2k", "35k", "999". */
     public static String shortCount(int count) {
@@ -205,13 +185,15 @@ public final class Drawers {
         protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
             if (!(world.getBlockEntity(pos) instanceof DrawerEntity drawer)) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             if (world.isClient) return ItemActionResult.SUCCESS;
-            if (stack.getItem() instanceof UpgradeItem upgrade) {
-                player.sendMessage(Text.translatable(drawer.addUpgrade(upgrade.upgrade) ? "drawer.mimod.upgraded" : "drawer.mimod.upgrade_full"), true);
-                if (drawer.upgrades.contains(upgrade.upgrade)) stack.decrementUnlessCreative(1, player);
+            int upgrade = UPGRADES.indexOf(stack.getItem()), key = KEYS.indexOf(stack.getItem());
+            if (upgrade >= 0) {
+                boolean added = drawer.addUpgrade(Upgrade.values()[upgrade]);
+                player.sendMessage(Text.translatable(added ? "drawer.mimod.upgraded" : "drawer.mimod.upgrade_full"), true);
+                if (added) stack.decrementUnlessCreative(1, player);
                 return ItemActionResult.SUCCESS;
             }
-            if (stack.getItem() instanceof KeyItem key) {
-                drawer.toggle(key.key, player);
+            if (key >= 0) {
+                drawer.toggle(Key.values()[key], player);
                 return ItemActionResult.SUCCESS;
             }
             if (!drawer.mayUse(player)) return ItemActionResult.FAIL;
@@ -256,10 +238,6 @@ public final class Drawers {
             super.onStateReplaced(state, world, pos, newState, moved);
         }
 
-        @Override
-        public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(Text.translatable(tiers == 1 ? "tooltip.mimod.drawer" : "tooltip.mimod.compacting_drawer", tiers).formatted(Formatting.GRAY));
-        }
     }
 
     // ------------------------------------------------------------------ contenido del cajón
@@ -605,35 +583,6 @@ public final class Drawers {
             locked = nbt.getBoolean("Locked");
             hidden = nbt.getBoolean("Hidden");
             owner = nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
-        }
-    }
-
-    // ------------------------------------------------------------------ mejoras y llaves
-    public static class UpgradeItem extends Item {
-        public final Upgrade upgrade;
-
-        public UpgradeItem(Upgrade upgrade) {
-            super(new Item.Settings().maxCount(16));
-            this.upgrade = upgrade;
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(Text.translatable("tooltip.mimod." + upgrade.id()).formatted(Formatting.GRAY));
-        }
-    }
-
-    public static class KeyItem extends Item {
-        public final Key key;
-
-        public KeyItem(Key key) {
-            super(new Item.Settings().maxCount(1));
-            this.key = key;
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(Text.translatable("tooltip.mimod." + key.id()).formatted(Formatting.GRAY));
         }
     }
 

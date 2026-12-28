@@ -1,5 +1,6 @@
 package com.mimod.artifact;
 
+import com.mimod.Register;
 import com.mimod.item.CraftRarity;
 import com.mojang.serialization.Codec;
 import net.minecraft.component.ComponentType;
@@ -10,8 +11,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -19,8 +18,6 @@ import net.minecraft.util.ClickType;
 import net.minecraft.util.Formatting;
 
 import java.util.List;
-
-import static com.mimod.DragonRealmMod.id;
 
 /**
  * Artefacto: puesto en su ranura sube la vida máxima. Tiene rareza (de {@link CraftRarity}) y nivel (0..10):
@@ -31,12 +28,8 @@ public class ArtifactItem extends Item {
     public static final int MAX_LEVEL = 10;
     /** Experiencia que da cada frasco de experiencia. */
     public static final int BOTTLE_XP = 10;
-    public static final ComponentType<Integer> LEVEL = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            id("artifact_level"),
-            ComponentType.<Integer>builder().codec(Codec.intRange(0, MAX_LEVEL)).packetCodec(PacketCodecs.VAR_INT).build());
-    public static final ComponentType<Integer> XP = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            id("artifact_xp"),
-            ComponentType.<Integer>builder().codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT).build());
+    public static final ComponentType<Integer> LEVEL = Register.component("artifact_level", Codec.intRange(0, MAX_LEVEL), PacketCodecs.VAR_INT);
+    public static final ComponentType<Integer> XP = Register.component("artifact_xp", Codec.INT, PacketCodecs.VAR_INT);
 
     public final ArtifactSlot slot;
     private final int baseHealth;

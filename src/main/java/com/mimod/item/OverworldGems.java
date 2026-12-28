@@ -1,5 +1,6 @@
 package com.mimod.item;
 
+import com.mimod.Register;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -10,15 +11,12 @@ import net.minecraft.block.ExperienceDroppingBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.AxeItem;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.PickaxeItem;
 import net.minecraft.item.ShovelItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterial;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -28,7 +26,6 @@ import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.gen.GenerationStep;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -64,40 +61,21 @@ public final class OverworldGems {
             this.id = id;
             this.tool = tool;
             this.biomes = biomes;
-            gem = item(id, new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
-            ore = block(id + "_ore", new ExperienceDroppingBlock(UniformIntProvider.create(3, 7),
+            gem = Register.item(id, new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
+            ore = Register.block(id + "_ore", new ExperienceDroppingBlock(UniformIntProvider.create(3, 7),
                     AbstractBlock.Settings.copy(Blocks.DIAMOND_ORE).mapColor(color)));
-            deepslateOre = block("deepslate_" + id + "_ore", new ExperienceDroppingBlock(UniformIntProvider.create(3, 7),
+            deepslateOre = Register.block("deepslate_" + id + "_ore", new ExperienceDroppingBlock(UniformIntProvider.create(3, 7),
                     AbstractBlock.Settings.copy(Blocks.DEEPSLATE_DIAMOND_ORE).mapColor(color)));
-            block = block(id + "_block", new Block(AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).mapColor(color)));
+            block = Register.block(id + "_block", new Block(AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).mapColor(color)));
             armorMaterial = ModItems.gemMaterial(id, gem, 15, toughness, knockback);
             armor = ModItems.gemArmor(id, armorMaterial, 34, Rarity.UNCOMMON, false);
             tools = List.of(
-                    item(id + "_sword", new SwordItem(tool, new Item.Settings().attributeModifiers(SwordItem.createAttributeModifiers(tool, 3, -2.4F)))),
-                    item(id + "_pickaxe", new PickaxeItem(tool, new Item.Settings().attributeModifiers(PickaxeItem.createAttributeModifiers(tool, 1.0F, -2.8F)))),
-                    item(id + "_axe", new AxeItem(tool, new Item.Settings().attributeModifiers(AxeItem.createAttributeModifiers(tool, 5.0F, -3.0F)))),
-                    item(id + "_shovel", new ShovelItem(tool, new Item.Settings().attributeModifiers(ShovelItem.createAttributeModifiers(tool, 1.5F, -3.0F)))),
-                    item(id + "_hoe", new HoeItem(tool, new Item.Settings().attributeModifiers(HoeItem.createAttributeModifiers(tool, -3.0F, 0.0F)))));
+                    Register.item(id + "_sword", new SwordItem(tool, new Item.Settings().attributeModifiers(SwordItem.createAttributeModifiers(tool, 3, -2.4F)))),
+                    Register.item(id + "_pickaxe", new PickaxeItem(tool, new Item.Settings().attributeModifiers(PickaxeItem.createAttributeModifiers(tool, 1.0F, -2.8F)))),
+                    Register.item(id + "_axe", new AxeItem(tool, new Item.Settings().attributeModifiers(AxeItem.createAttributeModifiers(tool, 5.0F, -3.0F)))),
+                    Register.item(id + "_shovel", new ShovelItem(tool, new Item.Settings().attributeModifiers(ShovelItem.createAttributeModifiers(tool, 1.5F, -3.0F)))),
+                    Register.item(id + "_hoe", new HoeItem(tool, new Item.Settings().attributeModifiers(HoeItem.createAttributeModifiers(tool, -3.0F, 0.0F)))));
         }
-    }
-
-    private static final List<Item> ITEMS = new ArrayList<>();
-
-    private static Item item(String name, Item item) {
-        ITEMS.add(item);
-        return Registry.register(Registries.ITEM, id(name), item);
-    }
-
-    private static Block block(String name, Block block) {
-        Registry.register(Registries.BLOCK, id(name), block);
-        item(name, new BlockItem(block, new Item.Settings()));
-        return block;
-    }
-
-    /** Todo lo registrado aquí, para la pestaña creativa. */
-    public static List<Item> items() {
-        Gem.values();
-        return ITEMS;
     }
 
     public static void init() {

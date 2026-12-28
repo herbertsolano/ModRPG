@@ -1,8 +1,10 @@
 package com.mimod.world;
 
+import com.mimod.Register;
 import com.mimod.adventure.AdventureMobs;
 import com.mimod.adventure.LichKing;
 import com.mimod.entity.DimensionMobs;
+import com.mimod.item.UseItem;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -21,13 +23,10 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
@@ -43,7 +42,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.Rarity;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -81,14 +79,13 @@ public final class RandomDungeons {
             .buildAndRegister(id("dungeon_return"));
 
     // ---- bloques y objetos ----
-    public static final Block LOCK = Registry.register(Registries.BLOCK, id("dungeon_lock"), new LockBlock(AbstractBlock.Settings.create()
+    public static final Block LOCK = Register.block("dungeon_lock", new LockBlock(AbstractBlock.Settings.create()
             .strength(-1.0F, 3600000.0F).dropsNothing().sounds(BlockSoundGroup.METAL).nonOpaque()));
-    public static final Block EXIT = Registry.register(Registries.BLOCK, id("dungeon_exit"), new ExitBlock(AbstractBlock.Settings.create()
+    public static final Block EXIT = Register.block("dungeon_exit", new ExitBlock(AbstractBlock.Settings.create()
             .strength(-1.0F, 3600000.0F).dropsNothing().luminance(s -> 15).sounds(BlockSoundGroup.AMETHYST_BLOCK)));
-    public static final Item LOCK_ITEM = Registry.register(Registries.ITEM, id("dungeon_lock"), new BlockItem(LOCK, new Item.Settings()));
-    public static final Item EXIT_ITEM = Registry.register(Registries.ITEM, id("dungeon_exit"), new BlockItem(EXIT, new Item.Settings()));
-    public static final Item DUNGEON_KEY = Registry.register(Registries.ITEM, id("dungeon_key"), new KeyItem(new Item.Settings().rarity(Rarity.RARE).maxCount(16)));
-    public static final Item BOSS_KEY = Registry.register(Registries.ITEM, id("boss_key"), new Item(new Item.Settings().rarity(Rarity.EPIC).maxCount(1)));
+    public static final Item DUNGEON_KEY = Register.item("dungeon_key", new UseItem(new Item.Settings().rarity(Rarity.RARE).maxCount(16), true,
+            (player, key) -> player.getWorld().getRegistryKey() == DUNGEON ? UseItem.refuse(player, "dungeon.mimod.already_inside") : enter(player) != null));
+    public static final Item BOSS_KEY = Register.item("boss_key", new Item(new Item.Settings().rarity(Rarity.EPIC).maxCount(1)));
 
     private static RegistryKey<LootTable> loot(String name) {
         return RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/" + name));
@@ -369,25 +366,6 @@ public final class RandomDungeons {
         });
     }
 
-    /** Llave de mazmorra: con clic derecho abre una mazmorra nueva y la gasta. */
-    public static class KeyItem extends Item {
-        public KeyItem(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-            ItemStack stack = user.getStackInHand(hand);
-            if (!(user instanceof ServerPlayerEntity player)) return TypedActionResult.success(stack);
-            if (world.getRegistryKey() == DUNGEON) {
-                player.sendMessage(Text.translatable("dungeon.mimod.already_inside").formatted(Formatting.RED), true);
-                return TypedActionResult.fail(stack);
-            }
-            if (enter(player) != null && !player.isCreative()) stack.decrement(1);
-            return TypedActionResult.success(stack);
-        }
-    }
-
     /** Reja de la sala del jefe: se abre con la llave del jefe (que se gasta). */
     public static class LockBlock extends Block {
         public LockBlock(Settings settings) {
@@ -421,8 +399,4 @@ public final class RandomDungeons {
         }
     }
 
-    /** Para el creativo. */
-    public static List<Item> items() {
-        return List.of(DUNGEON_KEY, BOSS_KEY, LOCK_ITEM, EXIT_ITEM);
-    }
 }

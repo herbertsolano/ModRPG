@@ -13,7 +13,7 @@ import org.lwjgl.glfw.GLFW;
 /** Mapa del mundo (M o al usar una piedra de viaje): terreno explorado, tu posición y las piedras descubiertas; clic en una = viajar. */
 public class WorldMapScreen extends MenuScreen {
     private static final double[] ZOOMS = {0.25, 0.5, 1, 2, 4};
-    private static final ItemStack STONE = new ItemStack(Waystones.WAYSTONE_ITEM);
+    private static final ItemStack STONE = new ItemStack(Waystones.WAYSTONE);
     private final MapView view = new MapView("world_map");
     private double centerX, centerZ;
     private int zoom = 2, mapX, mapY, mapW, mapH;

@@ -1,12 +1,12 @@
 package com.mimod.adventure;
 
+import com.mimod.Register;
 import com.mimod.entity.BigCreatures;
 import com.mimod.entity.Boss;
 import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.entity.RigPoser;
-import com.mimod.item.ModItems;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.Blocks;
@@ -63,7 +63,7 @@ public final class ForgeLord {
     public static final EntityType<ForgeLordEntity> FORGE_LORD = ModEntities.register("forge_lord",
             EntityType.Builder.create(ForgeLordEntity::new, SpawnGroup.MONSTER).dimensions(1.6F, 3.0F).eyeHeight(2.6F).makeFireImmune().maxTrackingRange(10),
             0x4A4A52, 0xFF8A2A);
-    public static final Item FORGE_EMBER = ModItems.register("forge_ember", new Item(new Item.Settings().rarity(Rarity.RARE).maxCount(16)));
+    public static final Item FORGE_EMBER = Register.item("forge_ember", new Item(new Item.Settings().rarity(Rarity.RARE).maxCount(16)));
 
     private ForgeLord() {}
 

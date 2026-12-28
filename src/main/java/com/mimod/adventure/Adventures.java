@@ -1,6 +1,8 @@
 package com.mimod.adventure;
 
+import com.mimod.Register;
 import com.mimod.item.ModItems;
+import com.mimod.item.UseItem;
 import com.mimod.item.totem.Totems;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -14,7 +16,6 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -23,11 +24,10 @@ import net.minecraft.item.map.MapDecorationTypes;
 import net.minecraft.item.map.MapState;
 import net.minecraft.loot.LootTable;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
@@ -37,7 +37,6 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.Rarity;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
@@ -54,40 +53,40 @@ public final class Adventures {
     private Adventures() {}
 
     /** Nube: bloque blando del cielo; caer encima no hace daño. */
-    public static final Block CLOUD = block("cloud", new CloudBlock(AbstractBlock.Settings.create().mapColor(MapColor.WHITE).strength(0.3F)
+    public static final Block CLOUD = Register.block("cloud", new CloudBlock(AbstractBlock.Settings.create().mapColor(MapColor.WHITE).strength(0.3F)
             .sounds(BlockSoundGroup.WOOL)));
     /** Cristal luminoso de las geodas gigantes. */
-    public static final Block GLOW_CRYSTAL = block("glow_crystal", new Block(AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).strength(1.5F)
+    public static final Block GLOW_CRYSTAL = Register.block("glow_crystal", new Block(AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).strength(1.5F)
             .requiresTool().sounds(BlockSoundGroup.AMETHYST_BLOCK).luminance(s -> 12)));
-    public static final Block WISHING_WELL = block("wishing_well", new WishingWellBlock(AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY)
+    public static final Block WISHING_WELL = Register.block("wishing_well", new WishingWellBlock(AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY)
             .strength(2.5F, 6F).requiresTool().sounds(BlockSoundGroup.STONE)));
     /** Pluma de roc: clic derecho para planear (Caída lenta 60 s). */
-    public static final Item ROC_FEATHER = item("roc_feather", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)) {
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
-            ItemStack stack = player.getStackInHand(hand);
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 1200, 0));
-            player.playSound(SoundEvents.ENTITY_PARROT_FLY, 1F, 0.8F);
-            stack.decrementUnlessCreative(1, player);
-            return TypedActionResult.success(stack, world.isClient);
-        }
-    });
-    public static final Item TREASURE_MAP = item("treasure_map", new TreasureMapItem(new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON)));
+    public static final Item ROC_FEATHER = Register.item("roc_feather", new UseItem(new Item.Settings().rarity(Rarity.UNCOMMON), true, (player, stack) -> {
+        player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.ENTITY_PARROT_FLY, SoundCategory.PLAYERS, 1F, 0.8F);
+        return player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 1200, 0));
+    }));
+    public static final Item TREASURE_MAP = Register.item("treasure_map", new UseItem(new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON), false, Adventures::readMap));
     /** Coste de un deseo. */
     public static final int WISH_COST = 3;
 
-    private static Block block(String name, Block block) {
-        Registry.register(Registries.BLOCK, id(name), block);
-        item(name, new BlockItem(block, new Item.Settings()));
-        return block;
-    }
-
-    private static Item item(String name, Item item) {
-        return Registry.register(Registries.ITEM, id(name), item);
-    }
-
-    public static List<Item> items() {
-        return List.of(CLOUD.asItem(), GLOW_CRYSTAL.asItem(), WISHING_WELL.asItem(), ROC_FEATHER, TREASURE_MAP);
+    /** Mapa del tesoro: entierra un cofre y entrega el mapa que lleva a él. */
+    private static boolean readMap(ServerPlayerEntity player, ItemStack stack) {
+        ServerWorld world = player.getServerWorld();
+        player.getItemCooldownManager().set(stack.getItem(), 20); // un clic = un mapa, aunque se mantenga pulsado
+        Optional<BlockPos> chest = bury(world, player.getBlockPos(), world.random);
+        if (chest.isEmpty()) return UseItem.refuse(player, "item.mimod.treasure_map.none");
+        ItemStack map = FilledMapItem.createMap(world, chest.get().getX(), chest.get().getZ(), (byte) 2, true, true);
+        // Sin fillExplorationMap: pintaba el terreno adivinado por biomas (parecía de otro mundo). Se dibuja el real al
+        // llevarlo en la mano, y se marca para que se guarde.
+        MapState state = FilledMapItem.getMapState(map, world);
+        if (state != null) state.markDirty();
+        MapState.addDecorationsNbt(map, chest.get(), "+", MapDecorationTypes.RED_X);
+        map.set(DataComponentTypes.ITEM_NAME, Text.translatable("item.mimod.treasure_map.filled"));
+        player.sendMessage(Text.translatable("item.mimod.treasure_map.used").formatted(Formatting.GOLD), true);
+        world.playSound(null, player.getBlockPos(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundCategory.PLAYERS, 1F, 1F);
+        stack.decrement(1); // también en creativo: si no, cada clic daba otro mapa
+        player.getInventory().offerOrDrop(map);
+        return true;
     }
 
     public static void init() {}
@@ -209,34 +208,4 @@ public final class Adventures {
         return Optional.empty();
     }
 
-    /** Mapa del tesoro: al usarlo entierra un cofre cerca y se convierte en un mapa con una X. */
-    public static class TreasureMapItem extends Item {
-        public TreasureMapItem(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
-            ItemStack stack = player.getStackInHand(hand);
-            if (!(world instanceof ServerWorld server)) return TypedActionResult.success(stack, true);
-            player.getItemCooldownManager().set(this, 20); // un clic = un mapa, aunque se mantenga pulsado
-            Optional<BlockPos> chest = bury(server, player.getBlockPos(), world.random);
-            if (chest.isEmpty()) {
-                player.sendMessage(Text.translatable("item.mimod.treasure_map.none").formatted(Formatting.GRAY), true);
-                return TypedActionResult.fail(stack);
-            }
-            ItemStack map = FilledMapItem.createMap(server, chest.get().getX(), chest.get().getZ(), (byte) 2, true, true);
-            // Sin fillExplorationMap: pintaba el terreno adivinado por biomas (parecía de otro mundo). Se dibuja el real al
-            // llevarlo en la mano, y se marca para que se guarde.
-            MapState state = FilledMapItem.getMapState(map, server);
-            if (state != null) state.markDirty();
-            MapState.addDecorationsNbt(map, chest.get(), "+", MapDecorationTypes.RED_X);
-            map.set(DataComponentTypes.ITEM_NAME, Text.translatable("item.mimod.treasure_map.filled"));
-            player.sendMessage(Text.translatable("item.mimod.treasure_map.used").formatted(Formatting.GOLD), true);
-            world.playSound(null, player.getBlockPos(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundCategory.PLAYERS, 1F, 1F);
-            stack.decrement(1); // también en creativo: si no, cada clic daba otro mapa
-            player.getInventory().offerOrDrop(map);
-            return TypedActionResult.success(stack, false);
-        }
-    }
 }

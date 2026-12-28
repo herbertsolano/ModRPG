@@ -1,5 +1,6 @@
 package com.mimod.world;
 
+import com.mimod.Register;
 import com.mimod.entity.ModEntities;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -14,8 +15,6 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.text.Text;
@@ -177,8 +176,7 @@ public final class Underground {
         }
     }
 
-    public static final Feature<DefaultFeatureConfig> CAVE_RUIN = Registry.register(Registries.FEATURE,
-            id("cave_ruin"), new CaveRuinFeature());
+    public static final Feature<DefaultFeatureConfig> CAVE_RUIN = Register.feature("cave_ruin", new CaveRuinFeature());
 
     public static void init() {
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Feature.UNDERGROUND_DECORATION,

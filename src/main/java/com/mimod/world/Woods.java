@@ -1,19 +1,17 @@
 package com.mimod.world;
 
+import com.mimod.Register;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
 import net.minecraft.block.*;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.SaplingGenerator;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.biome.Biome;
@@ -51,17 +49,17 @@ public final class Woods {
             this.id = id;
             SaplingGenerator generator = new SaplingGenerator("mimod_" + id, Optional.empty(),
                     Optional.of(RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, id(id + "_tree"))), Optional.empty());
-            log = block(id + "_log", new PillarBlock(AbstractBlock.Settings.copy(Blocks.OAK_LOG).mapColor(color)));
-            strippedLog = block("stripped_" + id + "_log", new PillarBlock(AbstractBlock.Settings.copy(Blocks.STRIPPED_OAK_LOG).mapColor(color)));
-            planks = block(id + "_planks", new Block(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).mapColor(color)));
-            stairs = block(id + "_stairs", new StairsBlock(planks.getDefaultState(), AbstractBlock.Settings.copy(planks)));
-            slab = block(id + "_slab", new SlabBlock(AbstractBlock.Settings.copy(planks)));
-            fence = block(id + "_fence", new FenceBlock(AbstractBlock.Settings.copy(planks)));
-            fenceGate = block(id + "_fence_gate", new FenceGateBlock(WoodType.OAK, AbstractBlock.Settings.copy(planks)));
-            door = block(id + "_door", new DoorBlock(BlockSetType.OAK, AbstractBlock.Settings.copy(Blocks.OAK_DOOR).mapColor(color)));
-            trapdoor = block(id + "_trapdoor", new TrapdoorBlock(BlockSetType.OAK, AbstractBlock.Settings.copy(Blocks.OAK_TRAPDOOR).mapColor(color)));
-            leaves = block(id + "_leaves", new LeavesBlock(AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).luminance(s -> light)));
-            sapling = block(id + "_sapling", new Sapling(generator, AbstractBlock.Settings.copy(Blocks.OAK_SAPLING).luminance(s -> light / 2), soil));
+            log = Register.block(id + "_log", new PillarBlock(AbstractBlock.Settings.copy(Blocks.OAK_LOG).mapColor(color)));
+            strippedLog = Register.block("stripped_" + id + "_log", new PillarBlock(AbstractBlock.Settings.copy(Blocks.STRIPPED_OAK_LOG).mapColor(color)));
+            planks = Register.block(id + "_planks", new Block(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).mapColor(color)));
+            stairs = Register.block(id + "_stairs", new StairsBlock(planks.getDefaultState(), AbstractBlock.Settings.copy(planks)));
+            slab = Register.block(id + "_slab", new SlabBlock(AbstractBlock.Settings.copy(planks)));
+            fence = Register.block(id + "_fence", new FenceBlock(AbstractBlock.Settings.copy(planks)));
+            fenceGate = Register.block(id + "_fence_gate", new FenceGateBlock(WoodType.OAK, AbstractBlock.Settings.copy(planks)));
+            door = Register.block(id + "_door", new DoorBlock(BlockSetType.OAK, AbstractBlock.Settings.copy(Blocks.OAK_DOOR).mapColor(color)));
+            trapdoor = Register.block(id + "_trapdoor", new TrapdoorBlock(BlockSetType.OAK, AbstractBlock.Settings.copy(Blocks.OAK_TRAPDOOR).mapColor(color)));
+            leaves = Register.block(id + "_leaves", new LeavesBlock(AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).luminance(s -> light)));
+            sapling = Register.block(id + "_sapling", new Sapling(generator, AbstractBlock.Settings.copy(Blocks.OAK_SAPLING).luminance(s -> light / 2), soil));
         }
 
         public List<Block> blocks() {
@@ -82,19 +80,6 @@ public final class Woods {
         protected boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {
             return super.canPlantOnTop(floor, world, pos) || soil.stream().anyMatch(floor::isOf);
         }
-    }
-
-    private static Block block(String name, Block block) {
-        Identifier id = id(name);
-        Registry.register(Registries.BLOCK, id, block);
-        Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
-        return block;
-    }
-
-    public static List<Item> items() {
-        List<Item> list = new ArrayList<>();
-        for (Wood w : Wood.values()) for (Block b : w.blocks()) list.add(b.asItem());
-        return list;
     }
 
     /** Bloques que el cliente pinta con recorte (puertas, trampillas, hojas y brotes). */

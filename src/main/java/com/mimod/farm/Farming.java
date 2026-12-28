@@ -1,5 +1,7 @@
 package com.mimod.farm;
 
+import com.mimod.Register;
+import com.mimod.item.BottledItem;
 import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
@@ -22,29 +24,20 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.AliasedBlockItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
 import net.minecraft.util.Rarity;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.UseAction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -67,17 +60,6 @@ import static com.mimod.DragonRealmMod.id;
  */
 public final class Farming {
     private Farming() {}
-
-    private static <T extends Item> T item(String name, T item) {
-        ITEMS.add(item);
-        return Registry.register(Registries.ITEM, id(name), item);
-    }
-
-    private static <T extends Block> T block(String name, T block) {
-        return Registry.register(Registries.BLOCK, id(name), block);
-    }
-
-    public static final List<Item> ITEMS = new ArrayList<>();
 
     // ---------------------------------------------------------------- hortalizas
     public enum Crop {
@@ -122,13 +104,13 @@ public final class Farming {
 
     static {
         for (Crop crop : Crop.values()) {
-            crop.block = block(crop.key() + "_crop", new CropPlant(crop, AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN)
+            crop.block = Register.bare(crop.key() + "_crop", new CropPlant(crop, AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN)
                     .noCollision().ticksRandomly().breakInstantly().sounds(BlockSoundGroup.CROP).pistonBehavior(PistonBehavior.DESTROY)));
-            crop.seeds = item(crop.key() + "_seeds", new AliasedBlockItem(crop.block, new Item.Settings()));
+            crop.seeds = Register.item(crop.key() + "_seeds", new AliasedBlockItem(crop.block, new Item.Settings()));
             FoodComponent.Builder food = new FoodComponent.Builder().nutrition(crop.nutrition).saturationModifier(crop.saturation);
             if (crop == Crop.CHILI) food.statusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 200), 1F);
             if (crop == Crop.GARLIC) food.statusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 200), 1F);
-            crop.produce = item(crop.key(), new Item(new Item.Settings().food(food.build())));
+            crop.produce = Register.item(crop.key(), new Item(new Item.Settings().food(food.build())));
         }
     }
 
@@ -171,10 +153,6 @@ public final class Farming {
             return super.finishUsing(stack, world, user);
         }
 
-        @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(Text.translatable(getTranslationKey() + ".desc").formatted(Formatting.GRAY));
-        }
     }
 
     static void cure(LivingEntity user, Predicate<StatusEffectInstance> which) {
@@ -184,7 +162,7 @@ public final class Farming {
     }
 
     private static Block herb(String name, boolean sand) {
-        return block(name, new HerbPlant(sand, AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN).noCollision().breakInstantly()
+        return Register.bare(name, new HerbPlant(sand, AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN).noCollision().breakInstantly()
                 .sounds(BlockSoundGroup.GRASS).offset(AbstractBlock.OffsetType.XZ).pistonBehavior(PistonBehavior.DESTROY)));
     }
 
@@ -192,13 +170,13 @@ public final class Farming {
     public static final Block CHAMOMILE = herb("chamomile", false);
     public static final Block ALOE = herb("aloe", true);
 
-    public static final Item HEALING_HERB_ITEM = item("healing_herb", new HerbItem(HEALING_HERB, e -> false, new Item.Settings()
+    public static final Item HEALING_HERB_ITEM = Register.item("healing_herb", new HerbItem(HEALING_HERB, e -> false, new Item.Settings()
             .food(new FoodComponent.Builder().nutrition(1).saturationModifier(0.2F).alwaysEdible().snack()
                     .statusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100), 1F).build())));
-    public static final Item CHAMOMILE_ITEM = item("chamomile", new HerbItem(CHAMOMILE,
+    public static final Item CHAMOMILE_ITEM = Register.item("chamomile", new HerbItem(CHAMOMILE,
             e -> e.getEffectType() == StatusEffects.POISON || e.getEffectType() == StatusEffects.NAUSEA, new Item.Settings()
             .food(new FoodComponent.Builder().nutrition(1).saturationModifier(0.2F).alwaysEdible().snack().build())));
-    public static final Item ALOE_ITEM = item("aloe", new HerbItem(ALOE, e -> false, new Item.Settings()
+    public static final Item ALOE_ITEM = Register.item("aloe", new HerbItem(ALOE, e -> false, new Item.Settings()
             .food(new FoodComponent.Builder().nutrition(1).saturationModifier(0.1F).alwaysEdible().snack()
                     .statusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 300), 1F).build())));
 
@@ -213,7 +191,7 @@ public final class Farming {
     private static Item strongHerb(String name, Block block, Predicate<StatusEffectInstance> cures, StatusEffectInstance... effects) {
         FoodComponent.Builder food = new FoodComponent.Builder().nutrition(1).saturationModifier(0.3F).alwaysEdible().snack();
         for (StatusEffectInstance effect : effects) food.statusEffect(effect, 1F);
-        return item(name, new HerbItem(block, cures, new Item.Settings().food(food.build())));
+        return Register.item(name, new HerbItem(block, cures, new Item.Settings().food(food.build())));
     }
 
     private static Predicate<StatusEffectInstance> curesAny(List<RegistryEntry<StatusEffect>> effects) {
@@ -237,68 +215,26 @@ public final class Farming {
             new StatusEffectInstance(StatusEffects.REGENERATION, 300, 1), new StatusEffectInstance(StatusEffects.RESISTANCE, 600, 1),
             new StatusEffectInstance(StatusEffects.NIGHT_VISION, 3600), new StatusEffectInstance(StatusEffects.NAUSEA, 100));
 
-    /** Remedio de hierbas: se bebe; cura vida, quita todos los efectos malos y da sus efectos (por defecto 8 de vida y regeneración II). */
-    public static class RemedyItem extends Item {
-        private final float heal;
-        private final List<StatusEffectInstance> effects;
-
-        public RemedyItem(Settings settings) {
-            this(settings, 8F, List.of(new StatusEffectInstance(StatusEffects.REGENERATION, 200, 1)));
-        }
-
-        public RemedyItem(Settings settings, float heal, List<StatusEffectInstance> effects) {
-            super(settings);
-            this.heal = heal;
-            this.effects = effects;
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(Text.translatable(getTranslationKey() + ".desc").formatted(Formatting.GRAY));
-        }
-
-        @Override
-        public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
-            if (!world.isClient) {
-                cure(user, e -> e.getEffectType().value().getCategory() == StatusEffectCategory.HARMFUL);
-                user.heal(heal);
-                for (StatusEffectInstance effect : effects) user.addStatusEffect(new StatusEffectInstance(effect));
-            }
-            if (user instanceof PlayerEntity player && player.getAbilities().creativeMode) return stack;
-            stack.decrement(1);
-            if (stack.isEmpty()) return new ItemStack(Items.GLASS_BOTTLE);
-            if (user instanceof PlayerEntity player) player.getInventory().offerOrDrop(new ItemStack(Items.GLASS_BOTTLE));
-            return stack;
-        }
-
-        @Override
-        public int getMaxUseTime(ItemStack stack, LivingEntity user) {
-            return 32;
-        }
-
-        @Override
-        public UseAction getUseAction(ItemStack stack) {
-            return UseAction.DRINK;
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-            return ItemUsage.consumeHeldItem(world, user, hand);
-        }
+    /** Remedio: cura vida, quita todo lo malo y da sus efectos. */
+    private static Item remedy(String name, Rarity rarity, float heal, StatusEffectInstance... effects) {
+        return Register.item(name, new BottledItem(new Item.Settings().maxCount(16).rarity(rarity), (stack, user) -> {
+            cure(user, e -> e.getEffectType().value().getCategory() == StatusEffectCategory.HARMFUL);
+            user.heal(heal);
+            for (StatusEffectInstance effect : effects) user.addStatusEffect(new StatusEffectInstance(effect));
+        }));
     }
 
-    public static final Item HERBAL_REMEDY = item("herbal_remedy", new RemedyItem(new Item.Settings().maxCount(16)));
-    /** Elixir de hierbas (las 5 plantas fuertes): 16 de vida, regeneración II, resistencia, absorción II y fuerza. */
-    public static final Item HERBAL_ELIXIR = item("herbal_elixir", new RemedyItem(new Item.Settings().maxCount(16).rarity(Rarity.RARE),
-            16F, List.of(new StatusEffectInstance(StatusEffects.REGENERATION, 400, 1), new StatusEffectInstance(StatusEffects.RESISTANCE, 1200),
-                    new StatusEffectInstance(StatusEffects.ABSORPTION, 2400, 1), new StatusEffectInstance(StatusEffects.STRENGTH, 1200))));
+    public static final Item HERBAL_REMEDY = remedy("herbal_remedy", Rarity.COMMON, 8F, new StatusEffectInstance(StatusEffects.REGENERATION, 200, 1));
+    /** Elixir de hierbas (las 5 plantas fuertes). */
+    public static final Item HERBAL_ELIXIR = remedy("herbal_elixir", Rarity.RARE, 16F, new StatusEffectInstance(StatusEffects.REGENERATION, 400, 1),
+            new StatusEffectInstance(StatusEffects.RESISTANCE, 1200), new StatusEffectInstance(StatusEffects.ABSORPTION, 2400, 1), new StatusEffectInstance(StatusEffects.STRENGTH, 1200));
 
     // ---------------------------------------------------------------- comidas
     private static Item meal(String name, int nutrition, float saturation, boolean bowl, StatusEffectInstance effect) {
         FoodComponent.Builder food = new FoodComponent.Builder().nutrition(nutrition).saturationModifier(saturation);
         if (bowl) food.usingConvertsTo(Items.BOWL);
         if (effect != null) food.statusEffect(effect, 1F);
-        return item(name, new Item(new Item.Settings().food(food.build()).maxCount(bowl ? 16 : 64)));
+        return Register.item(name, new Item(new Item.Settings().food(food.build()).maxCount(bowl ? 16 : 64)));
     }
 
     public static final Item ROASTED_CORN = meal("roasted_corn", 6, 0.6F, false, null);
@@ -320,20 +256,20 @@ public final class Farming {
     public static final SaplingGenerator MAPLE_GENERATOR = new SaplingGenerator("mimod_maple", Optional.empty(),
             Optional.of(RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, id("maple_tree"))), Optional.empty());
 
-    public static final Block MAPLE_LOG = block("maple_log", new PillarBlock(AbstractBlock.Settings.create().mapColor(MapColor.BROWN)
+    public static final Block MAPLE_LOG = Register.bare("maple_log", new PillarBlock(AbstractBlock.Settings.create().mapColor(MapColor.BROWN)
             .instrument(NoteBlockInstrument.BASS).strength(2.0F).sounds(BlockSoundGroup.WOOD).burnable()));
-    public static final Block MAPLE_PLANKS = block("maple_planks", new Block(AbstractBlock.Settings.create().mapColor(MapColor.ORANGE)
+    public static final Block MAPLE_PLANKS = Register.bare("maple_planks", new Block(AbstractBlock.Settings.create().mapColor(MapColor.ORANGE)
             .instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sounds(BlockSoundGroup.WOOD).burnable()));
-    public static final Block MAPLE_LEAVES = block("maple_leaves", new LeavesBlock(AbstractBlock.Settings.create().mapColor(MapColor.RED)
+    public static final Block MAPLE_LEAVES = Register.bare("maple_leaves", new LeavesBlock(AbstractBlock.Settings.create().mapColor(MapColor.RED)
             .strength(0.2F).ticksRandomly().sounds(BlockSoundGroup.GRASS).nonOpaque().allowsSpawning((s, w, p, t) -> false)
             .suffocates((s, w, p) -> false).blockVision((s, w, p) -> false).burnable().pistonBehavior(PistonBehavior.DESTROY)
             .solidBlock((s, w, p) -> false)));
-    public static final Block MAPLE_SAPLING = block("maple_sapling", new SaplingBlock(MAPLE_GENERATOR, AbstractBlock.Settings.create()
+    public static final Block MAPLE_SAPLING = Register.bare("maple_sapling", new SaplingBlock(MAPLE_GENERATOR, AbstractBlock.Settings.create()
             .mapColor(MapColor.RED).noCollision().ticksRandomly().breakInstantly().sounds(BlockSoundGroup.GRASS).pistonBehavior(PistonBehavior.DESTROY)));
     public static final List<Block> WOOD = List.of(MAPLE_LOG, MAPLE_PLANKS, MAPLE_LEAVES, MAPLE_SAPLING);
 
     static {
-        for (Block b : WOOD) item(Registries.BLOCK.getId(b).getPath(), new BlockItem(b, new Item.Settings()));
+        for (Block b : WOOD) Register.item(Registries.BLOCK.getId(b).getPath(), new BlockItem(b, new Item.Settings()));
     }
 
     /** Bloques con forma de planta (para la capa de recorte del cliente). */

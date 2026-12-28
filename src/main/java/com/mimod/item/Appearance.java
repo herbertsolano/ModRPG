@@ -1,23 +1,20 @@
 package com.mimod.item;
 
+import com.mimod.Register;
 import net.minecraft.component.ComponentType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
 
 import java.util.List;
 
@@ -31,12 +28,9 @@ public final class Appearance {
     private Appearance() {
     }
 
-    public static final ComponentType<Identifier> COMPONENT = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            id("appearance"),
-            ComponentType.<Identifier>builder().codec(Identifier.CODEC).packetCodec(Identifier.PACKET_CODEC).build());
+    public static final ComponentType<Identifier> COMPONENT = Register.component("appearance", Identifier.CODEC, Identifier.PACKET_CODEC);
 
-    public static final Item MIRROR = Registry.register(Registries.ITEM, id("appearance_mirror"),
-            new MirrorItem(new Item.Settings().maxCount(1).rarity(Rarity.RARE)));
+    public static final Item MIRROR = Register.item("appearance_mirror", new UseItem(new Item.Settings().maxCount(1).rarity(Rarity.RARE), false, Appearance::reflect));
 
     /** Lo que se dibuja: la armadura de la apariencia si la hay, o la propia pieza. */
     public static ItemStack visible(ItemStack stack) {
@@ -70,31 +64,16 @@ public final class Appearance {
         return changed;
     }
 
-    public static class MirrorItem extends Item {
-        public MirrorItem(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-            ItemStack mirror = user.getStackInHand(hand);
-            if (world.isClient) return TypedActionResult.success(mirror);
-            ItemStack look = user.getStackInHand(hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND);
-            int changed = Appearance.use(user, look);
-            String key = changed > 0 ? (user.isSneaking() ? "appearance.mimod.cleared" : "appearance.mimod.applied")
-                    : (user.isSneaking() ? "appearance.mimod.none" : "appearance.mimod.hint");
-            user.sendMessage(Text.translatable(key).formatted(changed > 0 ? Formatting.LIGHT_PURPLE : Formatting.GRAY), true);
-            if (changed > 0) world.playSound(null, user.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1F, 1.2F);
-            return TypedActionResult.success(mirror);
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(Text.translatable("item.mimod.appearance_mirror.desc").formatted(Formatting.GRAY));
-        }
-    }
-
     /** Carga la clase (registra el componente y el espejo). */
     public static void init() {
+    }
+
+    /** El espejo: copia (o, agachado, quita) el aspecto con lo que lleves en la otra mano. */
+    private static boolean reflect(ServerPlayerEntity player, ItemStack mirror) {
+        boolean clear = player.isSneaking();
+        if (use(player, UseItem.other(player, mirror)) == 0) return UseItem.refuse(player, clear ? "appearance.mimod.none" : "appearance.mimod.hint");
+        player.sendMessage(Text.translatable(clear ? "appearance.mimod.cleared" : "appearance.mimod.applied").formatted(Formatting.LIGHT_PURPLE), true);
+        player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1F, 1.2F);
+        return true;
     }
 }

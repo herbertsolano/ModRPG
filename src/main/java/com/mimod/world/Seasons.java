@@ -1,6 +1,8 @@
 package com.mimod.world;
 
+import com.mimod.Register;
 import com.mimod.config.ServerConfig;
+import com.mimod.item.UseItem;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -8,20 +10,15 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
@@ -33,7 +30,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-import static com.mimod.DragonRealmMod.id;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
@@ -200,23 +196,12 @@ public final class Seasons {
                 : Text.translatable("season.mimod.now", season.text(), daysLeft(overworld.getTimeOfDay(), length()));
     }
 
-    public static class CalendarItem extends Item {
-        public CalendarItem(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
-            if (!world.isClient) {
-                player.sendMessage(describe(world), false);
-                Season season = current(world.getServer().getOverworld());
-                if (season != null) player.sendMessage(Text.translatable(season.key() + ".desc").formatted(Formatting.GRAY), false);
-            }
-            return TypedActionResult.success(player.getStackInHand(hand), world.isClient);
-        }
-    }
-
-    public static final Item CALENDAR = Registry.register(Registries.ITEM, id("calendar"), new CalendarItem(new Item.Settings().maxCount(1)));
+    public static final Item CALENDAR = Register.item("calendar", new UseItem(new Item.Settings().maxCount(1), false, (player, stack) -> {
+        player.sendMessage(describe(player.getWorld()), false);
+        Season season = current(player.getServer().getOverworld());
+        if (season != null) player.sendMessage(Text.translatable(season.key() + ".desc").formatted(Formatting.GRAY), false);
+        return true;
+    }));
 
     private static boolean started;
 

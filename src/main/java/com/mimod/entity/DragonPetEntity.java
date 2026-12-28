@@ -58,6 +58,8 @@ public class DragonPetEntity extends TameableEntity {
 
     public DragonPetEntity(EntityType<? extends TameableEntity> type, World world) {
         super(type, world);
+        setLevel(1);
+        setHealth(getMaxHealth());
     }
 
     public static DefaultAttributeContainer.Builder createAttributes() {

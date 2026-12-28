@@ -1,10 +1,12 @@
 package com.mimod.storage;
 
 import com.mimod.ContainerMenu;
+import com.mimod.Register;
 import com.mimod.block.FacingEntityBlock;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.block.*;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.enums.ChestType;
@@ -20,9 +22,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
@@ -48,7 +48,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 
 import static com.mimod.DragonRealmMod.id;
 
@@ -288,14 +287,14 @@ public final class BigChests {
 
     private static BigChestBlock block(String name, int cols, int rows, float resistance, boolean fireproof) {
         BigChestBlock block = new BigChestBlock(AbstractBlock.Settings.copy(Blocks.BARREL).strength(3.5F, resistance), cols, rows);
-        Registry.register(Registries.BLOCK, id(name), block);
+        Register.bare(name, block);
         Item.Settings settings = new Item.Settings();
-        Registry.register(Registries.ITEM, id(name), new BigChestItem(block, fireproof ? settings.fireproof() : settings));
+        Register.item(name, new BigChestItem(block, fireproof ? settings.fireproof() : settings));
         return block;
     }
 
     private static UpgradeKit kit(String name, Supplier<Block> from, Supplier<BigChestBlock> to) {
-        return Registry.register(Registries.ITEM, id(name), new UpgradeKit(new Item.Settings().maxCount(16), from, to));
+        return Register.item(name, new UpgradeKit(new Item.Settings().maxCount(16), from, to));
     }
 
     public static final BigChestBlock COPPER = block("copper_chest", 9, 4, 6F, false);
@@ -305,19 +304,13 @@ public final class BigChests {
     public static final BigChestBlock NETHERITE = block("netherite_chest", 15, 6, 1200F, true);
     /** De menor a mayor. */
     public static final List<BigChestBlock> ALL = List.of(COPPER, IRON, GOLD, DIAMOND, NETHERITE);
-    public static final BlockEntityType<BigChestEntity> ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE,
-            id("big_chest"), BlockEntityType.Builder.create(BigChestEntity::new, ALL.toArray(Block[]::new)).build());
-    public static final ScreenHandlerType<BigChestHandler> HANDLER = Registry.register(Registries.SCREEN_HANDLER, id("big_chest"),
-            new ExtendedScreenHandlerType<>(BigChestHandler::new, PacketCodecs.VAR_INT.cast()));
+    public static final BlockEntityType<BigChestEntity> ENTITY = Register.entity("big_chest", BigChestEntity::new, ALL.toArray(Block[]::new));
+    public static final ScreenHandlerType<BigChestHandler> HANDLER = Register.sizedWindow("big_chest", BigChestHandler::new);
     public static final UpgradeKit COPPER_KIT = kit("chest_upgrade_copper", () -> Blocks.CHEST, () -> COPPER);
     public static final UpgradeKit IRON_KIT = kit("chest_upgrade_iron", () -> COPPER, () -> IRON);
     public static final UpgradeKit GOLD_KIT = kit("chest_upgrade_gold", () -> IRON, () -> GOLD);
     public static final UpgradeKit DIAMOND_KIT = kit("chest_upgrade_diamond", () -> GOLD, () -> DIAMOND);
     public static final UpgradeKit NETHERITE_KIT = kit("chest_upgrade_netherite", () -> DIAMOND, () -> NETHERITE);
-
-    public static List<Item> items() {
-        return Stream.concat(ALL.stream().map(Block::asItem), Stream.of(COPPER_KIT, IRON_KIT, GOLD_KIT, DIAMOND_KIT, NETHERITE_KIT)).toList();
-    }
 
     public static void init() {}
 }

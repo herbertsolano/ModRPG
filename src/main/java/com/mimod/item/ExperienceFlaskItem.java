@@ -1,5 +1,6 @@
 package com.mimod.item;
 
+import com.mimod.Register;
 import com.mojang.serialization.Codec;
 import net.minecraft.component.ComponentType;
 import net.minecraft.entity.player.PlayerEntity;
@@ -7,8 +8,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -20,13 +19,9 @@ import net.minecraft.world.World;
 
 import java.util.List;
 
-import static com.mimod.DragonRealmMod.id;
-
 /** Guarda experiencia: clic derecho mete toda la tuya; Mayúsculas + clic derecho te la devuelve. */
 public class ExperienceFlaskItem extends Item {
-    public static final ComponentType<Integer> STORED = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            id("stored_experience"),
-            ComponentType.<Integer>builder().codec(Codec.intRange(0, Integer.MAX_VALUE)).packetCodec(PacketCodecs.VAR_INT).build());
+    public static final ComponentType<Integer> STORED = Register.component("stored_experience", Codec.intRange(0, Integer.MAX_VALUE), PacketCodecs.VAR_INT);
 
     public ExperienceFlaskItem(Settings settings) {
         super(settings.maxCount(1));
@@ -78,6 +73,5 @@ public class ExperienceFlaskItem extends Item {
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         int stored = stack.getOrDefault(STORED, 0);
         tooltip.add(Text.translatable("tooltip.mimod.xp_flask.stored", stored, levelForPoints(stored)).formatted(Formatting.GREEN));
-        tooltip.add(Text.translatable("tooltip.mimod.xp_flask.use").formatted(Formatting.GRAY));
     }
 }

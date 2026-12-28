@@ -5,25 +5,24 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 import java.util.List;
 
 /** Imán: encendido (clic derecho; brilla), atrae los objetos y la experiencia cercanos mientras está en el inventario. */
-public class MagnetItem extends Item {
+public class MagnetItem extends UseItem {
     private final double radius;
 
     public MagnetItem(double radius, Settings settings) {
-        super(settings);
+        super(settings, false, MagnetItem::toggle);
         this.radius = radius;
     }
 
@@ -31,14 +30,12 @@ public class MagnetItem extends Item {
         return Boolean.TRUE.equals(stack.get(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE));
     }
 
-    @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        ItemStack stack = user.getStackInHand(hand);
+    private static boolean toggle(ServerPlayerEntity player, ItemStack stack) {
         boolean on = !isOn(stack);
         stack.set(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, on);
-        user.playSound(on ? SoundEvents.BLOCK_BEACON_ACTIVATE : SoundEvents.BLOCK_BEACON_DEACTIVATE, 0.5F, 1.6F);
-        user.sendMessage(Text.translatable(on ? "item.mimod.magnet.on" : "item.mimod.magnet.off"), true);
-        return TypedActionResult.success(stack, world.isClient);
+        player.playSoundToPlayer(on ? SoundEvents.BLOCK_BEACON_ACTIVATE : SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.PLAYERS, 0.5F, 1.6F);
+        player.sendMessage(Text.translatable(on ? "item.mimod.magnet.on" : "item.mimod.magnet.off"), true);
+        return true;
     }
 
     @Override

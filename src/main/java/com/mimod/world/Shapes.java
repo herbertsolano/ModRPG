@@ -1,12 +1,11 @@
 package com.mimod.world;
 
 import com.mimod.DragonRealmMod;
+import com.mimod.Register;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
@@ -124,10 +123,8 @@ public final class Shapes {
         return placed;
     }
 
-    public static final Feature<DefaultFeatureConfig> BOULDER = Registry.register(Registries.FEATURE,
-            id("boulder"), new BoulderFeature());
-    public static final Feature<DefaultFeatureConfig> STALACTITE = Registry.register(Registries.FEATURE,
-            id("stalactite"), new StalactiteFeature());
+    public static final Feature<DefaultFeatureConfig> BOULDER = Register.feature("boulder", new BoulderFeature());
+    public static final Feature<DefaultFeatureConfig> STALACTITE = Register.feature("stalactite", new StalactiteFeature());
 
     private Shapes() {}
 

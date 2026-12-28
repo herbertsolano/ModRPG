@@ -1,5 +1,6 @@
 package com.mimod.decor;
 
+import com.mimod.Register;
 import com.mimod.block.EntityBlock;
 import com.mimod.block.FacingBlock;
 import com.mimod.block.ShapedBlock;
@@ -18,8 +19,6 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
@@ -53,25 +52,18 @@ import static com.mimod.DragonRealmMod.id;
 public final class Decorations {
     private Decorations() {}
 
-    public static final ChairBlock CHAIR = block("oak_chair", new ChairBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
-    public static final LampBlock LAMP = block("standing_lamp", new LampBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()
+    public static final ChairBlock CHAIR = Register.block("oak_chair", new ChairBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
+    public static final LampBlock LAMP = Register.block("standing_lamp", new LampBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()
             .luminance(s -> s.get(LampBlock.LIT) ? 15 : 0)));
-    public static final BasketBlock BASKET = block("basket", new BasketBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
-    public static final FireplaceBlock FIREPLACE = block("fireplace", new FireplaceBlock(AbstractBlock.Settings.copy(Blocks.BRICKS)
+    public static final BasketBlock BASKET = Register.block("basket", new BasketBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
+    public static final FireplaceBlock FIREPLACE = Register.block("fireplace", new FireplaceBlock(AbstractBlock.Settings.copy(Blocks.BRICKS)
             .luminance(s -> 15)));
     public static final List<Block> BLOCKS = List.of(CHAIR, LAMP, BASKET, FIREPLACE);
 
-    public static final BlockEntityType<BasketEntity> BASKET_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("basket"),
-            BlockEntityType.Builder.create(BasketEntity::new, BASKET).build());
+    public static final BlockEntityType<BasketEntity> BASKET_ENTITY = Register.entity("basket", BasketEntity::new, BASKET);
     public static final EntityType<SeatEntity> SEAT = Registry.register(Registries.ENTITY_TYPE, id("seat"),
             EntityType.Builder.<SeatEntity>create(SeatEntity::new, SpawnGroup.MISC).dimensions(0.01F, 0.01F).disableSummon()
                     .maxTrackingRange(10).build());
-
-    private static <T extends Block> T block(String name, T block) {
-        Registry.register(Registries.BLOCK, id(name), block);
-        Registry.register(Registries.ITEM, id(name), new BlockItem(block, new Item.Settings()));
-        return block;
-    }
 
     public static void init() {
         SleepingBags.init();

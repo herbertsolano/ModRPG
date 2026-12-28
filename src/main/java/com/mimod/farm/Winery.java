@@ -1,6 +1,8 @@
 package com.mimod.farm;
 
+import com.mimod.Register;
 import com.mimod.block.EntityBlock;
+import com.mimod.item.BottledItem;
 import com.mimod.world.Seasons;
 import com.mojang.serialization.Codec;
 import net.minecraft.block.AbstractBlock;
@@ -13,7 +15,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.type.FoodComponent;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -22,13 +23,10 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
@@ -47,8 +45,6 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.UseAction;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -58,7 +54,6 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -66,18 +61,12 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-import static com.mimod.DragonRealmMod.id;
-
 /**
  * Viñedos y bebidas: las uvas trepan por enrejados y maduran en verano y otoño; el barril fermenta 4 frutos con azúcar
  * y la bebida mejora cuanto más se espera (más si se selló en otoño o en una bodega sin cielo).
  */
 public final class Winery {
     private Winery() {}
-
-    private static <T extends Item> T item(String name, T item) {
-        return Registry.register(Registries.ITEM, id(name), item);
-    }
 
     // ---------------------------------------------------------------- uvas y enrejado
     public enum Grape implements StringIdentifiable {
@@ -206,8 +195,7 @@ public final class Winery {
 
     // ---------------------------------------------------------------- bebidas
     /** Añada: 0 joven, 1 crianza, 2 reserva, 3 gran reserva. */
-    public static final ComponentType<Integer> VINTAGE = Registry.register(Registries.DATA_COMPONENT_TYPE, id("vintage"),
-            ComponentType.<Integer>builder().codec(Codec.intRange(0, 3)).packetCodec(PacketCodecs.VAR_INT).build());
+    public static final ComponentType<Integer> VINTAGE = Register.component("vintage", Codec.intRange(0, 3), PacketCodecs.VAR_INT);
 
     /** Copas seguidas de cada jugador y hasta cuándo cuentan. */
     private record Rounds(int count, long until) {}
@@ -216,12 +204,17 @@ public final class Winery {
     public static final int LIMIT = 3;
 
     /** Bebida: su efecto dura +50 % por añada y sube un nivel desde reserva; más de {@link #LIMIT} seguidas marean. */
-    public static class DrinkItem extends Item {
+    public static class DrinkItem extends BottledItem {
         private final RegistryEntry<StatusEffect> effect;
         private final int seconds;
 
         public DrinkItem(RegistryEntry<StatusEffect> effect, int seconds) {
-            super(new Item.Settings().maxCount(16));
+            super(new Item.Settings().maxCount(16), (stack, user) -> {
+                user.addStatusEffect(((DrinkItem) stack.getItem()).effect(stack));
+                if (drink(user.getUuid(), user.getServer().getTicks()) <= LIMIT) return;
+                user.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 300));
+                user.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 300));
+            });
             this.effect = effect;
             this.seconds = seconds;
         }
@@ -229,33 +222,6 @@ public final class Winery {
         public StatusEffectInstance effect(ItemStack stack) {
             int vintage = stack.getOrDefault(VINTAGE, 0);
             return new StatusEffectInstance(effect, seconds * 20 * (2 + vintage) / 2, vintage >= 2 ? 1 : 0);
-        }
-
-        @Override
-        public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
-            if (!world.isClient) {
-                user.addStatusEffect(effect(stack));
-                if (drink(user.getUuid(), world.getServer().getTicks()) > LIMIT) {
-                    user.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 300));
-                    user.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 300));
-                }
-            }
-            return user instanceof PlayerEntity player ? ItemUsage.exchangeStack(stack, player, new ItemStack(Items.GLASS_BOTTLE)) : stack;
-        }
-
-        @Override
-        public int getMaxUseTime(ItemStack stack, LivingEntity user) {
-            return 32;
-        }
-
-        @Override
-        public UseAction getUseAction(ItemStack stack) {
-            return UseAction.DRINK;
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-            return ItemUsage.consumeHeldItem(world, user, hand);
         }
 
         @Override
@@ -285,8 +251,8 @@ public final class Winery {
         return new FoodComponent.Builder().nutrition(nutrition).saturationModifier(saturation).build();
     }
 
-    public static final Item RED_GRAPES = item("red_grapes", new Item(new Item.Settings().food(fruit(2, 0.3F))));
-    public static final Item WHITE_GRAPES = item("white_grapes", new Item(new Item.Settings().food(fruit(2, 0.3F))));
+    public static final Item RED_GRAPES = Register.item("red_grapes", new Item(new Item.Settings().food(fruit(2, 0.3F))));
+    public static final Item WHITE_GRAPES = Register.item("white_grapes", new Item(new Item.Settings().food(fruit(2, 0.3F))));
 
     /** Cada bebida sale de 4 unidades de su ingrediente y 1 de azúcar. */
     public enum Brew {
@@ -300,7 +266,7 @@ public final class Winery {
 
         Brew(Supplier<Item> base, RegistryEntry<StatusEffect> effect, int seconds) {
             this.base = base;
-            this.drink = item(name().toLowerCase(Locale.ROOT), new DrinkItem(effect, seconds));
+            this.drink = Register.item(name().toLowerCase(Locale.ROOT), new DrinkItem(effect, seconds));
         }
 
         public Item base() {
@@ -487,32 +453,19 @@ public final class Winery {
 
     // ---------------------------------------------------------------- registro
     private static Block wild(String name) {
-        return Registry.register(Registries.BLOCK, id(name), new Farming.HerbPlant(false, AbstractBlock.Settings.copy(Blocks.DANDELION)));
+        return Register.bare(name, new Farming.HerbPlant(false, AbstractBlock.Settings.copy(Blocks.DANDELION)));
     }
 
     /** Vides silvestres: al romperlas dan sus uvas. */
     public static final Block WILD_RED_VINE = wild("wild_red_vine"), WILD_WHITE_VINE = wild("wild_white_vine");
-    public static final TrellisBlock TRELLIS = block("trellis", new TrellisBlock(AbstractBlock.Settings.copy(Blocks.OAK_FENCE).strength(0.8F).nonOpaque().ticksRandomly()
+    public static final TrellisBlock TRELLIS = Register.block("trellis", new TrellisBlock(AbstractBlock.Settings.copy(Blocks.OAK_FENCE).strength(0.8F).nonOpaque().ticksRandomly()
             .sounds(BlockSoundGroup.WOOD)));
-    public static final BarrelBlock BARREL = block("wine_barrel", new BarrelBlock(AbstractBlock.Settings.copy(Blocks.BARREL)));
-    public static final BlockEntityType<BarrelEntity> BARREL_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("wine_barrel"),
-            BlockEntityType.Builder.create(BarrelEntity::new, BARREL).build());
+    public static final BarrelBlock BARREL = Register.block("wine_barrel", new BarrelBlock(AbstractBlock.Settings.copy(Blocks.BARREL)));
+    public static final BlockEntityType<BarrelEntity> BARREL_ENTITY = Register.entity("wine_barrel", BarrelEntity::new, BARREL);
 
     static {
-        item("wild_red_vine", new BlockItem(WILD_RED_VINE, new Item.Settings()));
-        item("wild_white_vine", new BlockItem(WILD_WHITE_VINE, new Item.Settings()));
-    }
-
-    private static <T extends Block> T block(String name, T block) {
-        Registry.register(Registries.BLOCK, id(name), block);
-        item(name, new BlockItem(block, new Item.Settings()));
-        return block;
-    }
-
-    public static List<Item> items() {
-        List<Item> all = new ArrayList<>(List.of(TRELLIS.asItem(), BARREL.asItem(), WILD_RED_VINE.asItem(), WILD_WHITE_VINE.asItem(), RED_GRAPES, WHITE_GRAPES));
-        for (Brew brew : Brew.values()) all.add(brew.drink);
-        return all;
+        Register.item("wild_red_vine", new BlockItem(WILD_RED_VINE, new Item.Settings()));
+        Register.item("wild_white_vine", new BlockItem(WILD_WHITE_VINE, new Item.Settings()));
     }
 
     /** Carga las bebidas a tiempo: el registro se cierra al terminar de arrancar. */

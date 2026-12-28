@@ -12,12 +12,9 @@ import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -122,9 +119,4 @@ public class DeathTotemItem extends Item {
                 e -> e != owner && e.isAlive() && (e instanceof Monster || (owner instanceof PlayerEntity && e.getAttacker() == owner)));
     }
 
-    @Override
-    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.translatable("tooltip.mimod.death_totem").formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.mimod.totem." + kind.name().toLowerCase()).formatted(Formatting.BLUE));
-    }
 }

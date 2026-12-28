@@ -1,5 +1,6 @@
 package com.mimod.farm;
 
+import com.mimod.Register;
 import com.mimod.mixin.FishingBobberAccessor;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -54,8 +55,7 @@ public final class Fishing {
     public static final Map<Water, Item> LEGENDARY = new LinkedHashMap<>();
     public static final List<Item> ALL = new ArrayList<>();
 
-    public static final ComponentType<Integer> ROD_TIER = Registry.register(Registries.DATA_COMPONENT_TYPE, id("rod_tier"),
-            ComponentType.<Integer>builder().codec(Codec.intRange(0, 3)).packetCodec(PacketCodecs.VAR_INT).build());
+    public static final ComponentType<Integer> ROD_TIER = Register.component("rod_tier", Codec.intRange(0, 3), PacketCodecs.VAR_INT);
 
     static {
         fish(Water.RIVER, "trout", 3);
@@ -87,7 +87,7 @@ public final class Fishing {
     }
 
     private static void fish(Water water, String name, int nutrition) {
-        Item item = Registry.register(Registries.ITEM, id(name), new Item(new Item.Settings()
+        Item item = Register.item(name, new Item(new Item.Settings()
                 .food(new FoodComponent.Builder().nutrition(nutrition).saturationModifier(0.4F).build())));
         FISH.computeIfAbsent(water, w -> new ArrayList<>()).add(item);
         ALL.add(item);
@@ -96,7 +96,7 @@ public final class Fishing {
     private static Item legendary(String name, StatusEffectInstance... effects) {
         FoodComponent.Builder food = new FoodComponent.Builder().nutrition(8).saturationModifier(1.0F).alwaysEdible();
         for (StatusEffectInstance effect : effects) food.statusEffect(effect, 1.0F);
-        Item item = Registry.register(Registries.ITEM, id(name), new Item(new Item.Settings().rarity(Rarity.EPIC).maxCount(16).food(food.build())));
+        Item item = Register.item(name, new Item(new Item.Settings().rarity(Rarity.EPIC).maxCount(16).food(food.build())));
         ALL.add(item);
         return item;
     }

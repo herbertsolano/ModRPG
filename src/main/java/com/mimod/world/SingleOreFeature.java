@@ -1,12 +1,11 @@
 package com.mimod.world;
 
+import com.mimod.Register;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.minecraft.block.BlockState;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
@@ -41,8 +40,7 @@ public class SingleOreFeature extends Feature<SingleOreFeature.Config> {
                 World.CODEC.optionalFieldOf("dimension").forGetter(Config::dimension)).apply(i, Config::new));
     }
 
-    public static final Feature<Config> SINGLE_ORE = Registry.register(Registries.FEATURE,
-            id("single_ore"), new SingleOreFeature());
+    public static final Feature<Config> SINGLE_ORE = Register.feature("single_ore", new SingleOreFeature());
 
     private SingleOreFeature() {
         super(Config.CODEC);

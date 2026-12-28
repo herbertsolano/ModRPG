@@ -1,5 +1,6 @@
 package com.mimod.quest;
 
+import com.mimod.Register;
 import com.mimod.block.FacingBlock;
 import com.mimod.item.BossFragments;
 import com.mojang.serialization.Codec;
@@ -9,10 +10,8 @@ import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -144,10 +143,8 @@ public final class Bounties {
         }
     }
 
-    public static final BountyBoardBlock BOARD = Registry.register(Registries.BLOCK, id("bounty_board"),
+    public static final BountyBoardBlock BOARD = Register.block("bounty_board",
             new BountyBoardBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
-    public static final Item BOARD_ITEM = Registry.register(Registries.ITEM, id("bounty_board"),
-            new BlockItem(BOARD, new Item.Settings()));
 
     public static void init() {}
 }

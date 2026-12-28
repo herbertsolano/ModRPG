@@ -1,5 +1,6 @@
 package com.mimod.world;
 
+import com.mimod.Register;
 import com.mimod.adventure.SkyBosses;
 import com.mimod.entity.ModEntities;
 import com.mimod.entity.OverworldMonsters;
@@ -11,13 +12,10 @@ import net.minecraft.block.MapColor;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -176,11 +174,9 @@ public final class BiomeTowers {
         }
     }
 
-    public static final AltarBlock ALTAR = Registry.register(Registries.BLOCK, id("boss_altar"),
+    public static final AltarBlock ALTAR = Register.block("boss_altar",
             new AltarBlock(AbstractBlock.Settings.create().mapColor(MapColor.GOLD).strength(-1F, 3600000F).sounds(BlockSoundGroup.STONE)
                     .luminance(s -> 9).dropsNothing()));
-    public static final Item ALTAR_ITEM = Registry.register(Registries.ITEM, id("boss_altar"),
-            new BlockItem(ALTAR, new Item.Settings()));
 
     public static void init() {
         Champions.init();

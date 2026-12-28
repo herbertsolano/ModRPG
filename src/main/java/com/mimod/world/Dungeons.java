@@ -1,5 +1,6 @@
 package com.mimod.world;
 
+import com.mimod.Register;
 import com.mimod.adventure.AdventureMobs;
 import com.mimod.adventure.RealmBosses;
 import com.mimod.block.EntityBlock;
@@ -26,14 +27,11 @@ import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.LootableInventory;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.predicate.entity.EntityPredicates;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
@@ -81,21 +79,17 @@ public final class Dungeons {
     public static final int TOTAL_WAVES = WAVES.size() + 1;
     private static final int[][] SPOTS = {{5, 5}, {-5, 5}, {5, -5}, {-5, -5}, {0, 5}, {0, -5}, {5, 0}, {-5, 0}};
 
-    public static final CoreBlock CORE = Registry.register(Registries.BLOCK, id("dungeon_core"), new CoreBlock(coreSettings(),
+    public static final CoreBlock CORE = Register.block("dungeon_core", new CoreBlock(coreSettings(),
             WAVES, ModEntities.BOSSES, true, LOOT));
-    public static final Item CORE_ITEM = Registry.register(Registries.ITEM, id("dungeon_core"), new BlockItem(CORE, new Item.Settings()));
     /** Altar del Archimago (lo alto de la Torre del mago): al acercarte aparece el jefe; vencido, se vuelve un cofre. */
-    public static final CoreBlock MAGE_ALTAR = Registry.register(Registries.BLOCK, id("mage_altar"), new CoreBlock(coreSettings(),
+    public static final CoreBlock MAGE_ALTAR = Register.block("mage_altar", new CoreBlock(coreSettings(),
             List.of(), List.of(ModEntities.ARCHMAGE), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/mage_altar"))));
-    public static final Item MAGE_ALTAR_ITEM = Registry.register(Registries.ITEM, id("mage_altar"), new BlockItem(MAGE_ALTAR, new Item.Settings()));
     /** Trono del Rey Piglin (lo alto del bastión real). */
-    public static final CoreBlock PIGLIN_THRONE = Registry.register(Registries.BLOCK, id("piglin_throne"), new CoreBlock(coreSettings(),
+    public static final CoreBlock PIGLIN_THRONE = Register.block("piglin_throne", new CoreBlock(coreSettings(),
             List.of(), List.of(NetherMobs.PIGLIN_KING), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/piglin_throne"))));
-    public static final Item PIGLIN_THRONE_ITEM = Registry.register(Registries.ITEM, id("piglin_throne"), new BlockItem(PIGLIN_THRONE, new Item.Settings()));
     /** Corazón de la geoda gigante: despierta al gólem de cristal. */
-    public static final CoreBlock CRYSTAL_HEART = Registry.register(Registries.BLOCK, id("crystal_heart"), new CoreBlock(coreSettings(),
+    public static final CoreBlock CRYSTAL_HEART = Register.block("crystal_heart", new CoreBlock(coreSettings(),
             List.of(), List.of(AdventureMobs.CRYSTAL_GOLEM), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/crystal_geode"))));
-    public static final Item CRYSTAL_HEART_ITEM = Registry.register(Registries.ITEM, id("crystal_heart"), new BlockItem(CRYSTAL_HEART, new Item.Settings()));
     /** Núcleo de la arena de gladiadores: 5 oleadas cada vez más duras (sin jefe); al vencerlas, cofre de premio. */
     public static final List<List<EntityType<? extends MobEntity>>> ARENA_WAVES = List.of(
             List.of(EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.HUSK, EntityType.HUSK),
@@ -103,14 +97,12 @@ public final class Dungeons {
             List.of(EntityType.VINDICATOR, EntityType.VINDICATOR, EntityType.PILLAGER, EntityType.PILLAGER, EntityType.WITCH),
             List.of(ModEntities.CYCLOPS, EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.SKELETON, EntityType.SKELETON),
             List.of(EntityType.RAVAGER, EntityType.VINDICATOR, EntityType.VINDICATOR, EntityType.EVOKER));
-    public static final CoreBlock ARENA_CORE = Registry.register(Registries.BLOCK, id("arena_core"), new CoreBlock(coreSettings(),
+    public static final CoreBlock ARENA_CORE = Register.block("arena_core", new CoreBlock(coreSettings(),
             ARENA_WAVES, List.of(), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/gladiator_arena"))));
-    public static final Item ARENA_CORE_ITEM = Registry.register(Registries.ITEM, id("arena_core"), new BlockItem(ARENA_CORE, new Item.Settings()));
     /** Trono del templo del Abismo Marino: 3 oleadas de criaturas del abismo y el leviatán como jefe. */
     public static final List<List<EntityType<? extends MobEntity>>> ABYSS_TEMPLE_WAVES = abyssWaves();
-    public static final CoreBlock ABYSS_THRONE = Registry.register(Registries.BLOCK, id("abyss_throne"), new CoreBlock(coreSettings(),
+    public static final CoreBlock ABYSS_THRONE = Register.block("abyss_throne", new CoreBlock(coreSettings(),
             ABYSS_TEMPLE_WAVES, List.of(ModEntities.LEVIATHAN), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/abyss_temple"))));
-    public static final Item ABYSS_THRONE_ITEM = Registry.register(Registries.ITEM, id("abyss_throne"), new BlockItem(ABYSS_THRONE, new Item.Settings()));
 
     /** Tronos de los jefes nuevos de las dimensiones (adventure/RealmBosses): 3 oleadas de criaturas de su dimensión y el jefe. */
     public static final List<CoreBlock> REALM_THRONES = List.of(
@@ -124,9 +116,8 @@ public final class Dungeons {
         List<? extends EntityType<? extends MobEntity>> m = DimensionMobs.BY_DIMENSION.get(dimension);
         List<List<EntityType<? extends MobEntity>>> waves = List.of(List.of(m.get(0), m.get(0), m.get(1)),
                 List.of(m.get(1), m.get(1), m.get(0), m.get(2)), List.of(m.get(2), m.get(2), m.get(0), m.get(0), m.get(1)));
-        CoreBlock block = Registry.register(Registries.BLOCK, id(boss + "_throne"), new CoreBlock(coreSettings(), waves, List.of(type), false,
+        CoreBlock block = Register.block(boss + "_throne", new CoreBlock(coreSettings(), waves, List.of(type), false,
                 RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/" + structure))));
-        Registry.register(Registries.ITEM, id(boss + "_throne"), new BlockItem(block, new Item.Settings()));
         return block;
     }
 
@@ -135,17 +126,14 @@ public final class Dungeons {
         return List.of(List.of(m.get(2), m.get(2), m.get(0), EntityType.DROWNED), List.of(m.get(0), m.get(0), m.get(1), m.get(2)),
                 List.of(m.get(1), m.get(1), m.get(0), m.get(0), EntityType.GUARDIAN));
     }
-    public static final CoreBlock CASTLE_THRONE = Registry.register(Registries.BLOCK, id("castle_throne"), new GrandCastle.Throne(coreSettings()));
-    public static final Item CASTLE_THRONE_ITEM = Registry.register(Registries.ITEM, id("castle_throne"), new BlockItem(CASTLE_THRONE, new Item.Settings()));
-    public static final BlockEntityType<CoreEntity> CORE_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("dungeon_core"),
-            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART, CASTLE_THRONE, BiomeTowers.ALTAR, ARENA_CORE, ABYSS_THRONE,
-                    REALM_THRONES.get(0), REALM_THRONES.get(1), REALM_THRONES.get(2), REALM_THRONES.get(3), REALM_THRONES.get(4)).build());
+    public static final CoreBlock CASTLE_THRONE = Register.block("castle_throne", new GrandCastle.Throne(coreSettings()));
+    public static final BlockEntityType<CoreEntity> CORE_ENTITY = Register.entity("dungeon_core",
+            CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART, CASTLE_THRONE, BiomeTowers.ALTAR, ARENA_CORE, ABYSS_THRONE, REALM_THRONES.get(0), REALM_THRONES.get(1), REALM_THRONES.get(2), REALM_THRONES.get(3), REALM_THRONES.get(4));
 
     private static AbstractBlock.Settings coreSettings() {
         return AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(-1F, 3600000F).sounds(BlockSoundGroup.STONE).luminance(s -> 7).dropsNothing();
     }
-    public static final Item EXPLORER_COMPASS = Registry.register(Registries.ITEM, id("explorer_compass"),
-            new ExplorerCompass(new Item.Settings().maxCount(1)));
+    public static final Item EXPLORER_COMPASS = Register.item("explorer_compass", new ExplorerCompass(new Item.Settings().maxCount(1)));
 
     /** Los monstruos de mazmorras y altares no se asfixian dentro de los bloques. */
     public static void init() {

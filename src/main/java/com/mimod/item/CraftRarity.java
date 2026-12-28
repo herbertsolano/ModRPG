@@ -1,6 +1,7 @@
 package com.mimod.item;
 
 import com.mimod.DragonRealmMod;
+import com.mimod.Register;
 import com.mimod.artifact.ArtifactItem;
 import com.mimod.config.ServerConfig;
 import com.mojang.serialization.Codec;
@@ -17,7 +18,10 @@ import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.*;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.SwordItem;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.function.LootFunction;
 import net.minecraft.loot.function.LootFunctionType;
@@ -25,6 +29,9 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -47,13 +54,9 @@ public enum CraftRarity {
     EPIC(Formatting.LIGHT_PURPLE, 6, 0.55F, 1.0F),
     MYTHIC(Formatting.GOLD, 2, 0.4F, 1.0F);
 
-    public static final ComponentType<Integer> COMPONENT = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            id("craft_rarity"),
-            ComponentType.<Integer>builder().codec(Codec.intRange(0, 4)).packetCodec(PacketCodecs.VAR_INT).build());
+    public static final ComponentType<Integer> COMPONENT = Register.component("craft_rarity", Codec.intRange(0, 4), PacketCodecs.VAR_INT);
     /** Si la espada tiene habilidad de clic derecho. Sin el componente (botín, creativo, espadas antiguas) sí la tiene. */
-    public static final ComponentType<Boolean> ABILITY = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            id("has_ability"),
-            ComponentType.<Boolean>builder().codec(Codec.BOOL).packetCodec(PacketCodecs.BOOL).build());
+    public static final ComponentType<Boolean> ABILITY = Register.component("has_ability", Codec.BOOL, PacketCodecs.BOOL);
     private static final int TOTAL_WEIGHT = 100;
 
     public final Formatting color;
@@ -250,5 +253,15 @@ public enum CraftRarity {
         attr.removeModifier(CARRIED_HEALTH);
         if (amount > 0) attr.addTemporaryModifier(new EntityAttributeModifier(CARRIED_HEALTH, amount, EntityAttributeModifier.Operation.ADD_VALUE));
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+    }
+
+    /** Cristal de refinamiento: sube la rareza de lo que lleves en la otra mano. */
+    static boolean refine(ServerPlayerEntity player, ItemStack crystal) {
+        ItemStack target = UseItem.other(player, crystal);
+        if (!canHave(target) || of(target) == MYTHIC) return UseItem.refuse(player, "message.mimod.refine_fail");
+        upgrade(target, player.getRandom());
+        player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1.0F, 1.2F);
+        player.sendMessage(Text.translatable("message.mimod.refined", of(target).label()), true);
+        return true;
     }
 }

@@ -1,6 +1,7 @@
 package com.mimod.world;
 
-import com.mimod.entity.Mounts;
+import com.mimod.Register;
+import com.mimod.item.UseItem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -18,13 +19,8 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
@@ -32,11 +28,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -75,32 +66,26 @@ public final class StrangeCaves {
         return AbstractBlock.Settings.create().strength(1.5F, 6).requiresTool().sounds(BlockSoundGroup.DEEPSLATE).luminance(s -> light);
     }
 
-    public static final Block MAGNETITE = block("magnetite", new Block(rock(0)));
-    public static final Block MAGNETITE_ORE = block("magnetite_ore", new ExperienceDroppingBlock(UniformIntProvider.create(1, 4), rock(3).strength(3, 3)));
-    public static final Block TOXIC_ROCK = block("toxic_rock", new ToxicBlock(rock(4)));
-    public static final Block TOXIC_ORE = block("toxic_ore", new ExperienceDroppingBlock(UniformIntProvider.create(1, 4), rock(9).strength(3, 3)));
-    public static final Block AMBER_ORE = block("amber_ore", new ExperienceDroppingBlock(UniformIntProvider.create(2, 5), rock(5).strength(3, 3)));
+    public static final Block MAGNETITE = Register.block("magnetite", new Block(rock(0)));
+    public static final Block MAGNETITE_ORE = Register.block("magnetite_ore", new ExperienceDroppingBlock(UniformIntProvider.create(1, 4), rock(3).strength(3, 3)));
+    public static final Block TOXIC_ROCK = Register.block("toxic_rock", new ToxicBlock(rock(4)));
+    public static final Block TOXIC_ORE = Register.block("toxic_ore", new ExperienceDroppingBlock(UniformIntProvider.create(1, 4), rock(9).strength(3, 3)));
+    public static final Block AMBER_ORE = Register.block("amber_ore", new ExperienceDroppingBlock(UniformIntProvider.create(2, 5), rock(5).strength(3, 3)));
 
-    public static final Item MAGNETITE_SHARD = item("magnetite_shard", new Item(new Item.Settings()));
-    public static final Item TOXIC_CRYSTAL = item("toxic_crystal", new Item(new Item.Settings()));
-    public static final Item AMBER = item("amber", new Item(new Item.Settings()));
-    public static final Item MAGNETIC_GAUNTLET = item("magnetic_gauntlet", new GauntletItem(new Item.Settings().maxDamage(250)));
-    public static final Item TOXIC_FLASK = item("toxic_flask", new FlaskItem(new Item.Settings().maxCount(16)));
-
-    private static Block block(String name, Block block) {
-        Registry.register(Registries.BLOCK, id(name), block);
-        item(name, new BlockItem(block, new Item.Settings()));
-        return block;
-    }
-
-    private static Item item(String name, Item item) {
-        return Registry.register(Registries.ITEM, id(name), item);
-    }
-
-    public static List<Item> items() {
-        return List.of(MAGNETITE.asItem(), MAGNETITE_ORE.asItem(), MAGNETITE_SHARD, MAGNETIC_GAUNTLET, TOXIC_ROCK.asItem(), TOXIC_ORE.asItem(),
-                TOXIC_CRYSTAL, TOXIC_FLASK, AMBER_ORE.asItem(), AMBER, Mounts.RAPTOR_EGG);
-    }
+    public static final Item MAGNETITE_SHARD = Register.item("magnetite_shard", new Item(new Item.Settings()));
+    public static final Item TOXIC_CRYSTAL = Register.item("toxic_crystal", new Item(new Item.Settings()));
+    public static final Item AMBER = Register.item("amber", new Item(new Item.Settings()));
+    public static final Item MAGNETIC_GAUNTLET = Register.item("magnetic_gauntlet", new UseItem(new Item.Settings().maxDamage(250), false, (player, stack) -> {
+        pulse(player.getServerWorld(), player, player.isSneaking());
+        player.getItemCooldownManager().set(stack.getItem(), 60);
+        stack.damage(1, player, UseItem.slot(player, stack));
+        return true;
+    }));
+    public static final Item TOXIC_FLASK = Register.item("toxic_flask", new UseItem(new Item.Settings().maxCount(16), true, (player, stack) -> {
+        cloud(player.getWorld(), player, player.raycast(16, 1, false).getPos());
+        player.getItemCooldownManager().set(stack.getItem(), 30);
+        return true;
+    }));
 
     /** Roca tóxica: envenena a quien la pisa sin botas (agachado no pasa nada). Los monstruos son inmunes. */
     public static class ToxicBlock extends Block {
@@ -120,29 +105,6 @@ public final class StrangeCaves {
     // ---------------------------------------------------------------- objetos con uso
     public static final double GAUNTLET_RANGE = 12;
 
-    /** Guantelete imantado: atrae objetos y monstruos; agachado, los empuja lejos. */
-    public static class GauntletItem extends Item {
-        public GauntletItem(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
-            ItemStack stack = player.getStackInHand(hand);
-            if (world instanceof ServerWorld sw) {
-                pulse(sw, player, player.isSneaking());
-                stack.damage(1, player, LivingEntity.getSlotForHand(hand));
-                player.getItemCooldownManager().set(this, 60);
-            }
-            return TypedActionResult.success(stack, world.isClient);
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(Text.translatable(getTranslationKey() + ".desc").formatted(Formatting.GRAY));
-        }
-    }
-
     /** Pulso magnético alrededor del jugador; devuelve cuántas entidades movió. */
     public static int pulse(ServerWorld world, PlayerEntity player, boolean push) {
         int moved = 0;
@@ -161,30 +123,6 @@ public final class StrangeCaves {
         world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getBodyY(0.5), player.getZ(), 40, 1.5, 0.8, 1.5, 0.3);
         world.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.8F, push ? 0.7F : 1.5F);
         return moved;
-    }
-
-    /** Frasco tóxico: deja una nube venenosa donde miras (hasta 16 bloques). */
-    public static class FlaskItem extends Item {
-        public FlaskItem(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
-            ItemStack stack = player.getStackInHand(hand);
-            if (!world.isClient) {
-                HitResult hit = player.raycast(16, 1, false);
-                cloud(world, player, hit.getPos());
-                stack.decrementUnlessCreative(1, player);
-                player.getItemCooldownManager().set(this, 30);
-            }
-            return TypedActionResult.success(stack, world.isClient);
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(Text.translatable(getTranslationKey() + ".desc").formatted(Formatting.GRAY));
-        }
     }
 
     public static AreaEffectCloudEntity cloud(World world, LivingEntity owner, Vec3d pos) {
@@ -220,7 +158,7 @@ public final class StrangeCaves {
         }
     }
 
-    public static final Feature<PatchConfig> PATCH = Registry.register(Registries.FEATURE, id("cave_patch"), new PatchFeature());
+    public static final Feature<PatchConfig> PATCH = Register.feature("cave_patch", new PatchFeature());
 
     public static int patch(StructureWorldAccess world, BlockPos origin, Random random, PatchConfig config, int radius) {
         if (!world.getBlockState(origin).isAir()) return 0;

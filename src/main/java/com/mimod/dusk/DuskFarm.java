@@ -1,5 +1,6 @@
 package com.mimod.dusk;
 
+import com.mimod.Register;
 import com.mimod.block.FacingEntityBlock;
 import com.mimod.block.ShapedBlock;
 import com.mimod.block.SyncedEntity;
@@ -15,14 +16,11 @@ import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -44,31 +42,21 @@ import net.minecraft.world.World;
 import java.util.Map;
 import java.util.function.Supplier;
 
-import static com.mimod.DragonRealmMod.id;
-
 /** Arbustos de bayas de mena (cobre, hierro), tendedero de secado y frasco de luciérnagas. */
 public final class DuskFarm {
     private DuskFarm() {}
 
-    private static <T extends Block> T block(String name, T block) {
-        Registry.register(Registries.BLOCK, id(name), block);
-        Registry.register(Registries.ITEM, id(name), new BlockItem(block, new Item.Settings()));
-        return block;
-    }
-
-    public static final Item COPPER_NUGGET = Registry.register(Registries.ITEM, id("copper_nugget"), new Item(new Item.Settings()));
-    public static final Item JERKY = Registry.register(Registries.ITEM, id("jerky"), new Item(new Item.Settings()
+    public static final Item COPPER_NUGGET = Register.item("copper_nugget", new Item(new Item.Settings()));
+    public static final Item JERKY = Register.item("jerky", new Item(new Item.Settings()
             .food(new FoodComponent.Builder().nutrition(7).saturationModifier(0.9F).build())));
 
-    public static final OreBerryBush COPPER_BERRY_BUSH = block("copper_berry_bush", new OreBerryBush(() -> COPPER_NUGGET, bushSettings()));
-    public static final OreBerryBush IRON_BERRY_BUSH = block("iron_berry_bush", new OreBerryBush(() -> Items.IRON_NUGGET, bushSettings()));
-    public static final DryingRackBlock DRYING_RACK = block("drying_rack",
+    public static final OreBerryBush COPPER_BERRY_BUSH = Register.block("copper_berry_bush", new OreBerryBush(() -> COPPER_NUGGET, bushSettings()));
+    public static final OreBerryBush IRON_BERRY_BUSH = Register.block("iron_berry_bush", new OreBerryBush(() -> Items.IRON_NUGGET, bushSettings()));
+    public static final DryingRackBlock DRYING_RACK = Register.block("drying_rack",
             new DryingRackBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).strength(1.0F).nonOpaque()));
-    public static final Block FIREFLY_JAR = Registry.register(Registries.BLOCK, id("firefly_jar"), new FireflyJarBlock(
+    public static final Block FIREFLY_JAR = Register.block("firefly_jar", new FireflyJarBlock(
             AbstractBlock.Settings.copy(Blocks.GLASS).strength(0.3F).luminance(s -> 15).nonOpaque()));
-    public static final Item FIREFLY_JAR_ITEM = Registry.register(Registries.ITEM, id("firefly_jar"), new BlockItem(FIREFLY_JAR, new Item.Settings()));
-    public static final BlockEntityType<RackEntity> RACK_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("drying_rack"),
-            BlockEntityType.Builder.create(RackEntity::new, DRYING_RACK).build());
+    public static final BlockEntityType<RackEntity> RACK_ENTITY = Register.entity("drying_rack", RackEntity::new, DRYING_RACK);
 
     /** Qué se seca en el tendedero. */
     public static final Map<Item, Item> DRYING = Map.of(Items.BEEF, JERKY, Items.PORKCHOP, JERKY, Items.MUTTON, JERKY,

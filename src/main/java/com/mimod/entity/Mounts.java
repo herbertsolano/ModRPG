@@ -1,5 +1,6 @@
 package com.mimod.entity;
 
+import com.mimod.Register;
 import com.mimod.world.CrystalForest;
 import com.mimod.world.StrangeCaves;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
@@ -11,8 +12,6 @@ import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
 import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BiomeTags;
@@ -46,14 +45,12 @@ public final class Mounts {
     public static final EntityType<MountEntity> LEVIATHAN_HATCHLING = ModEntities.register("leviathan_hatchling", EntityType.Builder.create(MountEntity::new,
             SpawnGroup.CREATURE).dimensions(0.8F, 0.7F).eyeHeight(0.5F).maxTrackingRange(10), 0x0E3A44, 0x30C8B8);
     /** Huevo que suelta a veces el leviatán: al ponerlo nace una cría ya domada. */
-    public static final Item LEVIATHAN_EGG = Registry.register(Registries.ITEM,
-            id("leviathan_egg"), new PetEggItem(LEVIATHAN_HATCHLING, new Item.Settings().maxCount(1)
+    public static final Item LEVIATHAN_EGG = Register.item("leviathan_egg", new SummonItem(() -> LEVIATHAN_HATCHLING, null, new Item.Settings().maxCount(1)
                     .rarity(Rarity.EPIC)));
     /** Raptor de las cuevas primitivas (world/StrangeCaves); el huevo en ámbar lo hace nacer domado. */
     public static final EntityType<MountEntity> RAPTOR = ModEntities.register("raptor", EntityType.Builder.create(MountEntity::new,
             SpawnGroup.CREATURE).dimensions(1.1F, 1.7F).eyeHeight(1.5F).passengerAttachments(1.35F).maxTrackingRange(10), 0x5A783C, 0xE0A040);
-    public static final Item RAPTOR_EGG = Registry.register(Registries.ITEM,
-            id("raptor_egg"), new PetEggItem(RAPTOR, new Item.Settings().maxCount(1).rarity(Rarity.RARE)));
+    public static final Item RAPTOR_EGG = Register.item("raptor_egg", new SummonItem(() -> RAPTOR, null, new Item.Settings().maxCount(1).rarity(Rarity.RARE)));
     public static final Map<EntityType<?>, MountEntity.Kind> KIND_OF = Map.of(
             GIANT_WOLF, MountEntity.Kind.GIANT_WOLF, VOID_BEETLE, MountEntity.Kind.VOID_BEETLE, GRIFFIN, MountEntity.Kind.GRIFFIN,
             FIRE_FOX, MountEntity.Kind.FIRE_FOX, OWL, MountEntity.Kind.OWL, ABYSSAL_MANTA, MountEntity.Kind.ABYSSAL_MANTA,

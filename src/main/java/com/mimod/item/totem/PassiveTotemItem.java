@@ -4,11 +4,7 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 
 import java.util.List;
 
@@ -18,11 +14,9 @@ public class PassiveTotemItem extends Item {
     private static final int DURATION = 260;
 
     private final List<RegistryEntry<StatusEffect>> effects;
-    private final String key;
 
-    public PassiveTotemItem(String key, List<RegistryEntry<StatusEffect>> effects, Settings settings) {
+    public PassiveTotemItem(List<RegistryEntry<StatusEffect>> effects, Settings settings) {
         super(settings);
-        this.key = key;
         this.effects = effects;
     }
 
@@ -35,9 +29,4 @@ public class PassiveTotemItem extends Item {
         }
     }
 
-    @Override
-    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.translatable("tooltip.mimod.passive_totem").formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.mimod.totem." + key).formatted(Formatting.BLUE));
-    }
 }

@@ -21,6 +21,7 @@ import com.mimod.farm.Fishing;
 import com.mimod.gem.Gems;
 import com.mimod.guild.Guilds;
 import com.mimod.info.InventorySort;
+import com.mimod.item.CreativeTab;
 import com.mimod.item.ModItems;
 import com.mimod.item.totem.Totems;
 import com.mimod.machine.Machines;
@@ -197,6 +198,7 @@ public class DragonRealmMod implements ModInitializer {
         Woods.init();
         Magic.init();
         OreApples.init();
+        CreativeTab.init();
     }
 
     /** Objeto de encendido sobre un marco válido (ver {@link ModPortals}) → se enciende el portal. */

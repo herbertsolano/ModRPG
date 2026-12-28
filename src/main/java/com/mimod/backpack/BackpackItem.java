@@ -93,8 +93,9 @@ public class BackpackItem extends Item {
     @Override
     public boolean onClicked(ItemStack stack, ItemStack otherStack, Slot slot, ClickType clickType,
                              PlayerEntity player, StackReference cursorStackReference) {
-        if (clickType != ClickType.RIGHT || !(otherStack.getItem() instanceof BackpackUpgrades.UpgradeItem upgrade)) return false;
-        if (BackpackUpgrades.add(stack, upgrade.upgrade)) {
+        int upgrade = BackpackUpgrades.ITEMS.indexOf(otherStack.getItem());
+        if (clickType != ClickType.RIGHT || upgrade < 0) return false;
+        if (BackpackUpgrades.add(stack, BackpackUpgrades.Upgrade.values()[upgrade])) {
             otherStack.decrement(1);
             player.playSound(SoundEvents.ITEM_ARMOR_EQUIP_LEATHER.value(), 0.8F, 1.3F);
         }

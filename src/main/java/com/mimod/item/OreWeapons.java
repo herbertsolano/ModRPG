@@ -1,5 +1,6 @@
 package com.mimod.item;
 
+import com.mimod.Register;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -15,8 +16,6 @@ import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterial;
 import net.minecraft.item.ToolMaterials;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Vec3d;
@@ -66,7 +65,7 @@ public final class OreWeapons {
                                     AttributeModifierSlot.MAINHAND)));
                     case SCYTHE -> new Scythe(material, settings.attributeModifiers(SwordItem.createAttributeModifiers(material, 4, -3.0F)));
                 };
-                list.add(Registry.register(Registries.ITEM, id(name + "_" + kind.name().toLowerCase()), item));
+                list.add(Register.item(name + "_" + kind.name().toLowerCase(), item));
             });
             ITEMS.put(kind, list);
         }

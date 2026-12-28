@@ -1,12 +1,11 @@
 package com.mimod.ore;
 
+import com.mimod.Register;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.util.Rarity;
 
 import java.util.EnumMap;
@@ -27,10 +26,10 @@ public final class OreApples {
     static {
         for (OreKind ore : OreKind.values()) {
             if (ore == OreKind.GOLD) continue;
-            NORMAL.put(ore, register(ore.id + "_apple", new Item.Settings().rarity(ore.tier() < 6 ? Rarity.UNCOMMON : Rarity.RARE)
-                    .food(food(ore, false))));
-            ENCHANTED.put(ore, register("enchanted_" + ore.id + "_apple", new Item.Settings().rarity(Rarity.EPIC)
-                    .component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true).food(food(ore, true))));
+            NORMAL.put(ore, Register.item(ore.id + "_apple", new Item(new Item.Settings().rarity(ore.tier() < 6 ? Rarity.UNCOMMON : Rarity.RARE)
+                    .food(food(ore, false)))));
+            ENCHANTED.put(ore, Register.item("enchanted_" + ore.id + "_apple", new Item(new Item.Settings().rarity(Rarity.EPIC)
+                    .component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true).food(food(ore, true)))));
         }
     }
 
@@ -44,10 +43,6 @@ public final class OreApples {
                 .statusEffect(new StatusEffectInstance(ore.effect, seconds * 20, enchanted ? 1 : 0), 1F);
         for (var extra : ore.extra) food.statusEffect(new StatusEffectInstance(extra, seconds * 20, enchanted ? 1 : 0), 1F);
         return food.build();
-    }
-
-    private static Item register(String name, Item.Settings settings) {
-        return Registry.register(Registries.ITEM, id(name), new Item(settings));
     }
 
     public static void init() {}

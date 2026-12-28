@@ -1,8 +1,7 @@
 package com.mimod.machine;
 
 import com.mimod.ContainerMenu;
-import com.mimod.item.ModItems;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import com.mimod.Register;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -12,14 +11,10 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.ArrayPropertyDelegate;
 import net.minecraft.screen.PropertyDelegate;
@@ -27,12 +22,10 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -80,16 +73,16 @@ public final class Processing {
     static {
         for (Metal m : Metal.values()) {
             String n = m.name().toLowerCase();
-            DUST.put(m, ModItems.register(n + "_dust", new Item(new Item.Settings())));
-            DIRTY_DUST.put(m, ModItems.register("dirty_" + n + "_dust", new Item(new Item.Settings())));
-            CLUMP.put(m, ModItems.register(n + "_clump", new Item(new Item.Settings())));
-            SHARD.put(m, ModItems.register(n + "_shard", new Item(new Item.Settings())));
+            DUST.put(m, Register.item(n + "_dust", new Item(new Item.Settings())));
+            DIRTY_DUST.put(m, Register.item("dirty_" + n + "_dust", new Item(new Item.Settings())));
+            CLUMP.put(m, Register.item(n + "_clump", new Item(new Item.Settings())));
+            SHARD.put(m, Register.item(n + "_shard", new Item(new Item.Settings())));
         }
     }
 
-    public static final Item OXYGEN_CAPSULE = ModItems.register("oxygen_capsule", new Item(new Item.Settings()));
-    public static final Item ACID_VIAL = ModItems.register("acid_vial", new Item(new Item.Settings()));
-    public static final Item SPEED_UPGRADE = ModItems.register("speed_upgrade", new Item(new Item.Settings().maxCount(8)));
+    public static final Item OXYGEN_CAPSULE = Register.item("oxygen_capsule", new Item(new Item.Settings()));
+    public static final Item ACID_VIAL = Register.item("acid_vial", new Item(new Item.Settings()));
+    public static final Item SPEED_UPGRADE = Register.item("speed_upgrade", new Item(new Item.Settings().maxCount(8)));
     /** Operaciones que da cada cápsula o vial. */
     public static final int GAS_PER_ITEM = 10, MAX_GAS = 100, BASE_TIME = 200, MAX_UPGRADES = 8;
 
@@ -140,29 +133,15 @@ public final class Processing {
 
     static {
         for (Process p : Process.values()) {
-            Identifier id = id(p.id);
-            MachineBlock block = Registry.register(Registries.BLOCK, id, new MachineBlock(p,
-                    AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3.5F, 6.0F).requiresTool()
-                            .luminance(state -> state.get(FuelMachineBlock.LIT) ? 10 : 0)));
-            Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
-            BLOCKS.put(p, block);
+            BLOCKS.put(p, Register.block(p.id, new MachineBlock(p, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3.5F, 6.0F).requiresTool()
+                    .luminance(state -> state.get(FuelMachineBlock.LIT) ? 10 : 0))));
         }
     }
 
-    public static final BlockEntityType<MachineEntity> ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE,
-            id("processing_machine"),
-            BlockEntityType.Builder.create(MachineEntity::new, BLOCKS.values().toArray(new Block[0])).build());
+    public static final BlockEntityType<MachineEntity> ENTITY = Register.entity("processing_machine",
+            MachineEntity::new, BLOCKS.values().toArray(new Block[0]));
 
-    public static final ScreenHandlerType<MachineScreenHandler> SCREEN_HANDLER = Registry.register(Registries.SCREEN_HANDLER,
-            id("processing_machine"), new ExtendedScreenHandlerType<>(MachineScreenHandler::new, PacketCodecs.VAR_INT.cast()));
-
-    public static List<Item> items() {
-        List<Item> all = new ArrayList<>();
-        for (MachineBlock b : BLOCKS.values()) all.add(b.asItem());
-        for (Metal m : Metal.values()) all.addAll(List.of(DUST.get(m), DIRTY_DUST.get(m), CLUMP.get(m), SHARD.get(m)));
-        all.addAll(List.of(OXYGEN_CAPSULE, ACID_VIAL, SPEED_UPGRADE));
-        return all;
-    }
+    public static final ScreenHandlerType<MachineScreenHandler> SCREEN_HANDLER = Register.sizedWindow("processing_machine", MachineScreenHandler::new);
 
     public static void init() {}
 

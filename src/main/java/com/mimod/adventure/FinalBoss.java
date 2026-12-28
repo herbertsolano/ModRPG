@@ -1,5 +1,6 @@
 package com.mimod.adventure;
 
+import com.mimod.Register;
 import com.mimod.entity.BigCreatures;
 import com.mimod.entity.Boss;
 import com.mimod.entity.BossAbilities;
@@ -7,8 +8,10 @@ import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.item.BossFragments;
-import com.mimod.item.ModItems;
+import com.mimod.item.UseItem;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.LoreComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LightningEntity;
@@ -25,7 +28,6 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
@@ -41,9 +43,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
 import net.minecraft.util.Rarity;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -53,6 +53,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static com.mimod.DragonRealmMod.id;
 
@@ -66,7 +67,9 @@ public final class FinalBoss {
 
     public static final EntityType<Devourer> REALM_DEVOURER = ModEntities.register("realm_devourer",
             EntityType.Builder.create(Devourer::new, SpawnGroup.MONSTER).dimensions(2.0F, 5.0F).maxTrackingRange(12).makeFireImmune(), 0x120818, 0xFFC850);
-    public static final Item REALM_SIGIL = ModItems.register("realm_sigil", new SigilItem(new Item.Settings().rarity(Rarity.EPIC).fireproof().maxCount(1)));
+    public static final Item REALM_SIGIL = Register.item("realm_sigil", new UseItem(new Item.Settings().rarity(Rarity.EPIC).fireproof().maxCount(1)
+            .component(DataComponentTypes.LORE, new LoreComponent(IntStream.rangeClosed(1, 3).<Text>mapToObj(i -> Text.translatable("item.mimod.realm_sigil.lore" + i)).toList())),
+            true, FinalBoss::summon));
 
     public static final int PHASES = 5;
     /** Jefes que se aparecen al empezar la fase {@code phase} (0..4): 4 + 2 por fase. */
@@ -381,40 +384,22 @@ public final class FinalBoss {
         @Override public BossBarSupport bossBar() { return bossBar; }
     }
 
-    /** Sello de los Reinos: invoca al Devorador delante del jugador, solo con las 4 piezas de la armadura definitiva puestas. */
-    public static class SigilItem extends Item {
-        public SigilItem(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-            ItemStack stack = user.getStackInHand(hand);
-            if (world.isClient) return TypedActionResult.success(stack);
-            if (!BossFragments.wearsFullSet(user)) {
-                user.sendMessage(Text.translatable("final.mimod.need_armor").formatted(Formatting.RED), true);
-                return TypedActionResult.fail(stack);
-            }
-            Vec3d ahead = user.getPos().add(user.getRotationVector().multiply(6, 0, 6));
-            Devourer boss = REALM_DEVOURER.create(world);
-            if (boss == null) return TypedActionResult.fail(stack);
-            boss.refreshPositionAndAngles(BlockPos.ofFloored(ahead), user.getYaw() + 180, 0);
-            boss.setTarget(user);
-            world.spawnEntity(boss);
-            ((ServerWorld) world).spawnParticles(ParticleTypes.EXPLOSION_EMITTER, ahead.x, ahead.y + 1, ahead.z, 2, 1, 1, 1, 0);
-            user.sendMessage(Text.translatable("final.mimod.speech.summon").formatted(Formatting.DARK_PURPLE, Formatting.ITALIC), false);
-            stack.decrementUnlessCreative(1, user);
-            return TypedActionResult.consume(stack);
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            for (int i = 1; i <= 3; i++) tooltip.add(Text.translatable("item.mimod.realm_sigil.lore" + i).formatted(Formatting.GRAY, Formatting.ITALIC));
-            tooltip.add(Text.translatable("item.mimod.realm_sigil.desc").formatted(Formatting.DARK_PURPLE));
-        }
-    }
-
     public static void init() {
         FabricDefaultAttributeRegistry.register(REALM_DEVOURER, Brawler.attributes(1024, 22, 24, 0.3, 1, 48).add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 12));
+    }
+
+    /** Sello de los reinos: solo lo abre quien viste la armadura definitiva completa. */
+    private static boolean summon(ServerPlayerEntity player, ItemStack sigil) {
+        if (!BossFragments.wearsFullSet(player)) return UseItem.refuse(player, "final.mimod.need_armor");
+        ServerWorld world = player.getServerWorld();
+        Vec3d ahead = player.getPos().add(player.getRotationVector().multiply(6, 0, 6));
+        Devourer boss = REALM_DEVOURER.create(world);
+        if (boss == null) return false;
+        boss.refreshPositionAndAngles(BlockPos.ofFloored(ahead), player.getYaw() + 180, 0);
+        boss.setTarget(player);
+        world.spawnEntity(boss);
+        world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, ahead.x, ahead.y + 1, ahead.z, 2, 1, 1, 1, 0);
+        player.sendMessage(Text.translatable("final.mimod.speech.summon").formatted(Formatting.DARK_PURPLE, Formatting.ITALIC), false);
+        return true;
     }
 }

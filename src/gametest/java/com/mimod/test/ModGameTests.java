@@ -76,6 +76,7 @@ import com.mimod.item.Appearance;
 import com.mimod.item.ArmorSets;
 import com.mimod.item.BossFragments;
 import com.mimod.item.CraftRarity;
+import com.mimod.item.CreativeTab;
 import com.mimod.item.Durability;
 import com.mimod.item.ExperienceFlaskItem;
 import com.mimod.item.GemTools;
@@ -219,10 +220,10 @@ import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.Items;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.loot.context.LootContextParameters;
@@ -259,14 +260,12 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.GameTestException;
 import net.minecraft.test.TestContext;
-import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
 import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.ClickType;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Language;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -1678,10 +1677,7 @@ public class ModGameTests implements FabricGameTest {
             ctx.assertTrue(!drops.isEmpty() && WorldEvents.fallingMeteors() == 0, "El meteorito no dejó su mineral al caer");
             drops.forEach(Entity::discard);
             for (var herb : List.of(Farming.CHAMOMILE_ITEM, Farming.HEALING_HERB_ITEM, Farming.ALOE_ITEM, Farming.HERBAL_REMEDY)) {
-                var lines = new ArrayList<Text>();
-                herb.appendTooltip(new ItemStack(herb), Item.TooltipContext.DEFAULT, lines, TooltipType.BASIC);
-                ctx.assertTrue(!lines.isEmpty() && Language.getInstance().hasTranslation(herb.getTranslationKey() + ".desc") || !lines.isEmpty(),
-                        "Falta la descripción de " + herb);
+                ctx.assertTrue(json(res("assets/mimod/lang/es_es.json")).has(herb.getTranslationKey() + ".desc"), "Falta la descripción de " + herb);
             }
             ctx.complete();
         });
@@ -3093,7 +3089,7 @@ public class ModGameTests implements FabricGameTest {
         var firefly = ctx.spawnEntity(DuskFauna.FIREFLY, new BlockPos(2, 2, 2));
         player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
         player.interact(firefly, Hand.MAIN_HAND);
-        ctx.assertTrue(firefly.isRemoved() && player.getInventory().count(DuskFarm.FIREFLY_JAR_ITEM) == 1, "No atrapó la luciérnaga");
+        ctx.assertTrue(firefly.isRemoved() && player.getInventory().count(DuskFarm.FIREFLY_JAR.asItem()) == 1, "No atrapó la luciérnaga");
         // cetro con cargas
         ItemStack scepter = new ItemStack(DuskGear.LICH_SCEPTER);
         int before = DuskGear.LICH_SCEPTER.charges(scepter);
@@ -5864,6 +5860,40 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(gyro.getY() < y - 0.5, "Sin piloto no baja");
         gyro.resetInventory();
         gyro.discard();
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void creativeTabsHoldEveryItem(TestContext ctx) {
+        var display = new ItemGroup.DisplayContext(ctx.getWorld().getEnabledFeatures(), true, ctx.getWorld().getRegistryManager());
+        int shown = 0;
+        for (CreativeTab tab : CreativeTab.values()) {
+            ItemGroup group = Registries.ITEM_GROUP.get(id("dragon_realm_" + tab.name().toLowerCase()));
+            group.updateEntries(display);
+            ctx.assertTrue(!tab.items().isEmpty() && group.getDisplayStacks().size() == tab.items().size(), "Pestaña mal llena: " + tab);
+            shown += group.getDisplayStacks().size();
+        }
+        long all = Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals(DragonRealmMod.MOD_ID)).count();
+        ctx.assertTrue(shown == all, "En las pestañas hay " + shown + " objetos de " + all);
+        ctx.assertTrue(CreativeTab.of(ModItems.VOID_SWORD) == CreativeTab.WEAPONS && CreativeTab.of(ModItems.VOID_BOOTS) == CreativeTab.ARMOR
+                && CreativeTab.of(Magic.WOODEN_STAFF) == CreativeTab.MAGIC && CreativeTab.of(ModEntities.ABYSSAL_EGG) == CreativeTab.CREATURES
+                && CreativeTab.of(Farming.HERBAL_REMEDY) == CreativeTab.FOOD && CreativeTab.of(Storage.TERMINAL.asItem()) == CreativeTab.BLOCKS, "Pestaña equivocada");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void sortButtonOrdersTheBackpack(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        ItemStack bag = new ItemStack(Backpacks.BACKPACK);
+        bag.set(DataComponentTypes.CONTAINER, ContainerComponent.fromStacks(List.of(new ItemStack(Items.STONE, 10), ItemStack.EMPTY,
+                new ItemStack(Items.APPLE, 3), new ItemStack(Items.STONE, 60))));
+        player.getInventory().setStack(0, bag);
+        player.currentScreenHandler = new BackpackScreenHandler(1, player.getInventory(), ((BackpackItem) bag.getItem()).size() / 9, 0, bag);
+        InventorySort.sortFor(player);
+        var items = bag.get(DataComponentTypes.CONTAINER).stream().toList();
+        ctx.assertTrue(items.size() == 3 && items.get(0).isOf(Items.APPLE) && items.get(1).getCount() == 64 && items.get(2).getCount() == 6,
+                "La mochila no se ordena: " + items);
+        removePlayer(ctx, player);
         ctx.complete();
     }
 }

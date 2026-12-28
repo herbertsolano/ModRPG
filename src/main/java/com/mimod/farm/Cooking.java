@@ -1,9 +1,9 @@
 package com.mimod.farm;
 
+import com.mimod.Register;
 import com.mimod.block.EntityBlock;
 import com.mimod.block.ShapedBlock;
 import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
@@ -13,7 +13,6 @@ import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -21,7 +20,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -39,8 +37,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static com.mimod.DragonRealmMod.id;
-
 /** Cocina (idea de Farmer's Delight): tabla de cortar (carne y pescado en trozos) y olla al fuego (guisos con cuenco). */
 public final class Cooking {
     private Cooking() {}
@@ -49,7 +45,7 @@ public final class Cooking {
         FoodComponent.Builder food = new FoodComponent.Builder().nutrition(nutrition).saturationModifier(saturation);
         if (bowl) food.usingConvertsTo(Items.BOWL);
         if (effect != null) food.statusEffect(effect, 1F);
-        return Registry.register(Registries.ITEM, id(name), new Item(new Item.Settings().food(food.build()).maxCount(bowl ? 16 : 64)));
+        return Register.item(name, new Item(new Item.Settings().food(food.build()).maxCount(bowl ? 16 : 64)));
     }
 
     // ---------------------------------------------------------------- objetos
@@ -233,21 +229,9 @@ public final class Cooking {
         }
     }
 
-    public static final CuttingBoardBlock CUTTING_BOARD = block("cutting_board", new CuttingBoardBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
-    public static final PotBlock COOKING_POT = block("cooking_pot", new PotBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(2F).nonOpaque()));
-    public static final BlockEntityType<PotEntity> POT_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("cooking_pot"),
-            BlockEntityType.Builder.create(PotEntity::new, COOKING_POT).build());
-
-    static <T extends Block> T block(String name, T block) {
-        Registry.register(Registries.BLOCK, id(name), block);
-        Registry.register(Registries.ITEM, id(name), new BlockItem(block, new Item.Settings()));
-        return block;
-    }
-
-    public static List<Item> items() {
-        return List.of(CUTTING_BOARD.asItem(), COOKING_POT.asItem(), BEEF_PATTY, BACON, CHICKEN_CUTS, FISH_FILLET, COOKED_BEEF_PATTY, COOKED_BACON,
-                COOKED_CHICKEN_CUTS, COOKED_FISH_FILLET, BURGER, BEEF_STEW, CHICKEN_SOUP, FISH_STEW, BACON_AND_EGGS, RATATOUILLE, PEANUT_STEW);
-    }
+    public static final CuttingBoardBlock CUTTING_BOARD = Register.block("cutting_board", new CuttingBoardBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
+    public static final PotBlock COOKING_POT = Register.block("cooking_pot", new PotBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(2F).nonOpaque()));
+    public static final BlockEntityType<PotEntity> POT_ENTITY = Register.entity("cooking_pot", PotEntity::new, COOKING_POT);
 
     public static void init() {}
 }

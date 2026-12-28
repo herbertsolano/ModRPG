@@ -1,6 +1,7 @@
 package com.mimod.artifact;
 
 import com.mimod.Channel;
+import com.mimod.Register;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -11,9 +12,6 @@ import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -35,8 +33,7 @@ public final class Artifacts {
             .persistent(ArtifactInventory.CODEC).copyOnDeath().initializer(ArtifactInventory::new)
             .buildAndRegister(id("artifacts"));
 
-    public static final ScreenHandlerType<ArtifactScreenHandler> SCREEN_HANDLER = Registry.register(Registries.SCREEN_HANDLER,
-            id("artifacts"), new ScreenHandlerType<>(ArtifactScreenHandler::new, FeatureFlags.VANILLA_FEATURES));
+    public static final ScreenHandlerType<ArtifactScreenHandler> SCREEN_HANDLER = Register.window("artifacts", ArtifactScreenHandler::new);
 
     /** Petición del cliente para abrir sus ranuras. */
     public static final Channel<Void> OPEN = Channel.toServer("open_artifacts", Artifacts::open);

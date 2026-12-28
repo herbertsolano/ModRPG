@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -21,10 +20,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -95,21 +91,6 @@ public final class Bestiary {
                 addAll(old == null ? List.of() : old.drops(), dropIds, MAX_DROPS),
                 addAll(old == null ? List.of() : old.biomes(), biome.isEmpty() ? List.of() : List.of(biome), MAX_BIOMES)));
         player.setAttached(DATA, Map.copyOf(map));
-    }
-
-    /** El libro: clic derecho abre la pantalla (la registra el cliente). */
-    public static class JournalItem extends Item {
-        public static Runnable openScreen = () -> {};
-
-        public JournalItem(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
-            if (world.isClient) openScreen.run();
-            return TypedActionResult.success(player.getStackInHand(hand), world.isClient);
-        }
     }
 
     public static void init() {

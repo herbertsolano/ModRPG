@@ -1,6 +1,7 @@
 package com.mimod.village;
 
 import com.mimod.Channel;
+import com.mimod.Register;
 import com.mimod.quest.Story;
 import com.mimod.rpg.Reputation;
 import com.mimod.rpg.Skills;
@@ -21,7 +22,6 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
@@ -120,8 +120,7 @@ public final class VillagerLife {
     public static final AttachmentType<String> SPOUSE = AttachmentRegistry.<String>builder().persistent(Codec.STRING).copyOnDeath()
             .initializer(() -> "").buildAndRegister(id("spouse"));
 
-    public static final Item RING = Registry.register(Registries.ITEM, id("engagement_ring"),
-            new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE)));
+    public static final Item RING = Register.item("engagement_ring", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE)));
 
     private static final List<String> MALE = List.of("Alonso", "Bruno", "Diego", "Esteban", "Fermín", "Gonzalo", "Hernán", "Iñigo", "Julián",
             "Lorenzo", "Martín", "Nuño", "Óscar", "Pablo", "Ramiro", "Sancho", "Tomás", "Vicente", "Rodrigo", "Gaspar");

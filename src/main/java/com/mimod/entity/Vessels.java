@@ -1,6 +1,7 @@
 package com.mimod.entity;
 
 import com.mimod.DragonRealmMod;
+import com.mimod.Register;
 import com.mimod.storage.BigChests.BigChestHandler;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.block.entity.AbstractFurnaceBlockEntity;
@@ -462,7 +463,7 @@ public final class Vessels {
             Identifier id = DragonRealmMod.id(kind.id());
             TYPES.put(kind, Registry.register(Registries.ENTITY_TYPE, id, EntityType.Builder.<Vessel>create(Vessel::new, SpawnGroup.MISC)
                     .dimensions(kind.width, kind.height).maxTrackingRange(10).trackingTickInterval(3).build(id.toString())));
-            ITEMS.put(kind, Registry.register(Registries.ITEM, id, new VesselItem(kind)));
+            ITEMS.put(kind, Register.item(kind.id(), new VesselItem(kind)));
         }
     }
 

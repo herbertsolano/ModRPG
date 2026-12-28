@@ -1,7 +1,9 @@
 package com.mimod.world;
 
+import com.mimod.Register;
 import com.mimod.entity.DimensionMobs;
 import com.mimod.item.BossFragments;
+import com.mimod.item.UseItem;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -18,9 +20,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -28,12 +28,9 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
 import net.minecraft.util.Rarity;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -59,8 +56,7 @@ public final class EndlessTower {
     public static final AttachmentType<Integer> BEST = AttachmentRegistry.<Integer>builder().persistent(Codec.INT).copyOnDeath()
             .buildAndRegister(id("tower_best"));
 
-    public static final Item SIGIL = Registry.register(Registries.ITEM, id("tower_sigil"),
-            new SigilItem(new Item.Settings().maxCount(1).rarity(Rarity.EPIC)));
+    public static final Item SIGIL = Register.item("tower_sigil", new UseItem(new Item.Settings().maxCount(1).rarity(Rarity.EPIC), false, EndlessTower::useSigil));
 
     /** Subida en curso de un jugador. */
     public static final class Run {
@@ -265,31 +261,14 @@ public final class EndlessTower {
         })));
     }
 
-    /** Sello de la torre: clic derecho entra (no se gasta); dentro, agachado, abandona la subida. */
-    public static class SigilItem extends Item {
-        public SigilItem(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-            ItemStack stack = user.getStackInHand(hand);
-            if (!(user instanceof ServerPlayerEntity player)) return TypedActionResult.success(stack);
-            Run run = RUNS.get(player.getUuid());
-            if (run != null) {
-                if (player.isSneaking()) finish(player, run, true);
-                else player.sendMessage(Text.translatable("tower.mimod.leave_hint").formatted(Formatting.GRAY), true);
-            } else if (world.getRegistryKey() == RandomDungeons.DUNGEON) {
-                player.sendMessage(Text.translatable("tower.mimod.busy").formatted(Formatting.RED), true);
-            } else {
-                enter(player);
-            }
-            return TypedActionResult.success(stack);
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-            tooltip.add(Text.translatable("item.mimod.tower_sigil.desc").formatted(Formatting.GRAY));
-        }
+    /** El sello: fuera sube a la torre; dentro, agachado, la abandona. */
+    private static boolean useSigil(ServerPlayerEntity player, ItemStack sigil) {
+        Run run = RUNS.get(player.getUuid());
+        if (run == null) {
+            if (player.getWorld().getRegistryKey() == RandomDungeons.DUNGEON) return UseItem.refuse(player, "tower.mimod.busy");
+            enter(player);
+        } else if (player.isSneaking()) finish(player, run, true);
+        else player.sendMessage(Text.translatable("tower.mimod.leave_hint").formatted(Formatting.GRAY), true);
+        return true;
     }
 }

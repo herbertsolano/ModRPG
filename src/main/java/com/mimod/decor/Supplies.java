@@ -1,5 +1,6 @@
 package com.mimod.decor;
 
+import com.mimod.Register;
 import com.mimod.block.EntityBlock;
 import com.mimod.block.FacingBlock;
 import com.mimod.block.ShapedBlock;
@@ -16,8 +17,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -31,10 +30,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-
-import java.util.List;
-
-import static com.mimod.DragonRealmMod.id;
 
 /**
  * Decoraciones útiles (idea de Supplementaries): frasco de cristal que guarda y muestra un montón de un objeto,
@@ -132,23 +127,12 @@ public final class Supplies {
         }
     }
 
-    private static <T extends Block> T block(String name, T block) {
-        Registry.register(Registries.BLOCK, id(name), block);
-        Registry.register(Registries.ITEM, id(name), new BlockItem(block, new Item.Settings()));
-        return block;
-    }
-
-    public static final JarBlock JAR = block("jar", new JarBlock(AbstractBlock.Settings.copy(Blocks.GLASS).strength(0.5F).nonOpaque()));
-    public static final ShapedBlock URN = block("urn", new ShapedBlock(AbstractBlock.Settings.copy(Blocks.DECORATED_POT).strength(0.6F).nonOpaque(), Block.createCuboidShape(3, 0, 3, 13, 14, 13)));
-    public static final BuntingBlock BUNTING = block("bunting", new BuntingBlock(AbstractBlock.Settings.copy(Blocks.WHITE_WOOL).noCollision().breakInstantly().nonOpaque()));
-    public static final BlockEntityType<JarEntity> JAR_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("jar"),
-            BlockEntityType.Builder.create(JarEntity::new, JAR).build());
+    public static final JarBlock JAR = Register.block("jar", new JarBlock(AbstractBlock.Settings.copy(Blocks.GLASS).strength(0.5F).nonOpaque()));
+    public static final ShapedBlock URN = Register.block("urn", new ShapedBlock(AbstractBlock.Settings.copy(Blocks.DECORATED_POT).strength(0.6F).nonOpaque(), Block.createCuboidShape(3, 0, 3, 13, 14, 13)));
+    public static final BuntingBlock BUNTING = Register.block("bunting", new BuntingBlock(AbstractBlock.Settings.copy(Blocks.WHITE_WOOL).noCollision().breakInstantly().nonOpaque()));
+    public static final BlockEntityType<JarEntity> JAR_ENTITY = Register.entity("jar", JarEntity::new, JAR);
 
     private Supplies() {}
-
-    public static List<Item> items() {
-        return List.of(JAR.asItem(), URN.asItem(), BUNTING.asItem());
-    }
 
     public static void init() {}
 }

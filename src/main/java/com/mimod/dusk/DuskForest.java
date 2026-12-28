@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -16,9 +15,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.world.World;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import static com.mimod.DragonRealmMod.id;
 
@@ -112,14 +108,6 @@ public final class DuskForest {
             if (world.getRegistryKey() != DIMENSION || world.getTime() % 20 != 0) return;
             for (ServerPlayerEntity player : world.getPlayers()) enforce(player);
         });
-    }
-
-    /** Objetos del Bosque del Ocaso para la pestaña creativa. */
-    public static List<Item> items() {
-        var list = new ArrayList<Item>(List.of(DuskFarm.COPPER_BERRY_BUSH.asItem(),
-                DuskFarm.IRON_BERRY_BUSH.asItem(), DuskFarm.COPPER_NUGGET, DuskFarm.DRYING_RACK.asItem(), DuskFarm.JERKY, DuskFarm.FIREFLY_JAR_ITEM));
-        list.addAll(DuskGear.items());
-        return list;
     }
 
     public static ServerWorld world(MinecraftServer server) {

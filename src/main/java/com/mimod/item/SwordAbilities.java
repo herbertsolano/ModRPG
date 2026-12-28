@@ -1,5 +1,6 @@
 package com.mimod.item;
 
+import com.mimod.Register;
 import com.mimod.rpg.Skills;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -26,8 +27,6 @@ import net.minecraft.item.TridentItem;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -47,8 +46,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-
-import static com.mimod.DragonRealmMod.id;
 
 /**
  * Habilidad de clic derecho de las espadas y hachas (Mayúsculas + clic derecho en tridentes, arcos y ballestas), con categoría de E a SS. Al fabricar se tira una al azar (mejor material y más
@@ -104,9 +101,7 @@ public final class SwordAbilities {
     }
 
     /** Habilidad tirada al fabricar. Sin él (botín, creativo, espadas antiguas) vale la del material. */
-    public static final ComponentType<String> COMPONENT = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            id("sword_ability"),
-            ComponentType.<String>builder().codec(Codec.STRING).packetCodec(PacketCodecs.STRING).build());
+    public static final ComponentType<String> COMPONENT = Register.component("sword_ability", Codec.STRING, PacketCodecs.STRING);
 
     private static final Map<ToolMaterial, Ability> BY_MATERIAL = Map.of(
             ToolMaterials.WOOD, Ability.DASH, ToolMaterials.STONE, Ability.DASH, ToolMaterials.IRON, Ability.WHIRL,

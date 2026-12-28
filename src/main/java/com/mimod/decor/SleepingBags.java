@@ -1,5 +1,6 @@
 package com.mimod.decor;
 
+import com.mimod.Register;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
@@ -11,25 +12,19 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BedItem;
 import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
-import java.util.List;
 import java.util.Objects;
-
-import static com.mimod.DragonRealmMod.id;
 
 /** Saco de dormir y hamaca (idea de Comforts): duermes y pasa la noche, pero no cambia tu punto de reaparición. */
 public final class SleepingBags {
@@ -82,18 +77,13 @@ public final class SleepingBags {
     public static final SleepingBagBlock HAMMOCK = register("hammock", DyeColor.WHITE, Block.createCuboidShape(0, 5, 0, 16, 8, 16));
 
     static SleepingBagBlock register(String name, DyeColor color, VoxelShape shape) {
-        Identifier id = id(name);
-        SleepingBagBlock block = Registry.register(Registries.BLOCK, id, new SleepingBagBlock(color, shape,
+        SleepingBagBlock block = Register.bare(name, new SleepingBagBlock(color, shape,
                 AbstractBlock.Settings.copy(Blocks.WHITE_WOOL).strength(0.2F).nonOpaque()));
-        Registry.register(Registries.ITEM, id, new BedItem(block, new Item.Settings().maxCount(1)));
+        Register.item(name, new BedItem(block, new Item.Settings().maxCount(1)));
         return block;
     }
 
     private SleepingBags() {}
-
-    public static List<Item> items() {
-        return List.of(SLEEPING_BAG.asItem(), HAMMOCK.asItem());
-    }
 
     public static void init() {}
 }

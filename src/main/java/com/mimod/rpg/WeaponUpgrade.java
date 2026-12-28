@@ -1,5 +1,6 @@
 package com.mimod.rpg;
 
+import com.mimod.Register;
 import com.mimod.item.ModItems;
 import com.mimod.magic.Magic;
 import com.mojang.serialization.Codec;
@@ -17,7 +18,6 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.AxeItem;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.MaceItem;
@@ -27,8 +27,6 @@ import net.minecraft.item.ShearsItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.TridentItem;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
@@ -61,16 +59,12 @@ public final class WeaponUpgrade {
     private static final Identifier MODIFIER = id("weapon_upgrade");
     private static final Identifier MINING_MODIFIER = id("tool_upgrade");
 
-    public static final ComponentType<Integer> LEVEL = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            id("upgrade_level"),
-            ComponentType.<Integer>builder().codec(Codec.intRange(0, MAX)).packetCodec(PacketCodecs.VAR_INT).build());
+    public static final ComponentType<Integer> LEVEL = Register.component("upgrade_level", Codec.intRange(0, MAX), PacketCodecs.VAR_INT);
 
     public enum Result { SUCCESS, FAIL, DOWNGRADE, MAXED, NOT_A_WEAPON, NO_CRYSTALS }
 
-    public static final Block FORGE = Registry.register(Registries.BLOCK, id("upgrade_forge"),
+    public static final Block FORGE = Register.block("upgrade_forge",
             new ForgeBlock(AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(5F, 1200F).requiresTool().sounds(BlockSoundGroup.ANVIL)));
-    public static final Item FORGE_ITEM = Registry.register(Registries.ITEM, id("upgrade_forge"),
-            new BlockItem(FORGE, new Item.Settings()));
 
     public static int level(ItemStack stack) {
         return stack.getOrDefault(LEVEL, 0);

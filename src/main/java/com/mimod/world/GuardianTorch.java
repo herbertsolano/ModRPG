@@ -1,5 +1,6 @@
 package com.mimod.world;
 
+import com.mimod.Register;
 import com.mimod.block.EntityBlock;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.block.AbstractBlock;
@@ -11,10 +12,6 @@ import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.Monster;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.math.BlockPos;
@@ -26,8 +23,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-
-import static com.mimod.DragonRealmMod.id;
 
 /** Antorcha guardiana (idea de Torchmaster): mientras está cargada, no aparecen monstruos de forma natural a 32 bloques. */
 public final class GuardianTorch {
@@ -56,12 +51,10 @@ public final class GuardianTorch {
         }
     }
 
-    public static final EntityBlock TORCH = Registry.register(Registries.BLOCK, id("guardian_torch"),
+    public static final EntityBlock TORCH = Register.block("guardian_torch",
             new EntityBlock(AbstractBlock.Settings.create().strength(1.5F).luminance(s -> 15).sounds(BlockSoundGroup.WOOD).nonOpaque()
                     .pistonBehavior(PistonBehavior.BLOCK), Block.createCuboidShape(6, 0, 6, 10, 16, 10), TorchEntity::new));
-    public static final Item TORCH_ITEM = Registry.register(Registries.ITEM, id("guardian_torch"), new BlockItem(TORCH, new Item.Settings()));
-    public static final BlockEntityType<TorchEntity> ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("guardian_torch"),
-            BlockEntityType.Builder.create(TorchEntity::new, TORCH).build());
+    public static final BlockEntityType<TorchEntity> ENTITY = Register.entity("guardian_torch", TorchEntity::new, TORCH);
 
     private GuardianTorch() {}
 

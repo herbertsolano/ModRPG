@@ -1,6 +1,6 @@
 package com.mimod.backpack;
 
-import com.mimod.DragonRealmMod;
+import com.mimod.Register;
 import com.mimod.farm.Diet;
 import com.mojang.serialization.Codec;
 import net.minecraft.component.ComponentType;
@@ -12,8 +12,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.Vec3d;
 
@@ -31,25 +29,14 @@ public final class BackpackUpgrades {
         }
     }
 
-    public static final ComponentType<List<String>> UPGRADES = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            DragonRealmMod.id("backpack_upgrades"),
-            ComponentType.<List<String>>builder().codec(Codec.STRING.listOf()).packetCodec(PacketCodecs.STRING.collect(PacketCodecs.toList())).build());
+    public static final ComponentType<List<String>> UPGRADES = Register.component("backpack_upgrades", Codec.STRING.listOf(), PacketCodecs.STRING.collect(PacketCodecs.toList()));
     public static final int MAX = 4;
 
-    public static class UpgradeItem extends Item {
-        public final Upgrade upgrade;
-
-        public UpgradeItem(Upgrade upgrade) {
-            super(new Item.Settings().maxCount(16));
-            this.upgrade = upgrade;
-        }
-    }
-
-    public static final List<UpgradeItem> ITEMS = new ArrayList<>();
+    public static final List<Item> ITEMS = new ArrayList<>();
 
     static {
         for (Upgrade u : Upgrade.values())
-            ITEMS.add(Registry.register(Registries.ITEM, DragonRealmMod.id(u.id()), new UpgradeItem(u)));
+            ITEMS.add(Register.item(u.id(), new Item(new Item.Settings().maxCount(16))));
     }
 
     private BackpackUpgrades() {}

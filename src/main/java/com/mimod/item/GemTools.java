@@ -1,5 +1,6 @@
 package com.mimod.item;
 
+import com.mimod.Register;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.minecraft.block.Block;
@@ -13,7 +14,6 @@ import net.minecraft.item.ToolMaterial;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -27,8 +27,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
-
-import static com.mimod.DragonRealmMod.id;
 
 /**
  * Herramientas de umbrita, draconita y resonita, con habilidad (agachado se desactiva):
@@ -53,19 +51,15 @@ public final class GemTools {
     }
 
     private static Item pickaxe(String name, ToolMaterial material) {
-        return register(name + "_pickaxe", new PickaxeItem(material, settings(name).attributeModifiers(PickaxeItem.createAttributeModifiers(material, 1.0F, -2.8F))));
+        return Register.item(name + "_pickaxe", new PickaxeItem(material, settings(name).attributeModifiers(PickaxeItem.createAttributeModifiers(material, 1.0F, -2.8F))));
     }
 
     private static Item axe(String name, ToolMaterial material) {
-        return register(name + "_axe", new AxeItem(material, settings(name).attributeModifiers(AxeItem.createAttributeModifiers(material, 5.0F, -3.0F))));
+        return Register.item(name + "_axe", new AxeItem(material, settings(name).attributeModifiers(AxeItem.createAttributeModifiers(material, 5.0F, -3.0F))));
     }
 
     private static Item shovel(String name, ToolMaterial material) {
-        return register(name + "_shovel", new ShovelItem(material, settings(name).attributeModifiers(ShovelItem.createAttributeModifiers(material, 1.5F, -3.0F))));
-    }
-
-    private static Item register(String name, Item item) {
-        return Registry.register(Registries.ITEM, id(name), item);
+        return Register.item(name + "_shovel", new ShovelItem(material, settings(name).attributeModifiers(ShovelItem.createAttributeModifiers(material, 1.5F, -3.0F))));
     }
 
     public static List<Item> all() {

@@ -93,7 +93,7 @@ public final class DuskFauna {
             if (!stack.isOf(Items.GLASS_BOTTLE)) return super.interactMob(player, hand);
             if (!getWorld().isClient) {
                 stack.decrementUnlessCreative(1, player);
-                ItemStack jar = new ItemStack(DuskFarm.FIREFLY_JAR_ITEM);
+                ItemStack jar = new ItemStack(DuskFarm.FIREFLY_JAR);
                 if (!player.giveItemStack(jar)) player.dropItem(jar, false);
                 playSound(SoundEvents.ITEM_BOTTLE_FILL, 1F, 1.4F);
                 discard();

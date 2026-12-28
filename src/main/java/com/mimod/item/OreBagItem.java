@@ -1,5 +1,6 @@
 package com.mimod.item;
 
+import com.mimod.Register;
 import com.mojang.serialization.Codec;
 import net.minecraft.component.ComponentChanges;
 import net.minecraft.component.ComponentType;
@@ -9,7 +10,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.sound.SoundEvents;
@@ -34,10 +34,7 @@ public class OreBagItem extends Item {
     /** Capacidad de la bolsa de cuero; cada nivel la duplica. */
     public static final int CAPACITY = 1024;
     public static final TagKey<Item> ITEMS = TagKey.of(RegistryKeys.ITEM, id("ore_bag_items"));
-    public static final ComponentType<Map<Item, Integer>> CONTENTS = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            id("ore_bag_contents"),
-            ComponentType.<Map<Item, Integer>>builder().codec(Codec.unboundedMap(Registries.ITEM.getCodec(), Codec.intRange(1, Integer.MAX_VALUE)))
-                    .packetCodec(PacketCodecs.registryCodec(Codec.unboundedMap(Registries.ITEM.getCodec(), Codec.INT))).build());
+    public static final ComponentType<Map<Item, Integer>> CONTENTS = Register.component("ore_bag_contents", Codec.unboundedMap(Registries.ITEM.getCodec(), Codec.intRange(1, Integer.MAX_VALUE)), PacketCodecs.registryCodec(Codec.unboundedMap(Registries.ITEM.getCodec(), Codec.INT)));
     private static boolean emptying;
 
     private final int capacity;

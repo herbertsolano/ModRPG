@@ -1,20 +1,12 @@
 package com.mimod.machine;
 
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import com.mimod.Register;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.screen.ScreenHandlerType;
-import net.minecraft.util.Identifier;
 
 import java.util.List;
-
-import static com.mimod.DragonRealmMod.id;
 
 /** Hornos factoría (y su bloque-entidad y pantalla). */
 public final class Machines {
@@ -26,20 +18,14 @@ public final class Machines {
     public static final FactoryFurnaceBlock DRACONIC_FACTORY = factory("draconic_factory_furnace", FactoryTier.DRACONIC);
     public static final List<FactoryFurnaceBlock> FACTORIES = List.of(BASIC_FACTORY, ADVANCED_FACTORY, ELITE_FACTORY, DRACONIC_FACTORY);
 
-    public static final BlockEntityType<FactoryFurnaceBlockEntity> FACTORY_FURNACE_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE,
-            id("factory_furnace"),
-            BlockEntityType.Builder.create(FactoryFurnaceBlockEntity::new, BASIC_FACTORY, ADVANCED_FACTORY, ELITE_FACTORY, DRACONIC_FACTORY).build());
+    public static final BlockEntityType<FactoryFurnaceBlockEntity> FACTORY_FURNACE_ENTITY = Register.entity("factory_furnace",
+            FactoryFurnaceBlockEntity::new, BASIC_FACTORY, ADVANCED_FACTORY, ELITE_FACTORY, DRACONIC_FACTORY);
 
-    public static final ScreenHandlerType<FactoryScreenHandler> FACTORY_SCREEN_HANDLER = Registry.register(Registries.SCREEN_HANDLER,
-            id("factory_furnace"), new ExtendedScreenHandlerType<>(FactoryScreenHandler::new, PacketCodecs.VAR_INT.cast()));
+    public static final ScreenHandlerType<FactoryScreenHandler> FACTORY_SCREEN_HANDLER = Register.sizedWindow("factory_furnace", FactoryScreenHandler::new);
 
     private static FactoryFurnaceBlock factory(String name, FactoryTier tier) {
-        Identifier id = id(name);
-        FactoryFurnaceBlock block = Registry.register(Registries.BLOCK, id, new FactoryFurnaceBlock(tier,
-                AbstractBlock.Settings.copy(Blocks.FURNACE).strength(3.5F + tier.ordinal(), 6.0F)
-                        .luminance(state -> state.get(FuelMachineBlock.LIT) ? 13 : 0)));
-        Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
-        return block;
+        return Register.block(name, new FactoryFurnaceBlock(tier, AbstractBlock.Settings.copy(Blocks.FURNACE)
+                .strength(3.5F + tier.ordinal(), 6.0F).luminance(state -> state.get(FuelMachineBlock.LIT) ? 13 : 0)));
     }
 
     public static void init() {}

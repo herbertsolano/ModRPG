@@ -1,6 +1,7 @@
 package com.mimod.village;
 
 import com.google.common.collect.ImmutableSet;
+import com.mimod.Register;
 import com.mimod.gem.Gems;
 import com.mimod.item.ModItems;
 import com.mimod.item.totem.Totems;
@@ -9,8 +10,6 @@ import net.fabricmc.fabric.api.object.builder.v1.world.poi.PointOfInterestHelper
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -35,9 +34,8 @@ import static com.mimod.DragonRealmMod.id;
 public final class ModVillagers {
     private ModVillagers() {}
 
-    public static final Block TOTEM_ALTAR = Registry.register(Registries.BLOCK, id("totem_altar"),
+    public static final Block TOTEM_ALTAR = Register.block("totem_altar",
             new Block(AbstractBlock.Settings.create().mapColor(MapColor.BROWN).strength(2.5F).sounds(BlockSoundGroup.WOOD)));
-    public static final Item TOTEM_ALTAR_ITEM = Registry.register(Registries.ITEM, id("totem_altar"), new BlockItem(TOTEM_ALTAR, new Item.Settings()));
 
     /** Tiendas de la aldea medieval: tendero, zapatero, sastre y tabernero, cada uno con su mueble de trabajo. */
     public static final Block SHOP_COUNTER = workBlock("shop_counter");
@@ -46,9 +44,8 @@ public final class ModVillagers {
     public static final Block TAVERN_COUNTER = workBlock("tavern_counter");
 
     private static Block workBlock(String name) {
-        Block block = Registry.register(Registries.BLOCK, id(name),
-                new Block(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(2.5F).sounds(BlockSoundGroup.WOOD)));
-        Registry.register(Registries.ITEM, id(name), new BlockItem(block, new Item.Settings()));
+        Block block = Register.block(name,
+            new Block(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(2.5F).sounds(BlockSoundGroup.WOOD)));
         return block;
     }
 

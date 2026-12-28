@@ -1,12 +1,12 @@
 package com.mimod.storage;
 
 import com.mimod.Channel;
+import com.mimod.Register;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.component.ComponentType;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.RegistryByteBuf;
@@ -14,7 +14,6 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
-import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -32,31 +31,24 @@ import static com.mimod.DragonRealmMod.id;
 public final class Storage {
     private Storage() {}
 
-    public static final StorageTerminalBlock TERMINAL = Registry.register(Registries.BLOCK, id("storage_terminal"),
+    public static final StorageTerminalBlock TERMINAL = Register.block("storage_terminal",
             new StorageTerminalBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3.0F, 6.0F).luminance(s -> 6)));
-    public static final Item TERMINAL_ITEM = Registry.register(Registries.ITEM, id("storage_terminal"), new BlockItem(TERMINAL, new Item.Settings()));
 
-    public static final StorageCableBlock CABLE = Registry.register(Registries.BLOCK, id("storage_cable"),
+    public static final StorageCableBlock CABLE = Register.block("storage_cable",
             new StorageCableBlock(AbstractBlock.Settings.copy(Blocks.IRON_BARS).strength(1.0F).nonOpaque()));
-    public static final Item CABLE_ITEM = Registry.register(Registries.ITEM, id("storage_cable"), new BlockItem(CABLE, new Item.Settings()));
 
-    public static final StoragePortBlock IMPORTER = Registry.register(Registries.BLOCK, id("storage_importer"),
+    public static final StoragePortBlock IMPORTER = Register.block("storage_importer",
             new StoragePortBlock(false, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(2.0F)));
-    public static final StoragePortBlock EXPORTER = Registry.register(Registries.BLOCK, id("storage_exporter"),
+    public static final StoragePortBlock EXPORTER = Register.block("storage_exporter",
             new StoragePortBlock(true, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(2.0F)));
-    public static final Item IMPORTER_ITEM = Registry.register(Registries.ITEM, id("storage_importer"), new BlockItem(IMPORTER, new Item.Settings()));
-    public static final Item EXPORTER_ITEM = Registry.register(Registries.ITEM, id("storage_exporter"), new BlockItem(EXPORTER, new Item.Settings()));
     public static final BlockEntityType<StoragePortBlock.PortEntity> PORT_ENTITY = Registry.register(
             Registries.BLOCK_ENTITY_TYPE, id("storage_port"),
             BlockEntityType.Builder.create(StoragePortBlock.PortEntity::new, IMPORTER, EXPORTER).build());
 
-    public static final ComponentType<GlobalPos> LINKED_TERMINAL = Registry.register(Registries.DATA_COMPONENT_TYPE, id("linked_terminal"),
-            ComponentType.<GlobalPos>builder().codec(GlobalPos.CODEC).packetCodec(GlobalPos.PACKET_CODEC).build());
-    public static final Item WIRELESS_TERMINAL = Registry.register(Registries.ITEM, id("wireless_terminal"),
-            new WirelessTerminalItem(new Item.Settings().rarity(Rarity.RARE)));
+    public static final ComponentType<GlobalPos> LINKED_TERMINAL = Register.component("linked_terminal", GlobalPos.CODEC, GlobalPos.PACKET_CODEC);
+    public static final Item WIRELESS_TERMINAL = Register.item("wireless_terminal", new WirelessTerminalItem(new Item.Settings().rarity(Rarity.RARE)));
 
-    public static final ScreenHandlerType<StorageScreenHandler> SCREEN_HANDLER = Registry.register(Registries.SCREEN_HANDLER,
-            id("storage_terminal"), new ScreenHandlerType<>(StorageScreenHandler::new, FeatureFlags.VANILLA_FEATURES));
+    public static final ScreenHandlerType<StorageScreenHandler> SCREEN_HANDLER = Register.window("storage_terminal", StorageScreenHandler::new);
 
     private static final PacketCodec<RegistryByteBuf, StorageNetwork.Entry> ENTRY_CODEC = PacketCodec.tuple(
             ItemStack.PACKET_CODEC, StorageNetwork.Entry::stack, PacketCodecs.VAR_INT, StorageNetwork.Entry::count, StorageNetwork.Entry::new);

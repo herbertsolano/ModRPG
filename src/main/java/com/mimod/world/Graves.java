@@ -1,5 +1,6 @@
 package com.mimod.world;
 
+import com.mimod.Register;
 import com.mimod.block.FacingEntityBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockState;
@@ -12,12 +13,8 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventories;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -33,8 +30,6 @@ import net.minecraft.world.World;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-
-import static com.mimod.DragonRealmMod.id;
 
 /** Tumba (idea de Corpse/Gravestone): al morir, tus cosas quedan en una lápida; solo tú la abres y lo recuperas todo. */
 public final class Graves {
@@ -102,11 +97,9 @@ public final class Graves {
         }
     }
 
-    public static final GraveBlock GRAVE = Registry.register(Registries.BLOCK, id("grave"),
+    public static final GraveBlock GRAVE = Register.block("grave",
             new GraveBlock(AbstractBlock.Settings.copy(Blocks.STONE_BRICKS).strength(50F, 3600000F).nonOpaque().dropsNothing()));
-    public static final Item GRAVE_ITEM = Registry.register(Registries.ITEM, id("grave"), new BlockItem(GRAVE, new Item.Settings()));
-    public static final BlockEntityType<GraveEntity> ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("grave"),
-            BlockEntityType.Builder.create(GraveEntity::new, GRAVE).build());
+    public static final BlockEntityType<GraveEntity> ENTITY = Register.entity("grave", GraveEntity::new, GRAVE);
 
     private Graves() {}
 

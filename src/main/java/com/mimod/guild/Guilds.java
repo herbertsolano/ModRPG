@@ -1,5 +1,6 @@
 package com.mimod.guild;
 
+import com.mimod.Register;
 import com.mimod.block.FacingBlock;
 import com.mimod.quest.Quest;
 import com.mimod.quest.QuestManager;
@@ -15,10 +16,6 @@ import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
@@ -195,10 +192,7 @@ public final class Guilds {
     public static final List<BoardBlock> BOARDS = List.of(HUNTERS_BOARD, MINERS_BOARD, MAGES_BOARD);
 
     private static BoardBlock board(String name, Guild guild) {
-        Identifier id = id(name);
-        BoardBlock block = Registry.register(Registries.BLOCK, id, new BoardBlock(guild, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
-        Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
-        return block;
+        return Register.block(name, new BoardBlock(guild, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
     }
 
     public static void init() {

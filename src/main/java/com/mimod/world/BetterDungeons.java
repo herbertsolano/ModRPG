@@ -1,5 +1,6 @@
 package com.mimod.world;
 
+import com.mimod.Register;
 import com.mimod.decor.Supplies;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -13,8 +14,6 @@ import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.inventory.LootableInventory;
 import net.minecraft.loot.LootTable;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
@@ -74,9 +73,8 @@ public final class BetterDungeons {
         }
     }
 
-    public static final Feature<DefaultFeatureConfig> CRYPT = Registry.register(Registries.FEATURE, id("crypt"), new CryptFeature());
-    public static final Feature<DefaultFeatureConfig> MINESHAFT_EXTRAS = Registry.register(Registries.FEATURE,
-            id("mineshaft_extras"), new MineshaftExtras());
+    public static final Feature<DefaultFeatureConfig> CRYPT = Register.feature("crypt", new CryptFeature());
+    public static final Feature<DefaultFeatureConfig> MINESHAFT_EXTRAS = Register.feature("mineshaft_extras", new MineshaftExtras());
 
     private BetterDungeons() {}
 

@@ -1,6 +1,7 @@
 package com.mimod.item;
 
 import com.mimod.DragonRealmMod;
+import com.mimod.Register;
 import com.mimod.entity.BossBarSupport;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.component.DataComponentTypes;
@@ -56,7 +57,7 @@ public final class BossFragments {
 
     static {
         for (String boss : BOSSES) {
-            FRAGMENTS.put(boss, ModItems.register(boss + "_fragment", new FragmentItem(new Item.Settings().rarity(Rarity.EPIC).fireproof())));
+            FRAGMENTS.put(boss, Register.item(boss + "_fragment", new FragmentItem(new Item.Settings().rarity(Rarity.EPIC).fireproof())));
         }
     }
 

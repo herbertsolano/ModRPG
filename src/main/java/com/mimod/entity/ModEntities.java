@@ -1,6 +1,7 @@
 package com.mimod.entity;
 
 import com.mimod.DragonRealmMod;
+import com.mimod.Register;
 import com.mimod.adventure.AdventureMobs;
 import com.mimod.adventure.FinalBoss;
 import com.mimod.adventure.RealmBosses;
@@ -188,8 +189,8 @@ public final class ModEntities {
     public static final EntityType<DragonPetEntity> DRAGON_PET = Registry.register(Registries.ENTITY_TYPE, id("dragon_pet"),
             EntityType.Builder.create(DragonPetEntity::new, SpawnGroup.CREATURE).dimensions(2.4F, 1.6F).eyeHeight(1.2F)
                     .passengerAttachments(1.5F).makeFireImmune().maxTrackingRange(10).build("mimod:dragon_pet"));
-    public static final Item ABYSSAL_EGG = Registry.register(Registries.ITEM, id("abyssal_egg"),
-            new DragonEggItem(new Item.Settings().maxCount(1).rarity(Rarity.EPIC).fireproof()));
+    public static final Item ABYSSAL_EGG = Register.item("abyssal_egg",
+            new SummonItem(() -> DRAGON_PET, null, new Item.Settings().maxCount(1).rarity(Rarity.EPIC).fireproof()));
 
     public static final List<Item> BOSS_SUMMONS = List.of(
             summonItem("cyclops_crown", () -> CYCLOPS_KING, null),
@@ -197,8 +198,7 @@ public final class ModEntities {
             summonItem("void_sigil", () -> VOID_LORD, DragonRealmMod.VOID_LANDS));
 
     private static Item summonItem(String name, Supplier<EntityType<?>> boss, RegistryKey<World> dimension) {
-        return Registry.register(Registries.ITEM, id(name),
-                new BossSummonItem(boss, dimension, new Item.Settings().maxCount(16).rarity(Rarity.EPIC)));
+        return Register.item(name, new SummonItem(boss, dimension, new Item.Settings().maxCount(16).rarity(Rarity.EPIC)));
     }
 
     // ---------------------------------------------------------------- mini monstruos vanilla (la escala 0.5 la da el atributo)
@@ -228,8 +228,7 @@ public final class ModEntities {
     public static <T extends MobEntity> EntityType<T> register(String name, EntityType.Builder<T> builder, int eggPrimary, int eggSecondary) {
         Identifier id = id(name);
         EntityType<T> type = Registry.register(Registries.ENTITY_TYPE, id, builder.build(id.toString()));
-        SPAWN_EGGS.add(Registry.register(Registries.ITEM, id(name + "_spawn_egg"),
-                new SpawnEggItem(type, eggPrimary, eggSecondary, new Item.Settings())));
+        SPAWN_EGGS.add(Register.item(name + "_spawn_egg", new SpawnEggItem(type, eggPrimary, eggSecondary, new Item.Settings())));
         return type;
     }
 

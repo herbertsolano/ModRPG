@@ -14,15 +14,11 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
 
 import java.util.List;
 import java.util.Locale;
@@ -118,18 +114,6 @@ public final class Guide {
 
     public static void open(ServerPlayerEntity player) {
         OPEN.send(player, doneBits(player));
-    }
-
-    public static class GuideItem extends Item {
-        public GuideItem(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
-            if (player instanceof ServerPlayerEntity server) open(server);
-            return TypedActionResult.success(player.getStackInHand(hand), world.isClient);
-        }
     }
 
     // ---------------------------------------------------------------- red

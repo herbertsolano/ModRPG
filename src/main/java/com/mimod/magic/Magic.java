@@ -2,10 +2,11 @@ package com.mimod.magic;
 
 import com.mimod.Channel;
 import com.mimod.DragonRealmMod;
+import com.mimod.Register;
 import com.mimod.adventure.LichKing;
 import com.mimod.gem.Gems;
 import com.mimod.item.ArmorSets;
-import com.mimod.item.ModItems;
+import com.mimod.item.UseItem;
 import com.mimod.rpg.Classes;
 import com.mimod.rpg.Skills;
 import com.mimod.rpg.WeaponUpgrade;
@@ -46,9 +47,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
 import net.minecraft.util.Rarity;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
@@ -214,20 +213,13 @@ public final class Magic {
 
     // ---- objetos ----
     /** Báculo: {@code power} multiplica el efecto y {@code discount} el coste de maná. */
-    public static class StaffItem extends Item {
+    public static class StaffItem extends UseItem {
         public final float power, discount;
 
         public StaffItem(Settings settings, float power, float discount) {
-            super(settings);
+            super(settings, false, Magic::cast);
             this.power = power;
             this.discount = discount;
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-            ItemStack stack = user.getStackInHand(hand);
-            if (world.isClient) return TypedActionResult.success(stack);
-            return cast((ServerPlayerEntity) user, stack) ? TypedActionResult.success(stack) : TypedActionResult.fail(stack);
         }
 
         @Override
@@ -237,24 +229,12 @@ public final class Magic {
     }
 
     /** Libro de hechizo: al usarlo aprendes el hechizo y el libro se gasta. */
-    public static class SpellBookItem extends Item {
+    public static class SpellBookItem extends UseItem {
         public final Spell spell;
 
         public SpellBookItem(Settings settings, Spell spell) {
-            super(settings);
+            super(settings, true, (player, stack) -> learn(player, spell) || refuse(player, "spell.mimod.already", spell.title()));
             this.spell = spell;
-        }
-
-        @Override
-        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-            ItemStack stack = user.getStackInHand(hand);
-            if (world.isClient) return TypedActionResult.success(stack);
-            if (!learn((ServerPlayerEntity) user, spell)) {
-                user.sendMessage(Text.translatable("spell.mimod.already", spell.title()).formatted(Formatting.GRAY), true);
-                return TypedActionResult.fail(stack);
-            }
-            stack.decrementUnlessCreative(1, user);
-            return TypedActionResult.success(stack);
         }
 
         @Override
@@ -273,17 +253,11 @@ public final class Magic {
 
     static {
         for (Spell s : Spell.values())
-            BOOKS.put(s, ModItems.register("spell_book_" + s.key(), new SpellBookItem(new Item.Settings().maxCount(1).rarity(Rarity.values()[Math.min(3, s.tier.ordinal())]), s)));
+            BOOKS.put(s, Register.item("spell_book_" + s.key(), new SpellBookItem(new Item.Settings().maxCount(1).rarity(Rarity.values()[Math.min(3, s.tier.ordinal())]), s)));
     }
 
     private static StaffItem staff(String id, float power, float discount, Rarity rarity) {
-        return (StaffItem) ModItems.register(id, new StaffItem(new Item.Settings().maxCount(1).maxDamage(250 + (int) (power * 300)).rarity(rarity), power, discount));
-    }
-
-    public static List<Item> items() {
-        List<Item> all = new ArrayList<>(List.of(WOODEN_STAFF, CRYSTAL_STAFF, ABYSS_STAFF, DRAGON_STAFF));
-        all.addAll(BOOKS.values());
-        return all;
+        return (StaffItem) Register.item(id, new StaffItem(new Item.Settings().maxCount(1).maxDamage(250 + (int) (power * 300)).rarity(rarity), power, discount));
     }
 
     // ---- maná ----

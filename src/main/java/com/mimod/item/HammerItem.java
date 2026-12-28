@@ -44,7 +44,6 @@ public class HammerItem extends MiningToolItem {
     @Override
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         tooltip.add(Text.translatable("tooltip.mimod.hammer_area", width(), width(), depth).formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.mimod.hammer").formatted(Formatting.DARK_GRAY));
         if (Durability.low(stack)) tooltip.add(Text.translatable("tooltip.mimod.hammer_low").formatted(Formatting.RED));
         super.appendTooltip(stack, context, tooltip, type);
     }

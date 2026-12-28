@@ -1,7 +1,9 @@
 package com.mimod.gem;
 
+import com.mimod.Register;
 import com.mimod.item.CraftRarity;
 import com.mimod.item.SwordAbilities;
+import com.mimod.item.UseItem;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.block.AbstractBlock;
@@ -16,16 +18,15 @@ import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.screen.ScreenHandlerType;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
@@ -61,30 +62,23 @@ public final class Gems {
         }
     }
 
-    public static final ComponentType<List<String>> COMPONENT = Registry.register(Registries.DATA_COMPONENT_TYPE,
-            id("gems"),
-            ComponentType.<List<String>>builder().codec(Codec.STRING.listOf())
-                    .packetCodec(PacketCodecs.STRING.collect(PacketCodecs.toList())).build());
+    public static final ComponentType<List<String>> COMPONENT = Register.component("gems", Codec.STRING.listOf(), PacketCodecs.STRING.collect(PacketCodecs.toList()));
 
     public static final Map<Type, Item> ITEMS = new EnumMap<>(Type.class);
 
     static {
         for (Type type : Type.values()) {
-            ITEMS.put(type, Registry.register(Registries.ITEM, id(type.id),
-                    new GemItem(type, new Item.Settings().maxCount(16).rarity(Rarity.RARE))));
+            ITEMS.put(type, Register.item(type.id, new UseItem(new Item.Settings().maxCount(16).rarity(Rarity.RARE), true, (player, gem) -> insert(player, gem, type))));
         }
     }
 
-    public static final Block RUNIC_ENCHANTER = Registry.register(Registries.BLOCK, id("runic_enchanter"),
+    public static final Block RUNIC_ENCHANTER = Register.block("runic_enchanter",
             new RunicEnchanterBlock(AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).requiresTool().strength(5.0F, 1200.0F)
-                    .luminance(state -> 7).sounds(BlockSoundGroup.STONE)));
-    public static final Item RUNIC_ENCHANTER_ITEM = Registry.register(Registries.ITEM, id("runic_enchanter"),
-            new BlockItem(RUNIC_ENCHANTER, new Item.Settings().rarity(Rarity.EPIC)));
-    public static final ScreenHandlerType<EnchanterScreenHandler> SCREEN_HANDLER = Registry.register(Registries.SCREEN_HANDLER,
-            id("runic_enchanter"), new ScreenHandlerType<>(EnchanterScreenHandler::new, FeatureFlags.VANILLA_FEATURES));
+                    .luminance(state -> 7).sounds(BlockSoundGroup.STONE)), new Item.Settings().rarity(Rarity.EPIC));
+    public static final ScreenHandlerType<EnchanterScreenHandler> SCREEN_HANDLER = Register.window("runic_enchanter", EnchanterScreenHandler::new);
 
     public static Type type(Item item) {
-        return item instanceof GemItem gem ? gem.type : null;
+        return ITEMS.entrySet().stream().filter(entry -> entry.getValue() == item).map(Map.Entry::getKey).findFirst().orElse(null);
     }
 
     /** Huecos: 1 común/poco común, 2 rara/épica, 3 mítica; 0 si no es arma ni armadura. */
@@ -103,6 +97,14 @@ public final class Gems {
 
     public static int count(ItemStack stack, Type type) {
         return (int) gems(stack).stream().filter(t -> t == type).count();
+    }
+
+    /** Clic derecho con la gema: la encaja en lo que lleves en la otra mano. */
+    private static boolean insert(ServerPlayerEntity player, ItemStack gem, Type type) {
+        if (!socket(UseItem.other(player, gem), type)) return UseItem.refuse(player, "message.mimod.socket_fail");
+        player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_PLACE, SoundCategory.PLAYERS, 1.0F, 1.4F);
+        player.sendMessage(Text.translatable("message.mimod.socketed", type.title()), true);
+        return true;
     }
 
     /** Encaja la gema si cabe y es del tipo correcto (arma o armadura). */

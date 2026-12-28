@@ -50,10 +50,11 @@ public final class ArmorSets {
                 BONUSES.put(element.armorMaterial(), effects.stream().map(effect -> new Bonus(effect, 0)).toList()));
     }
 
-    public static int count(LivingEntity entity, Class<?> armorClass) {
+    /** Piezas puestas de ese material. */
+    public static int count(LivingEntity entity, RegistryEntry<ArmorMaterial> material) {
         int pieces = 0;
         for (EquipmentSlot slot : SLOTS) {
-            if (armorClass.isInstance(entity.getEquippedStack(slot).getItem())) pieces++;
+            if (entity.getEquippedStack(slot).getItem() instanceof ArmorItem armor && armor.getMaterial().equals(material)) pieces++;
         }
         return pieces;
     }
@@ -77,6 +78,7 @@ public final class ArmorSets {
 
     /** Efectos del set (cada segundo) y planeo con draconita (Mayúsculas al caer). Público para los tests. */
     public static void tick(PlayerEntity player, boolean refreshEffects) {
+        if (player.getEquippedStack(EquipmentSlot.HEAD).isOf(ModItems.WARDEN_HELMET)) player.removeStatusEffect(StatusEffects.DARKNESS);
         RegistryEntry<ArmorMaterial> set = fullSet(player);
         if (set == null) return;
         if (refreshEffects) {

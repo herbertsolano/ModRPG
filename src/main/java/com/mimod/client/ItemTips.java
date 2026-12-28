@@ -13,6 +13,8 @@ import com.mimod.item.SwordAbilities;
 import com.mimod.rpg.ArmorRequirements;
 import com.mimod.rpg.SkillTree;
 import com.mimod.rpg.WeaponUpgrade;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.component.type.FoodComponent;
@@ -20,16 +22,25 @@ import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.StringVisitable;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Language;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /** Líneas que añade el mod a la descripción de cualquier objeto. */
 final class ItemTips {
+    private static final int WIDTH = 220;
+
     private ItemTips() {}
 
     private static Text line(String key, Formatting color, Object... args) {
@@ -37,6 +48,7 @@ final class ItemTips {
     }
 
     static void add(ItemStack stack, List<Text> lines) {
+        description(stack, lines);
         Text durability = Durability.line(stack, ClientConfig.durability);
         if (durability != null) lines.add(durability);
         head(stack, lines);
@@ -58,7 +70,40 @@ final class ItemTips {
         int rod = Fishing.tier(stack);
         if (rod > 0) lines.add(line("fishing.mimod.rod_tier", Formatting.AQUA, rod, rod >= 2 ? Text.translatable("fishing.mimod.legendary") : Text.empty()));
         FoodComponent food = FoodHud.food(stack);
-        if (food == null) return;
+        if (food != null) food(stack, food, lines);
+        wrap(lines);
+    }
+
+    /** Lo escrito en los textos: la descripción del objeto («….desc») y, en las armaduras, lo que da cada pieza («….piece»). */
+    private static void description(ItemStack stack, List<Text> lines) {
+        String key = stack.getTranslationKey();
+        if (!key.contains(".mimod.")) return;
+        List<String> keys = new ArrayList<>(List.of(key + ".desc"));
+        if (stack.getItem() instanceof ArmorItem armor) keys.add("set." + armor.getMaterial().getKey().orElseThrow().getValue().toTranslationKey() + ".piece");
+        for (String written : keys) if (Language.getInstance().hasTranslation(written)) lines.add(1, line(written, Formatting.GRAY));
+    }
+
+    /** Parte las líneas largas para que quepan en la pantalla. */
+    private static void wrap(List<Text> lines) {
+        TextRenderer font = MinecraftClient.getInstance().textRenderer;
+        for (int i = lines.size() - 1; i >= 0; i--) {
+            Text whole = lines.get(i);
+            if (font.getWidth(whole) <= WIDTH) continue;
+            lines.remove(i);
+            lines.addAll(i, font.getTextHandler().wrapLines(whole, WIDTH, Style.EMPTY).stream().map(ItemTips::text).toList());
+        }
+    }
+
+    private static Text text(StringVisitable part) {
+        MutableText text = Text.empty();
+        part.visit((style, string) -> {
+            text.append(Text.literal(string).setStyle(style));
+            return Optional.empty();
+        }, Style.EMPTY);
+        return text;
+    }
+
+    private static void food(ItemStack stack, FoodComponent food, List<Text> lines) {
         lines.add(line("food.mimod.value", Formatting.GOLD, food.nutrition(), String.format("%.1f", food.saturation())));
         float factor = Diet.factor(Diet.clientRecent, stack.getItem());
         if (factor < 1) lines.add(line("food.mimod.repeated", Formatting.RED, Math.round(factor * 100)));

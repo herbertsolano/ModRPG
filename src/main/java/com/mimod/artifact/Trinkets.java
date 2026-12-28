@@ -1,6 +1,7 @@
 package com.mimod.artifact;
 
 import com.mimod.DragonRealmMod;
+import com.mimod.Register;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EntityType;
@@ -20,8 +21,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -84,8 +83,7 @@ public final class Trinkets {
 
     static {
         for (Spec spec : SPECS)
-            ITEMS.add(Registry.register(Registries.ITEM, DragonRealmMod.id(spec.id()),
-                    new TrinketItem(spec, new Item.Settings().rarity(spec.rarity()))));
+            ITEMS.add(Register.item(spec.id(), new TrinketItem(spec, new Item.Settings().rarity(spec.rarity()))));
     }
 
     private Trinkets() {}

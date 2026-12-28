@@ -1,6 +1,7 @@
 package com.mimod.waystone;
 
 import com.mimod.Channel;
+import com.mimod.Register;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -8,13 +9,10 @@ import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.piston.PistonBehavior;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
@@ -39,11 +37,9 @@ public final class Waystones {
     public static final int COST_SAME_DIMENSION = 1;
     public static final int COST_OTHER_DIMENSION = 3;
 
-    public static final Block WAYSTONE = Registry.register(Registries.BLOCK, id("waystone"), new WaystoneBlock(
+    public static final Block WAYSTONE = Register.block("waystone", new WaystoneBlock(
             AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(4.0F, 1200.0F).requiresTool()
-                    .sounds(BlockSoundGroup.DEEPSLATE_BRICKS).luminance(state -> 7).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
-    public static final Item WAYSTONE_ITEM = Registry.register(Registries.ITEM, id("waystone"),
-            new BlockItem(WAYSTONE, new Item.Settings().rarity(Rarity.UNCOMMON)));
+                    .sounds(BlockSoundGroup.DEEPSLATE_BRICKS).luminance(state -> 7).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)), new Item.Settings().rarity(Rarity.UNCOMMON));
 
     /** Piedras que ha descubierto cada jugador. */
     public static final AttachmentType<List<GlobalPos>> DISCOVERED = AttachmentRegistry.<List<GlobalPos>>builder()
