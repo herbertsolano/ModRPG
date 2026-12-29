@@ -865,13 +865,17 @@ def _lum(c):
     return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
 
 
-def _detail(kind, X, Y, i, j, S, seed):
+def _detail(kind, X, Y, i, j, S, seed, wide):
     """Detalle fino por material, en píxeles de la textura doble."""
     h = _hash(X, Y, seed)
     if kind == "metal":   # arañazos en diagonal y destellos
         return 1.25 if _hash(X - Y, (X + Y) // 6, seed) > 0.97 else (1.08 if h > 0.96 else 1.0)
     if kind == "fur":     # mechones verticales
         return 1 + 0.16 * (_hash(X, Y // 3, seed) - 0.5)
+    if kind == "wood":    # veta a lo largo de la tabla
+        return 0.9 + 0.2 * _hash(X // 7 if wide else X, Y if wide else Y // 7, seed)
+    if kind == "canvas":  # hilos
+        return 0.97 + 0.06 * _hash(X // 5, Y, seed)
     if kind == "cloth":   # trama
         return 1.04 if (X + Y) % 2 == 0 else 0.96
     if kind == "scales":  # cada escama redondeada: brillo arriba a la izquierda, sombra abajo a la derecha
@@ -917,7 +921,7 @@ def hd_finish(img, boxes, keep=(), seed=1, scale=2):
                             k *= 1 + 0.2 * (_vnoise(X / 7.0, Y / 7.0, fs) - 0.5)
                             if face not in ("top", "bottom"):   # suciedad que se acumula abajo
                                 k *= 1 - 0.5 * max(0.0, _vnoise(X / 5.0, Y / 5.0, fs + 7) - 0.5) * (0.3 + 0.7 * Y / max(1, fh * S - 1))
-                            k *= _detail(kind, X, Y, i, j, S, fs)
+                            k *= _detail(kind, X, Y, i, j, S, fs, fw >= fh)
                             spill = None
                             for dx, dy, o in near:
                                 if not ((dx == -1 and i == 0) or (dx == 1 and i == S - 1) or (dy == -1 and j == 0) or (dy == 1 and j == S - 1)):

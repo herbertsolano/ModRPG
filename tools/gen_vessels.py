@@ -1,38 +1,23 @@
 """Barcos y aeronaves: modelo e icono de los objetos, recetas y textos (los modelos grandes: vessels() en gen_rigs.py). Idempotente."""
 from res import *
 
-WOOD, SAIL, RED, STEEL = (112, 76, 44), (232, 224, 204), (150, 34, 40), (150, 156, 162)
-
-
-def ship(masts):
-    def fn(x, y, r):
-        if 11 <= y <= 14 and y - 11 <= x <= 26 - y:
-            return shade(WOOD, r, 14)
-        if x in masts and 1 <= y < 11:
-            return shade((78, 52, 30), r, 8)
-        return shade(SAIL, r, 8) if 2 <= y <= 8 and any(0 < x - m <= 1 + y // 2 for m in masts) else None
-    return fn
-
-
-def airship(x, y, r):
-    if ((x - 7.5) / 7.5) ** 2 + ((y - 5) / 4.5) ** 2 <= 1:
-        return shade(RED if x % 5 == 2 else SAIL, r, 10)
-    return shade(WOOD, r, 12) if 12 <= y <= 14 and 4 <= x <= 11 else (78, 52, 30, 255) if y in (10, 11) and x in (5, 10) else None
-
-
-def gyro(x, y, r):
-    if y == 3:
-        return shade(STEEL, r, 12)
-    if x == 6 and 4 <= y <= 7:
-        return shade(STEEL, r, 8)
-    if 8 <= y <= 12 and 2 <= x <= 9 or y == 9 and x > 9 or x == 14 and 6 <= y <= 9:
-        return shade(RED, r, 14)
-    return (40, 38, 40, 255) if y in (13, 14) and x in (3, 4, 8, 9) else None
+PALETTE = {**tones(outline=(38, 26, 18), main=(128, 86, 50), abcde=(150, 32, 40)), "m": (84, 56, 34, 255), "w": (250, 243, 226, 255), "s": (230, 219, 194, 255),
+           "t": (188, 174, 148, 255), "G": (238, 196, 90, 255), "i": (72, 78, 90, 255), "I": (126, 134, 148, 255), "J": (196, 204, 214, 255), "B": (150, 200, 226, 255)}
+ICONS = {
+    "sloop": ["........mcd.....", "........mccd....", ".......wmcb.....", "......wsm.......", "......wsmmmmmm..", ".....wssmwwwsst.", ".....wsswwwssst.", "....wsstwwwssst.",
+              "....wsstcccccbb.", "...wssttwwwssst.", "...wstt.mwwsstt.", "kk......m.....kk", "k54kkkkkmkkkkk4k", ".k5444444444332k", "..k33333333222k.", "...kkkkkkkkkkk.."],
+    "galleon": ["......mcc.......", "..mcc.m....mcc..", "..m..mmmmm.m....", ".mmm.wwsst.mmmm.", ".wst.wddst.wsst.", ".wst.wcdst.wsst.", ".wdt.wwsst.wdst.", ".wst.mmmmm.wsst.",
+                ".mmm..m....mmmk.", "k.m...m....m.k5k", "Gkm...m....mkGGk", "k5kkkkkkkkkkk54k", ".k55555555555G3k", ".kGGGGGGGGGGGG3k", "..k4k43k43k332k.", "...kkkkkkkkkkk.."],
+    "airship": ["....kkkkkkkk....", "..kkedwwedwskk..", ".kwedwwwedwwsdk.", "kwwedwwwedwwsdck", "kwsdcwssdcwssccb", "kwsdcssscdsstcbb", ".ktcbsttcbsttbk.", "..kkcbttcbttkk..",
+                "...mkkkkkkkkm...", "...m..m..m..m...", "...m...mm...m...", "...k5544444k.J..", "...k4343432kiI..", "...k3434342k.J..", "...k2222222k....", "....kkkkkkk....."],
+    "gyrocopter": ["GJJJJJJIJJJJJJJG", ".......I........", ".......I........", ".......I.....kk.", "...BB..I.....kdk", "..BwB.kIk...kdck", ".kkkkkmmk..kkdck", "Jkedddddkkkeddck",
+                   "JkGGGGGGGGGGGcbk", "Jkdccccccbkkkkk.", "Jkcccccbbk......", ".kkkkkkkkk......", "...i....i.......", "..iIi..iIi......", "..iii..iii......", "................"],
+}
 
 
 def main():
-    for name, fn in {"sloop": ship((5,)), "galleon": ship((3, 9)), "airship": airship, "gyrocopter": gyro}.items():
-        texture("item/" + name, fn)
+    for name, rows in ICONS.items():
+        save("item/" + name, draw(blank(), rows, PALETTE))
     wool, planks, boat, iron, leather, engine = "#minecraft:wool", "#minecraft:planks", "#minecraft:chest_boats", "minecraft:iron_ingot", "minecraft:leather", "minecraft:blast_furnace"
     shaped("sloop", ["WWW", " S ", "PBP"], {"W": wool, "S": "minecraft:stick", "P": planks, "B": boat})
     shaped("galleon", ["WWW", "ISI", "PBP"], {"W": wool, "S": "minecraft:stick", "P": planks, "I": "minecraft:iron_block", "B": "mimod:sloop"})

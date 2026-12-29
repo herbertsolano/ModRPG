@@ -16,7 +16,7 @@ import random
 
 from PIL import Image
 
-from gen_textures import ROOT, clamp, glow_layer, hd_finish, jitter, out, paint_box, plated, shade, surface
+from gen_textures import ROOT, _hash, _vnoise, clamp, glow_layer, hd_finish, jitter, out, paint_box, plated, shade, surface
 
 RIG_DIR = os.path.join(ROOT, "..", "rigs")
 # Jefes: su textura sale al doble de resolución con el acabado hd_finish (luz, relieve, detalle por material).
@@ -24,12 +24,19 @@ BOSS_RIGS = {"void_titan", "cyclops_king", "sculk_queen", "void_lord", "archmage
              "corrupted_golem", "forge_lord", "lich_king", "cherry_guardian", "frost_queen", "naga", "dusk_lich", "minotaur_king",
              "hydra", "snow_queen", "dragon_matriarch", "scale_herald", "echo_guardian", "sculk_weaver", "abyssal_kraken",
              "realm_devourer", "great_worm", "highland_troll", "sculk_horror", "crystal_golem"}
+# También con ese acabado, sin ser jefes: vehículos y criaturas de las cuevas raras.
+HD_RIGS = BOSS_RIGS | {"sloop", "galleon", "airship", "gyrocopter", "lodestone_brute", "toxic_crawler", "primal_stalker", "raptor"}
 
 
 # ------------------------------------------------------------------------------------------- DSL
 
 def box(x, y, z, w, h, d, mat, grow=0.0, face=None):
     return {"o": [x, y, z], "s": [w, h, d], "mat": mat, "grow": grow, "face": face}
+
+
+def twin(b):
+    """La caja simétrica en X con el mismo trozo de textura (ahorra sitio en modelos grandes)."""
+    return dict(mirror_box(b), twin=b)
 
 
 def part(name, pivot, boxes=(), children=(), anim="none", phase=0.0, rot=(0, 0, 0)):
@@ -209,6 +216,114 @@ def gradient(top, bottom, trim=None):
     return kind("cloth", make)
 
 
+def planking(base, h=3, stripe=None):
+    """Tablazón: tablas a lo largo de la cara con juntas, clavos y tono propio. stripe: {fila: color} en los costados."""
+    def make(rng):
+        seed = rng.randrange(9999)
+        def fn(f, x, y, fw, fh):
+            a, b = (x, y) if fw >= fh else (y, x)
+            row, at = b // h, (a + b // h * 7) % 16
+            if stripe and f in ("left", "right") and y in stripe:
+                return jitter(rng, stripe[y], 5)
+            c = shade(jitter(rng, base, 5), 0.86 + 0.28 * _hash(row, (a + row * 7) // 16, seed))
+            if min(fw, fh) > h and b % h == h - 1:
+                return shade(c, 0.6)
+            if max(fw, fh) > 12 and at == 0:
+                return shade(c, 0.66)
+            return shade(c, 0.55 if max(fw, fh) > 12 and at in (2, 14) and b % h == h // 2 else 0.94 + 0.12 * _hash(a // 4, b, seed))
+        return fn
+    return kind("wood", make)
+
+
+def wicker(base):
+    """Mimbre: varas verticales y mimbres que pasan por delante y por detrás."""
+    def make(rng):
+        def fn(f, x, y, fw, fh):
+            c = jitter(rng, base, 7)
+            return shade(c, 0.62) if x % 4 == 3 else shade(c, 1.14 if (x // 4 + y) % 2 else 0.84)
+        return fn
+    return kind("wood", make)
+
+
+def canvas(base, stripe=None):
+    """Lona: paños cosidos, arrugas suaves, dobladillo y, si hay stripe, una franja de ese color abajo."""
+    def make(rng):
+        seed = rng.randrange(9999)
+        def fn(f, x, y, fw, fh):
+            c = jitter(rng, stripe if stripe and fh > 8 and fh - 7 <= y < fh - 3 else base, 3)
+            c = shade(c, 0.9 + 0.2 * _vnoise(x / 6, y / 2.5, seed))
+            if fw > 8 and (x % 8 == 0 or x == fw - 1):
+                c = shade(c, 0.84)
+            return shade(c, 0.86) if fh > 8 and y % 9 == 8 else c
+        return fn
+    return kind("canvas", make)
+
+
+def gores(a, b, front):
+    """Gajos del globo: franjas que casan entre cajas (todas centradas en z=0), con costuras y una red de cuerda."""
+    def make(rng):
+        def fn(f, x, y, fw, fh):
+            if f in ("front", "back"):
+                return shade(jitter(rng, front, 4), 0.8 if x in (0, fw - 1) or y in (0, fh - 1) else 1)
+            z, n = (y, fh) if f in ("top", "bottom") else (x, fw)
+            t = int(abs(2 * z - (n - 1)) / 2 + 3)
+            c = jitter(rng, b if t // 6 % 2 else a, 4)
+            return shade(c, 0.74) if t % 6 == 0 else c
+        return fn
+    return kind("canvas", make)
+
+
+def rope(color, pattern):
+    """Cuerdas sobre un plano: solo se pintan los píxeles donde pattern(x, y, ancho, alto) es cierto; el resto, transparente."""
+    return lambda rng: lambda f, x, y, fw, fh: shade(jitter(rng, color, 6), 0.8 if y % 2 else 1.05) if pattern(x, y, fw, fh) else None
+
+
+def riveted(base, stripe=None, step=4):
+    """Chapa con remaches junto a los bordes; stripe: {fila: color} en los costados."""
+    def make(rng):
+        def fn(f, x, y, fw, fh):
+            c = jitter(rng, stripe[y] if stripe and f in ("left", "right") and y in stripe else base, 5)
+            border = min(x, y, fw - 1 - x, fh - 1 - y)
+            if min(fw, fh) > 4 and border == 1 and (x + y) % step == 0:
+                return shade(c, 1.45)
+            if fw > 14 and x % 11 == 10 or fh > 14 and y % 11 == 10:
+                return shade(c, 0.62)
+            return shade(c, 0.8) if border == 0 and min(fw, fh) > 2 else c
+        return fn
+    return kind("metal", make)
+
+
+def rocky(base, vein=None, chance=0.6):
+    """Roca: manchas en cinco tonos, grietas y, donde toca, vetas de otro color."""
+    def make(rng):
+        seed = rng.randrange(9999)
+        def fn(f, x, y, fw, fh):
+            s = seed + len(f)
+            crack = abs(_vnoise(x / 3.2, y / 3.2, s + 5) - 0.5)
+            if crack < 0.05:
+                return vein if vein and _vnoise(x / 5, y / 5, s + 9) > chance else shade(jitter(rng, base, 4), 0.55)
+            return shade(jitter(rng, base, 5), (0.78, 0.9, 1.0, 1.12, 1.28)[int(4.99 * _vnoise(x / 2.4, y / 1.6, s))])
+        return fn
+    return kind("bone", make)
+
+
+def hide(back, flank, under, stripe=None, texture="scales", every=4):
+    """Piel de animal: lomo oscuro, costado, vientre claro y rayas que bajan desde el lomo."""
+    def make(rng):
+        seed = rng.randrange(9999)
+        def fn(f, x, y, fw, fh):
+            along = y if f in ("top", "bottom") else x if f == "left" else fw - 1 - x
+            t = 0 if f == "top" else 1 if f == "bottom" else y / max(1, fh - 1)
+            c = tuple(int(v) for v in (mix(back, flank, t / 0.45) if t < 0.45 else mix(flank, under, (t - 0.45) / 0.55) if t > 0.7 else flank)[:3])
+            wave = along + round(1.1 * math.sin((x if f == "top" else y) * 0.8 + seed))
+            if stripe and f in ("top", "left", "right") and wave % every == 0 and t < 0.45 + 0.3 * _hash(wave, 1, seed):
+                c = stripe
+            c = jitter(rng, c, 6)
+            return shade(c, 0.86) if (x + y // 2) % 2 == 0 and texture == "scales" and y % 2 else c
+        return fn
+    return kind(texture, make)
+
+
 def paint_face(img, b, legend):
     """Dibujo centrado en la cara frontal de la caja (las letras que no están en la leyenda no se pintan)."""
     rows = b["face"]
@@ -220,6 +335,8 @@ def paint_face(img, b, legend):
         for x, ch in enumerate(row):
             if ch in legend:
                 img.putpixel((ox + x, oy + y), legend[ch])
+                if b.get("both"):
+                    img.putpixel((ox + x + w + d, oy + y), legend[ch])
 
 
 # ------------------------------------------------------------------------------------------- salida
@@ -227,10 +344,14 @@ def paint_face(img, b, legend):
 def build(name, parts, mats, glow_colors=(), legend=None, scale=1.0, shadow=0.5,
           held_items=False, follow_pitch=False, slime_size=False, seed=1, variants=None, lighting=False):
     """variants: {sufijo: (materiales, leyenda)} -> texturas extra entity/<nombre>_<sufijo>.png con las mismas UV."""
-    boxes = [b for p in walk(parts) for b in p["boxes"]]
+    every = [b for p in walk(parts) for b in p["boxes"]]
+    boxes = [b for b in every if "twin" not in b]
     W, H = pack(boxes)
+    for b in every:
+        if "twin" in b:
+            b["uv"] = b["twin"]["uv"]
 
-    boss = name in BOSS_RIGS
+    boss = name in HD_RIGS
 
     def paint(materials, faces):
         rng = random.Random(seed)
@@ -248,6 +369,10 @@ def build(name, parts, mats, glow_colors=(), legend=None, scale=1.0, shadow=0.5,
             keep = list(glow_colors) + [materials[b["mat"]](None)("front", 0, 0, 1, 1) for b in glowing]
             image = hd_finish(image, [(*b["uv"], *b["s"], None if b in glowing else getattr(materials[b["mat"]], "kind", "generic"))
                                       for b in boxes], keep, seed=seed)
+            if W * H > 128 * 128:        # las grandes, a 255 colores: no se nota y ocupan la tercera parte
+                alpha = image.getchannel("A")
+                image = Image.composite(image.convert("RGB").quantize(255).convert("RGB"), Image.new("RGB", image.size), alpha.point(lambda a: 255 if a else 0)).convert("RGBA")
+                image.putalpha(alpha)
         return image
     img = paint(mats, legend)
     out(f"entity/{name}.png", img)
@@ -1216,9 +1341,6 @@ DIMENSION_MOBS = {
     "abyss_angler": ("stalker", (16, 32, 42), (10, 20, 26), (96, 255, 208), "lure"),
     "coral_brute": ("brute", (192, 64, 96), (240, 160, 64), (255, 200, 120), "coral"),
     "cemetery_ghost": ("floater", (216, 232, 240), (150, 190, 205), (200, 255, 250), "tendrils"),
-    "lodestone_brute": ("brute", (74, 84, 104), (44, 48, 60), (150, 190, 240), "horns"),
-    "toxic_crawler": ("crawler", (66, 84, 44), (40, 50, 26), (190, 255, 70), "crystal"),
-    "primal_stalker": ("stalker", (160, 120, 64), (214, 190, 150), (255, 190, 60), "tusks"),
     "trench_crab": ("crawler", (106, 42, 26), (240, 112, 64), (255, 220, 120), "claws"),
 }
 
@@ -1314,58 +1436,155 @@ def abyssal_manta():
           glow_colors=[(43, 196, 184)], scale=1.6, shadow=0.6, seed=73)
 
 
+def cave_mobs():
+    """Criaturas de las cuevas raras: bruto de magnetita, reptador tóxico y acechador primitivo."""
+    # Bruto: gólem de magnetita con un imán de herradura en la cabeza y otro que le sirve de corazón.
+    blue, eye = (120, 190, 255, 255), {"E": (150, 215, 255, 255), "D": (18, 22, 32, 255)}
+    head = part("head", (0, -3, -2), [box(-3.5, -7, -4, 7, 7, 7, "rock", face=["DDDDDDD", "DEEDEED", "DDDDDDD"]), box(-3, -2, -5, 6, 2, 1, "iron"),
+                                      box(-5, -7, -2, 10, 3, 3, "red", 0.1), box(-6, -13, -2, 3, 7, 3, "red"), box(3, -13, -2, 3, 7, 3, "red"),
+                                      box(-6, -16, -2, 3, 3, 3, "steel"), box(3, -16, -2, 3, 3, 3, "steel")], anim="head")
+    body = part("body", (0, -3, 0), [box(-7, 0, -4, 14, 9, 8, "rock"), box(-4.5, 9, -3, 9, 5, 6, "iron"), box(-3, 2, -5, 6, 6, 1, "iron"), box(-1.5, 3.5, -5.5, 3, 3, 1, "glow"),
+                                     box(-5, -3, 1, 2, 4, 2, "crystal"), box(2, -5, 2, 2, 6, 2, "crystal"), box(-1, -2, 3, 2, 3, 2, "crystal")])
+    arm = part("arm_r", (-8, -1, 0), [box(-5, -3, -3.5, 6, 6, 7, "rock"), box(-4, 3, -2.5, 4, 5, 5, "iron"), box(-5.5, 8, -3.5, 7, 7, 7, "rock"),
+                                      box(-5, 15, -3, 6, 1, 6, "red"), box(-4, -5, -1, 2, 3, 2, "crystal")], anim="arm_r")
+    leg = part("leg_r", (-3.5, 11, 0), [box(-2, -1, -2, 4, 6, 4, "iron"), box(-3.5, 5, -3.5, 6, 8, 7, "rock")], anim="leg")
+    build("lodestone_brute", [head, body, arm, mirror(arm), leg, mirror(leg)],
+          {"rock": rocky((78, 88, 110), blue, 0.68), "iron": riveted((66, 72, 86)), "red": solid((186, 40, 42), 6, 0.85), "steel": riveted((196, 204, 216)),
+           "crystal": gradient((190, 222, 255), (70, 100, 160)), "glow": glow(blue)},
+          [blue, eye["E"]], eye, scale=1.25, shadow=0.9, seed=215)
+
+    # Reptador: caparazón en placas con bolsas de veneno y seis patas articuladas.
+    ooze = (190, 255, 70, 255)
+    head = part("head", (0, 18, -6), [box(-3, -3, -5, 6, 5, 5, "shell", face=["......", "E.EE.E", "......", ".E..E."]), box(-2, -4, -4, 4, 1, 4, "plate"),
+                                      box(-3, 1, -8, 1, 2, 4, "fang"), box(2, 1, -8, 1, 2, 4, "fang"), box(-2, 2, -6, 1, 2, 1, "ooze"), box(1, 2, -6, 1, 2, 1, "ooze")], anim="head")
+    body = part("body", (0, 18, 0), [box(-4, -3, -6, 8, 5, 7, "shell"), box(-6, -5, 1, 12, 7, 10, "shell"), box(-3.5, -4, -5, 7, 1, 5, "plate"),
+                                     box(-5, -6, 1, 10, 1, 3, "plate"), box(-4, -6, 8, 8, 1, 3, "plate"), box(-3, -4, 11, 6, 5, 2, "plate"),
+                                     box(-4, -9, 3, 4, 4, 4, "sac"), box(1, -8, 5, 3, 3, 3, "sac"), box(-1, -7.2, 8.4, 2, 2, 2, "sac"), box(1, -7, 2, 2, 2, 2, "sac")])
+    legs6 = []
+    for i, (z, turn) in enumerate(((-4, -30), (0, 0), (4, 28))):
+        shin = part("shin", (-7, 0, 0), [box(-10, -0.5, -0.5, 10, 1, 1, "claw"), box(-3, -1, -1, 4, 2, 2, "plate", 0.2)], rot=(0, 0, -82))
+        leg = part(f"leg_{i}_r", (-3.5, 17, z), [box(-8, -1, -1, 8, 2, 2, "shell")], [shin], anim="leg", phase=i % 2, rot=(0, turn, 24))
+        legs6 += [leg, mirror(leg)]
+    build("toxic_crawler", [head, body] + legs6,
+          {"shell": hide((52, 66, 36), (84, 104, 50), (120, 128, 74), texture="scales"), "plate": rocky((58, 70, 40), ooze, 0.72), "claw": gradient((60, 66, 40), (24, 28, 16)),
+           "fang": gradient((226, 218, 168), (150, 130, 80)), "ooze": glow(ooze), "sac": spotted((150, 226, 48), ooze, 0.35)},
+          [ooze], {"E": ooze}, scale=1.0, shadow=0.8, seed=213)
+
+    # Acechador: felino de colmillos largos, melena y rayas.
+    amber = (255, 190, 60, 255)
+    ear, fang = box(-3.5, -6, -3, 2, 2, 1, "coat"), box(-2, 2, -8.8, 1, 4, 1, "fang")
+    head = part("head", (0, 12, -7), [box(-3.5, -4, -6, 7, 7, 6, "coat", face=["..D.D..", "D.D.D.D", "EK...KE", "C.....C", "CC...CC", "CC...CC"]), box(-2, -1, -9, 4, 3, 3, "cream"), box(-1, -1.4, -9.3, 2, 1, 1, "nose"),
+                                      box(-4.5, -5, -2, 9, 9, 3, "mane", 0.25), ear, mirror_box(ear), fang, mirror_box(fang)],
+                [part("jaw", (0, 2, -5), [box(-1.5, 0, -3.5, 3, 1, 4, "cream")], anim="jaw")], anim="head")
+    torso = part("body", (0, 13, 0), [box(-4.5, -4.5, -7, 9, 8, 8, "coat"), box(-4, -3.5, 1, 8, 7, 7, "coat"), box(-1.5, -6, -6, 3, 2, 9, "mane"), box(-3.5, 3, -6, 7, 1, 13, "cream")])
+    tail = part("tail", (0, 11, 7), [box(-1, -1, 0, 2, 2, 7, "coat")], [part("tuft", (0, 0, 7), [box(-1.5, -1.5, 0, 3, 3, 4, "mane")], anim="tail", rot=(20, 0, 0))], anim="tail", rot=(-35, 0, 0))
+
+    def paw(name, x, z, phase, w):
+        return part(name, (x, 14, z), [box(-w / 2, -1, -2, w, 6, 4, "coat"), box(-1.5, 5, -1.5, 3, 3, 3, "coat"), box(-2, 8, -3, 4, 2, 5, "cream")]
+                    + [box(cx, 9, -4, 1, 1, 1, "claw") for cx in (-2, -0.5, 1)], anim="leg", phase=phase)
+    build("primal_stalker", [head, torso, tail, paw("leg_fr", -3, -4, 0, 4), paw("leg_fl", 3, -4, 1, 4), paw("leg_br", -2.5, 5, 1, 4), paw("leg_bl", 2.5, 5, 0, 4)],
+          {"coat": hide((142, 92, 44), (186, 134, 72), (222, 194, 146), (74, 44, 24), "fur"), "cream": fur((226, 204, 162), 0.9), "mane": fur((96, 54, 30), 0.72),
+           "fang": gradient((250, 244, 220), (206, 186, 140)), "claw": solid((44, 34, 30), 6), "nose": solid((122, 66, 58), 6)},
+          [amber], {"E": amber, "K": (30, 20, 14, 255), "D": (74, 44, 24, 255), "C": (226, 204, 162, 255)}, scale=1.0, shadow=0.6, seed=214)
+
+
 def raptor():
-    """Raptor de las cuevas primitivas: dos patas, cola larga de contrapeso, hocico con dientes y plumas en la nuca."""
-    face = ["......", "E....E", "......", "......", "......"]
-    jaw = part("jaw", (0, -1, -5), [box(-1.5, 0, -5, 3, 1, 5, "belly"), box(-1.5, -1, -5, 3, 1, 1, "claw")], anim="jaw")
-    head = part("head", (0, -7, -3), [box(-2.5, -4, -5, 5, 5, 6, "skin", face=face), box(-1.5, -3, -10, 3, 2, 5, "skin"), box(-1, -6, -2, 2, 2, 5, "crest")],
-                [jaw], anim="head")
+    """Raptor de las cuevas primitivas: dos patas, cola larga de contrapeso, hocico con dientes, plumas y garra de hoz."""
+    face = ["......", "EK..KE", "......", "......", "......"]
+    teeth = [box(-1.5, -1, z, 3, 1, 1, "tooth") for z in (-4.9, -2.9)]
+    jaw = part("jaw", (0, -1, -5), [box(-1.5, 0, -5, 3, 1, 5, "belly")] + teeth, anim="jaw")
+    head = part("head", (0, -7, -3), [box(-2.5, -4, -5, 5, 5, 6, "skin", face=face), box(-1.5, -3, -10, 3, 2, 5, "snout"), box(-2.5, -5, -4, 1, 1, 4, "ridge"), box(1.5, -5, -4, 1, 1, 4, "ridge"),
+                                      box(-1, -6, -2, 2, 2, 5, "crest"), box(-0.5, -8, 1, 1, 3, 4, "crest")], [jaw], anim="head")
     neck = part("neck", (0, 9, -7), [box(-1.5, -8, -3, 3, 9, 4, "skin"), box(-0.5, -8, 1, 1, 6, 2, "crest")], [head], rot=(20, 0, 0))
-    body = part("body", (0, 11, 0), [box(-3.5, -4, -8, 7, 8, 14, "skin"), box(-2.5, 4, -7, 5, 1, 11, "belly")])
-    tip = part("tail_tip", (0, 0, 9), [box(-1, -1, 0, 2, 2, 9, "skin"), box(-2, -0.5, 6, 4, 1, 5, "crest")], anim="tail")
+    body = part("body", (0, 11, 0), [box(-3.5, -4, -8, 7, 8, 14, "skin"), box(-2.5, 4, -7, 5, 1, 11, "belly"), box(-0.5, -5, -6, 1, 1, 11, "ridge")])
+    tip = part("tail_tip", (0, 0, 9), [box(-1, -1, 0, 2, 2, 9, "skin"), box(-3, -0.5, 4, 6, 1, 7, "crest")], anim="tail")
     tail = part("tail", (0, 9, 6), [box(-2, -2, 0, 4, 4, 9, "skin")], [tip], anim="tail")
-    arm = part("arm_r", (-3.5, 12, -7), [box(-1, 0, -1, 1, 5, 2, "skin"), box(-1, 5, -2, 1, 2, 2, "claw")])
-    leg = part("leg_r", (-3, 12, 2), [box(-2, 0, -2, 3, 6, 5, "skin"), box(-1.5, 6, 1, 2, 5, 2, "skin"), box(-2, 11, -3, 3, 1, 5, "claw")], anim="leg")
+    arm = part("arm_r", (-3.5, 12, -7), [box(-1, 0, -1, 1, 5, 2, "skin"), box(-1, 5, -2, 1, 2, 2, "claw"), box(-1.3, 2, 0.5, 1, 3, 3, "crest")])
+    leg = part("leg_r", (-3, 12, 2), [box(-2, 0, -2, 3, 6, 5, "skin"), box(-1.5, 6, 1, 2, 5, 2, "snout"), box(-2, 11, -3, 3, 1, 5, "snout"),
+                                      box(-2, 11.2, -4, 1, 1, 1, "claw"), box(0, 11.2, -4, 1, 1, 1, "claw"), box(-0.5, 9, -2, 1, 2, 2, "claw")], anim="leg")
     build("raptor", [neck, body, tail, arm, mirror(arm), leg, mirror(leg)],
-          {"skin": scales((90, 120, 60), (60, 84, 40)), "belly": solid((214, 196, 150), 8), "crest": gradient((224, 120, 40), (150, 50, 30)), "claw": solid((50, 44, 40), 6)},
-          legend={"E": (255, 200, 40, 255)}, scale=1.35, shadow=0.7, follow_pitch=True, seed=340, lighting=True)
+          {"skin": hide((48, 82, 50), (98, 136, 66), (206, 194, 140), (30, 50, 36)), "snout": hide((66, 96, 54), (112, 144, 74), (190, 182, 128)), "belly": scales((222, 206, 160), (190, 168, 120)),
+           "ridge": solid((36, 56, 38), 6), "crest": gradient((240, 150, 44), (150, 40, 34)), "tooth": rope((250, 246, 226), lambda x, y, fw, fh: (x + y) % 2 == 0), "claw": solid((44, 38, 36), 6)},
+          legend={"E": (255, 200, 40, 255), "K": (24, 20, 16, 255)}, scale=1.35, shadow=0.7, follow_pitch=True, seed=340)
+
+
+DRAGON = ["E.....E.E.....E", "EE...EEEEE...EE", "EEE..EGEGE..EEE", "EEEE..EEE..EEEE", "EEEEE.EEE.EEEEE", "EEEEEEEEEEEEEEE", ".E.EEEGGGEEE.E.", "...E.EGGGE.E...",
+          ".....EGGGE.....", "......EEE...E..", ".......EE..EEE.", "........EEEE..."]
 
 
 def vessels():
     """Barcos y aeronaves (no son criaturas: los dibuja VesselRenderer). Proa hacia -z, quilla en y=24; 1 px = scale/16 bloques."""
-    wood = {"hull": plates((112, 76, 44), 8, 3), "deck": plates((150, 112, 68), 4, 6), "trim": solid((78, 52, 30), 8), "sail": cloth((232, 224, 204)),
-            "crate": plates((160, 120, 70), 5, 5), "flag": cloth((150, 34, 40))}
+    crimson, gold, cream, iron = (152, 32, 40), (226, 178, 72), (236, 226, 204), (92, 98, 110)
+    legend = {"E": (*crimson, 255), "G": (*gold, 255)}
+    ladder = rope((150, 122, 82), lambda x, y, fw, fh: x in (0, fw - 1) or y % 4 == 0)
+    wood = {"hull": planking((122, 82, 48)), "strake": planking((122, 82, 48), stripe={1: crimson, 2: gold}), "deck": planking((176, 136, 86)), "trim": planking((82, 54, 32)),
+            "mast": planking((134, 94, 56), 2), "sail": canvas(cream), "striped": canvas(cream, crimson), "crate": planking((166, 124, 74)), "flag": canvas(crimson), "gold": riveted(gold),
+            "iron": riveted(iron), "ladder": ladder, "lamp": lambda rng: lambda f, x, y, fw, fh: (255, 214, 110, 255) if 0 < y < fh - 1 else (*iron, 255),
+            "glass": lambda rng: lambda f, x, y, fw, fh: (*gold, 255) if x in (0, fw - 1) or y in (0, fh - 1) or f not in ("front", "back") else (255, 206, 104, 255),
+            "jib": lambda rng: lambda f, x, y, fw, fh: (lambda t: None if t > y * fw / fh else shade(jitter(rng, cream, 4), 0.9 if t > y * fw / fh - 1 or y % 7 == 6 else 1.12))(fw - 1 - x if f == "left" else x),
+            "wicker": wicker((184, 142, 84)), "bag": canvas((190, 164, 112)), "gore": gores(cream, crimson, cream), "gore_tip": gores(cream, crimson, crimson),
+            "stay": rope((120, 92, 58), lambda x, y, fw, fh: abs(y / fh - x / fw) < 0.055 or abs(1 - y / fh - x / fw) < 0.055)}
 
-    def mast(name, z, height, width):
-        return part(name, (0, 18, z), [box(-1, -height, -1, 2, height, 2, "trim"), box(-width // 2, -height + 4, -2, width, 1, 1, "trim"),
-                                       box(-width // 2 + 1, -height + 5, -2, width - 2, height - 16, 1, "sail"), box(0, -height - 3, 1, 1, 3, 7, "flag")])
+    def mast(name, z, height, width, w, sail, nest):
+        """Palo con verga, vela hinchada en tres tramos, gallardete, obenques a las bordas y, en el mayor, la cofa."""
+        tall, run = height - 16, height - 11
+        lean = math.degrees(math.atan2(w / 2 - 1, run))
+        shroud = part("shroud_r", (-w / 2, -5, 0), [box(0, -round(math.hypot(w / 2 - 1, run)), 1, 0, round(math.hypot(w / 2 - 1, run)), 6, "ladder")], rot=(0, 0, lean))
+        boxes = [box(-1, -height, -1, 2, height, 2, "mast"), box(-width // 2 - 1, -height + 4, -2.5, width + 2, 1, 2, "trim"),
+                 box(-width // 2, -height + 5, -2, width, 3, 1, "sail"), box(-width // 2, -14, -2, width, 3, 1, "sail"),
+                 dict(box(-width // 2, -height + 8, -3, width, tall - 6, 1, sail, face=DRAGON if sail == "sail" and width > 30 else None), both=True),
+                 box(0, -height - 3, 1, 0, 3, 8, "flag"), box(-1, -height - 4, -1, 2, 1, 2, "gold")]
+        return part(name, (0, 18, z), boxes + ([box(-3, -height + 1, -3, 6, 2, 6, "trim")] if nest else []), [shroud, mirror(shroud)])
 
     def ship(name, w, length, scale, masts, shadow, seed, castle):
-        h, half = w // 2, length // 2
+        h, half, big = w // 2, length // 2, castle > 5
+        side, rail = box(-h, -10, -half + 2, 2, 7, length - 6, "strake"), box(-h - 0.5, -11, -half + 2, 3, 1, length - 6, "trim")
+        wale = box(-h - 0.5, -6, -half + 2, 1, 1, length - 6, "trim")
+        windows = [box(x, -8 - castle, half - 0.5, 3, 4, 1, "glass") for x in ((-8, -4, 1, 5) if big else (-5, 2))]
         hull = part("hull", (0, 24, 0), [
-            box(-h + 2, -3, -half, w - 4, 3, length, "hull"), box(-h, -10, -half + 2, 2, 7, length - 2, "hull"), box(h - 2, -10, -half + 2, 2, 7, length - 2, "hull"),
-            box(-h + 2, -6, -half + 2, w - 4, 1, length - 4, "deck"), box(-h + 2, -11, -half - 2, w - 4, 8, 4, "hull"), box(-h + 5, -12, -half - 6, w - 10, 7, 4, "trim"),
-            box(-1, -13, -half - 14, 2, 2, 9, "trim"), box(-h, -10 - castle, half - 4, w, 7 + castle, 4, "trim"), box(-4, -10, half - 10, 8, 4, 5, "crate")])
-        build(name, [hull] + [mast(f"mast_{i}", z, tall, wide) for i, (z, tall, wide) in enumerate(masts)], wood, scale=scale, shadow=shadow, seed=seed, lighting=True)
+            box(-h + 2, -3, -half, w - 4, 3, length, "hull"), side, twin(side), rail, twin(rail), wale, twin(wale),
+            box(-h + 2, -6, -half + 2, w - 4, 1, length - 4, "deck"), box(-h + 2, -11, -half - 2, w - 4, 8, 4, "hull"), box(-h + 5, -12, -half - 6, w - 10, 8, 4, "hull"),
+            box(-2, -12, -half - 9, 4, 7, 3, "hull"), box(-1, -14, -half - 10, 2, 12, 2, "trim"), box(-h + 1.5, -12, -half - 2.5, w - 3, 1, 5, "trim"), box(-h + 4.5, -13, -half - 6.5, w - 9, 1, 5, "trim"),
+            box(-h, -10 - castle, half - 4, w, 7 + castle, 4, "hull"), box(-h - 1, -11 - castle, half - 5, w + 2, 1, 6, "trim"), box(-h - 0.5, -5 - castle // 2, half - 0.5, w + 1, 1, 1, "gold"),
+            box(-1, -8, half, 2, 8, 3, "trim"), box(-1, -15 - castle, half - 2, 2, 4, 2, "lamp"), box(-4, -10, half - 10, 8, 4, 5, "crate"), *windows],
+            [part("bowsprit", (0, -13, -half - 6), [box(-1, -1, -14, 2, 2, 14, "mast"), box(-1, -1, -15, 2, 2, 1, "gold", 0.2)], rot=(-18, 0, 0))]
+            + ([part("figurehead", (0, -13, -half - 9), [box(-1.5, -3, -4, 3, 6, 4, "gold"), box(-2, -5, -7, 4, 3, 5, "gold"), box(-1, -4, -10, 2, 2, 3, "gold"), box(-2, -7, -3, 1, 2, 3, "gold"), box(1, -7, -3, 1, 2, 3, "gold")])]
+               if big else [part("jib", (0, -14, -half - 14), [box(0, -24, 0, 0, 24, 20, "jib")])]))
+        build(name, [hull] + [mast(f"mast_{i}", z, tall, wide, w, "sail" if big else "striped", big and i == 1) for i, (z, tall, wide) in enumerate(masts)],
+              wood, legend=legend, scale=scale, shadow=shadow, seed=seed)
 
     ship("sloop", 18, 38, 2.0, [(-4, 42, 28)], 1.6, 401, 2)
     ship("galleon", 22, 54, 2.8, [(-16, 40, 28), (2, 50, 36), (14, 34, 22)], 2.6, 402, 7)
 
-    basket = part("basket", (0, 24, 0), [box(-7, -2, -12, 14, 2, 24, "hull"), box(-8, -8, -12, 1, 7, 24, "hull"), box(7, -8, -12, 1, 7, 24, "hull"),
-                                         box(-7, -8, -13, 14, 7, 1, "hull"), box(-7, -8, 12, 14, 7, 1, "hull"), box(-4, -7, 7, 8, 5, 5, "crate")])
-    ropes = part("ropes", (0, 16, 0), [box(x, -15, z, 1, 15, 1, "trim") for x in (-8, 7) for z in (-11, 10)])
-    balloon = part("balloon", (0, 2, 0), [box(-10, -18, -20, 20, 16, 40, "sail"), box(-7, -21, -17, 14, 22, 34, "flag"), box(-7, -15, -25, 14, 10, 50, "sail"),
-                                          box(-1, -24, 18, 2, 26, 9, "trim"), box(-13, -11, 18, 26, 2, 9, "trim")])
-    build("airship", [basket, ropes, balloon, part("prop", (0, 19, 15), [box(-1, -1, -2, 2, 2, 3, "trim"), box(-7, -1, 0, 14, 2, 1, "deck"), box(-1, -7, 0, 2, 14, 1, "deck")])],
-          wood, scale=2.0, shadow=1.4, seed=403, lighting=True)
+    side, rail, bag = box(-8, -8, -12, 1, 7, 24, "wicker"), box(-8.5, -9, -13, 2, 1, 26, "trim"), box(-10, -6, -8, 2, 4, 3, "bag")
+    stays, post = box(-7.5, -23, -11, 0, 15, 22, "stay"), box(-8, -24, -12, 1, 16, 1, "trim")
+    basket = part("basket", (0, 24, 0), [box(-7, -2, -12, 14, 2, 24, "deck"), side, twin(side), rail, twin(rail), box(-7, -8, -13, 14, 7, 1, "wicker"), box(-7, -8, 12, 14, 7, 1, "wicker"),
+                                         box(-7, -9, -13.5, 14, 1, 2, "trim"), box(-7, -9, 11.5, 14, 1, 2, "trim"), box(-4, -7, 7, 8, 5, 5, "crate"), bag, twin(bag), dict(twin(bag), o=[8, -6, 5]),
+                                         dict(twin(bag), o=[-10, -6, 5]), stays, twin(stays), post, twin(post), dict(twin(post), o=[-8, -24, 11]), dict(twin(post), o=[7, -24, 11]),
+                                         box(-3, -9, 13, 6, 6, 3, "iron"), box(-5, -10, 14, 2, 5, 2, "iron"), box(-1, -12, -14, 2, 3, 2, "lamp")])
+    fin = box(-15, -10, 13, 9, 1, 11, "flag")
+    balloon = part("balloon", (0, 2, 0), [box(-10, -17, -18, 20, 14, 36, "gore"), box(-7, -21, -15, 14, 22, 30, "gore"), box(-7, -16, -23, 14, 12, 46, "gore_tip"), box(-12, -14, -12, 24, 8, 24, "gore"),
+                                          box(-4, -13, -26, 8, 6, 52, "gore_tip"), box(-0.5, -25, 13, 1, 10, 11, "flag"), box(-0.5, -5, 14, 1, 7, 9, "flag"), fin, twin(fin),
+                                          box(-2, 1, -2, 4, 3, 4, "iron"), box(-1, -11, -28, 2, 2, 2, "gold")])
+    build("airship", [basket, balloon, part("prop", (0, 18, 16), [box(-1, -1, -1, 2, 2, 3, "gold"), box(-6, -1, 0, 12, 2, 1, "mast"), box(-1, -6, 0, 2, 12, 1, "mast")])],
+          wood, scale=2.0, shadow=1.4, seed=403)
 
-    metal = {"body": plates((150, 60, 44), 6, 5), "seat": cloth((90, 60, 40)), "steel": plates((140, 146, 152), 5, 4), "blade": solid((190, 194, 200), 8), "tire": solid((40, 38, 40), 6)}
-    cockpit = part("body", (0, 22, 0), [box(-5, -4, -10, 10, 3, 24, "body"), box(-5, -10, -14, 10, 9, 5, "body"), box(-6, -8, -10, 1, 5, 22, "steel"), box(5, -8, -10, 1, 5, 22, "steel"),
-                                        box(-4, -5, -4, 8, 1, 6, "seat"), box(-4, -5, 6, 8, 1, 6, "seat"), box(-2, -6, 14, 4, 4, 14, "steel"), box(-1, -14, 24, 2, 10, 5, "body"),
-                                        box(-1, -30, 2, 2, 26, 2, "steel"), box(-6, 0, -8, 2, 2, 4, "tire"), box(4, 0, -8, 2, 2, 4, "tire"), box(-1, 0, 10, 2, 2, 4, "tire")])
-    build("gyrocopter", [cockpit, part("rotor", (0, -9, 3), [box(-28, 0, -2, 56, 1, 3, "blade"), box(-2, -1, -2, 4, 3, 4, "steel")]),
-                         part("prop", (0, 12, -15), [box(-9, -1, 0, 18, 2, 1, "blade"), box(-1, -1, -2, 2, 2, 3, "steel")])],
-          metal, scale=1.5, shadow=1.1, seed=404, lighting=True)
+    red = (168, 46, 40)
+    tip = lambda rng: lambda f, x, y, fw, fh: (*gold, 255) if fw > 10 and (x < 3 or x > fw - 4) else (150, 156, 166, 255) if fw > 10 and y == 0 and fh > 1 else jitter(rng, (206, 212, 220), 5)
+    metal = {"body": riveted(red, {2: cream, 3: cream}), "red": riveted(red), "seat": canvas((112, 72, 44)), "steel": riveted((150, 156, 166)), "iron": riveted((74, 78, 88)), "gold": riveted(gold), "blade": tip,
+             "tire": lambda rng: lambda f, x, y, fw, fh: (180, 186, 194, 255) if f in ("left", "right") and 0 < x < fw - 1 and 0 < y < fh - 1 else jitter(rng, (44, 42, 46), 5),
+             "glass": lambda rng: lambda f, x, y, fw, fh: (150, 156, 166, 255) if x in (0, fw - 1) or y in (0, fh - 1) else (226, 244, 252, 255) if (x + y) % 6 == 0 else None}
+    side, wheel, strut = box(-6, -9, -10, 1, 6, 24, "body"), box(-8, -2, -9, 2, 4, 4, "tire"), box(-7, -10, 0, 1, 1, 13, "steel")
+    cockpit = part("body", (0, 22, 0), [
+        box(-5, -4, -10, 10, 3, 24, "red"), box(-5, -9, -14, 10, 8, 4, "body"), box(-3, -8, -17, 6, 6, 3, "steel"), side, twin(side), box(-5, -9, 14, 10, 8, 3, "red"), box(-3, -8, 17, 6, 6, 4, "iron"),
+        box(-4, -5, -4, 8, 1, 5, "seat"), box(-4, -11, 1, 8, 7, 1, "seat"), box(-4, -5, 6, 8, 1, 6, "seat"), box(-4, -11, 12, 8, 7, 1, "seat"),
+        box(-1.5, -7, 21, 3, 3, 9, "red"), box(-0.5, -17, 26, 1, 11, 6, "red"), box(-7, -7, 26, 14, 1, 5, "red"), box(-0.5, -18, 25.5, 1, 1, 7, "gold"),
+        box(-1, -30, 2, 2, 26, 2, "steel"), box(-5, -1, -8, 10, 1, 2, "steel"), wheel, twin(wheel), box(-1, -1, 12, 2, 3, 3, "tire"),
+        box(-5, -10, 17, 2, 2, 5, "gold"), box(3, -10, 17, 2, 2, 5, "gold")],
+        [part("windscreen", (0, -9, -12), [box(-5, -6, 0, 10, 6, 0, "glass")], rot=(-24, 0, 0))])
+    build("gyrocopter", [cockpit, part("rotor", (0, -9, 3), [box(-28, 0, -2, 56, 1, 3, "blade"), box(-2, -1, -2, 4, 3, 4, "gold")]),
+                         part("prop", (0, 17, -18), [box(-6, -1, 0, 12, 2, 1, "blade"), box(-1, -1, -1, 2, 2, 3, "gold")])],
+          metal, scale=1.5, shadow=1.1, seed=404)
 
 
 def griffin():
@@ -1890,6 +2109,7 @@ def main():
     giant_wolf()
     void_beetle()
     griffin()
+    cave_mobs()
     raptor()
     vessels()
     abyssal_manta()

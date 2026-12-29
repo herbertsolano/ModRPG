@@ -1959,7 +1959,8 @@ public class ModGameTests implements FabricGameTest {
     public void bossTexturesAreHighResolution(TestContext ctx) {
         List<String> low = new ArrayList<>();
         List<String> bosses = new ArrayList<>(BossFragments.BOSSES);
-        bosses.addAll(List.of("realm_devourer", "great_worm", "highland_troll", "sculk_horror", "crystal_golem"));
+        bosses.addAll(List.of("realm_devourer", "great_worm", "highland_troll", "sculk_horror", "crystal_golem",
+                "sloop", "galleon", "airship", "gyrocopter", "lodestone_brute", "toxic_crawler", "primal_stalker", "raptor"));
         for (String boss : bosses) {
             Path rig = res("assets/mimod/rigs/" + boss + ".json");
             Path png = res("assets/mimod/textures/entity/" + boss + ".png");

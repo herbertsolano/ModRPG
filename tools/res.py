@@ -122,6 +122,70 @@ def texture(name, fn):
             c = fn(x, y, rng)
             if c:
                 img.putpixel((x, y), c)
+    save(name, img)
+
+
+def ramp(c, steps=(0.4, 0.62, 0.84, 1.08, 1.36)):
+    """Cinco tonos del mismo color, de sombra fría a luz cálida (para dibujar con `draw` y `orb`)."""
+    return [tuple(max(0, min(255, int(v * k * (1 + t * (k - 1))))) for v, t in zip(c, (0.18, 0.04, -0.28))) + (255,) for k in steps]
+
+
+def tones(outline=None, **colors):
+    """Paleta para `draw`: `main` pinta con las cifras 1..5 (de sombra a luz); los demás, con las cinco letras de su nombre."""
+    pal = {"k": (*outline, 255)} if outline else {}
+    for chars, color in colors.items():
+        pal.update(zip("12345" if chars == "main" else chars, ramp(color)))
+    return pal
+
+
+def blank():
+    return Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+
+
+def draw(img, rows, pal, ox=0, oy=0):
+    """Dibujo a mano: una letra por píxel (las que no están en la paleta no se pintan)."""
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in pal and 0 <= x + ox < 16 and 0 <= y + oy < 16:
+                img.putpixel((x + ox, y + oy), pal[ch])
+    return img
+
+
+def orb(img, cx, cy, rx, ry, shades, rim=True, taper=0.0):
+    """Bola u óvalo con luz de arriba a la izquierda, en los tonos de `ramp` (el primero, de contorno); `taper` la estrecha arriba, como un huevo."""
+    inside = lambda x, y: ((x - cx) / (rx * (1 + taper * (y - cy) / ry))) ** 2 + ((y - cy) / ry) ** 2 <= 1
+    for y in range(16):
+        for x in range(16):
+            if not inside(x, y):
+                continue
+            u, v = (x - cx) / rx, (y - cy) / ry
+            light = 0.62 * max(0, 1 - u * u - v * v) ** 0.5 - 0.5 * u - 0.6 * v
+            edge = rim and not all(inside(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            img.putpixel((x, y), shades[0] if edge else shades[1 if light < 0.12 else 2 if light < 0.5 else 3 if light < 0.88 else 4])
+    return img
+
+
+def rock(shades, seed, sx=4, sy=4, grain=0.35):
+    """Piedra que encaja consigo misma por los bordes: ruido en manchas de sx×sy repartido por igual entre los tonos."""
+    rng = random.Random(seed)
+    grids = [([[rng.random() for _ in range(16 // a)] for _ in range(16 // b)], a, b, k)
+             for a, b, k in ((sx, sy, 1.0), (max(1, sx // 2), max(1, sy // 2), 0.6))]
+    value = {}
+    for y in range(16):
+        for x in range(16):
+            v = rng.random() * grain
+            for g, a, b, k in grids:
+                i, j, fx, fy = x // a, y // b, x % a / a, y % b / b
+                at = lambda m, n: g[(j + n) % len(g)][(i + m) % len(g[0])]
+                v += k * ((at(0, 0) * (1 - fx) + at(1, 0) * fx) * (1 - fy) + (at(0, 1) * (1 - fx) + at(1, 1) * fx) * fy)
+            value[x, y] = v
+    img = blank()
+    for n, xy in enumerate(sorted(value, key=value.get)):
+        img.putpixel(xy, shades[n * len(shades) // 256])
+    return img
+
+
+def save(name, img):
     png(os.path.join(A, "textures", name + ".png"), img)
 
 
