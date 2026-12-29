@@ -49,7 +49,7 @@ public final class EndlessTower {
     private EndlessTower() {
     }
 
-    public static final int SIZE = 15, WALL = 6, BOSS_EVERY = 5;
+    public static final int SIZE = 15, WALL = 9, BOSS_EVERY = 5;
     public static final String TAG = "mimod_tower";
 
     public static final AttachmentType<Integer> BEST = AttachmentRegistry.<Integer>builder().persistent(Codec.INT).copyOnDeath()
@@ -118,7 +118,7 @@ public final class EndlessTower {
         return pool;
     }
 
-    private static List<EntityType<?>> bossPool() {
+    public static List<EntityType<?>> bossPool() {
         List<EntityType<?>> pool = new ArrayList<>();
         for (String id : BossFragments.BOSSES) {
             if (id.equals("leviathan") || id.equals("abyssal_kraken")) continue; // necesitan agua

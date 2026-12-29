@@ -96,7 +96,7 @@ En los cofres del mod lo común (comida, antorchas, lingotes…) sale el doble d
 | **Pozo de los deseos** | llanuras, bosques, taigas, desierto | pozo de piedra con techo y el bloque **pozo de los deseos** en el centro |
 | **Geoda de cristal** | bajo tierra (altura −40) | geoda gigante de basalto, calcita y amatista con **cristales luminosos**; en el fondo, el **corazón de cristal** invoca al **gólem de cristal** |
 | **Bastión del Rey Piglin** | todo el Nether (altura 40) | torre de piedra negra con oro, 6 cofres, piglins y sabuesos de magma; en la azotea, el **trono** invoca al **Rey Piglin** |
-| **Castillo del Emperador** | llanuras, prados y sabanas (muy raro) | castillo gigante de 63×63: muralla con almenas, 4 torres con cofres y la torre del homenaje con el **Trono del Emperador**. Al acercarte lanza oleadas con **todos los monstruos del juego** (vanilla y del mod, de 10 en 10, de más débil a más fuerte) y al final sale el **Emperador del Castillo**: 1024 de vida (el máximo del juego), 30 de armadura y Resistencia permanente, onda sísmica cada 8 s, llama a monstruos cada 15 s; bajo la mitad de vida invoca un jefe del mod debilitado, gana Fuerza II y Resistencia II y lanza bolas de fuego de dragón. El trono se vuelve un cofre con netherita, estrellas del Nether, élitros, tótems y más |
+| **Castillo del Emperador** | llanuras, prados y sabanas (muy raro) | castillo gigante de 63×63: barbacana con rastrillo, muralla con paso de ronda, 4 torres redondas con cofres, patio con cuadras, forja, pozo y jardín, y la torre del homenaje con el **Trono del Emperador**. Al acercarte lanza oleadas con **todos los monstruos del juego** (vanilla y del mod, de 10 en 10, de más débil a más fuerte) y al final sale el **Emperador del Castillo**: 1024 de vida (el máximo del juego), 30 de armadura y Resistencia permanente, onda sísmica cada 8 s, llama a monstruos cada 15 s; bajo la mitad de vida invoca un jefe del mod debilitado, gana Fuerza II y Resistencia II y lanza bolas de fuego de dragón. El trono se vuelve un cofre con netherita, estrellas del Nether, élitros, tótems y más |
 | **Templo submarino** | océanos profundos | pirámide de prismarina oscura con conducto, 4 cofres (corazón del mar, tridente…) y **guardianes del vacío** (50 de vida, su rayo marchita y oscurece) |
 
 **Brújula del explorador** (brújula, 4 mapas y 4 esmeraldas): clic derecho y apunta a la estructura del mod más cercana
@@ -120,7 +120,8 @@ la ciudadela y la draconita ya no aparecen en el End vanilla.
 Cofres: armadura de cuero > cota de malla > hierro > oro > diamante > vacío > netherita (cuanto más rara, menos probable;
 30 % encantada), además de fragmentos, lingotes, diamantes, etc. Se regeneran con `python3 tools/gen_structures.py`.
 
-Las estructuras **envejecen** al generarse (musgo y grietas al azar), las de superficie **no salen pegadas a las aldeas**
+Todas están **construidas al detalle**: zócalo oscuro, muros con relieve, tejados con alero, ventanas, luces e interiores a los que se
+llega andando; las salas de jefe tienen sitio de sobra para el más grande. Las estructuras **envejecen** al generarse (musgo y grietas al azar), las de superficie **no salen pegadas a las aldeas**
 y la mazmorra, la ruina de piedra y el campamento bandido tienen **3 variantes** cada una (otra paleta u otra disposición).
 
 ### Minas abandonadas (mundo normal)

@@ -5910,4 +5910,50 @@ public class ModGameTests implements FabricGameTest {
         removePlayer(ctx, player);
         ctx.complete();
     }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void structuresAreWellBuilt(TestContext ctx) {
+        List<String> errors = new ArrayList<>();
+        StructureAudit.all(ctx.getWorld()).values().forEach(s -> s.check().forEach(e -> errors.add(s.name + ": " + e)));
+        errors.forEach(DragonRealmMod.LOGGER::warn);
+        ctx.assertTrue(errors.isEmpty(), errors.size() + " fallos de construcción: " + errors.stream().limit(5).toList());
+        ctx.complete();
+    }
+
+    /** Cada jefe tiene sitio para pelear en su sala (y en las salas de la torre infinita y de las mazmorras al azar). */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void bossesFitInTheirRooms(TestContext ctx) {
+        Map<String, List<? extends EntityType<?>>> bosses = new HashMap<>(Map.of("wizard_tower", List.of(ModEntities.ARCHMAGE), "piglin_fortress", List.of(NetherMobs.PIGLIN_KING),
+                "crystal_geode", List.of(AdventureMobs.CRYSTAL_GOLEM), "grand_castle", List.of(ModEntities.CASTLE_EMPEROR), "gladiator_arena", List.of(EntityType.RAVAGER),
+                "abyss_temple", List.of(ModEntities.LEVIATHAN), "matriarch_nest", List.of(RealmBosses.DRAGON_MATRIARCH), "herald_bastion", List.of(RealmBosses.SCALE_HERALD),
+                "echo_sanctum", List.of(RealmBosses.ECHO_GUARDIAN), "weaver_lair", List.of(RealmBosses.SCULK_WEAVER)));
+        bosses.put("kraken_grotto", List.of(RealmBosses.ABYSSAL_KRAKEN));
+        for (String variant : List.of("", "_2", "_3")) bosses.put("dungeon" + variant, ModEntities.BOSSES);
+        Map<String, BiomeTowers.BossSpec> champions = new HashMap<>(Map.of("crypt", Underground.Lair.CRYPT, "buried_temple", Underground.Lair.TEMPLE, "lost_city", Underground.Lair.CITY));
+        for (BiomeTowers.BiomeBoss boss : BiomeTowers.BiomeBoss.values()) champions.put("biome_tower_" + boss.key(), boss);
+        champions.forEach((name, spec) -> bosses.put(name, List.of(spec.champion().boss())));
+        for (StructureAudit s : StructureAudit.all(ctx.getWorld()).values()) {
+            if (s.core() == null) continue;
+            ctx.assertTrue(bosses.containsKey(s.name), "Falta el jefe de " + s.name + " en la prueba");
+            double scale = champions.containsKey(s.name) ? champions.get(s.name).champion().scale() : 1;
+            for (EntityType<?> type : bosses.remove(s.name)) {
+                Entity boss = type.create(ctx.getWorld());
+                boss.calculateDimensions();
+                int room = s.room((float) (boss.getWidth() * scale), (float) (boss.getHeight() * scale));
+                ctx.assertTrue(room >= StructureAudit.ROOM, type.getName().getString() + " no cabe en " + s.name + ": " + room + " celdas libres");
+            }
+        }
+        ctx.assertTrue(bosses.isEmpty(), "Estructuras sin núcleo: " + bosses.keySet());
+        for (EntityType<?> type : EndlessTower.bossPool()) {
+            Entity boss = type.create(ctx.getWorld());
+            boss.calculateDimensions();
+            ctx.assertTrue(boss.getHeight() + 2 <= EndlessTower.WALL && boss.getWidth() + 8 <= EndlessTower.SIZE, type.getName().getString() + " no cabe en la torre");
+        }
+        for (EntityType<?> type : RandomDungeons.bosses()) {
+            Entity boss = type.create(ctx.getWorld());
+            boss.calculateDimensions();
+            ctx.assertTrue(boss.getHeight() + 2 <= RandomDungeons.HEIGHT - 2 && boss.getWidth() + 8 <= RandomDungeons.CELL - 3, type.getName().getString() + " no cabe en la mazmorra");
+        }
+        ctx.complete();
+    }
 }

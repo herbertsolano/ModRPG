@@ -78,7 +78,7 @@
 - Aldeanos vanilla con aspecto de persona: rig `village_person` (`VILLAGE_PEOPLE` en `gen_rigs.py`, una textura por oficio/tono/sexo) y `villagePerson` en `client/Renderers`.
   Piezas nuevas en aldeas vanilla: `world/VillagePieces` (añade a `minecraft:village/<bioma>/houses` vía `mixin/StructurePoolAccessor`; plantillas `village_piece` en `gen_structures.py`, entrada = jigsaw `building_entrance` en z=0).
 - Apariencia de armadura: `item/Appearance` (componente `mimod:appearance` = id del aspecto, `visible`, `set`, `use`, `MIRROR`); se dibuja con `mixin/ArmorAppearanceMixin` (redirige `getEquippedStack` en `ArmorFeatureRenderer.renderArmor`); descripción en `client/ItemTips`.
-- Torre infinita: `world/EndlessTower` (`RUNS` por jugador, `buildFloor`/`spawnFloor`/`nextFloor`, `mobCount`/`mobLevel`/`isBossFloor`, jefes de `BossFragments.BOSSES`, récord en el adjunto `BEST`, `/torre`, objeto `SIGIL`; usa la dimensión y `RETURN` de `RandomDungeons`).
+- Torre infinita: `world/EndlessTower` (`RUNS` por jugador, `buildFloor`/`spawnFloor`/`nextFloor`, `mobCount`/`mobLevel`/`isBossFloor`, sala `SIZE`×`WALL` donde caben todos, jefes de `BossFragments.BOSSES`, récord en el adjunto `BEST`, `/torre`, objeto `SIGIL`; usa la dimensión y `RETURN` de `RandomDungeons`).
 - Mazmorras al azar: `world/RandomDungeons` (dimensión vacía `mimod:dungeon`; `plan` = rejilla 4×4 y árbol al azar, `build`, `enter`/`leave` con el adjunto `RETURN`, reja `LOCK` + `BOSS_KEY`, `onBossDeath` pone `EXIT`).
 - Pesca: `farm/Fishing` (peces por `Water` = dimensión/bioma, `LEGENDARY`, función de botín `LocalFish` añadida a `gameplay/fishing/fish`;
   nivel de caña = componente `mimod:rod_tier` en la caña vanilla, recetas `smithing_transform`, modelo en `assets/minecraft/models/item/fishing_rod.json`; espera vía `mixin/FishingBobberAccessor`).
@@ -173,6 +173,11 @@
 - Repos de skills revisados (no hace falta volver): `Jahrome907/minecraft-agent-skills` (MIT) y `chouzz/minecraft-mod-dev` (sin licencia) apuntan a 1.21.11/26.x y NeoForge: no aportan aquí.
   De `yimeng-YM/minecraft-build-design` (MIT) sirven las reglas para estructuras: base oscura, paredes claras y marco medio; 10-30 % de bloque hermano para romper la textura (nunca en esquinas ni aleros);
   cada pared con algo salido o hundido 1; postes cada 3-5 bloques; aleros de 1-2; luz cada 8-10 bloques y áticos iluminados; todo alcanzable a pie desde la entrada.
+- **Piezas de construcción** para estructuras en `tools/buildkit.py` (úsalas antes de poner bloques a mano): tejados `gable`/`hip`/`cone`, `disc`, `relief` (zócalo y pilastras 1 por fuera del muro),
+  `battlement`, `window`, `cornice`, `columns`, `tent`, `tree`, `garden`, `lamp`/`light`/`hang`/`bracket`, `border(x0,z0,x1,z1)` (anillo con su lado), `stair`/`slab`/`fence`; en `gen_structures.py`:
+  `building` (casa de entramado), `chapel`, `stall`, `round_tower`, `flood` (llenar de agua) y `Template.grow(margen, alto)` para vestir por fuera algo ya hecho.
+  Las jigsaw **no recalculan vecinos**: `finish(t)` (lo llama `save`) une vallas, muros, cristales y escaleras. Los tests `structuresAreWellBuilt` (uniones, apoyos, bloques inexistentes; detalle en el log) y
+  `bossesFitInTheirRooms` (≥ 60 celdas para el jefe) usan `StructureAudit`; estructura con núcleo nueva = su jefe en ese test. Paredes de `mimod:void_*` no tienen escaleras: `shape` usa piedra negra.
 - `gen_structures.py`: no toca los botines de cofre que ya existen (varios se retocaron a mano); para rehacer uno, borra antes su JSON.
   Mundo normal (2): `lighthouse`, `abandoned_mine` (variantes por `MINE_PALETTES`, 2 pisos), `witch_tower`, `mountain_monastery`, `pirate_ship`, `gladiator_arena` (núcleo `Dungeons.ARENA_CORE`, oleadas `ARENA_WAVES`), `cursed_cemetery`; Abismo Marino: `abyss_temple`, `abyss_shipwreck` (`sink()` hunde una plantilla), `coral_ruins` (`Dungeons.ABYSS_THRONE`, `totalWaves` cuenta el jefe).
   Estructuras de dragones: `dragon_roost(element)`, `dragon_hoard_cave(variant)`, `dragon_hunter_camp()` (aldeano con `Offers` fijas en NBT).
