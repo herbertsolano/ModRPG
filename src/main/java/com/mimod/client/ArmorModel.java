@@ -90,7 +90,7 @@ public final class ArmorModel extends BipedEntityModel<LivingEntity> {
         }
     }
 
-    /** Capas que se levantan al andar, antenas y plumas que tiemblan, y coronas y discos que giran. */
+    /** Capas que se levantan al andar, antenas y plumas que tiemblan, corazones que laten y coronas que giran. */
     private void animate(LivingEntity entity) {
         float delta = MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false), age = entity.age + delta;
         float speed = Math.min(1.0F, entity.limbAnimator.getSpeed(delta));
@@ -100,6 +100,12 @@ public final class ArmorModel extends BipedEntityModel<LivingEntity> {
             switch (m.anim()) {
                 case "cape" -> part.pitch += speed * 0.7F + MathHelper.sin(age * 0.08F) * 0.04F;
                 case "tendril" -> part.roll += MathHelper.sin(age * 0.1F) * (part.pivotX < 0 ? 0.08F : -0.08F);
+                case "pulse" -> {       // latido: un golpe corto y descanso
+                    float beat = 1.0F + 0.22F * (float) Math.pow(Math.max(0.0F, MathHelper.sin(age * 0.16F)), 6);
+                    part.xScale *= beat;
+                    part.yScale *= beat;
+                    part.zScale *= beat;
+                }
                 case "roll" -> part.roll += age * 0.02F;
                 default -> {}
             }

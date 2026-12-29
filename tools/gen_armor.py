@@ -29,7 +29,7 @@ def shell(pal, finish="plate", front=(), side=(), back=(), top=(), fill="m"):
 
         def fn(f, x, y, fw, fh):
             rows = faces.get(f, ())
-            if f == "top" and front[0][0] == ".":
+            if f == "top" and front and front[0][0] == ".":
                 return None
             i = fw - 1 - x if f == "right" else x
             ch = rows[y][i] if y < len(rows) and i < len(rows[y]) else fill
@@ -45,6 +45,15 @@ def shell(pal, finish="plate", front=(), side=(), back=(), top=(), fill="m"):
                     c = shade(c, 0.74 if y % 2 and (x + row) % 2 else 0.92 + 0.22 * _hash((x + row) // 2, row, seed))
                 elif finish == "lamellar":
                     c = shade(c, 0.6 if y % 3 == 2 else 1.12 if y % 3 == 0 else 1.0)
+                elif finish == "sculk":         # piel oscura con manchas, venas y motas de alma encendidas
+                    n, vein = _vnoise(x / 2.2, y / 2.2, seed + len(f)), abs(_vnoise(x / 3, y / 3, seed + 9 * len(f)) - 0.5)
+                    if _hash(x, y, seed + len(f)) > 0.984:
+                        return pal["g"]
+                    c = shade(tuple(pal["t"][:3]), 0.8) if vein < 0.035 else shade(c, 0.62 if n < 0.38 else 0.95 if n < 0.62 else 1.3)
+                elif finish == "facet":         # tallada: rombos de tres tonos
+                    c = shade(c, (0.74, 1.0, 1.32)[((x + y) // 3 * 2 + (x - y) // 3) % 3])
+                elif finish == "ripple":        # ondas concéntricas, como el agua al sonar
+                    c = shade(c, (1.24, 1.0, 0.8)[int(math.hypot(x - fw / 2 + 0.5, y - fh / 2 + 0.5)) % 3])
                 elif finish == "bone":
                     c = shade(c, 0.86 + 0.24 * _vnoise(x / 2, y / 3, seed))
                 elif x == 0 or y == 0:
@@ -53,7 +62,7 @@ def shell(pal, finish="plate", front=(), side=(), back=(), top=(), fill="m"):
                     c = shade(c, 0.78)
             return jitter(rng, c, 4)
         return fn
-    return kind({"scale": "scales", "bone": "bone"}.get(finish, "metal"), make)
+    return kind({"scale": "scales", "bone": "bone", "sculk": "bone"}.get(finish, "metal"), make)
 
 
 CLOSED = ["mmmttmmm", "lmmttmml", "dddttddd", "kgguuggk", "dkkuukkd", "mdmuumdm", "mddkkddm", "mmmddmmm"]
@@ -85,6 +94,26 @@ def horn(name, at, rot, segments, mat):
                     [box(-w / 2, -length, -w / 2, w, length, w, mat[min(i, len(mat) - 1)] if isinstance(mat, list) else mat)], kids,
                     rot=rot if i == 0 else (bend[0], 0, bend[1]))
     return chain(0)
+
+
+def spire(name, at, rot, w, h):
+    """Cristal que se afila: tramos cada vez más finos y claros (materiales low, mid y tip)."""
+    boxes, y = [], 0
+    for i in range(w):
+        length = round(h * {1: (1,), 2: (0.62, 0.38), 3: (0.46, 0.3, 0.24)}[w][i])
+        boxes.append(box(-(w - i) / 2, -y - length, -(w - i) / 2, w - i, length, w - i, ("low", "mid", "tip")[i + 3 - w]))
+        y += length
+    return part(name, at, boxes, rot=rot)
+
+
+def disc(name, at, rings, axis="z", anim="none", rot=(0, 0, 0)):
+    """Discos octogonales apilados hacia fuera: (radio, material) de detrás a delante."""
+    boxes = []
+    for i, (radius, mat) in enumerate(rings):
+        d = -0.5 - 0.45 * i
+        for k, (a, b) in enumerate(((radius, radius - 1), (radius - 1, radius)) if radius > 1 else ((1, 1),)):      # el segundo, un pelo más fuera: así no parpadean
+            boxes.append(box(-a, -b, d - 0.05 * k, 2 * a, 2 * b, 1, mat) if axis == "z" else box(d - 0.05 * k, -b, -a, 1, 2 * b, 2 * a, mat))
+    return part(name, at, boxes, rot=rot, anim=anim)
 
 
 def both(*parts):
@@ -177,17 +206,31 @@ def void():
 
 
 def warden():
-    """Sculk vivo: antenas que se mueven, costillas de hueso y el núcleo de almas latiendo en el pecho."""
-    p = palette((20, 62, 74), (40, 132, 136), (10, 30, 38), (70, 250, 234), (212, 210, 184), (2, 10, 14))
-    antler = part("tendril_r", (-4.6, -6.5, 0), [box(-4, -1, -0.5, 4, 2, 1, "trim"), box(-6, -5, -0.5, 2, 6, 1, "trim"), box(-4, -4, -0.5, 1, 3, 1, "trim"), box(-8, -4, -0.5, 2, 2, 1, "glowtip"), box(-6, -7, -0.5, 1, 2, 1, "glowtip"), box(-4, -6, -0.5, 1, 2, 1, "glowtip")], anim="tendril")
-    ribs = [box(s * 2.9 - 2, 1.4 + 2.2 * i, -4 + 0.12 * i, 4, 1, 1, "bone", 0.08) for i in range(4) for s in (-1, 1)] + [box(s * 4.9 - 0.5, 1.4 + 2.2 * i, -3.6, 1, 1, 6, "bone", 0.08) for i in range(4) for s in (-1, 1)]
-    mouth = part("shrieker", (-1.4, -3.2, 0), [box(-3, -1, -3, 6, 2, 6, "metal", 0.35), box(-2, -1.5, -2, 4, 1, 4, "gem"), *(box(x, -4, z, 1, 3, 1, "bone") for x in (-3.2, 2.2) for z in (-3.2, 2.2))], rot=(0, 0, 6))
-    suit("warden", p, {"glowtip": glow((70, 250, 234))},
-         {"helm": (["mmmmmmmm", "mdmmmmdm", "mmmmmmmm", "dkkmmkkd", "mkgddgkm", "mmddddmm", "bkbkkbkb", "kbkbbkbk"], ["mmmmmmmm", "mmdmmmmm", "mmmmmgmm", "mmmmmmmm", "mdmmgmmm", "mmmmmmmm", "bkmmmmdm", "mmmmmmmm"], ["mmmmmmmm", "mgmmmmdm", "mmmmmmmm", "mmmdmmgm", "mmmmmmmm", "mmgmmmmm", "mmmmmmmm", "mmmmmmmm"]),
-          "chest": (["mmmddmmm", "kkkkkkkk", "kkkggkkk", "kkggggkk", "kkggggkk", "kkkggkkk", "kkkggkkk", "kkkkkkkk", "mmkkkkmm", "mmmkkmmm", "mmmmmmmm", "dddddddd"], ["mmmm", "kkkk"] * 4 + ["mmmm"] * 4, ["mmmmmmmm", "mmmbbmmm", "mgmbbmmm", "mmmbbmmm", "mmmbbmgm", "mmmbbmmm", "mdmbbmmm", "mmmbbmmm", "mmgbbmmm", "mmmbbmdm", "mmmbbmmm", "dddddddd"])},
-         ([box(-4, -9.8, -3, 8, 1, 6, "metal"), box(-4.5, -0.2, -5.6, 9, 2, 2, "metal")], both(antler)), (ribs, []),
-         ([box(-3, 6, -2, 4, 4, 4, "metal", 1.3), *(box(-4.6 + 0.1, 5 + 2 * i, -1.5 + i, 1, 1, 2, "bone") for i in range(3))], [mouth]),
-         ([], [plate("apron", (0, 11, -2.9), (4, 6, 1), "metal", (-6, 0, 0), more=[box(-1, 1.5, -0.7, 2, 3, 1, "gem")])]), ([], [knee("bone"), *tasset("metal", "bone", 5)]), (toe("metal", "bone"), []), finish="bone", seed=870)
+    """La piel del Warden: se mira desde dentro de sus fauces, con las antenas en alto y el corazón latiendo tras las costillas."""
+    p = palette((22, 70, 84), (52, 164, 160), (10, 30, 38), (70, 250, 234), (216, 212, 186), (2, 9, 13))
+    skin = lambda *rows: (list(rows) or ["mmmmmmmm"] * 8,)
+    palm = box(-6, -6, -0.5, 4, 6, 1, "antler", 0, ["....", ".g..", ".g..", "..g.", "..gg", "...."])
+    palm["both"] = True
+    antler = part("tendril_r", (-4.8, -6.4, 0.6), [box(-3, -1.5, -0.5, 4, 3, 1, "antler"), palm, *(box(x, y, -0.5, w, h, 1, "antler") for x, y, w, h in ((-7, -9, 1, 5), (-5, -10, 1, 4), (-3, -8, 1, 2), (-9, -4, 3, 1), (-9, -6, 1, 2))),
+                                                   *(box(x, y, -0.5, 1, 1, 1, "gem", 0.1) for x, y in ((-7, -10), (-5, -11), (-3, -9), (-9, -7)))], rot=(-8, 16, 0), anim="tendril")
+    fangs = [box(x - 0.5, -5.6, -7, 1, h, 1, "bone") for x, h in ((-3.8, 2), (-2.2, 1), (-0.7, 1), (0.7, 1), (2.2, 1), (3.8, 2))] + [box(x - 0.5, -0.8 - h, -7, 1, h, 1, "bone") for x, h in ((-3, 2), (-1.5, 1), (0, 1), (1.5, 1), (3, 2))]
+    ribs = both(*(part(f"rib{i}_r", (-0.7, 1 + 2.1 * i, -4), [box(-4, -0.5, -0.4, 4, 1, 1, "bone", 0.05), box(-4.7, -0.5, 0, 1, 1, 7, "bone", 0.05)], rot=(0, 0, -9 - 3 * i)) for i in range(4)))
+    heart = part("heart", (0, 4.6, -3.5), [box(-2, -1.5, -0.5, 4, 3, 1, "gem"), box(-1, -2.5, -0.5, 2, 5, 1, "gem", 0.05)], anim="pulse")
+    spine = [part(f"vert{i}", (0, 0.4 + 2.3 * i, 3), [box(-1.5, 0, -0.3, 3, 2, 1, "bone"), box(-0.5, 0.4, 0.6, 1, 1, 4 - i // 2, "bone")], rot=(24, 0, 0)) for i in range(5)]
+    shrieker = part("shrieker", (-2, -2.6, 0), [box(-3.5, -1.5, -3.5, 7, 4, 7, "skin", 0.15), box(-2.5, -2, -2.5, 5, 1, 5, "second", 0.1)],
+                    [part("soul", (0, -1.9, 0), [box(-1.5, -0.5, -1.5, 3, 1, 3, "gem")], anim="pulse"), *(horn(f"fang{i}", (x, -1.4, z), (z * -7, 0, x * 7), [(2, 2), (1, 3, z * 9, x * -9)], "bone") for i, (x, z) in enumerate(((-2.8, -2.8), (2.4, -2.8), (-2.8, 2.8), (2.4, 2.8))))], rot=(0, 0, -20))
+    vines = lambda n, at, rot, *drops: part(n, at, [q for x, h in drops for q in (box(x, 0, -0.5, 2, h, 1, "skin", -0.05), box(x + 0.5, h - 0.3, -0.5, 1, 1, 1, "gem"))], rot=rot, anim="cape")
+    suit("warden", p, {"skin": shell(p, "sculk"), "antler": gradient((92, 206, 198), (24, 96, 106))},
+         {"helm": (["mmmmmmmm", "mmmmmmmm", "kkkkkkkk", "kkkkkkkk", "kggkkggk", "kkkkkkkk", "kkkkkkkk", "mmmmmmmm"], *(["mmmmmmmm"] * 8,) * 3),
+          "chest": (["mmmmmmmm", "mkkkkkkm", *["kkkkkkkk"] * 7, "mkkkkkkm", "mmkkkkmm", "mmmmmmmm"], ["mmmm", "kkkk"] * 4 + ["mmmm"] * 4, ["mmmmmmmm"] * 12), "arm": (["mmmm"] * 12,) * 2, "leg": (["mmmm"] * 12,) * 2,
+          "belt": (["........"] * 7 + ["mmmmmmmm"] * 5, ["...."] * 7 + ["mmmm"] * 5, ["........"] * 7 + ["mmmmmmmm"] * 5), "boot": (["...."] * 6 + ["mmmm"] * 5 + ["kkkk"],) * 2},
+         ([box(-4.5, -9.6, -7, 9, 4, 4, "skin", 0.2), box(-3.5, -10.6, -5, 7, 1, 8, "skin", 0.2), box(-4.5, -0.8, -7, 9, 2, 5, "skin", 0.15), box(-3, -7, 4.6, 6, 5, 1, "skin", 0.1), *fangs], [*both(antler)]),
+         ([box(-5, -1.7, -4, 10, 2, 8, "skin", 0.1)], [heart, *ribs, *spine]),
+         ([box(-4.5, 5, -3.5, 7, 5, 7, "skin", 0.15), box(-5, 5.4, -2, 1, 4, 4, "bone", 0.05)], [shrieker, *(horn(f"claw{i}", (-3.9 + 2.5 * i, 9.6, -2.8), (-152, 0, 0), [(1, 2), (1, 2, -26, 0)], "bone") for i in range(3))]),
+         ([box(-3, 8.2, -3.2, 6, 2, 1, "bone"), box(-1, 7.4, -3.4, 2, 4, 1, "bone"), *(box(s * 4.2 - 0.5, 7.6, -2.5, 1, 3, 5, "bone") for s in (-1, 1))],
+          [vines("front", (0, 10.4, -2.9), (-6, 0, 0), (-3, 4), (-1, 7), (1, 5)), vines("back", (0, 10.4, 2.9), (9, 0, 0), (-4, 6), (-2, 9), (0, 7), (2, 10))]),
+         ([], [knee("bone"), part("hip", (-2.4, -0.4, 0), [box(-0.6, 0.6 + 1.9 * i, -2.5, 1, 1, 5, "bone") for i in range(2)] + [box(-0.3, 0, -2.5, 1, 4, 5, "skin", 0.05)], rot=(0, 0, 10))]),
+         ([box(-2, 9, -4.4, 4, 3, 3, "skin", 0.7), *(box(x, 10.8, -6.8, 1, 1, 3, "bone") for x in (-2.3, -0.5, 1.3))], []), finish="sculk", seed=870)
 
 
 def wither():
@@ -208,16 +251,24 @@ SHOULDER_SKULL = ["......", ".kkkk.", ".gkkg.", "..kk..", "kbkkbk"]
 
 
 def umbrite():
-    """Umbrita sin tallar: racimos de cristal en la cresta y los hombros y una gran punta en el pecho."""
-    p = palette((100, 42, 110), (238, 164, 238), (46, 20, 58), (255, 196, 250), k=(30, 6, 28))
-    crown = shards("crystal", (0, -8.6, -3.6, 7, -8, 0, 2), (-2.4, -8.6, -2.6, 5, -10, -16, 2), (2.4, -8.6, -2.6, 5, -10, 16, 2), (-4.2, -7.6, -1, 4, -14, -36), (4.2, -7.6, -1, 4, -14, 36), (0, -8.8, 0.6, 6, -30, 0, 2), (-1.6, -8.6, 3.4, 4, -52, -14), (1.6, -8.6, 3.4, 4, -52, 14))
-    cluster = shards("crystal", (-3, -2.6, -0.6, 7, 4, -34, 2), (-1.4, -3, 1.8, 6, -22, -16, 2), (-1.6, -2.8, -2.4, 5, 24, -20), (-4, -1.4, 1.4, 5, -14, -58), (0.4, -3, 0, 4, 0, -4))
-    suit("umbrite", p, {"crystal": crystal((255, 206, 252), (156, 44, 150))},
-         {"helm": (["mmmttmmm", "mmtggtmm", "ttttuttt", "m......m", "m......m", "lu....ul", "mmu..umm", "umm..mmu"], CHEEK, None, RIDGE)},
-         ([box(-4.5, -7.6, -5.8, 9, 2, 1, "trim"), *(box(s * 4.9 - 0.5, -4, -5, 1, 5, 3, "metal", 0.2) for s in (-1, 1))], crown),
-         ([box(-4.5, 0.6, -3.9, 9, 4, 1, "metal"), box(-3.5, 4.6, -3.7, 7, 1, 1, "trim")], [part("heart", (0, 3.6, -3.8), [box(-1.5, -1.5, -1, 3, 3, 1, "gem"), box(-2, -2, -0.6, 4, 4, 1, "trim")], rot=(0, 0, 45)), *shards("crystal", (-2.8, 4, 2.6, 6, -46, -30, 2), (2.8, 4, 2.6, 6, -46, 30, 2), (0, 2, 2.6, 7, -40, 0, 2))]),
-         (cuff("metal", "trim"), pauldron("metal", "trim", 1, spread=4) + cluster), ([], []),
-         ([], [knee("crystal"), *tasset("metal", "trim")]), (toe("metal"), shards("crystal", (-2.8, 7, 0.6, 4, -24, -26), (-2.6, 8, -1.4, 3, -6, -34))), seed=960)
+    """Caballero de sombra: placas oscuras talladas, visor en V y grandes cristales que le salen de la cresta, los hombros y la espalda."""
+    p = palette((78, 44, 108), (196, 132, 222), (32, 18, 46), (255, 150, 242), k=(16, 5, 22))
+    crest = [spire(f"crest{i}", (0, -8.6 + 0.5 * (i == 3), z), (rx, 0, 0), w, h) for i, (z, rx, w, h) in enumerate(((-3.6, -14, 2, 6), (-1.2, -30, 3, 10), (1.6, -50, 3, 9), (4, -76, 2, 7)))]
+    side = both(spire("side_r", (-3.2, -8.4, -1.6), (-26, 0, -26), 2, 6), spire("low_r", (-4.6, -6.6, 1.4), (-52, 0, -42), 2, 6))
+    wings = both(*(spire(f"wing{i}_r", (-1.8 - 0.3 * i, 2 + 2.3 * i, 3), (-34, 0, rz), w, h) for i, (rz, w, h) in enumerate(((-30, 3, 11), (-62, 2, 9), (-96, 2, 7)))))
+    geode = part("geode", (-1.6, -2.7, 0), [box(-3.5, -1.5, -3.5, 7, 3, 7, "facet", 0.2), box(-3.5, 1.2, -3.5, 7, 1, 7, "trim", 0.28)],
+                 [spire("c0", (-2, -0.6, 0), (0, 0, -38), 3, 9), spire("c1", (-0.6, -1, -2), (22, 0, -14), 2, 6), spire("c2", (-0.8, -1, 2.2), (-26, 0, -18), 2, 7), spire("c3", (-3, 0.4, -1.8), (16, 0, -76), 2, 5), spire("c4", (-3, 0.4, 2), (-20, 0, -70), 2, 5)], rot=(0, 0, 8))
+    point = part("heart", (0, 0.4, -4), [box(-2, 0, -0.8, 4, 3, 2, "low"), box(-1.5, 3, -0.6, 3, 2, 1, "mid"), box(-1, 5, -0.5, 2, 2, 1, "mid"), box(-0.5, 7, -0.4, 1, 1, 1, "tip"), box(-0.5, 0.6, -1.2, 1, 4, 1, "gem")])
+    vest = both(part("vest_r", (-0.4, 0.8, -3.4), [box(-4.6, -0.6, -0.5, 4, 5, 1, "facet"), box(-4.6, 4, -0.6, 4, 1, 1, "trim")], rot=(0, 0, 14)))
+    suit("umbrite", p, {"facet": shell(p, "facet"), "low": crystal((226, 92, 214), (112, 26, 128)), "mid": crystal((250, 150, 240), (206, 74, 200)), "tip": glow((255, 176, 246)), "shade": torn((58, 28, 82), (18, 7, 26), 6)},
+         {"helm": (["mmmmmmmm", "ummmmmmu", "tttuuttt", "kgkkkkgk", "kkgkkgkk", "mkkkkkkm", "mmkkkkmm", "mmmuummm"], ["mmmmmmmm", "mmmmmmmm", "tttttttt", "gkmmmmmm", "kkkmmmmm", "mmmmmmmm", "mmmmmmmm", "uuuuuuuu"], None, ["mmmmmmmm"] * 8),
+          "chest": (["mmmmmmmm"] * 6 + ["kkmmmmkk", "ukmmmmku", "tuuuuuut", "kmmmmmmk", "kdmmmmdk", "tuuuuuut"], None, ["mmmmmmmm", "mmguugmm"] * 5 + ["mmmmmmmm", "tuuuuuut"])},
+         ([box(-4.5, -7.8, -5.9, 9, 1, 1, "trim"), *(box(s * 4.5 - 1, -3, -5.7, 2, 4, 3, "facet") for s in (-1, 1)), box(-1.5, -1, -6, 3, 2, 2, "facet"), box(-0.5, -6.4, -5.8, 1, 5, 1, "facet", 0.1)], [part("jewel", (0, -7.4, -6), [box(-1, -1, -0.6, 2, 2, 1, "gem")], rot=(0, 0, 45)), *crest, *side]),
+         ([box(-4, -1.8, -3.6, 8, 1, 7, "trim", 0.15)], [point, *vest, *wings]),
+         (cuff("facet", "trim"), [geode, spire("blade", (-4.2, 8.4, 0), (-14, 0, -20), 2, 7)]),
+         ([box(-4, 8.6, -2, 8, 1, 4, "trim", 0.75)], [part("buckle", (0, 9.2, -3), [box(-1, -1, -0.5, 2, 2, 1, "gem")], rot=(0, 0, 45)), plate("cape", (0, 10, 2.7), (8, 12, 1), "shade", (8, 0, 0), anim="cape"), plate("front", (0, 10, -2.7), (4, 8, 1), "shade", (-6, 0, 0))]),
+         ([], [knee("mid"), *tasset("facet", "trim"), part("drop", (-3, 3.2, 0), [box(-0.5, 0, -1.5, 1, 2, 3, "mid"), box(-0.5, 2, -0.5, 1, 1, 1, "tip")], rot=(0, 0, 9))]),
+         ([*toe("facet"), box(-2, 9.2, -4.6, 4, 1, 2, "trim", 0.3)], [spire("spur", (-2.6, 8.4, 1), (-30, 0, -26), 2, 5)]), finish="facet", seed=960, glows=[(255, 176, 246, 255)])
 
 
 def draconite():
@@ -235,16 +286,31 @@ def draconite():
 
 
 def resonite():
-    """Afinada con el sculk: diapasones en el yelmo y discos que resuenan en hombros y pecho."""
-    p = palette((28, 112, 86), (182, 238, 208), (12, 48, 40), (150, 255, 212), k=(4, 24, 18))
-    fork = part("fork_r", (-5.2, -6, 0), [box(-1, -1.5, -1.5, 1, 3, 3, "trim", 0.1), box(-0.9, -4, -0.5, 1, 3, 1, "trim"), box(-0.9, -5, -1.5, 1, 1, 3, "trim"), box(-0.9, -10, -1.5, 1, 5, 1, "trim"), box(-0.9, -10, 0.5, 1, 5, 1, "trim"), box(-0.9, -8, -0.5, 1, 2, 1, "gem")], rot=(-8, 0, -14))
-    ring = lambda n, at, r, rot=(0, 0, 0), anim="none": part(n, at, [box(-r, -r - 1, -0.5, 2 * r, 1, 1, "trim"), box(-r, r, -0.5, 2 * r, 1, 1, "trim"), box(-r - 1, -r, -0.5, 1, 2 * r, 1, "trim"), box(r, -r, -0.5, 1, 2 * r, 1, "trim"), box(-1, -1, -0.8, 2, 2, 1, "gem")], rot=rot, anim=anim)
-    suit("resonite", p, {}, {"helm": (["mmmttmmm", "mmmggmmm", "tttttttt", "kggggggk", "kkkkkkkk", "mmmuummm", "mdmuumdm", "mmmuummm"], ["mmmmmmmm", "mmmmmmmm", "tttttttt", "ggkmmmmm", "kkkmmmmm", "mmmmmmmm", "mdmdmdmm", "mmmmmmmm"], None, RIDGE),
-                              "chest": (["tttddttt", "mmmmmmmm", "mmgmmgmm", "mgmmmmgm", "mgmmmmgm", "mmgmmgmm", "mmmggmmm", "ukkggkku", "mmmggmmm", "mddggddm", "mmmmmmmm", "tuuuuuut"], None, SPINE)},
-         ([box(-4.5, -7.6, -5.9, 9, 1, 1, "trim"), box(-3, -2.2, -6, 6, 3, 1, "metal"), box(-2, -9.9, -4, 4, 1, 8, "metal")], both(fork)),
-         ([box(-4, 0.3, -3.6, 8, 7, 1, "metal")], [ring("disc", (0, 3.8, -4), 2, anim="roll"), part("pack", (0, 3, 3), [box(-3, -2, 0, 6, 6, 1, "metal"), box(-2, -1, 0.6, 4, 4, 1, "trim"), box(-1, 0, 1, 2, 2, 1, "gem")])]),
-         (cuff("metal", "trim"), [part("dome", (-1.4, -3, 0), [box(-3, -1.4, -3.5, 6, 3, 7, "metal", 0.2), box(-2, -2.2, -2.5, 4, 1, 5, "metal", 0.1)], [ring("disc", (-3.7, 0.6, 0), 2, (0, 90, 0), "roll")], rot=(0, 0, 10))]),
-         ([], []), ([], [knee("trim"), *tasset("metal", "trim")]), (toe("metal"), []), seed=1020)
+    """Caballero órgano: tubos de latón a la espalda, diapasones en las sienes, altavoces en pecho y hombros y campanillas en la cadera."""
+    p = palette((36, 136, 106), (206, 236, 212), (12, 46, 42), (140, 255, 206), (214, 172, 92), (4, 20, 18))
+    rings = lambda n, at, r, axis="z", rot=(0, 0, 0): part(n, at, [], [disc("rim", (0, 0, 0), [(r, "brass"), (r - 1, "second")], axis), disc("cone", (0, 0, -0.9) if axis == "z" else (-0.9, 0, 0), [(r - 2, "trim"), (1, "gem")], axis, "pulse")], rot=rot)
+    fork = part("fork_r", (-0.6, -2.4, 0), [box(-0.5, -3, -0.5, 1, 4, 1, "brass", 0.15), box(-2.5, -4, -0.5, 5, 1, 1, "trim", 0.1), *(q for x in (-2.5, 1.5) for q in (box(x, -9, -0.5, 1, 5, 1, "trim"), box(x, -10, -0.5, 1, 1, 1, "gem", 0.1)))], rot=(-12, 0, -20), anim="tendril")
+    ear = part("ear_r", (-5, -4, 0), [], [rings("disc", (0, 0, 0), 3, "x"), fork])
+    pipes = part("pipes", (0, 10, 3.4), [q for x, h in ((-5, 15), (-3, 13), (-1, 11), (1, 13), (3, 15)) for q in (box(x, -h, 0, 2, h, 2, "pipe", -0.08), box(x, -h + 9, -0.1, 2, 1, 1, "brass"))] + [box(-5, -3, -0.4, 10, 2, 3, "metal", 0.05), box(-5, -7, -0.4, 10, 1, 3, "metal", 0.05)], rot=(-17, 0, 0))
+    chimes = part("chimes_r", (-2.8, -0.4, 0), [box(-0.6, 0, -3, 1, 1, 6, "brass", 0.1)] + [box(-0.6, 1.2, z, 1, h, 1, "pipe") for z, h in ((-2.8, 4), (-1.2, 6), (0.4, 5), (1.9, 3))], rot=(0, 0, 9), anim="tendril")
+
+    def pipe(rng):          # tubo de latón: canto claro, boca oscura y ranura encendida
+        def fn(f, x, y, fw, fh):
+            if f in ("top", "bottom"):
+                return (*p["k"][:3], 255)
+            if fh > 9 and fh - 10 <= y <= fh - 9:
+                return p["g"] if y == fh - 10 else (*p["k"][:3], 255)
+            return jitter(rng, shade(p["b"], (1.22 if x == 0 else 0.82) * (1.1 if y < 1 else 1.0 - 0.3 * y / fh)), 4)
+        return fn
+    suit("resonite", p, {"brass": riveted(p["b"]), "pipe": kind("metal", pipe), "ripple": shell(p, "ripple")},
+         {"helm": (["mmmttmmm", "mmmttmmm", "tttttttt", "kkgddgkk", "gkgddgkg", "gkgddgkg", "ukgddgku", "mmuuuumm"], ["mmmmmmmm", "mmmmmmmm", "tttttttt", "kkmmmmmm", "kkmmmmmm", "ummmmmmm", "mmmmmmmm", "uuuuuuuu"], None, RIDGE),
+          "chest": (["tttttttt"] + ["mmmmmmmm"] * 7 + ["uuuuuuuu", "skggggks", "gksgkskg", "uuuuuuuu"], None, SPINE), "arm": (["mmmm"] * 3 + ["uuuu", "ssss", "vsvs", "ssss", "gggg", "ssss", "gggg", "ssss", "uuuu"],) * 2},
+         ([box(-4.5, -7.8, -6.2, 9, 1, 2, "brass"), box(-0.5, -10, -5.4, 1, 1, 11, "brass", 0.2), box(-3, -9.7, -3.5, 6, 1, 8, "ripple"), *(box(s * 4.5 - 0.5, -6.8, -6, 1, 7, 2, "brass") for s in (-1, 1)), box(-3, -0.8, -6.2, 6, 2, 3, "ripple"), box(-2, -0.2, -6.5, 4, 1, 1, "brass")], both(ear)),
+         ([box(-4.8, -1.6, -3.7, 10, 1, 7, "brass", -0.1), box(-4.5, -0.6, -3.7, 9, 3, 1, "ripple")], [rings("horn", (0, 4.2, -3.5), 4), pipes]),
+         ([*(box(-4.5, y, -3.5, 7, 1, 7, "brass", 0.1) for y in (4.8, 7.4, 9.9))], [part("dome", (-1.4, -2.8, 0), [box(-4, -1.6, -3.5, 7, 3, 7, "ripple", 0.2), box(-3, -2.6, -2.5, 5, 1, 5, "ripple", 0.2), box(-4, 1, -3.5, 7, 1, 7, "brass", 0.3)], [rings("disc", (-4.4, 0.2, 0), 3, "x")], rot=(0, 0, 10))]),
+         ([box(-4, 8.4, -2, 8, 1, 4, "brass", 0.8)], [disc("buckle", (0, 9, -3), [(2, "brass"), (1, "gem")]), plate("front", (0, 10.4, -2.8), (4, 6, 1), "ripple", (-6, 0, 0), more=[box(-2, 5.4, -0.6, 4, 1, 1, "brass", 0.1)]), plate("back", (0, 10.4, 2.8), (6, 6, 1), "ripple", (6, 0, 0), more=[box(-3, 5.4, -0.4, 6, 1, 1, "brass", 0.1)])]),
+         ([], [disc("knee", (0, 5, -2.7), [(2, "brass"), (1, "gem")]), chimes, plate("thigh", (-0.1, -0.4, -2.5), (4, 4, 1), "ripple", (-6, 0, 0))]),
+         ([*toe("ripple"), box(-3, 6.4, -3, 6, 1, 6, "brass", 0.15), box(-2, 11, -4.8, 4, 1, 1, "brass", 0.3)], []), finish="ripple", seed=1020)
 
 
 def leviathan():
@@ -310,7 +376,7 @@ def opal():
          ([box(-4.2, 0.6, -3.9, 4, 4, 1, "satin"), box(0.2, 0.6, -3.9, 4, 4, 1, "satin"), *gem(0, 2.4, -4.4, 2, 2), box(-3, 5.4, -3.5, 6, 1, 1, "trim"), box(-2, 7.4, -3.4, 4, 1, 1, "trim")],
           both(part("mantle_r", (-2.6, 1, 3), [box(-1.5, 0, -0.5, 3, 10, 1, "plume")], rot=(9, 0, 7)))),
          (cuff("satin", "trim"), [*pauldron("satin", "trim", 2, 4, 14, kids=[part("plume", (-3.6, -0.6, 0), [box(-0.5, -1, -3, 1, 5, 6, "plume")], rot=(0, 0, 36))])]),
-         ([], [plate("front", (0, 10, -2.8), (4, 9, 1), "silk", (-5, 0, 0), more=[box(-2, 8.4, -0.6, 4, 1, 1, "trim", 0.1)]), plate("back", (0, 10, 2.8), (7, 11, 1), "silk", (8, 0, 0), more=[box(-3.5, 10.4, -0.6, 7, 1, 1, "trim", 0.1)], anim="cape")]),
+         ([], [plate("front", (0, 10, -2.8), (4, 9, 1), "silk", (-5, 0, 0), more=[box(-2, 8.4, -0.6, 4, 1, 1, "trim", 0.1)]), plate("back", (0, 10, 2.8), (7, 11, 1), "silk", (8, 0, 0), more=[box(-3.5, 10.4, -0.4, 7, 1, 1, "trim", 0.1)], anim="cape")]),
          ([], [knee("trim"), plate("hip", (-2.4, -0.6, 0), (1, 6, 5), "satin", (0, 0, 10))]), (toe("satin"), both(part("anklet_r", (-2.9, 8, 1), [box(-0.5, -2, 0, 1, 2, 3, "plume")], rot=(24, -20, 0)))[:1]), seed=1132)
 
 
