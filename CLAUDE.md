@@ -22,7 +22,7 @@
   `client/`, mixins de cliente, rigs o registros. Pantalla nueva = una línea en `ClientSmokeTest.screens`. No la lances a la vez que `build`.
 
 ## Recursos
-- Texturas: `python3 tools/gen_textures.py`; modelos de criaturas: `tools/gen_rigs.py` (con nombres solo rehace esas: `python3 gen_rigs.py bandit hydra`). Todos los generadores usan `tools/res.py`
+- Texturas: `python3 tools/gen_textures.py`; armaduras: `tools/gen_armor.py`; modelos de criaturas: `tools/gen_rigs.py` (con nombres solo rehace esas: `python3 gen_rigs.py bandit hydra`). Todos los generadores usan `tools/res.py`
   (`w`, `tag_add`, `lang`, `loot`, `shaped`, `shapeless`, `cook`, `texture`, `png`; para dibujar a mano `draw` = una letra por píxel con la paleta de `tones`, `orb` = bola con luz, `rock` = piedra que encaja, `save`): no tocan lo que no cambia, así que volver a lanzarlos no ensucia el repo.
   `python3 tools/res.py` comprime sin pérdida todas las texturas (`pip install pyoxipng`); hazlo si añades imágenes a mano.
 - **Sin archivo**: los modelos de objeto/bloque y blockstates sencillos los deduce `DefaultModels` (textura con el mismo nombre → `generated`/`handheld`,
@@ -77,7 +77,9 @@
   y misión EXPLORE (test `newChaptersHaveQuests` cuenta 64). Sin monstruos dentro: `register(..., safe=True)` (`spawn_overrides` vacío). Bloque-núcleo: textura en la lista de `boss_altar` de `gen_textures.py`.
 - Aldeanos vanilla con aspecto de persona: rig `village_person` (`VILLAGE_PEOPLE` en `gen_rigs.py`, una textura por oficio/tono/sexo) y `villagePerson` en `client/Renderers`.
   Piezas nuevas en aldeas vanilla: `world/VillagePieces` (añade a `minecraft:village/<bioma>/houses` vía `mixin/StructurePoolAccessor`; plantillas `village_piece` en `gen_structures.py`, entrada = jigsaw `building_entrance` en z=0).
-- Apariencia de armadura: `item/Appearance` (componente `mimod:appearance` = id del aspecto, `visible`, `set`, `use`, `MIRROR`); se dibuja con `mixin/ArmorAppearanceMixin` (redirige `getEquippedStack` en `ArmorFeatureRenderer.renderArmor`); descripción en `client/ItemTips`.
+- Armaduras con volumen: `client/ArmorModel` (dibuja `rigs/armor_<set>.json` sobre las partes del modelo humano; `show` = partes por hueco, `animate` = `cape`/`tendril`/`roll`) desde `mixin/ArmorAppearanceMixin` (`WrapOperation` sobre `renderArmorParts` y `renderGlint`; los adornos de herrería los sigue pintando vanilla).
+  Modelos, texturas e iconos: `tools/gen_armor.py` (una función por set en `SUITS`, `suit(...)`, cáscara con filas de letras, `horn`/`plate`/`pauldron`/`cuff`/`tasset`; iconos `picture()` = el modelo a 32×32; solo unos: `python3 gen_armor.py jade opal`). Set nuevo = su función ahí (el test `armorHasItsOwnModel` cuenta 15). No hay `textures/models/armor/`.
+- Apariencia de armadura: `item/Appearance` (componente `mimod:appearance` = id del aspecto, `visible`, `set`, `use`, `MIRROR`); `mixin/ArmorAppearanceMixin` redirige `getEquippedStack` en `ArmorFeatureRenderer.renderArmor`; descripción en `client/ItemTips`.
 - Torre infinita: `world/EndlessTower` (`RUNS` por jugador, `buildFloor`/`spawnFloor`/`nextFloor`, `mobCount`/`mobLevel`/`isBossFloor`, sala `SIZE`×`WALL` donde caben todos, jefes de `BossFragments.BOSSES`, récord en el adjunto `BEST`, `/torre`, objeto `SIGIL`; usa la dimensión y `RETURN` de `RandomDungeons`).
 - Mazmorras al azar: `world/RandomDungeons` (dimensión vacía `mimod:dungeon`; `plan` = rejilla 4×4 y árbol al azar, `build`, `enter`/`leave` con el adjunto `RETURN`, reja `LOCK` + `BOSS_KEY`, `onBossDeath` pone `EXIT`).
 - Pesca: `farm/Fishing` (peces por `Water` = dimensión/bioma, `LEGENDARY`, función de botín `LocalFish` añadida a `gameplay/fishing/fish`;

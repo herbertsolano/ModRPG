@@ -38,6 +38,7 @@ import net.minecraft.client.gui.screen.world.BackupPromptScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -367,7 +368,9 @@ public class ClientSmokeTest implements ClientModInitializer {
         closeScreen();
         batches("armaduras", all.stream().filter(ArmorItem.class::isInstance).map(ArmorItem.class::cast).toList(), 6, 4, (world, armor, i) -> {
             ArmorStandEntity stand = EntityType.ARMOR_STAND.create(world);
-            stand.equipStack(armor.getSlotType(), new ItemStack(armor));
+            ItemStack stack = new ItemStack(armor);
+            stack.set(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
+            stand.equipStack(armor.getSlotType(), stack);
             place(world, stand, i);
         }, null);
     }

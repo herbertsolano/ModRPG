@@ -249,57 +249,6 @@ def item_from_art(art, palette):
     return img
 
 
-HELMET = [
-    "................",
-    "................",
-    "................",
-    "....OOOOOOOO....",
-    "...OLAAAALLLO...",
-    "...OLLLLLLLLO...",
-    "...OLOOOOOOLO...",
-    "...OO......OO...",
-    "...OO......OO...",
-    "................",
-]
-
-CHESTPLATE = [
-    "................",
-    "..OOO....OOO....",
-    ".OLAAOOOOLLLO...",
-    ".OLLLLLLLLLLO...",
-    ".OOOLLAALLOOO...",
-    "...OLLLLLLO.....",
-    "...OLLAALLO.....",
-    "...OLLLLLLO.....",
-    "...OLLLLLLO.....",
-    "...OOOOOOOO.....",
-]
-
-LEGGINGS = [
-    "................",
-    "...OOOOOOOOO....",
-    "...OLAAAALLO....",
-    "...OLLLOLLLO....",
-    "...OLLO.OLLO....",
-    "...OLLO.OLLO....",
-    "...OLAO.OLAO....",
-    "...OLLO.OLLO....",
-    "...OOOO.OOOO....",
-]
-
-BOOTS = [
-    "................",
-    "................",
-    "................",
-    "................",
-    "...OOO...OOO....",
-    "...OAO...OAO....",
-    "...OLO...OLO....",
-    "..OLLO..OLLO....",
-    "..OLLO..OLLO....",
-    "..OOOO..OOOO....",
-]
-
 SHARD = [
     "................",
     "................",
@@ -395,12 +344,6 @@ QUEST_BOOK = [
     "....OOOOOOOOOO..",
     "................",
 ]
-
-
-def shift(art, dy):
-    blank = "." * 16
-    rows = ([blank] * dy + list(art))[:16]
-    return rows + [blank] * (16 - len(rows))
 
 
 RING = [
@@ -574,11 +517,6 @@ def gen_ores():
     for name, (pal, base, speckle, seed) in ORE_GEMS.items():
         out(f"block/{name}_ore.png", ore_tex(seed, base, speckle, pal))
         out(f"item/{name}.png", item_from_art(GEM, pal))
-        armor = dict(pal, H=shade(pal["O"], 1.4), G=pal["A"], P=pal["A"])
-        out(f"item/{name}_helmet.png", item_from_art(shift(HELMET, 2), armor))
-        out(f"item/{name}_chestplate.png", item_from_art(shift(CHESTPLATE, 3), armor))
-        out(f"item/{name}_leggings.png", item_from_art(shift(LEGGINGS, 3), armor))
-        out(f"item/{name}_boots.png", item_from_art(shift(BOOTS, 2), armor))
 
 
 def gen_items():
@@ -587,17 +525,8 @@ def gen_items():
     wither = {"O": (12, 12, 14, 255), "L": (64, 64, 70, 255), "A": (190, 190, 205, 255),
               "D": (30, 30, 34, 255), "H": (40, 30, 30, 255), "G": (25, 25, 28, 255), "P": (120, 20, 20, 255)}
     i = "item/"
-    out(i + "void_helmet.png", item_from_art(shift(HELMET, 2), void))
-    out(i + "void_chestplate.png", item_from_art(shift(CHESTPLATE, 3), void))
-    out(i + "void_leggings.png", item_from_art(shift(LEGGINGS, 3), void))
-    out(i + "void_boots.png", item_from_art(shift(BOOTS, 2), void))
     out(i + "void_shard.png", item_from_art(SHARD, void))
     out(i + "wither_essence.png", item_from_art(ESSENCE, wither))
-    wither_armor = dict(wither, L=(58, 56, 64, 255), A=(205, 200, 215, 255), G=(150, 30, 30, 255))
-    out(i + "wither_helmet.png", item_from_art(shift(HELMET, 2), wither_armor))
-    out(i + "wither_chestplate.png", item_from_art(shift(CHESTPLATE, 3), wither_armor))
-    out(i + "wither_leggings.png", item_from_art(shift(LEGGINGS, 3), wither_armor))
-    out(i + "wither_boots.png", item_from_art(shift(BOOTS, 2), wither_armor))
     dragon = {"O": (40, 6, 10, 255), "L": (200, 30, 40, 255), "A": (255, 170, 120, 255),
               "D": (120, 14, 24, 255), "H": (70, 40, 20, 255), "G": (240, 190, 60, 255), "P": (190, 90, 255, 255)}
     out(i + "dragon_heart.png", item_from_art(HEART, dragon))
@@ -611,10 +540,6 @@ def gen_items():
                                                          "A": (240, 230, 200, 255), "G": (240, 190, 60, 255)}))
     out(i + "quest_book.png", item_from_art(QUEST_BOOK, {"O": (40, 20, 10, 255), "L": (150, 70, 30, 255), "D": (100, 45, 20, 255),
                                                          "A": (240, 230, 200, 255), "G": (240, 190, 60, 255)}))
-    out(i + "warden_helmet.png", item_from_art(shift(HELMET, 2), warden))
-    out(i + "warden_chestplate.png", item_from_art(shift(CHESTPLATE, 3), warden))
-    out(i + "warden_leggings.png", item_from_art(shift(LEGGINGS, 3), warden))
-    out(i + "warden_boots.png", item_from_art(shift(BOOTS, 2), warden))
     gen_artifacts()
 
 
@@ -834,91 +759,6 @@ def plated(rng, base, tile_w, tile_h, seam=0.55, light=1.25, amount=6, vein=None
             c = shade(c, 0.75)
         return c
     return fn
-
-
-# ---------------------------------------------------------------- armadura del vacío
-def gen_armor(name="void", seed=800, metal=(66, 36, 110), trim=(196, 172, 236), gem=(110, 235, 255, 255), slit=(14, 6, 24, 255)):
-    rng = random.Random(seed)
-
-    def metal_at(f, x, y, fw, fh, base=metal):
-        c = jitter(rng, shade(base, 1.15 - 0.35 * y / max(fh, 1)), 5)       # degradado de arriba abajo
-        if x == 0 or y == 0:
-            c = shade(c, 1.3)                                                  # bisel claro
-        elif x == fw - 1 or y == fh - 1:
-            c = shade(c, 0.65)                                                 # bisel oscuro
-        return shade(c, 0.8) if f == "bottom" else c
-
-    def helmet(f, x, y, fw, fh):
-        if f == "front":
-            if y == 1:
-                return jitter(rng, trim, 6)
-            if y == 3 and x not in (3, 4):
-                return gem if x in (2, 5) else slit                           # visor en T con brillo
-            if x in (3, 4) and 3 <= y <= 6:
-                return shade(jitter(rng, trim, 6), 0.85)                      # nasal
-        if f == "top" and x in (3, 4):
-            return jitter(rng, trim, 6)                                        # cresta
-        if f in ("left", "right") and y == fh - 2:
-            return jitter(rng, trim, 6)
-        return metal_at(f, x, y, fw, fh)
-
-    def chest(f, x, y, fw, fh):
-        if y == 0:
-            return jitter(rng, trim, 6)                                        # cuello
-        if f == "front":
-            if 3 <= x <= 4 and 3 <= y <= 4:
-                return gem                                                     # gema
-            if (x, y) in ((2, 3), (5, 3), (2, 4), (5, 4), (3, 2), (4, 2), (3, 5), (4, 5)):
-                return jitter(rng, trim, 6)                                    # engaste
-            if y in (7, 9, 11):
-                return shade(metal_at(f, x, y, fw, fh), 0.6)                   # placas del abdomen
-        if f == "back" and x in (3, 4) and y < 10:
-            return shade(metal_at(f, x, y, fw, fh), 0.75)                      # columna
-        return metal_at(f, x, y, fw, fh)
-
-    def arm(f, x, y, fw, fh):
-        if y == 4 or y == fh - 4:
-            return jitter(rng, trim, 6)                                        # borde de hombrera y guantelete
-        if y < 4:
-            return metal_at(f, x, y, fw, 4, shade(metal, 1.2))                # hombrera
-        if y > fh - 4:
-            return metal_at(f, x, y - (fh - 3), fw, 3, shade(metal, 0.85))    # guantelete
-        return metal_at(f, x, y, fw, fh)
-
-    def boots(f, x, y, fw, fh):
-        if y < 7:
-            return None
-        if y == 7:
-            return jitter(rng, trim, 6)
-        if y == fh - 1:
-            return shade(jitter(rng, metal, 4), 0.45)                          # suela
-        return metal_at(f, x, y - 7, fw, fh - 7, shade(metal, 0.95))
-
-    def belt(f, x, y, fw, fh):
-        if y < 8:
-            return None
-        if y == 8:
-            return gem if f == "front" and x in (3, 4) else jitter(rng, trim, 6)
-        return metal_at(f, x, y - 8, fw, fh - 8)
-
-    def legs(f, x, y, fw, fh):
-        if y > 9:
-            return None
-        if y in (4, 5):
-            return gem if f == "front" and y == 4 and x in (1, 2) else shade(jitter(rng, trim, 6), 0.9 if y == 5 else 1.0)
-        return metal_at(f, x, y, fw, 10)
-
-    layer1 = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-    paint_box(layer1, 0, 0, 8, 8, 8, helmet)
-    paint_box(layer1, 16, 16, 8, 12, 4, chest)
-    paint_box(layer1, 40, 16, 4, 12, 4, arm)
-    paint_box(layer1, 0, 16, 4, 12, 4, boots)
-    out(f"models/armor/{name}_layer_1.png", layer1)
-
-    layer2 = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-    paint_box(layer2, 16, 16, 8, 12, 4, belt)
-    paint_box(layer2, 0, 16, 4, 12, 4, legs)
-    out(f"models/armor/{name}_layer_2.png", layer2)
 
 
 # ---------------------------------------------------------------- Dragón Abisal (modelo propio, 128x64)
@@ -1736,37 +1576,24 @@ def gen_boss_fragments():
                "D": (r // 2, g // 2, b // 2, 255)}
         out(f"item/{boss}_fragment.png", item_from_art(SHARD, dict(pal, G=pal["A"], P=pal["A"], H=pal["D"])))
     pal = {"O": (30, 10, 40, 255), "L": (120, 40, 160, 255), "A": (255, 210, 90, 255), "D": (70, 20, 90, 255)}
-    armor = dict(pal, H=shade(pal["O"], 1.4), G=pal["A"], P=pal["A"])
-    for piece, art, dy in (("helmet", HELMET, 2), ("chestplate", CHESTPLATE, 3), ("leggings", LEGGINGS, 3), ("boots", BOOTS, 2)):
-        out(f"item/ultimate_{piece}.png", item_from_art(shift(art, dy), armor))
     out("item/realm_sigil.png", item_from_art(SOCKET_GEM, {"O": (20, 6, 28, 255), "L": (110, 30, 150, 255), "A": (255, 210, 90, 255),
                                                           "D": (60, 14, 80, 255)}))
-    gen_armor("ultimate", 1077, metal=(90, 30, 120), trim=(250, 200, 80), gem=(255, 90, 220, 255), slit=(20, 6, 26, 255))
 
 
 def gen_leviathan_gear():
-    """Escama de leviatán, su armadura (objetos y capas), espada y herramientas, y el huevo de la cría."""
+    """Escama de leviatán y el huevo de la cría."""
     rgba = lambda c: tuple(c) + (255,)
     pal = {"O": (6, 34, 44, 255), "L": (40, 150, 165, 255), "A": (160, 245, 230, 255), "D": (18, 80, 100, 255)}
     out("item/leviathan_scale.png", item_from_art(SHARD, dict(pal, G=pal["A"], P=pal["A"], H=pal["D"])))
-    armor = dict(pal, H=shade(pal["O"], 1.4), G=pal["A"], P=pal["A"])
-    out("item/leviathan_helmet.png", item_from_art(shift(HELMET, 2), armor))
-    out("item/leviathan_chestplate.png", item_from_art(shift(CHESTPLATE, 3), armor))
-    out("item/leviathan_leggings.png", item_from_art(shift(LEGGINGS, 3), armor))
-    out("item/leviathan_boots.png", item_from_art(shift(BOOTS, 2), armor))
     out("item/leviathan_egg.png", item_from_art(SOCKET_GEM, {"O": rgba((6, 30, 40)), "L": rgba((30, 120, 140)), "A": rgba((140, 250, 230)),
                                                              "D": rgba((14, 60, 76))}))
-    gen_armor("leviathan", 1050, metal=(24, 100, 120), trim=(150, 240, 225), gem=(200, 255, 245, 255), slit=(4, 26, 34, 255))
 
 
 ELEMENTAL_DRAGON_GEAR = {
-    # escama (borde, cuerpo, brillo, sombra), armadura (metal, adorno, gema, rendija), huevo (base, motas)
-    "fire": (((60, 10, 6), (170, 40, 24), (250, 170, 70), (110, 22, 12)), ((140, 36, 22), (240, 170, 70), (255, 210, 90, 255), (40, 8, 4, 255)),
-             ((120, 28, 18), (240, 150, 50))),
-    "ice": (((70, 110, 150), (190, 225, 245), (250, 255, 255), (120, 170, 210)), ((150, 200, 230), (245, 252, 255), (120, 220, 255, 255), (30, 60, 90, 255)),
-            ((176, 214, 238), (250, 255, 255))),
-    "lightning": (((16, 12, 40), (70, 56, 130), (190, 160, 255), (40, 30, 90)), ((60, 48, 120), (190, 160, 255), (220, 200, 255, 255), (12, 8, 30, 255)),
-                  ((48, 40, 96), (170, 130, 255))),
+    # escama (borde, cuerpo, brillo, sombra), huevo (base, motas)
+    "fire": (((60, 10, 6), (170, 40, 24), (250, 170, 70), (110, 22, 12)), ((120, 28, 18), (240, 150, 50))),
+    "ice": (((70, 110, 150), (190, 225, 245), (250, 255, 255), (120, 170, 210)), ((176, 214, 238), (250, 255, 255))),
+    "lightning": (((16, 12, 40), (70, 56, 130), (190, 160, 255), (40, 30, 90)), ((48, 40, 96), (170, 130, 255))),
 }
 
 
@@ -1821,16 +1648,10 @@ def gen_fishing():
 
 
 def gen_lich_gear():
-    """Hueso del rey liche y su set de armadura de hueso (objetos y capas)."""
+    """Hueso del rey liche."""
     rgba = lambda c: tuple(c) + (255,)
     pal = {"O": rgba((60, 56, 48)), "L": rgba((214, 208, 186)), "A": rgba((245, 240, 225)), "D": rgba((150, 144, 126))}
     out("item/lich_bone.png", item_from_art(SHARD, dict(pal, G=rgba((120, 240, 255)), P=rgba((120, 240, 255)), H=pal["D"])))
-    armor = dict(pal, H=rgba((40, 60, 70)), G=rgba((120, 240, 255)), P=rgba((120, 240, 255)))
-    out("item/lich_bone_helmet.png", item_from_art(shift(HELMET, 2), armor))
-    out("item/lich_bone_chestplate.png", item_from_art(shift(CHESTPLATE, 3), armor))
-    out("item/lich_bone_leggings.png", item_from_art(shift(LEGGINGS, 3), armor))
-    out("item/lich_bone_boots.png", item_from_art(shift(BOOTS, 2), armor))
-    gen_armor("lich_bone", 1300, metal=(200, 194, 172), trim=(240, 236, 220), gem=(120, 240, 255, 255), slit=(20, 30, 36, 255))
 
 
 BOOK_ART = [
@@ -1907,18 +1728,12 @@ def gen_dungeon_gear():
 
 
 def gen_elemental_dragon_gear():
-    """Escamas de dragón de fuego, hielo y rayo, su armadura (objetos y capas) y los huevos (bloque)."""
+    """Escamas de dragón de fuego, hielo y rayo y los huevos (bloque)."""
     rgba = lambda c: tuple(c) + (255,)
-    for i, (element, ((o, l, a, d), (metal, trim, gem, slit), (egg, spots))) in enumerate(ELEMENTAL_DRAGON_GEAR.items()):
+    for i, (element, ((o, l, a, d), (egg, spots))) in enumerate(ELEMENTAL_DRAGON_GEAR.items()):
         name = f"{element}_dragon_scale"
         pal = {"O": rgba(o), "L": rgba(l), "A": rgba(a), "D": rgba(d)}
         out(f"item/{name}.png", item_from_art(SHARD, dict(pal, G=pal["A"], P=pal["A"], H=pal["D"])))
-        armor = dict(pal, H=shade(pal["O"], 1.4), G=pal["A"], P=pal["A"])
-        out(f"item/{name}_helmet.png", item_from_art(shift(HELMET, 2), armor))
-        out(f"item/{name}_chestplate.png", item_from_art(shift(CHESTPLATE, 3), armor))
-        out(f"item/{name}_leggings.png", item_from_art(shift(LEGGINGS, 3), armor))
-        out(f"item/{name}_boots.png", item_from_art(shift(BOOTS, 2), armor))
-        gen_armor(name, 1100 + i * 10, metal=metal, trim=trim, gem=gem, slit=slit)
         out(f"block/{element}_dragon_egg.png", noise_tex(1200 + i, egg, 14, spots, 0.12))
 
 
@@ -1931,7 +1746,7 @@ OVERWORLD_GEMS = {
 
 
 def gen_overworld_gems():
-    """Jade, ópalo y granate: mena (piedra y pizarra), bloque, gema, armadura, espada y herramientas."""
+    """Jade, ópalo y granate: mena (piedra y pizarra), bloque y gema."""
     rgba = lambda c: tuple(c) + (255,)
     for name, (pal, metal, shine, seed) in OVERWORLD_GEMS.items():
         out(f"block/{name}_ore.png", ore_tex(seed, (125, 125, 125), (100, 100, 100), pal))
@@ -1942,10 +1757,6 @@ def gen_overworld_gems():
                 block.putpixel((x, y), rgba(shade(metal, 0.6)))
         out(f"block/{name}_block.png", block)
         out(f"item/{name}.png", item_from_art(GEM, pal))
-        armor = dict(pal, H=shade(pal["O"], 1.4), G=pal["A"], P=pal["A"])
-        for part, art, dy in (("helmet", HELMET, 2), ("chestplate", CHESTPLATE, 3), ("leggings", LEGGINGS, 3), ("boots", BOOTS, 2)):
-            out(f"item/{name}_{part}.png", item_from_art(shift(art, dy), armor))
-        gen_armor(name, 1100 + seed, metal=metal, trim=shine, gem=pal["A"], slit=pal["O"])
 
 
 def gen_adventures():
@@ -2236,9 +2047,6 @@ if __name__ == "__main__":
     gen_portals()
     gen_blocks()
     gen_items()
-    gen_armor()
-    gen_armor("warden", 870, metal=(14, 52, 60), trim=(60, 200, 190), gem=(90, 255, 240, 255), slit=(2, 10, 14, 255))
-    gen_armor("wither", 930, metal=(30, 28, 34), trim=(150, 146, 160), gem=(220, 40, 40, 255), slit=(6, 4, 6, 255))
     gen_ores()
     gen_factories()
     gen_utilities()
@@ -2248,8 +2056,6 @@ if __name__ == "__main__":
     gen_ore_apples()
     import weapons
     weapons.generate()
-    gen_armor("umbrite", 960, metal=(110, 30, 100), trim=(240, 150, 230), gem=(255, 190, 250, 255), slit=(30, 6, 28, 255))
-    gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
     gen_leviathan_gear()
     gen_boss_fragments()
     gen_elemental_dragon_gear()
@@ -2262,7 +2068,6 @@ if __name__ == "__main__":
     gen_trinkets()
     gen_lich_gear()
     gen_dungeon_gear()
-    gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))
     gen_overworld_gems()
     gen_abyssal_dragon()
     gen_adventures()

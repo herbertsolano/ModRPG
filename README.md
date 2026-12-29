@@ -154,6 +154,12 @@ Toda Ender Dragon (también la del End) suelta **1 corazón del dragón** al jug
 | Cristal de refinamiento | 4 fragmentos de amatista en cruz + 1 diamante | sube un nivel la rareza del objeto de la otra mano |
 | Libro de misiones | libro + papel (también se da al entrar por primera vez) | clic derecho = pantalla de misiones |
 
+### Aspecto de las armaduras
+Los 15 sets tienen modelo propio con volumen, no solo color: el **Vacío** es un caballero de visor en T con cristales en la espalda, el **Warden** lleva
+antenas que se mueven y un núcleo de almas entre costillas, el **Wither** tres cráneos, el **jade** es un samurái con media luna de oro, el **granate** un hoplita
+con penacho y capa, el **ópalo** tiene alas de pluma, los de **escamas de dragón** usan la cabeza del dragón por yelmo y alas plegadas, y la **armadura definitiva**
+lleva una corona de fragmentos que gira tras la cabeza. Las gemas y los visores brillan en la oscuridad; los adornos de herrería y el espejo de apariencia siguen funcionando.
+
 ### Rareza y habilidades de las espadas
 Todo objeto **no apilable** que fabricas (mesa de trabajo o herrería; armas, armaduras, herramientas…) recibe una rareza:
 **Común 50 %**, Poco común 28 %, Rara 14 %, Épica 6 %, **Mítica 2 %** (la herrería conserva la rareza del objeto base).

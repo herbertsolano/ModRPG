@@ -1984,6 +1984,49 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+    /** Cada armadura del mod tiene modelo con volumen: las partes que pide ArmorModel, algo más que la cáscara en cada pieza e iconos de 32×32. */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void armorHasItsOwnModel(TestContext ctx) {
+        List<String> errors = new ArrayList<>();
+        Set<String> sets = new HashSet<>();
+        for (Item item : Registries.ITEM) {
+            Identifier id = Registries.ITEM.getId(item);
+            if (!(item instanceof ArmorItem armor) || !id.getNamespace().equals(DragonRealmMod.MOD_ID)) continue;
+            String set = armor.getMaterial().value().layers().getFirst().getTexture(false).getPath().replaceAll(".*/|_layer_.*", "");
+            sets.add(set);
+            Path rig = res("assets/mimod/rigs/armor_" + set + ".json");
+            if (rig == null || !exists("assets/mimod/textures/entity/armor_" + set + ".png") || !exists("assets/mimod/textures/entity/armor_" + set + "_glow.png")) {
+                errors.add(id + " sin modelo");
+                continue;
+            }
+            for (String path : switch (armor.getSlotType()) {
+                case HEAD -> List.of("head", "hat");
+                case CHEST -> List.of("body/chest", "right_arm", "left_arm");
+                case LEGS -> List.of("body/belt", "right_leg/greave", "left_leg/greave");
+                default -> List.of("right_leg/boot", "left_leg/boot");
+            }) {
+                JsonObject part = null;
+                JsonArray parts = json(rig).getAsJsonArray("parts");
+                for (String name : path.split("/")) {
+                    part = parts.asList().stream().map(JsonElement::getAsJsonObject).filter(p -> p.get("name").getAsString().equals(name)).findFirst().orElse(null);
+                    if (part == null) break;
+                    parts = part.getAsJsonArray("children");
+                }
+                if (part == null) errors.add(id + " sin la parte " + path);
+                else if (!path.equals("hat") && !path.equals("body/belt") && part.getAsJsonArray("boxes").size() + parts.size() < 2) errors.add(id + " sin volumen en " + path);
+            }
+            try {
+                int width = ByteBuffer.wrap(Files.readAllBytes(res("assets/mimod/textures/item/" + id.getPath() + ".png")), 16, 4).getInt();
+                if (width != 32) errors.add(id + " con icono de " + width);
+            } catch (IOException e) {
+                errors.add(id + " " + e.getMessage());
+            }
+        }
+        ctx.assertTrue(sets.size() == 15, "Sets de armadura: " + sets);
+        ctx.assertTrue(errors.isEmpty(), "Armaduras: " + errors);
+        ctx.complete();
+    }
+
     /** Lo que más costaba por tick: el susto de los jefes tiene un tope de rutas y las diarias se calculan una vez al día. */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void costlySystemsAreLimited(TestContext ctx) {
@@ -5463,14 +5506,6 @@ public class ModGameTests implements FabricGameTest {
         }
         for (var ore : CorruptedGolemEntity.ORES) {
             if (ore != CorruptedGolemEntity.ORES.getFirst() && !exists(a + "textures/entity/corrupted_golem_" + ore.id + ".png")) errors.add("falta variante del gólem corrupto: " + ore.id);
-        }
-        for (var material : Registries.ARMOR_MATERIAL) {
-            for (var layer : material.layers()) {
-                Identifier tex = layer.getTexture(false);
-                if (tex.getNamespace().equals(DragonRealmMod.MOD_ID) && !exists("assets/mimod/" + tex.getPath())) {
-                    errors.add("armadura sin textura: " + tex);
-                }
-            }
         }
         for (var ability : SwordAbilities.Ability.values()) {
             translated.accept("ability.mimod." + ability.name().toLowerCase());
