@@ -157,7 +157,8 @@ Toda Ender Dragon (también la del End) suelta **1 corazón del dragón** al jug
 ### Aspecto de las armaduras
 Los 15 sets tienen modelo propio con volumen, no solo color: el **Vacío** es un caballero de visor en T con cristales en la espalda, el **Warden** es su propia piel:
 miras desde dentro de sus fauces, con las antenas en alto y el corazón latiendo tras las costillas, la **umbrita** crece en grandes cristales por la cresta, los hombros y la espalda,
-la **resonita** es un caballero órgano con tubos de latón, diapasones y altavoces que laten, el **Wither** tres cráneos, el **jade** es un samurái con media luna de oro, el **granate** un hoplita
+la **resonita** es un caballero órgano con tubos de latón, diapasones y altavoces que laten, el **leviatán** lleva hombreras de concha, cuernos de coral, un señuelo que alumbra,
+aletas en la espalda y los brazos y una cola en media luna, el **Wither** tres cráneos, el **jade** es un samurái con media luna de oro, el **granate** un hoplita
 con penacho y capa, el **ópalo** tiene alas de pluma, los de **escamas de dragón** usan la cabeza del dragón por yelmo y alas plegadas, y la **armadura definitiva**
 lleva una corona de fragmentos que gira tras la cabeza. Las gemas y los visores brillan en la oscuridad; los adornos de herrería y el espejo de apariencia siguen funcionando.
 

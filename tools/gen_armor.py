@@ -116,6 +116,12 @@ def disc(name, at, rings, axis="z", anim="none", rot=(0, 0, 0)):
     return part(name, at, boxes, rot=rot, anim=anim)
 
 
+def fan(name, at, rays, web=3, step=(0, 0, 0), rot=(0, 0, 0), anim="none"):
+    """Aleta: espinas de hueso (giro, largo) con la membrana tendida hasta la siguiente; `step` separa sus bases."""
+    return part(name, at, [], [part(f"ray{i}", tuple(i * v for v in step), [box(-0.5, -h, -0.5, 1, h, 1, "ivory", -0.12), *([box(0, 1 - h, 0, 0, h - 1, web, "web")] if i + 1 < len(rays) else [])], rot=(a, 0, 0))
+                               for i, (a, h) in enumerate(rays)], rot=rot, anim=anim)
+
+
 def both(*parts):
     """Cada pieza del lado derecho (nombre acabado en _r) y su simétrica."""
     return [q for p in parts for q in (p, mirror(p))]
@@ -314,17 +320,48 @@ def resonite():
 
 
 def leviathan():
-    """Guerrero abisal: aletas en la cresta, las mejillas, los antebrazos y las pantorrillas."""
-    p = palette((34, 118, 142), (164, 238, 224), (206, 224, 200), (190, 255, 244), (238, 226, 214), (4, 26, 34))
-    crest = part("crest", (0, -8.8, -3), [box(-0.5, -4, 0, 1, 4, 3, "fin"), box(-0.5, -5, 3, 1, 6, 3, "fin"), box(-0.5, -4, 6, 1, 7, 3, "fin"), box(-0.5, -1, 8.6, 1, 6, 2, "fin")], rot=(-6, 0, 0))
-    gill = part("fin_r", (-4.8, -4, -1.5), [box(-0.5, -3, 0, 1, 6, 3, "fin"), box(-0.5, -4, 3, 1, 7, 2, "fin"), box(-0.5, -5, 5, 1, 6, 2, "fin")], rot=(0, -34, 0), anim="tendril")
-    limb = lambda y, h: part("fin", (0, y, 2.6), [box(-0.5, 0, 0, 1, h, 2, "fin"), box(-0.5, -1.4, 2, 1, h - 1, 2, "fin")], rot=(-14, 0, 0))
-    suit("leviathan", p, {"fin": gradient((230, 250, 226), (40, 140, 168), (150, 240, 226))},
-         {"helm": (["mmmttmmm", "mmtggtmm", "mttttttm", "k......k", "m......m", "ms....sm", "sss..sss", "vsv..vsv"], ["mmmmmmmm", "mmmmmmmm", "ttttmmmm", "mmmmmmmm", "mmmmmmmm", "ssmmmmmm", "sssmmmmm", "vsvuuuuu"], None, RIDGE), "chest": (BELLY, ["mmmm"] * 11 + ["uuuu"], SPINE)},
-         ([box(-3.5, -7.6, -6.2, 7, 2, 2, "metal", 0.1), box(-1, -8.4, -6.4, 2, 2, 2, "trim"), *(box(s * 4.2 - 0.5, -5.8, -6, 1, 4, 1, "bone") for s in (-1, 1))], [crest, *both(gill)]),
-         ([box(-4.5, 0.3, -3.6, 9, 3, 1, "metal"), *gem(0, 2.4, -4.2, 2, 2)], [part("dorsal", (0, 0.5, 2.8), [box(-0.5, 0, 0, 1, 9, 2, "fin"), box(-0.5, 1.5, 2, 1, 6, 2, "fin")], rot=(10, 0, 0))]),
-         (cuff("metal", "trim"), [*pauldron("metal", "trim", 2, spread=10, kids=[part("fan", (-4.4, 0, 0), [box(-0.5, -4, -2.5, 1, 5, 2, "fin"), box(-0.5, -5, -0.5, 1, 6, 2, "fin"), box(-0.5, -4, 1.5, 1, 5, 2, "fin")], rot=(0, 0, -36))]), limb(6, 5)]),
-         ([], [plate("skirt", (0, 10.5, 2.6), (7, 7, 1), "fin", (10, 0, 0), anim="cape")]), ([], [knee("trim"), *tasset("metal", "trim")]), (toe("metal", "bone"), [limb(6, 5)]), finish="scale", seed=1050)
+    """Señor del abismo: escamas azul noche con luces en los costados, vela de espinas de la frente a la cola, cuernos de coral, señuelo y hombreras de concha."""
+    p = palette((24, 88, 122), (150, 226, 212), (178, 224, 202), (104, 248, 232), (238, 228, 204), (3, 16, 26))
+    branch = lambda x, y, z, h, rx, rz, name: part(name, (x, y, z), [box(-0.5, -h, -0.5, 1, h, 1, "coral"), box(-0.5, -h - 1, -0.5, 1, 1, 1, "bud", 0.12)], rot=(rx, 0, rz))
+    coral = part("coral_r", (-4.4, -7.6, -0.6), [box(-1, -3, -1, 2, 4, 2, "coral")], [part("up", (0, -2.8, 0), [box(-1, -4, -0.5, 1, 4, 1, "coral", 0.2)], [branch(-0.4, -3.6, 0, 4, -24, 16, "b0"), branch(-0.6, -3, 0, 3, 14, -46, "b1")], rot=(-22, 0, 14)), branch(-0.6, -1.4, 0, 3, 10, -58, "b2"), branch(0, -2, 0.6, 3, -62, -10, "b3")], rot=(-14, 0, -38))
+    lure = part("lure", (0, -8.6, -4.4), [box(-0.5, -4, -0.5, 1, 4, 1, "ivory", -0.1)], [part("bend", (0, -3.8, 0), [box(-0.5, -4, -0.5, 1, 4, 1, "ivory", -0.18)], [part("drop", (0, -3.8, 0), [box(-0.5, -2, -0.5, 1, 2, 1, "ivory", -0.22), box(-1, -4, -1, 2, 2, 2, "gem", 0.15)], rot=(62, 0, 0))], rot=(48, 0, 0))], rot=(18, 0, 0), anim="tendril")
+    barb = part("barb_r", (-1.6, 0.6, -5.2), [box(-0.5, 0, -0.5, 1, 3, 1, "hide", -0.1)], [part("tip", (0, 2.8, 0), [box(-0.5, 0, -0.5, 1, 2, 1, "hide", -0.18), box(-0.5, 1.8, -0.5, 1, 1, 1, "gem", -0.05)], rot=(-20, 0, 0))], rot=(-16, 0, 12), anim="tendril")
+    sail = fan("sail", (0, -8.2, -2), [(-4, 5), (-20, 8), (-38, 9), (-58, 9), (-80, 7), (-104, 5)], 3, (0, 0.25, 1.1))
+    ears = fan("ear_r", (-4.8, -3.6, 0.6), [(-28, 5), (-54, 8), (-80, 8), (-108, 6)], 3, rot=(0, -46, 0), anim="tendril")
+    dorsal = fan("dorsal", (0, 1, 2.8), [(-46, 5), (-56, 6), (-66, 6), (-78, 5), (-92, 4)], 3, (0, 2.1, 0))
+    ribs = [part(f"rib{i}", (0, 0, 0), [box(-4.6, -0.9 - 0.1 * (i % 2), -1.5, 5, 1, 3, ("pearl", "rose")[i % 2])],
+                 [part("lip", (-4.4, -0.4, 0), [box(-3.6, -0.5 - 0.1 * (i % 2), -2, 4, 1, 4, ("pearl", "rose")[i % 2]), box(-4.3, -0.4, -2, 1, 1, 4, "ivory", 0.1)], rot=(0, 0, -48))], rot=(0, a, 0)) for i, a in enumerate((-64, -32, 0, 32, 64))]
+    conch = part("conch", (1.6, -3.9, 0), [box(-1, -1.5, -1.5, 2, 2, 3, "ivory")], ribs, rot=(0, 0, -8))
+    wings = both(fan("wing_r", (-1.8, 2.4, 2.8), [(-34, 9), (-56, 11), (-78, 11), (-100, 9), (-122, 6)], 4, (0, 0.5, 0), rot=(0, -58, 0), anim="tendril"))
+    scallop = part("scallop", (0, 6, -4), [box(-2, 0, -0.6, 4, 1, 1, "pearl", 0.1)], [part(f"rib{i}", (0, 0.4, 0), [box(-1, -5.4 + abs(i - 2) * 0.5, -0.5 - 0.05 * (i % 2), 2, 5, 1, ("pearl", "rose")[i % 2])], rot=(0, 0, -56 + 28 * i)) for i in range(5)]
+                   + [part("pearl", (0, -0.8, -1), [box(-1, -1, -0.6, 2, 2, 2, "gem", 0.1)], anim="pulse")])
+    lights = lambda y, n, z, step=2: [box(-0.5 - 0.1, y + step * i, z, 1, 1, 2, "gem", -0.1) for i in range(n)]
+    tail = part("cape", (0, 10, 2.4), [box(-2, 0, -1, 4, 5, 3, "hide", 0.1), box(-0.5, 1, 1.9, 1, 1, 2, "ivory", -0.1)],
+                [part("t1", (0, 4.8, 0.4), [box(-1.5, 0, -1, 3, 4, 2, "hide", 0.1), *(box(s_ * 1.6 - 0.5, 1, -0.5, 1, 2, 1, "gem", -0.05) for s_ in (-1, 1))],
+                      [part("t2", (0, 3.8, 0), [box(-1, 0, -1, 2, 3, 2, "hide")], both(fan("fluke_r", (0, 2.2, 0.4), [(-104, 7), (-126, 7), (-150, 6), (-174, 4)], 3, rot=(0, -90, 0))), rot=(14, 0, 0))], rot=(-14, 0, 0))], rot=(30, 0, 0), anim="cape")
+
+    def web(rng):           # membrana: borde claro, raíz oscura, nervios y alguna mota de luz
+        def fn(f, x, y, fw, fh):
+            t = y / max(1, fh - 1)
+            return p["g"] if y == 1 and x == 1 and fh > 5 else jitter(rng, shade(tuple(int(a + (b - a) * t) for a, b in zip((116, 240, 226), (18, 78, 122))), 0.84 if x % 3 == 2 else 1), 4)
+        return fn
+    suit("leviathan", p, {"hide": shell(p, "scale"), "ivory": gradient((250, 244, 224), (196, 180, 148)), "web": kind("cloth", web), "coral": gradient((255, 138, 120), (196, 62, 84)), "bud": gradient((255, 214, 196), (255, 150, 132)),
+                          "pearl": gradient((236, 244, 236), (150, 196, 200)), "rose": gradient((250, 206, 200), (206, 128, 142))},
+         {"helm": (["mmmmmmmm", "mmmmmmmm", "ddmmmmdd", "kkkddkkk", "kggkkggk", "skkssk" + "ks", "ssssssss", "vsvssvsv"], ["mmmmmmmm", "mmmmmmmm", "mmmmmmmm", "kmmmmmmm", "kmgmgmmm", "smgmgmmm", "ssmmmmmm", "vssmmmmm"], ["mmmmmmmm"] * 8, ["mmmmmmmm"] * 8),
+          "chest": (["mmmmmmmm", "mmssssmm", *["mssssssm", "mvvvvvvm"] * 5], ["mmmm", "mmmm", "mggm", "mmmm"] * 3, ["mmmmmmmm"] * 12), "arm": (["mmmm"] * 3 + ["mssm", "mvvm"] * 2 + ["mmmm"] * 5, ["mmmm"] * 12), "leg": (["mmmm"] * 5 + ["mssm", "mvvm"] * 2 + ["mmmm"] * 3, ["mmmm"] * 6 + ["mggm", "mmmm"] * 2 + ["mmmm"] * 2),
+          "belt": (["........"] * 7 + ["mmmmmmmm"] + ["mssssssm", "mvvvvvvm"] * 2, ["...."] * 7 + ["mmmm", "mggm", "mmmm", "mmmm", "mmmm"], ["........"] * 7 + ["mmmmmmmm"] * 5), "boot": (["...."] * 6 + ["mmmm"] * 5 + ["kkkk"],) * 2},
+         ([box(-4, -8.4, -6.4, 8, 2, 3, "hide", 0.15), box(-4.5, -6.6, -5.9, 9, 1, 2, "ivory", -0.05), box(-1, -7, -7, 2, 3, 2, "hide", 0.1), box(-3, -0.8, -6.4, 6, 2, 3, "hide", 0.1), *(box(x - 0.5, -1.6, -6.2, 1, 1, 1, "ivory") for x in (-2.6, -1, 1, 2.6)),
+           *(box(s_ * 4.8 - 0.5, -5.8, -5, 1, 2, 3, "hide", 0.15) for s_ in (-1, 1))], [sail, *both(ears, coral, barb), lure]),
+         ([box(-4.8, -1.4, -3.6, 10, 2, 7, "hide", -0.05), *(box(s_ * 3.9 - 1, 1, -3.8, 2, 6, 1, "hide") for s_ in (-1, 1)), *(box(-2.5, 7.4 + 1.6 * i, -3.7, 5, 1, 1, "pearl") for i in range(3))], [scallop, dorsal, *wings]),
+         ([box(-4.4, 5.4, -3.4, 7, 5, 7, "hide", 0.1), box(-4.4, 4.7, -3.4, 7, 1, 7, "ivory", 0.12), box(-4.9, 6.6, -1.6, 1, 1, 3, "gem"), box(-4.9, 8.4, -1.6, 1, 1, 3, "gem"), box(-4.4, 1.6, -1.5, 1, 1, 3, "gem", -0.05), box(-3, -2, -2, 4, 2, 4, "rose", 1.12)],
+          [conch, fan("fin", (-3.6, 9.6, 2), [(-14, 5), (-36, 7), (-60, 6), (-84, 4)], 3, rot=(0, -40, 0)),
+           branch(-1.4, -4.6, 1.6, 3, -16, -22, "sprout0"), branch(-0.6, -4.6, 2, 4, -34, -4, "sprout1"), branch(-2.4, -4.2, 0.6, 2, 8, -44, "sprout2")]),
+         ([box(-4, 8.6, -2, 8, 1, 4, "ivory", 0.75), box(-1, 8, -3.4, 2, 2, 1, "gem")], [tail, part("front", (0, 10.2, -2.8), [box(-2, 0, -0.5, 4, 3, 1, "hide", 0.1), box(-1.5, 2.6, -0.7, 3, 3, 1, "hide", 0.05), box(-1, 5, -0.9, 2, 2, 1, "hide"), box(-0.5, 6.8, -0.8, 1, 1, 1, "ivory")], rot=(-5, 0, 0))]),
+         ([], [part("knee", (0, 5.4, -2.8), [box(-1, -2.6, -0.5, 2, 3, 1, "pearl", 0.1)], [part(f"rib{i}", (0, 0, 0), [box(-0.5, -2.6, -0.4, 1, 3, 1, "rose", 0.1)], rot=(0, 0, a)) for i, a in enumerate((-42, 42))]),
+               part("hip", (-2.3, -0.5, 0), [box(-0.6, 0, -2.5, 1, 4, 5, "hide", 0.1), box(-0.9, 1.2, -1.5, 1, 1, 3, "gem", -0.05), box(-0.6, 3.8, -2.5, 1, 1, 5, "ivory", 0.12)], rot=(0, 0, 10)),
+               plate("thigh", (-0.1, -0.5, -2.5), (4, 4, 1), "hide", (-6, 0, 0))]),
+         ([box(-2, 9.4, -3.6, 4, 2, 2, "hide", 0.7), box(-2.5, 11.4, -7, 5, 0, 5, "web")], [*(part(f"toe{i}", (x * 0.6, 11.4, -3), [box(-0.5, -0.6, -4 - (i == 1), 1, 1, 4 + (i == 1), "ivory", -0.05)], rot=(0, a, 0)) for i, (x, a) in enumerate(((-2, 14), (0, 0), (2, -14)))), fan("fin", (0, 9.4, 2.6), [(-20, 4), (-48, 5), (-78, 4)], 3)]),
+         finish="scale", seed=1050)
 
 
 def lich_bone():
