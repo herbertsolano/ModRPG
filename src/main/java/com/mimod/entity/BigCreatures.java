@@ -34,6 +34,7 @@ import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import static com.mimod.DragonRealmMod.id;
 
@@ -205,6 +206,11 @@ public final class BigCreatures {
 
     /** Crea las partes la primera vez y las coloca alrededor del cuerpo según su giro. Llamar cada tick en el servidor. */
     public static List<Part> tickParts(LivingEntity body, List<Part> parts, List<PartSpec> specs) {
+        return tickParts(body, parts, specs, spec -> around(body, spec));
+    }
+
+    /** Como la anterior, con {@code at} = dónde van los pies de cada parte. */
+    public static List<Part> tickParts(LivingEntity body, List<Part> parts, List<PartSpec> specs, Function<PartSpec, Vec3d> at) {
         if (!(body.getWorld() instanceof ServerWorld world)) return parts;
         if (parts == null || parts.isEmpty() || parts.get(0).isRemoved()) {
             parts = new ArrayList<>();
@@ -213,22 +219,25 @@ public final class BigCreatures {
                 part.owner = body;
                 part.multiplier = spec.damageMultiplier();
                 part.setSize(spec.size() * body.getScale());
-                place(body, part, spec);
+                part.setPosition(at.apply(spec));
                 world.spawnEntity(part);
                 parts.add(part);
             }
         }
-        for (int i = 0; i < parts.size(); i++) place(body, parts.get(i), specs.get(i));
+        for (int i = 0; i < parts.size(); i++) {
+            Vec3d pos = at.apply(specs.get(i));
+            parts.get(i).refreshPositionAndAngles(pos.x, pos.y, pos.z, body.getYaw(), 0F);
+        }
         return parts;
     }
 
-    private static void place(LivingEntity body, Part part, PartSpec spec) {
+    private static Vec3d around(LivingEntity body, PartSpec spec) {
         float yaw = body.bodyYaw * MathHelper.RADIANS_PER_DEGREE;
         double s = body.getScale();
         double fx = -MathHelper.sin(yaw), fz = MathHelper.cos(yaw);
         double x = body.getX() + (fx * spec.forward() - fz * spec.side()) * s;
         double z = body.getZ() + (fz * spec.forward() + fx * spec.side()) * s;
-        part.refreshPositionAndAngles(x, body.getY() + spec.up() * s, z, body.getYaw(), 0F);
+        return new Vec3d(x, body.getY() + spec.up() * s, z);
     }
 
     public static void discardParts(List<Part> parts) {

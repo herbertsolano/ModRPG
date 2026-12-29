@@ -57,7 +57,7 @@ def walk(parts):
 def pack(boxes):
     """Empaquetado por estantes: devuelve el tamaño de textura y asigna uv a cada caja."""
     items = sorted(boxes, key=lambda b: -(b["s"][1] + b["s"][2]))
-    for W, H in [(64, 32), (64, 64), (128, 64), (128, 128), (256, 128), (256, 256)]:
+    for W, H in [(64, 32), (64, 64), (128, 64), (128, 128), (256, 128), (256, 256), (512, 256), (512, 512)]:
         x = y = shelf = 0
         ok = True
         for b in items:
@@ -373,6 +373,21 @@ def torn(base, dark=None, rows=4):
                 return None
             c = mix(base, dark or shade(base, 0.5), y / max(1, fh - 1) if f != "top" else 0)[:3]
             return shade(jitter(rng, c, 4), 0.78 if x % 3 == 2 and f != "top" else 0.94 + 0.14 * _vnoise(x / 2, y / 4, seed))
+        return fn
+    return kind("canvas", make)
+
+
+def membrane(root, tip, mote=None, worn=0.0, nerve=3):
+    """Aleta: del color de la punta al de la raíz, con nervios, motas de luz y (worn) el borde mordido por los años."""
+    def make(rng):
+        seed = rng.randrange(9999)
+        def fn(f, x, y, fw, fh):
+            if worn and y < fh * worn * _vnoise(x / 1.7, 3, seed) or worn and _vnoise(x / 1.4, y / 1.4, seed + 2) > 0.95 - worn * 0.2:
+                return None
+            if mote and _hash(x, y, seed) > 0.975:
+                return glow_tones(mote)[0]
+            c = mix(tip, root, y / max(1, fh - 1))[:3]
+            return shade(jitter(rng, c, 4), 0.8 if x % nerve == nerve - 1 else 0.95 + 0.12 * _vnoise(x / 3, y / 5, seed))
         return fn
     return kind("canvas", make)
 

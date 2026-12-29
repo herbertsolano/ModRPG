@@ -4,6 +4,7 @@ import com.mimod.adventure.Adventures;
 import com.mimod.adventure.GreatWorm;
 import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.DimensionMobs;
+import com.mimod.entity.LeviathanEntity;
 import com.mimod.entity.ModEntities;
 import com.mimod.item.ModItems;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -67,6 +68,7 @@ public final class DimensionEvents {
         THUNDERSTORM("sky_realm", Kind.HAZARD, Formatting.YELLOW, ParticleTypes.ELECTRIC_SPARK),
         GOLDEN_WINDS("sky_realm", Kind.BLESSING, Formatting.GOLD, ParticleTypes.CLOUD),
         TIDE_SURGE("sea_abyss", Kind.HORDE, Formatting.BLUE, ParticleTypes.BUBBLE),
+        LEVIATHAN_HUNT("sea_abyss", Kind.BOSS, Formatting.DARK_AQUA, ParticleTypes.BUBBLE),
         BIOLUMINESCENCE("sea_abyss", Kind.BLESSING, Formatting.GREEN, ParticleTypes.GLOW);
 
         public final String dimension;
@@ -115,6 +117,7 @@ public final class DimensionEvents {
     }
 
     public static void start(ServerWorld world, Event event) {
+        if (event == Event.LEVIATHAN_HUNT && !hunt(world)) event = Event.TIDE_SURGE;    // sin agua honda cerca, solo sube la marea
         ACTIVE.put(world.getRegistryKey(), new Active(event, world.getTime() + DURATION));
         broadcast(world, Text.translatable("dimevent.mimod." + event.key() + ".start").formatted(event.color, Formatting.BOLD));
         if (event == Event.TREMORS) {
@@ -205,6 +208,15 @@ public final class DimensionEvents {
         return worm;
     }
 
+    /** Un leviatán sale de lo hondo a por un jugador; false si no encuentra dónde. */
+    private static boolean hunt(ServerWorld world) {
+        for (ServerPlayerEntity player : world.getPlayers(p -> !p.isSpectator())) {
+            LeviathanEntity leviathan = LeviathanEntity.appear(world, player);
+            if (leviathan != null) return leviathan.addCommandTag(TAG);
+        }
+        return false;
+    }
+
     /** Objetos que caen en las bendiciones. */
     private static List<Item> drops(Event event) {
         return switch (event) {
@@ -240,6 +252,7 @@ public final class DimensionEvents {
                 }
             }
             case BOSS -> {
+                if (event != Event.TREMORS) break;
                 if (world.random.nextInt(8) == 0) {
                     BlockPos pos = groundNear(world, player.getBlockPos(), 6, 12);
                     if (ModEntities.MINE_WORM.spawn(world, pos, SpawnReason.EVENT) != null) made++;

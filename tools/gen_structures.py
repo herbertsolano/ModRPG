@@ -2895,14 +2895,14 @@ def abyss_temple():
         for y in range(2, 7):
             t.set((x, y, S - 3), W)
     # columnas interiores y alfombra de algas
-    for x in (c - 7, c + 7):
+    for x in (c - 8, c + 8):     # nave ancha: el leviatán mide 5 de grueso
         for z in range(7, S - 6, 5):
             for y in range(2, 11):
                 t.set((x, y, z), "minecraft:prismarine" if y % 3 else "minecraft:sea_lantern")
     for z in range(6, S - 3):
         t.set((c, 1, z), "minecraft:dark_prismarine")
         if rng.random() < 0.5:
-            t.set((c - 3 + rng.randrange(7), 2, z), "minecraft:sea_pickle", {"pickles": str(rng.randint(1, 4)), "waterlogged": "true"})
+            t.set((c + (10 if rng.randrange(7) > 2 else -10), 2, z), "minecraft:sea_pickle", {"pickles": str(rng.randint(1, 4)), "waterlogged": "true"})
     columns(t, "minecraft:prismarine", "minecraft:prismarine_bricks")
     cornice(t, 3, 3, S - 4, S - 4, 10, "minecraft:dark_prismarine")
     # trono sobre un estrado al norte

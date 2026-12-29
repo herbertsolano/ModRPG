@@ -69,6 +69,10 @@ public class BossBarSupport {
         world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, boss.getX(), boss.getBodyY(0.5), boss.getZ(), 40, 2, 1, 2, 0.05);
     }
 
+    public void visible(boolean visible) {
+        bar.setVisible(visible);
+    }
+
     public void update(LivingEntity entity) {
         bar.setPercent(entity.getHealth() / entity.getMaxHealth());
     }

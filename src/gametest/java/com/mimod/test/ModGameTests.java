@@ -138,6 +138,8 @@ import com.mimod.world.BiomeTowers;
 import com.mimod.world.Caravans;
 import com.mimod.world.CrystalForest;
 import com.mimod.world.DimensionEvents;
+import org.slf4j.LoggerFactory;
+import net.minecraft.entity.vehicle.BoatEntity;
 import com.mimod.world.Dungeons;
 import com.mimod.world.EndlessTower;
 import com.mimod.world.Excavation;
@@ -3173,7 +3175,6 @@ public class ModGameTests implements FabricGameTest {
         int caught = boss.whirlpool(ctx.getWorld()); // puede haber jugadores de tests vecinos a menos de 16 bloques
         ctx.assertTrue(caught >= 1 && player.hasStatusEffect(StatusEffects.MINING_FATIGUE)
                 && player.getVelocity().x > 0, "El remolino no arrastra al jugador");
-        ctx.assertTrue(!boss.usesGuardianBeam(), "El leviatán aún usa el rayo del guardián");
         ctx.assertTrue(!LeviathanEntity.canSpawn(ModEntities.LEVIATHAN, ctx.getWorld(), SpawnReason.NATURAL,
                 ctx.getAbsolutePos(new BlockPos(6, 2, 1)), Random.create()), "Con otro leviatán cerca no debe aparecer otro");
         boss.discard();
@@ -3189,6 +3190,107 @@ public class ModGameTests implements FabricGameTest {
             ctx.assertTrue(arc.isPresent() && arc.get().reward().getPath().equals("tide_pendant"), "Falta el arco de historia del Abismo Marino");
             removePlayer(ctx, player);
             manta.discard();
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void leviathanIsAGiantWhoseBodyBitesGrabsAndLashes(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        LeviathanEntity boss = ctx.spawnEntity(ModEntities.LEVIATHAN, new BlockPos(4, 60, 4));
+        boss.setAiDisabled(true);
+        boss.setNoGravity(true);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        // Cuerpo: 16 tramos seguidos, unos 44 bloques, con las partes repartidas a lo largo.
+        Vec3d[] nodes = boss.serpent().nodes(boss, 1F);
+        ctx.assertTrue(nodes.length == 17 && nodes[0].distanceTo(nodes[16]) > 40, "El cuerpo mide " + nodes[0].distanceTo(nodes[16]));
+        var parts = boss.placeParts();
+        ctx.assertTrue(parts.size() == LeviathanEntity.PARTS.size() && parts.get(0).distanceTo(parts.get(8)) > 40, "Las partes no recorren el cuerpo");
+        ctx.assertTrue(parts.get(0).multiplier() > parts.get(3).multiplier() && parts.get(3).multiplier() > parts.get(8).multiplier(), "La cabeza no es el punto débil");
+        // Mordisco: hiere y rompe el bote. (Lejos del suelo: se coloca al jugador a mano.)
+        Vec3d mouth = boss.mouth();
+        LivingEntity cow = ctx.spawnEntity(EntityType.COW, new BlockPos(4, 60, 4));
+        cow.setPosition(mouth.x, mouth.y - 1, mouth.z);
+        var boat = new BoatEntity(world, mouth.x, mouth.y, mouth.z);
+        world.spawnEntity(boat);
+        ctx.assertTrue(boss.bite(world) >= 1 && cow.isDead(), "No muerde");
+        ctx.assertTrue(boat.isRemoved(), "No rompe el bote");
+        // Presa: queda sujeta en las fauces y se suelta a golpes.
+        player.setPosition(mouth.x, mouth.y - 1, mouth.z);
+        ctx.assertTrue(boss.grab(player) && player.getVehicle() == boss && boss.pose() == LeviathanEntity.Pose.GRIP, "No atrapa");
+        boss.setTarget(player);
+        boss.tickPose(world);
+        ctx.assertTrue(player.getVehicle() == boss, "La suelta enseguida");
+        boss.damage(world.getDamageSources().generic(), 200);
+        boss.tickPose(world);
+        ctx.assertTrue(player.getVehicle() == null && boss.gripped() == null, "Los golpes no lo sueltan");
+        // Coletazo junto a la cola y elección de ataque.
+        player.setPosition(nodes[10].x, nodes[10].y - 1, nodes[10].z);
+        boss.start(LeviathanEntity.Pose.LASH);
+        ctx.assertTrue(boss.lash(world) >= 1, "El coletazo no alcanza");
+        // Última fase: sin placas.
+        ctx.assertFalse(boss.hidesRigPart("plate_3"), "Pierde las placas demasiado pronto");
+        boss.setHealth(boss.getMaxHealth() * 0.2F);
+        ctx.assertTrue(boss.healthPhase() == 3 && boss.hidesRigPart("plate_3") && !boss.hidesRigPart("jaw"), "No pierde las placas");
+        ctx.assertTrue(DimensionEvents.Event.of("sea_abyss").contains(DimensionEvents.Event.LEVIATHAN_HUNT), "El leviatán no sale de caza");
+        boss.discard();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    /** En su mar, de verdad: nada tras una presa y termina cada ataque. */
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1200)
+    public void leviathanHuntsInTheSeaAbyss(TestContext ctx) {
+        ServerWorld sea = ctx.getWorld().getServer().getWorld(DragonRealmMod.SEA_ABYSS);
+        int cx = 0, cz = 0;
+        search:
+        for (int r = 0; r < 12; r++) for (int[] d : new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}) {
+            int x = d[0] * r * 64, z = d[1] * r * 64;
+            sea.getChunk(x >> 4, z >> 4);
+            if (sea.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - sea.getTopY(Heightmap.Type.OCEAN_FLOOR, x, z) > 40) {
+                cx = x;
+                cz = z;
+                break search;
+            }
+        }
+        int px = cx >> 4, pz = cz >> 4, top = sea.getTopY(Heightmap.Type.WORLD_SURFACE, cx, cz), depth = top - sea.getTopY(Heightmap.Type.OCEAN_FLOOR, cx, cz);
+        ctx.assertTrue(depth > 40, "No hay fosa cerca: " + depth);
+        for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) sea.setChunkForced(px + x, pz + z, true);
+        BlockPos start = new BlockPos(cx, top - 20, cz);
+        List<LeviathanEntity.Pose> seen = new ArrayList<>();
+        List<LeviathanEntity.Pose> queue = new ArrayList<>(List.of(LeviathanEntity.Pose.ROAR, LeviathanEntity.Pose.LUNGE, LeviathanEntity.Pose.JET,
+                LeviathanEntity.Pose.LASH, LeviathanEntity.Pose.BREACH, LeviathanEntity.Pose.MAELSTROM));
+        LeviathanEntity[] boss = new LeviathanEntity[1];
+        Entity[] prey = new Entity[1];
+        double[] swum = new double[2];
+        Vec3d[] last = new Vec3d[1];
+        ctx.runAtTick(100, () -> {
+            boss[0] = ModEntities.LEVIATHAN.spawn(sea, start, SpawnReason.COMMAND);
+            prey[0] = EntityType.TURTLE.spawn(sea, start.add(20, 0, 0), SpawnReason.COMMAND);
+            ((MobEntity) prey[0]).setAiDisabled(true);
+            prey[0].setNoGravity(true);
+            prey[0].setInvulnerable(true);
+            last[0] = boss[0].getPos();
+        });
+        for (int t = 101; t < 900; t++) ctx.runAtTick(t, () -> {
+            if (boss[0].isRemoved()) return;
+            boss[0].setTarget((LivingEntity) prey[0]);
+            if (boss[0].pose() == LeviathanEntity.Pose.NONE && !queue.isEmpty() && boss[0].age % 40 == 39) {
+                seen.add(queue.get(0));
+                boss[0].start(queue.remove(0));
+            }
+            swum[0] += boss[0].getPos().distanceTo(last[0]);
+            swum[1] = Math.max(swum[1], boss[0].getPos().distanceTo(last[0]));
+            last[0] = boss[0].getPos();
+        });
+        ctx.runAtTick(900, () -> {
+            String report = "nadó " + swum[0] + ", punta " + swum[1] + ", poses " + seen + ", quedan " + queue + ", en " + boss[0].getPos() + " presa " + prey[0].getPos() + " agua " + boss[0].isTouchingWater();
+            LoggerFactory.getLogger("leviathan").info(report);
+            boolean fine = !boss[0].isRemoved() && swum[0] > 150 && swum[1] > 0.9 && queue.isEmpty() && boss[0].distanceTo(prey[0]) < 60;
+            boss[0].discard();
+            prey[0].discard();
+            for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) sea.setChunkForced(px + x, pz + z, false);
+            ctx.assertTrue(fine, report);
             ctx.complete();
         });
     }

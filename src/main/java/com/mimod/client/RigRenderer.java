@@ -1,5 +1,6 @@
 package com.mimod.client;
 
+import com.mimod.entity.SerpentBody;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
@@ -35,6 +36,11 @@ public class RigRenderer<T extends MobEntity> extends MobEntityRenderer<T, RigMo
         float s = definition.scale() * (definition.slimeSize() && entity instanceof SlimeEntity slime ? slime.getSize() : 1.0F)
                 * (entity.isBaby() ? 0.5F : 1.0F);
         matrices.scale(s, s, s);
+    }
+
+    @Override
+    protected float getLyingAngle(T entity) {
+        return entity instanceof SerpentBody.Owner ? 0F : super.getLyingAngle(entity);
     }
 
     @Override

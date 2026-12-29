@@ -2,6 +2,7 @@ package com.mimod.client;
 
 import com.mimod.entity.RigPartHider;
 import com.mimod.entity.RigPoser;
+import com.mimod.entity.SerpentBody;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.ModelWithArms;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
@@ -11,6 +12,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.SpellcastingIllagerEntity;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -29,9 +31,11 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
     private final List<Animated> animated = new ArrayList<>();
     private final Map<Arm, List<ModelPart>> armChains = new EnumMap<>(Arm.class);
     private final Map<String, ModelPart> named = new HashMap<>();
+    private final float scale;
 
     public RigModel(ModelPart root, RigDefinition definition) {
         this.root = root;
+        this.scale = definition.scale();
         for (RigDefinition.Part part : definition.parts()) collect(root, part, new ArrayList<>());
     }
 
@@ -55,6 +59,7 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
     public void setAngles(T entity, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
         root.traverse().forEach(ModelPart::resetTransform);
         if (entity instanceof RigPartHider hider) named.forEach((name, part) -> part.visible = !hider.hidesRigPart(name));
+        Vec3d[] spine = entity instanceof SerpentBody.Owner serpent ? spine(entity, serpent.serpent(), age) : null;
         float walk = limbAngle * 0.6662F;
         boolean raised = entity instanceof MobEntity mob && mob.isAttacking()
                 || entity instanceof SpellcastingIllagerEntity caster && caster.isSpellcasting();
@@ -96,6 +101,13 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
                     p.yaw += MathHelper.sin(age * 0.12F + ph) * 0.25F + ChainBuffer.sway(entity, (int) (a.phase() * 2));
                     p.pitch += MathHelper.cos(walk) * 0.15F * limbDistance;
                 }
+                case "trail" -> {       // tramo de serpiente: va de su nudo al siguiente
+                    if (spine == null) break;
+                    Vec3d at = spine[(int) a.phase()], way = spine[(int) a.phase() + 1].subtract(at);
+                    p.setPivot((float) at.x, (float) at.y, (float) at.z);
+                    p.yaw = (float) MathHelper.atan2(way.x, way.z);
+                    p.pitch = (float) MathHelper.atan2(-way.y, way.horizontalLength());
+                }
                 case "cape" -> p.pitch += 0.08F + limbDistance * 0.7F + MathHelper.sin(age * 0.08F) * 0.04F;
                 case "tendril" -> p.roll += MathHelper.sin(age * 0.18F + ph) * 0.3F;
                 case "bob" -> p.pivotY += MathHelper.sin(age * 0.1F + ph) * 1.2F;
@@ -123,9 +135,43 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
         if (entity instanceof RigPoser poser) pose(poser.rigPose(), MathHelper.clamp(poser.rigPoseProgress(age), 0F, 1F));
     }
 
+    /** Nudos del cuerpo en píxeles del modelo (x derecha-izquierda, y hacia abajo, z hacia atrás), con la ondulación de nadar. */
+    private Vec3d[] spine(T entity, SerpentBody body, float age) {
+        float delta = MathHelper.clamp(age - entity.age, 0F, 1F);
+        double yaw = MathHelper.lerpAngleDegrees(delta, entity.prevBodyYaw, entity.bodyYaw) * MathHelper.RADIANS_PER_DEGREE;
+        double sin = Math.sin(yaw), cos = Math.cos(yaw), unit = 16.0 / (entity.getScale() * scale);
+        double whip = entity instanceof RigPoser poser && poser.rigPose().equals("lash") ? 3 : 1;
+        Vec3d at = entity.getLerpedPos(delta);
+        Vec3d[] nodes = body.nodes(entity, delta);
+        for (int i = 0; i < nodes.length; i++) {
+            Vec3d d = nodes[i].subtract(at);
+            double x = d.x * cos + d.z * sin, z = d.x * sin - d.z * cos;
+            Vec3d before = i == 0 ? new Vec3d(0, 0, -1) : nodes[i - 1];
+            double wave = Math.sin(age * 0.13 * whip - i * 0.6) * Math.min(i, 8) * 0.6 * whip;
+            nodes[i] = new Vec3d(x * unit, 24.016 - d.y * unit, z * unit);
+            Vec3d way = nodes[i].subtract(before).multiply(1, 0, 1).normalize();
+            nodes[i] = nodes[i].add(way.z * wave, Math.cos(age * 0.1 - i * 0.5) * Math.min(i, 8) * 0.25, -way.x * wave);
+        }
+        return nodes;
+    }
+
     /** Poses de ataque por nombre de pieza: subir y bajar el martillo, girar, inclinarse para embestir, rugir y alzar los brazos. */
     private void pose(String pose, float t) {
         ModelPart armR = named.get("arm_r"), armL = named.get("arm_l"), body = named.get("body"), head = named.get("head");
+        ModelPart jaw = named.get("jaw"), frillR = named.get("frill_r"), frillL = named.get("frill_l");
+        float gape = switch (pose) {        // cuánto abre las fauces
+            case "roar" -> MathHelper.sin(t * MathHelper.PI);
+            case "lunge" -> t < 0.75F ? Math.min(1F, t * 3F) : 0F;
+            case "jet" -> 0.8F;
+            case "breach" -> t < 0.45F ? 0F : 1F;
+            case "grip" -> 0.35F + 0.15F * MathHelper.sin(t * 40F);
+            default -> 0F;
+        };
+        if (jaw != null) jaw.pitch += gape * 0.75F;
+        if (frillR != null && frillL != null) {     // capucha que se despliega
+            frillR.yaw += gape * 0.5F;
+            frillL.yaw -= gape * 0.5F;
+        }
         switch (pose) {
             case "slam" -> {
                 float a = t < 0.6F ? -2.9F * MathHelper.sin(t / 0.6F * MathHelper.HALF_PI) : -2.9F + 3.6F * Math.min(1F, (t - 0.6F) / 0.1F);
@@ -149,6 +195,9 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
                 if (head != null) head.pitch -= 0.7F * k;
                 if (armR != null) armR.roll += 1.0F * k;
                 if (armL != null) armL.roll -= 1.0F * k;
+            }
+            case "grip" -> {
+                if (head != null) head.roll += 0.25F * MathHelper.sin(t * 30F);
             }
             case "erupt" -> {
                 float k = Math.min(1F, t * 3F);

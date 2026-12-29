@@ -240,36 +240,74 @@ def village_people():
     build("village_person", parts, first, legend=legend, scale=0.95, shadow=0.5, seed=97, variants=variants)
 
 
+LEVIATHAN_SEGMENT = 11      # píxeles de cada tramo del cuerpo: igual que LeviathanEntity.SEGMENT (2,75 bloques, a 4 px por bloque)
+
+
 def leviathan():
-    """Leviatán: serpiente marina mítica. Cornamenta doble, ceño, orejas-aleta, vela dorsal con radios, luces a los costados,
-    aletas con dedos y cola en media luna; el cuerpo de 8 tramos ondula al nadar (anim "tail" con fase creciente)."""
-    shine = (90, 255, 230)
+    """Leviatán: el terror del Abismo Marino, unos 50 bloques. Fauces que se abren hasta la garganta encendida, corona de cuernos, cuatro ojos,
+    señuelo, capucha de aletas, coraza de placas con arpones de quien lo intentó antes y cola en media luna.
+    Los 16 tramos son piezas sueltas (anim "trail"): el cuerpo sigue el rastro de la cabeza (SerpentBody). En la última fase pierde las placas (plate_N)."""
+    shine, ember = (90, 255, 230), (255, 120, 84)
+    fang = lambda x, y, z, h, up=1: [box(x - 1, min(y, y + up * h * 0.55), z - 1, 2, round(h * 0.55), 2, "tooth"), box(x - 0.5, y + (h * 0.55 if up > 0 else -h * 0.55 - round(h * 0.45)), z - 0.5, 1, round(h * 0.45), 1, "tooth")]
 
-    def sail(w, h, long):   # vela dorsal entre dos espinas
-        return [box(0, -w / 2 - h, 0, 0, h, long, "fin"), box(-0.5, -w / 2 - h - 1, 0, 1, h + 2, 1, "bone"), box(-0.5, -w / 2 - h, long // 2, 1, h + 1, 1, "bone")]
-    horn = part("horn_r", (-3.6, -4.6, -3), [box(-1, -1, 0, 2, 2, 6, "bone")], [part("horn2", (0, 0, 5.6), [box(-0.5, -0.5, 0, 1, 1, 6, "bone")], rot=(28, 12, 0))], rot=(22, -22, 0))
-    horn_low = part("spur_r", (-4.8, -1.6, -2), [box(-0.5, -0.5, 0, 1, 1, 5, "bone")], rot=(4, -38, 0))
-    ear = part("ear_r", (-5, 0, -1), [box(-8, -6, 0, 8, 10, 0, "fin"), box(-8, -6, -0.5, 8, 1, 1, "bone"), box(-7, -2, -0.5, 7, 1, 1, "bone"), box(-6, 2, -0.5, 6, 1, 1, "bone")], anim="tendril", rot=(0, -38, 0))
-    barbel = lambda i, x, z: part(f"barbel{i}", (x, 2, z), [box(-0.5, 0, -0.5, 1, 5, 1, "fin"), box(-0.5, 5, -0.5, 1, 1, 1, "eye")], anim="tendril", phase=i / 2, rot=(20, 0, 0))
-    jaw = part("jaw", (0, 2.4, -3), [box(-4, 0, -9, 8, 2, 9, "belly"), box(-3, 0, -14, 6, 2, 5, "belly"), box(-2.5, -0.5, -13, 5, 1, 12, "gum"), *pair(*[box(x, -2, z, 1, 2, 1, "tooth") for x, z in ((-3, -14), (-3, -11.5), (-4, -8.6))])], [barbel(0, -2, -12.4), barbel(1, 2, -12.4), barbel(2, 0, -13)], anim="jaw")
-    head = part("head", (0, -1, 0), [box(-5, -5, -9, 10, 8, 9, "scales"), box(-4, -3, -16, 8, 5, 7, "scales"), box(-3, -2, -18, 6, 3, 2, "scales", face=["......", "N....N", "......"]), box(-1.5, -4, -15, 3, 1, 7, "plate"),
-                                     *pair(box(-5.8, -5.8, -9.6, 3, 2, 7, "plate"), box(-5.5, -3.6, -8, 1, 2, 3, "eye"), box(-5.8, -3.6, -7, 1, 2, 1, "pupil"), *[box(x, 1.4, z, 1, h, 1, "tooth") for x, z, h in ((-3.2, -17.6, 3), (-4, -15, 2), (-4, -12.4, 3), (-4.4, -9.8, 2))]),
-                                     box(0, -10, -7, 0, 5, 7, "fin"), box(-0.5, -11, -7, 1, 7, 1, "bone"), box(-0.5, -10, -3.6, 1, 6, 1, "bone")], [jaw, horn, mirror(horn), horn_low, mirror(horn_low), ear, mirror(ear)], anim="head")
+    def horn(name, at, rot, w, spans, bend):        # cuerno curvo: tramos cada vez más finos, hacia atrás (+z)
+        kids = [horn("h", (0, 0, spans[0] - 0.6), bend, w - 1, spans[1:], bend)] if len(spans) > 1 else []
+        return part(name, at, [box(-w / 2, -w / 2, 0, w, w, spans[0], "bone")], kids, rot=rot)
 
-    def flipper(name, x, y, z, long):
-        tip = part("tip", (-long, 0, 0), [box(-long + 2, 0, 0, long - 2, 0, 5, "fin"), box(-long + 2, -0.5, -0.5, long - 2, 1, 1, "bone")], anim="wing", rot=(0, 26, 0))
-        return part(name, (x, y, z), [box(-long, 0, 0, long, 0, 8, "fin"), box(-long, -0.5, -0.5, long, 1, 1, "bone"), box(-long, -0.3, 0, 1, 1, 7, "bone"), box(-long / 2, -0.3, 0, 1, 1, 8, "bone"), box(-2, -1, -1, 2, 2, 5, "scales")], [tip], anim="wing", rot=(0, 18, -10))
-    fin, small = flipper("fin_r", -4.6, 2.6, 2, 9), flipper("pelvic_r", -3, 2, 1, 5)
-    lobe = lambda n, a, h: part(n, (0, 0, 6), [box(0, -h, 0, 0, h, 5, "fin"), box(-0.5, -h, -0.6, 1, h, 1, "bone")], rot=(a, 0, 0))   # media luna de la cola
-    widths, sails, segs = [10, 9, 8, 7, 6, 5, 4, 3], [6, 6, 5, 5, 4, 3, 3, 2], None
-    for i in reversed(range(len(widths))):
-        w = widths[i]
-        boxes = [box(-w / 2, -w / 2, 0, w, w, 8, "scales", 0.04 * (i % 2)), box(-w / 2 + 1, w / 2 - 0.5, 0, w - 2, 1, 8, "belly"), *sail(w, sails[i], 8), *pair(*[box(-w / 2 - 0.3, -0.5, z, 1, 1, 2, "eye") for z in (1, 5)])]
-        kids = [segs] if segs else [lobe("lobe_up", -38, 11), lobe("lobe_down", 218, 9)]
-        segs = part(f"seg{i}", (0, 0, 8), boxes, kids + ([small, mirror(small)] if i == 3 else []), anim="tail", phase=0.25 * (i + 1))
-    body = part("body", (0, 17, -6), [box(-5, -5, 0, 10, 10, 8, "scales"), box(-4, 4.5, 0, 8, 1, 8, "belly"), *sail(10, 6, 8), *pair(box(-5.3, -0.5, 1, 1, 1, 2, "eye"), box(-5.3, -0.5, 5, 1, 1, 2, "eye"))], [head, fin, mirror(fin), segs], anim="breathe")
-    build("leviathan", [body], {"scales": hide((12, 48, 74), (26, 98, 122), (118, 190, 174), (8, 30, 48), "scales", 5), "belly": stripes((184, 230, 204), (124, 184, 168), 2), "plate": rocky((20, 62, 84), shine, 0.72), "bone": IVORY, "tooth": solid((246, 244, 228)), "gum": solid((150, 52, 78)),
-                                "fin": gradient((96, 236, 224), (14, 70, 112)), "eye": glow(shine), "pupil": solid((4, 16, 24))}, [(*shine, 255)], {"N": (5, 20, 30, 255)}, scale=1.25, shadow=0.0, seed=74)
+    def finned(name, at, rays, web, rot, anim, mat="fin", phase=0.0):     # abanico de radios (giro, largo) con membrana entre ellos
+        return part(name, at, [], [part(f"ray{i}", (0, 0, 0), [box(-0.5, -h, -0.5, 1, h, 1, "bone")] + ([box(0, 1 - h, 0, 0, h - 1, web, mat)] if i + 1 < len(rays) else []), rot=(a, 0, 0))
+                                   for i, (a, h) in enumerate(rays)], rot=rot, anim=anim, phase=phase)
+    both = lambda *ps: [q for p_ in ps for q in (p_, mirror(p_))]
+    # ---- cabeza (mira a -z, centro en el pivote)
+    barbel = lambda i, x, z, h: part(f"barbel{i}", (x, 6, z), [box(-0.5, 0, -0.5, 1, h, 1, "hide")], [part("tip", (0, h - 0.5, 0), [box(-0.5, 0, -0.5, 1, h - 2, 1, "fin"), box(-1, h - 2.5, -1, 2, 2, 2, "eye")], rot=(16, 0, 0))], anim="tendril", phase=i / 3, rot=(24, 0, 0))
+    jaw = part("jaw", (0, 3.5, -1), [box(-9.5, 0, -14, 19, 6, 14, "throat"), box(-7.5, 0.5, -25, 15, 5, 11, "throat"), box(-5.5, 0, -30, 11, 5, 6, "hide"), box(-6.5, -0.6, -24, 13, 1, 23, "gum"), box(-2.5, -1.6, -21, 5, 1, 17, "tongue"), box(-1.5, 4, -29, 3, 3, 8, "plate"),
+                                     *pair(box(-10.4, -1.5, -13.5, 2, 6, 13, "plate"), box(-8.3, -1, -24.5, 2, 4, 11, "plate"), *fang(-4.2, 0.4, -28.6, 9, -1), *fang(-6.6, 0.4, -22.4, 6, -1), *fang(-6.8, 0.4, -17.6, 5, -1), *fang(-8.2, 0.4, -12, 6, -1), *fang(-8.2, 0.4, -7.4, 4, -1),
+                                           box(-1.8, -1.6, -29.4, 1, 2, 1, "tooth"))],
+               [barbel(0, -5, -24, 8), barbel(1, 5, -24, 8), barbel(2, -2.5, -28, 6), barbel(3, 2.5, -28, 6)], anim="jaw")
+    brow = part("brow_r", (-6.5, -7.6, -14), [box(-3.6, -1.5, -9, 6, 3, 15, "plate"), box(-4.4, -2.4, 3, 3, 3, 6, "plate"), box(-3.2, -0.6, -11, 3, 2, 3, "bone")], rot=(13, 6, 13))
+    lure = part("lure", (0, -11, -15), [box(-1, -8, -1, 2, 9, 2, "hide")], [part("l1", (0, -7.6, 0), [box(-0.5, -9, -0.5, 1, 9, 1, "hide", 0.2)], [part("l2", (0, -8.8, 0), [box(-0.5, -7, -0.5, 1, 7, 1, "hide")], [
+        part("orb", (0, -8.5, 0), [box(-2, -2, -2, 4, 4, 4, "eye"), box(-2.5, -0.5, -0.5, 5, 1, 1, "bone", 0.1)], [part("drip", (0, 2, 0), [box(-0.5, 0, 0, 1, 4, 0, "fin"), box(0, 0, -0.5, 0, 4, 1, "fin")])])], rot=(52, 0, 0))], rot=(44, 0, 0))], rot=(14, 0, 0), anim="tendril")
+    crown = both(horn("horn_a_r", (-5.5, -8, -5), (10, -24, 0), 5, (13, 12, 11, 9, 6), (17, 6, 0)), horn("horn_b_r", (-9, -4, -4), (4, -46, 0), 4, (11, 10, 9, 6), (12, 14, 0)), horn("horn_c_r", (-9.4, 2, -5), (-14, -52, 0), 3, (9, 8, 5), (4, 18, 0)),
+                 horn("spur_r", (-2.6, -10.4, -9), (42, -8, 0), 2, (6, 4), (-14, 0, 0)))
+    hood = both(finned("frill_r", (-8.5, 0, 1.5), [(-8, 17), (-34, 20), (-62, 21), (-92, 20), (-122, 17), (-150, 13)], 9, (0, -58, 0), "none"))
+    head = part("head", (0, 16, 0), [box(-10, -8, -15, 20, 12, 17, "hide"), box(-8, -5.5, -27, 16, 8, 13, "hide"), box(-6, -4, -31, 12, 6, 5, "hide", face=["............", ".NN......NN.", "..NN....NN..", "............"]), box(-8.5, -10, -13, 17, 3, 14, "plate"), box(-2, -8, -27, 4, 4, 15, "plate"),
+                                     box(-7, 2, -26, 14, 1, 25, "gum"), box(-6, -2.5, -4.5, 12, 7, 2, "maw"), box(-5, -7, -30, 10, 2, 5, "plate"),
+                                     *pair(box(-11.5, -4, -10, 3, 9, 10, "plate"), box(-8.7, -6.4, -21.6, 2, 7, 8, "pupil"), box(-9.1, -5.4, -20.8, 2, 5, 6, "eye"), box(-9.4, -5.6, -18.6, 2, 5, 2, "pupil"), box(-8.5, -3.8, -25.6, 1, 3, 3, "pupil"), box(-8.8, -3.2, -25.2, 1, 2, 2, "eye"), box(-8.5, -1, -23.2, 1, 1, 1, "eye"), box(-8.8, 0.6, -26.5, 2, 3, 12, "plate"),
+                                           *fang(-4.6, 1.6, -29.4, 10), *fang(-1.9, 1.6, -30, 5), *fang(-7.2, 2, -25, 8), *fang(-7.4, 2, -20.4, 6), *fang(-7.4, 2, -16, 9), *fang(-8.8, 3, -11.6, 5), *fang(-8.8, 3, -7, 4))],
+                [jaw, brow, mirror(brow), lure, *crown, *hood], anim="head")
+    # ---- cuerpo
+    widths = [15, 18, 20, 20, 19, 18, 17, 15, 14, 12, 11, 9, 8, 6, 5, 4]
+    sails = [9, 13, 16, 18, 18, 17, 15, 14, 12, 11, 9, 8, 6, 5, 4, 0]
+    n, long = len(widths), LEVIATHAN_SEGMENT
+    arm = lambda name, at, k, rot: part(name, at, [box(-10 * k, -1.5, -1.5, round(11 * k), 3, 4, "hide"), box(-10.5 * k, -1, -2, round(10 * k), 2, 1, "plate")],
+                                        [part("fan", (-9.5 * k, 0, 0), [box(-1.5, -1.5, -1.5, 3, 3, 3, "plate")], [finned("web", (0, 0, 0), [(4, round(24 * k)), (-20, round(23 * k)), (-44, round(20 * k)), (-68, round(16 * k)), (-92, round(12 * k)), (-116, round(8 * k))], round(9 * k), (0, 0, -90), "none")], rot=(0, 8, 0), anim="wing")], rot=rot, anim="wing")
+    extras = {2: both(arm("fin_r", (-8, 5, 3), 1, (0, 12, -16))), 9: both(arm("pelvic_r", (-4.5, 3.5, 3), 0.5, (0, 20, -24)))}
+    harpoon = lambda name, at, rot, h: part(name, at, [box(-0.5, -h, -0.5, 1, h, 1, "shaft"), box(-1, -h - 1, -1, 2, 2, 2, "iron"), box(-1.5, -3, -0.5, 3, 1, 1, "iron")], [part("rope", (0, -h, 0), [box(-0.5, 0, 0, 1, 9, 0, "rope")], rot=(-24, 0, 0), anim="tendril")], rot=rot)
+    scars = {3: harpoon("harpoon_a", (-7, -7, 6), (-34, 0, -36), 15), 5: harpoon("harpoon_b", (6, -6, 4), (-48, 0, 30), 12), 8: harpoon("harpoon_c", (-3, -6, 5), (-58, 0, -14), 10)}
+    segs = []
+    for i, w in enumerate(widths):
+        h, H = round(w * 0.86), sails[i]
+        boxes = [box(-w / 2, -h / 2, -1, w, h, long + 2, "hide", 0.05 * (i % 2)), box(-w / 2 + 1.5, h / 2 - 1.2, -1, w - 3, 2, long + 2, "belly", 0.05 * (i % 2)), box(-w / 2 + 1, -h / 2 - 0.4, 0, w - 2, 2, long, "scar")]
+        boxes += pair(*(box(-w / 2 - 0.5, -0.5, z, 1, 2 if w > 8 else 1, 3, "eye") for z in (1, 6)))
+        if i < 2:           # branquias encendidas
+            boxes += pair(*(box(-w / 2 - 0.4, 2.5 - z % 2, z, 1, 4, 1, "eye") for z in (0, 3, 5, 9)))
+        plates_ = [box(-w / 2 - 0.6, -h / 2 - 1.2, 0.5, w + 1.2, max(3, h // 3), long - 2, "plate"), box(-w / 4, -h / 2 - 2.4, 1, w / 2, 2, long - 4, "plate")] if w % 2 else [box(-w / 2 - 1, -h / 2 - 1.2, 0.5, w + 2, max(3, h // 3), long - 2, "plate"), box(-w // 4, -h / 2 - 2.4, 1, w // 4 * 2, 2, long - 4, "plate")]
+        plates_ = [dict(b_, s=[round(v) for v in b_["s"]]) for b_ in plates_]
+        for b_ in plates_:
+            b_["o"][0] = -b_["s"][0] / 2
+        kids = [part(f"plate_{i}", (0, 0, 0), plates_)]
+        if H:
+            kids.append(part(f"sail_{i}", (0, -h / 2 - 1, 0), [box(0, -H, 0, 0, H, long, "fin"), box(-0.5, -H - 3, 0, 1, H + 3, 1, "bone"), box(-0.5, -H - 1, long // 2, 1, H + 1, 1, "bone")], rot=(-10, 0, 0)))
+        if i < 12 and i % 2 == 0:
+            kids += both(horn("spine_r", (-w / 2 + 0.5, -h / 5, 4), (6, -40, 0), 3 if i < 8 else 2, (5, 4, 3) if i < 8 else (4, 3), (0, 10, 0)))
+        kids += extras.get(i, []) + ([scars[i]] if i in scars else [])
+        if i == n - 1:      # media luna
+            lobe = lambda name, k: finned(name, (0, 0, long - 1), [(a_ * k, l_) for a_, l_ in ((-24, 26), (-44, 25), (-62, 18), (-80, 11))], 9, (0, 0, 0), "none") if k > 0 else part(name, (0, 0, long - 1), [], [dict(finned("half", (0, 0, 0), ((-24, 22), (-44, 21), (-62, 15), (-80, 9)), 9, (0, 0, 0), "none"))], rot=(0, 0, 180))
+            kids += [lobe("lobe_up", 1), lobe("lobe_down", -1)]
+        segs.append(part(f"seg{i}", (0, 16, i * long), boxes, kids, anim="trail", phase=float(i)))
+    build("leviathan", [head, *segs], {"hide": hide((6, 26, 46), (12, 60, 86), (70, 138, 140), (4, 15, 28), "scales", 6), "belly": stripes((190, 230, 206), (118, 172, 160), 3), "throat": stripes((206, 232, 206), (96, 150, 146), 3), "plate": rocky((44, 92, 112), shine, 0.86),
+                                    "scar": rocky((44, 20, 34), ember, 0.25), "bone": IVORY, "tooth": crystal((252, 248, 230), (186, 168, 124)), "gum": solid((132, 38, 66)), "tongue": solid((186, 66, 92)), "maw": glow(ember), "fin": membrane((12, 62, 104), (92, 232, 220), shine, 0.22),
+                                    "eye": glow(shine), "pupil": solid((2, 10, 16)), "shaft": bark((96, 68, 44)), "iron": riveted((92, 100, 108)), "rope": rope((150, 124, 84), lambda x, y, fw, fh: True)}, [(*shine, 255), (*ember, 255)], {"N": (4, 14, 24, 255)}, scale=1.0, shadow=0.0, seed=74)
 
 
 DRAGONS = {

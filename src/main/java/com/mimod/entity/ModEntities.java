@@ -207,7 +207,7 @@ public final class ModEntities {
             EntityType.Builder.create(VoidGuardianEntity::new, SpawnGroup.MONSTER).dimensions(0.85F, 0.85F).maxTrackingRange(8),
             VoidGuardianEntity.createAttributes(), 0x2A1048, 0x6EEBFA);
     public static final EntityType<LeviathanEntity> LEVIATHAN = register("leviathan",
-            EntityType.Builder.create(LeviathanEntity::new, SpawnGroup.MONSTER).dimensions(0.85F, 0.85F).maxTrackingRange(10),
+            EntityType.Builder.create(LeviathanEntity::new, SpawnGroup.MONSTER).dimensions(1.2F, 1.0F).maxTrackingRange(12),
             LeviathanEntity.createAttributes(), 0x0B3550, 0x2BC4B8);
     public static final EntityType<CastleEmperorEntity> CASTLE_EMPEROR = register("castle_emperor",
             EntityType.Builder.create(CastleEmperorEntity::new, SpawnGroup.MONSTER)

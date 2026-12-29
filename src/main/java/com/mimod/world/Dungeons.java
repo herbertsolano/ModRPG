@@ -268,8 +268,9 @@ public final class Dungeons {
             List<MobEntity> mobs = alive(world);
             for (int i = 0; i < mobs.size(); i++) {
                 MobEntity mob = mobs.get(i);
-                mob.setPositionTarget(pos, LEASH - 2);
-                if (mob.squaredDistanceTo(pos.toCenterPos()) > LEASH * LEASH) {
+                int reach = mob.getWidth() > 4 ? LEASH * 2 : LEASH;     // los gigantes necesitan sitio
+                mob.setPositionTarget(pos, reach - 2);
+                if (mob.squaredDistanceTo(pos.toCenterPos()) > reach * reach) {
                     int[] spot = SPOTS[i % SPOTS.length];
                     mob.requestTeleport(pos.getX() + spot[0] + 0.5, pos.getY(), pos.getZ() + spot[1] + 0.5);
                     mob.getNavigation().stop();

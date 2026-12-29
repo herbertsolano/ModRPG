@@ -189,7 +189,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:copper_nugget", 9, "minecraft:copper_ingot", 2, 60);
         add(c, Type.VISIT, "mimod:coral_depths", 1, "minecraft:tropical_fish", 4, 100);
         add(c, Type.OBTAIN, "minecraft:prismarine_crystals", 16, "minecraft:cod", 8, 80);
-        add(c, Type.KILL, "mimod:leviathan", 1, "minecraft:trident", 1, 600);
+        add(c, Type.KILL, "mimod:leviathan", 1, "minecraft:trident", 1, 1000);
         add(c, Type.OBTAIN, "mimod:leviathan_scale", 8, "mimod:refining_crystal", 3, 400);
         add(c, Type.OBTAIN, "mimod:leviathan_egg", 1, "minecraft:heart_of_the_sea", 1, 500);
         add(c, Type.KILL, "mimod:fire_dragon", 1, "minecraft:gold_block", 2, 300);

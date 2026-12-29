@@ -1006,7 +1006,7 @@ seguir. Cada arco se abre al terminar el anterior y cada paso da su recompensa; 
 | Reino del Dragón | viajar → explorar la ciudadela dragón → derrotar al caballero dragón |
 | Abismo de Sculk | viajar → explorar la catedral de sculk → derrotar a la Reina Sculk |
 | Islas del Cielo | viajar → explorar el templo del viento → derrotar a la Reina de Escarcha (estrella del Nether) |
-| Abismo Marino | viajar → llegar a la fosa abisal → derrotar al **Leviatán** (serpiente marina mítica de 12 bloques con cuernos, colmillos y ojos que brillan; muy raro en la fosa abisal; 900 de vida; muerde, lanza un **chorro de agua** que empuja, crea **remolinos** que te arrastran y dan fatiga; en la 2.ª fase invoca guardianes y ahogados; hitbox por partes) → **Colgante de la marea** |
+| Abismo Marino | viajar → llegar a la fosa abisal → derrotar al **Leviatán** (ver [El Leviatán](#el-leviatán)) → **Colgante de la marea** |
 
 **Dragones elementales** (ideas de Ice and Fire, modelo y código propios): dragones de **fuego** (badlands, desiertos, colinas),
 **hielo** (nieve y picos helados) y **rayo** (junglas y sabanas), muy raros. Tienen **niveles 1-10 en 5 etapas** (crecen al comer carne,
@@ -1071,7 +1071,20 @@ despierta). **Cueva del tesoro** bajo tierra (de fuego, hielo o rayo): un dragó
 **Campamento de cazadores de dragones**: tiendas, ballestas, fogata y un **cazador** que compra escamas (4 → 8 esmeraldas) y huevos
 (48 esmeraldas) y vende ballestas y flechas espectrales.
 
-**Equipo de leviatán:** el Leviatán suelta 8-14 **escamas de leviatán** (armadura con bonus de set *respiración acuática + poder del conducto*, espada, pico, hacha, pala, azada, daga, lanza y guadaña) y, con un 35 % de probabilidad, un **huevo de leviatán**: nace una **cría de leviatán** domada (come pescado) que, a 20 bloques o menos de ti, te da **respiración acuática y fuerza**, que duran 30 s más después de alejarte.
+### El Leviatán
+El terror del Abismo Marino: una serpiente de **unos 50 bloques** (1024 de vida) cuyo cuerpo serpentea detrás de la cabeza. Nace rara vez en la fosa abisal, guarda el trono del Templo y,
+con el evento **Caza del Leviatán** (`/eventodim leviathan_hunt`), sale de lo hondo a buscarte.
+
+- **Acecho:** antes de atacar te rodea en la oscuridad unos 15 segundos. Oyes su corazón y la vista se te nubla.
+- **Embestida:** se frena, ruge y sale disparado. Puede **atraparte en las fauces** y arrastrarte al fondo: agacharse no sirve, golpéalo para que te suelte.
+- **Chorro abisal:** un rayo recto de 32 bloques que gira despacio; las paredes lo paran.
+- **Salto:** si ves burbujas a tus pies, apártate: sube desde el fondo con la boca abierta. Rompe los botes de un golpe y los navíos de tres (respeta `mobGriefing`).
+- **Coletazo** si te quedas junto al cuerpo, y **remolino** desde la 2.ª fase.
+- **Fases:** a 2/3 de vida pega más fuerte y llama ahogados; a la mitad, guardianes del vacío; a 1/3 **pierde las placas del lomo**: es más rápido, pero recibe un 35 % más de daño.
+- **Punto débil:** la cabeza (×1,5) y, con la boca abierta, otro ×1,5. El cuerpo solo recibe ×0,7 y la cola ×0,5.
+- Sin jugadores cerca, caza peces, calamares y delfines.
+
+**Equipo de leviatán:** el Leviatán suelta 14-22 **escamas de leviatán** (armadura con bonus de set *respiración acuática + poder del conducto*, espada, pico, hacha, pala, azada, daga, lanza y guadaña) y, con un 35 % de probabilidad, un **huevo de leviatán**: nace una **cría de leviatán** domada (come pescado) que, a 20 bloques o menos de ti, te da **respiración acuática y fuerza**, que duran 30 s más después de alejarte.
 
 
 ### Modelos de las criaturas
