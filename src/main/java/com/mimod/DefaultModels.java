@@ -45,7 +45,9 @@ public final class DefaultModels {
         if (item instanceof SpawnEggItem) return parent("minecraft:item/template_spawn_egg");
         if (item instanceof Magic.SpellBookItem book) return textured("minecraft:item/generated", "layer0", "item/spell_book/" + book.spell.look());
         if (exists.test("textures/item/" + name + ".png")) {
-            return textured("minecraft:item/" + (item instanceof ToolItem || item instanceof Magic.StaffItem ? "handheld" : "generated"), "layer0", "item/" + name);
+            String held = name.endsWith("_spear") || name.endsWith("_scythe") ? "mimod:item/long_weapon"
+                    : "minecraft:item/" + (item instanceof ToolItem || item instanceof Magic.StaffItem ? "handheld" : "generated");
+            return textured(held, "layer0", "item/" + name);
         }
         if (Block.getBlockFromItem(item) instanceof PlantBlock && exists.test("textures/block/" + name + ".png")) return textured("minecraft:item/generated", "layer0", "block/" + name);
         for (String part : List.of("", "_inventory", "_bottom", "_head"))

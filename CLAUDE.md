@@ -31,6 +31,10 @@
 - Para comprobar nombres de la API de Minecraft usa `javap` sobre el jar `minecraft-merged` en
   `~/.gradle/caches/fabric-loom/minecraftMaven/`.
 
+- Armas, herramientas, mazos, báculos, cañas, imanes y núcleos: `tools/weapons.py` (`THEMES` = un material por línea; `BLADES` = forma de la hoja; `Art.put(condición(p,q), tono, rampa)`
+  dibuja en diagonal: `p` de pomo a punta, `q` a lo ancho). Lanzas y guadañas a 64×64 y con el modelo en mano `models/item/long_weapon.json` (lo asigna `DefaultModels.item`); el resto a 32×32.
+  Solo armas: `PYTHONHASHSEED=0 python3 weapons.py` desde `tools/`.
+
 ## Rutina de cada cambio
 1. Compilar: `./gradlew build -q > /tmp/b.log 2>&1`, luego
    `grep -E "required tests failed|All [0-9]+ required" build/run/gameTest/logs/latest.log` y `grep " failed at"` en ese log.
@@ -59,13 +63,13 @@
   Criaturas por dimensión (3 × 8): `entity/DimensionMobs` (tabla `Spec`: cuerpo, poder, efecto, biomas; `BY_DIMENSION`; ataque propio por cuerpo `signature`; mini-jefes `MINI_BOSSES`; fantasma del cementerio `GHOST` con `add(null, …)` = sin dimensión ni bioma, `haunt`; rigs en `rigs_beasts.py`).
   Jefes nuevos de dimensión (3 fases, `phase`/`ability(world, i, objetivo)`): `adventure/RealmBosses`; tronos `Dungeons.REALM_THRONES` (`realmThrone`), arenas `realm_arena(..., mode float/cave/water)` en `gen_structures.py`, rigs en `rigs_people.py`.
   Fragmentos de jefe y armadura definitiva: `item/BossFragments` (`BOSSES` = los 24 ids en orden de receta, `drop(world, jefe, asesino, tirada)` en `AFTER_DEATH`, dueño en CUSTOM_DATA `Owner` + `ItemEntity.setOwner`, `wearsFullSet`); texturas `gen_boss_fragments()`.
-  Jefe final: `adventure/FinalBoss` (`Devourer`: `phase` 0..4, `startPhase` invoca `summonCount` = 4+2·fase jefes de `summonPool` debilitados, `shielded` mientras vivan `minions`; 15 ataques en el enum `Attack` (3 por fase, `unlocked`, `begin` = aviso + carga `WINDUP`, `perform`); títulos/diálogos `final.mimod.*`; el sello exige `BossFragments.wearsFullSet`); rig `realm_devourer()` (materiales propios `runic`/`tattered`; boca del vientre `maw`, transparencia = alfa 0).
+  Jefe final: `adventure/FinalBoss` (`Devourer`: `phase` 0..4, `startPhase` invoca `summonCount` = 4+2·fase jefes de `summonPool` debilitados, `shielded` mientras vivan `minions`; 15 ataques en el enum `Attack` (3 por fase, `unlocked`, `begin` = aviso + carga `WINDUP`, `perform`); títulos/diálogos `final.mimod.*`; el sello exige `BossFragments.wearsFullSet`); rig `realm_devourer()` (titán con eclipse detrás: portal `portal` de 12 trozos, sol `sun`, cráneo `trophy`, espada de 6 fragmentos `shard_<reino>`; materiales propios `molten`/`night`; cajas repetidas comparten textura con `share`).
   Jefe con poses por fases: `adventure/ForgeLord` (`Pose` con duración, `start`/`tickPose`/`choose`, `healthPhase`; el rig anima la pose vía `entity/RigPoser` + `RigModel.pose`; invocación con `FORGE_EMBER` sobre alto horno). Jefes del cielo: `adventure/SkyBosses`. Torres de jefe: `world/BiomeTowers`. Jefes: `BossBarSupport` (barra, fase 2, `weaken`,
   `summon`; su `tick` también asusta y rompe bloques) y `BossAbilities` (onda, bolas de fuego). Criaturas grandes:
   `entity/BigCreatures` (`breathe` cono, `scare`, `smash`, partes con `tickParts`/`PartSpec`); cola con retraso: `client/ChainBuffer`.
-  Mazos: `item/HammerItem` (`radius`/`depth`, `area(centro, cara, r, fondo)`; un material nuevo = `hammer(...)` en `HAMMERS` + fila en `bigHammers()` + paleta en `gen_big_hammers()`), grandes en `ModItems.BIG_HAMMERS` (`HAMMER_KINDS`, núcleos `HAMMER_CORES`, texturas `gen_big_hammers()`); durabilidad en la descripción: `item/Durability` (modo en `ClientConfig.durability`, tecla Ñ).
+  Mazos: `item/HammerItem` (`radius`/`depth`, `area(centro, cara, r, fondo)`; un material nuevo = `hammer(...)` en `HAMMERS` + fila en `bigHammers()` + material en `THEMES` de `tools/weapons.py`), grandes en `ModItems.BIG_HAMMERS` (`HAMMER_KINDS`, núcleos `HAMMER_CORES`); durabilidad en la descripción: `item/Durability` (modo en `ClientConfig.durability`, tecla Ñ).
   Habilidades de mascota (embestida/rugido/aliento por nivel): `entity/PetAbilities` (`known`, `choose`, `tick` desde `mobTick` de `MountEntity`/`DragonPetEntity`, `announceNew` al subir de nivel).
-  Huevo que hace nacer una mascota domada: `entity/SummonItem` (cría de leviatán: `MountEntity.blessOwner`). Equipo de un material nuevo: `Gear.material`/`armor`/`tools` + `ModToolMaterials` + `OreWeapons.MATERIALS` + `WEAPON_COLORS` (ver leviatán).
+  Huevo que hace nacer una mascota domada: `entity/SummonItem` (cría de leviatán: `MountEntity.blessOwner`). Equipo de un material nuevo: `Gear.material`/`armor`/`tools` + `ModToolMaterials` + `OreWeapons.MATERIALS` + `THEMES` de `tools/weapons.py` (ver leviatán).
   Dragones elementales (fuego/hielo/rayo): `entity/ElementalDragons` (registro, `Element`, huevo-bloque `EggBlock`/`EggEntity` con `hatchesAt`) + `ElementalDragonEntity` (extiende la cría; `stage`, `rideLevel`, `breath`); rig `dragon(element)` en `gen_rigs.py` (anims `dragon_wing`/`dragon_tip`/`neck` en `RigModel`); bonus de set en `SET_BONUS` (ArmorSets los añade).
   Cría de dragón (`DragonPetEntity`): hambre, guarida (lingote de oro), tesoro, sueño y aliento en `mobTick`. Castillo gigante y su lista de «todos los monstruos»: `world/GrandCastle`.
 - Estructura nueva: función en `gen_structures.py` + llamarla y `register(...)` en `__main__` + `loot(...)`; a mano: núcleo/trono en
@@ -166,6 +170,9 @@
   `ChainBuffer` para cola/cuello que se balancean con retardo; estatuas de piedra (gorgona) como entidad.
   Uranus: animaciones por clave (`Animation` id+duración, `AnimationHandler` sincroniza por paquete, `ModelAnimator`).
   Jupiter: configuración que se sincroniza servidor→cliente con pantalla propia.
+- Repos de skills revisados (no hace falta volver): `Jahrome907/minecraft-agent-skills` (MIT) y `chouzz/minecraft-mod-dev` (sin licencia) apuntan a 1.21.11/26.x y NeoForge: no aportan aquí.
+  De `yimeng-YM/minecraft-build-design` (MIT) sirven las reglas para estructuras: base oscura, paredes claras y marco medio; 10-30 % de bloque hermano para romper la textura (nunca en esquinas ni aleros);
+  cada pared con algo salido o hundido 1; postes cada 3-5 bloques; aleros de 1-2; luz cada 8-10 bloques y áticos iluminados; todo alcanzable a pie desde la entrada.
 - `gen_structures.py`: no toca los botines de cofre que ya existen (varios se retocaron a mano); para rehacer uno, borra antes su JSON.
   Mundo normal (2): `lighthouse`, `abandoned_mine` (variantes por `MINE_PALETTES`, 2 pisos), `witch_tower`, `mountain_monastery`, `pirate_ship`, `gladiator_arena` (núcleo `Dungeons.ARENA_CORE`, oleadas `ARENA_WAVES`), `cursed_cemetery`; Abismo Marino: `abyss_temple`, `abyss_shipwreck` (`sink()` hunde una plantilla), `coral_ruins` (`Dungeons.ABYSS_THRONE`, `totalWaves` cuenta el jefe).
   Estructuras de dragones: `dragon_roost(element)`, `dragon_hoard_cave(variant)`, `dragon_hunter_camp()` (aldeano con `Offers` fijas en NBT).

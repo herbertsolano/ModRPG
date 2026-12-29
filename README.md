@@ -1322,8 +1322,9 @@ Cadena ×4: inyección → purificador → trituradora → enriquecimiento → h
 > de lo que no pudo tragar, y entre todos lo encerraron. Su sello solo cede ante quien viste la armadura forjada con los pedazos de todos ellos.
 
 - Se invoca con el **Sello de los Reinos** (estrella del Nether, netherita y fragmentos de eco), solo vistiendo la armadura definitiva completa.
-- Aspecto: coloso de armadura rúnica con yelmo-calavera, cuernos, corona con gema, halo de esquirlas, alas desgarradas, capa en tiras y
-  las 6 esquirlas de los reinos devorados girando a su alrededor.
+- Aspecto: titán de obsidiana agrietada con el pecho abierto y el sol que devoró ardiendo entre las costillas. Detrás lleva el portal roto
+  de los seis reinos con un eclipse; tiene máscara sin rostro con seis ojos, cornamenta inmensa, el cráneo del primer dragón en un hombro,
+  una garra descomunal y una espada rota de seis fragmentos, uno de cada reino.
 - 5 fases con título y diálogo propios (El Hambre, Las Llamas del Dragón, El Eco Silencioso, La Marea y la Escarcha, El Vacío Final).
   Al empezar cada una invoca jefes debilitados al azar: 4, 6, 8, 10 y 12. Mientras vivan, no recibe daño.
 - 15 ataques (3 nuevos por fase), cada uno se anuncia en pantalla y se carga antes de lanzarse:

@@ -65,7 +65,7 @@ public final class FinalBoss {
     private FinalBoss() {}
 
     public static final EntityType<Devourer> REALM_DEVOURER = ModEntities.register("realm_devourer",
-            EntityType.Builder.create(Devourer::new, SpawnGroup.MONSTER).dimensions(2.0F, 5.0F).maxTrackingRange(12).makeFireImmune(),
+            EntityType.Builder.create(Devourer::new, SpawnGroup.MONSTER).dimensions(2.4F, 6.5F).maxTrackingRange(12).makeFireImmune(),
             Brawler.attributes(1024, 22, 24, 0.3, 1, 48).add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 12), 0x120818, 0xFFC850);
     public static final Item REALM_SIGIL = Register.item("realm_sigil", new UseItem(new Item.Settings().rarity(Rarity.EPIC).fireproof().maxCount(1)
             .component(DataComponentTypes.LORE, new LoreComponent(IntStream.rangeClosed(1, 3).<Text>mapToObj(i -> Text.translatable("item.mimod.realm_sigil.lore" + i)).toList())),
@@ -123,6 +123,7 @@ public final class FinalBoss {
         public Devourer(EntityType<? extends HostileEntity> type, World world) {
             super(type, world);
             experiencePoints = 1000;
+            ignoreCameraFrustum = true;       // el portal sobresale mucho de su caja
         }
 
         /** 0..4 según la vida: cada 20 % que pierde, una fase más. */

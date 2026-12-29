@@ -249,63 +249,6 @@ def item_from_art(art, palette):
     return img
 
 
-SWORD = [
-    "................",
-    "............OOO.",
-    "...........OLAO.",
-    "..........OLAO..",
-    ".........OLAO...",
-    "........OLAO....",
-    ".......OLAO.....",
-    "......OLAO......",
-    "..GG.OLAO.......",
-    "...GGLAO........",
-    "....GGO.........",
-    "....HGG.........",
-    "...H..GG........",
-    "..H.............",
-    ".PP.............",
-    ".PP.............",
-]
-
-AXE = [
-    "................",
-    "....OOO.........",
-    "...OLLAO........",
-    "..OLLLLAO.H.....",
-    "..OLLLLLOH......",
-    "...OLLLOH.......",
-    "....OOOH........",
-    "......H.........",
-    ".....H..........",
-    "....H...........",
-    "...H............",
-    "..H.............",
-    ".H..............",
-    "................",
-    "................",
-    "................",
-]
-
-PICKAXE = [
-    "................",
-    "...OOOOOOO......",
-    "..OAAALLLLO.....",
-    ".OLO....HOLO....",
-    ".OO....H..OO....",
-    "......H.........",
-    ".....H..........",
-    "....H...........",
-    "...H............",
-    "..H.............",
-    ".H..............",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-]
-
 HELMET = [
     "................",
     "................",
@@ -452,51 +395,6 @@ QUEST_BOOK = [
     "....OOOOOOOOOO..",
     "................",
 ]
-
-
-def hammer_sprite(pal):
-    """Mazo en diagonal: mango de abajo-izquierda al centro y cabeza perpendicular arriba a la derecha."""
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    handle = pal.get("H", (110, 80, 45, 255))
-    for y in range(16):
-        for x in range(16):
-            # distancia a la recta x + y = 16 (diagonal del mango), entre (1, 15) y (9, 7)
-            if abs(x + y - 15) <= 1 and 1 <= x <= 9:
-                c = shade(handle, 0.7 if x + y == 16 else 1.0)
-                img.putpixel((x, y), shade(c, 0.85) if x % 3 == 0 else c)
-    cx, cy = 9.6, 5.6
-    head = {}
-    for y in range(16):
-        for x in range(16):
-            dx, dy = x + 0.5 - cx, y + 0.5 - cy
-            u, v = (dx + dy) / math.sqrt(2), (dx - dy) / math.sqrt(2)
-            if abs(u) <= 5.4 and abs(v) <= 3.3:
-                head[(x, y)] = (u, v)
-    for (x, y), (u, v) in head.items():
-        edge = any((x + ox, y + oy) not in head for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        if edge:
-            c = pal["O"]
-        elif abs(u) < 0.8 and "P" in pal:
-            c = pal["P"]
-        elif v > 1.0:
-            c = pal["A"]
-        elif v < -1.0:
-            c = pal["D"]
-        else:
-            c = pal["L"]
-        img.putpixel((x, y), c)
-    return img
-
-
-HAMMER_PALETTES = {
-    "wooden": {"O": (60, 40, 20, 255), "L": (150, 110, 60, 255), "A": (190, 150, 90, 255), "D": (105, 75, 40, 255)},
-    "stone": {"O": (45, 45, 45, 255), "L": (125, 125, 125, 255), "A": (165, 165, 165, 255), "D": (90, 90, 90, 255)},
-    "iron": {"O": (70, 70, 70, 255), "L": (210, 210, 210, 255), "A": (250, 250, 250, 255), "D": (160, 160, 160, 255)},
-    "golden": {"O": (120, 70, 10, 255), "L": (250, 210, 60, 255), "A": (255, 250, 160, 255), "D": (210, 150, 20, 255)},
-    "diamond": {"O": (15, 60, 60, 255), "L": (75, 215, 200, 255), "A": (180, 255, 245, 255), "D": (40, 160, 150, 255)},
-    "netherite": {"O": (25, 20, 25, 255), "L": (75, 65, 75, 255), "A": (115, 100, 110, 255), "D": (50, 42, 50, 255),
-                  "H": (60, 45, 40, 255)},
-}
 
 
 def shift(art, dy):
@@ -689,15 +587,11 @@ def gen_items():
     wither = {"O": (12, 12, 14, 255), "L": (64, 64, 70, 255), "A": (190, 190, 205, 255),
               "D": (30, 30, 34, 255), "H": (40, 30, 30, 255), "G": (25, 25, 28, 255), "P": (120, 20, 20, 255)}
     i = "item/"
-    out(i + "void_sword.png", item_from_art(SWORD, void))
-    out(i + "void_axe.png", item_from_art(AXE, void))
-    out(i + "void_pickaxe.png", item_from_art(PICKAXE, void))
     out(i + "void_helmet.png", item_from_art(shift(HELMET, 2), void))
     out(i + "void_chestplate.png", item_from_art(shift(CHESTPLATE, 3), void))
     out(i + "void_leggings.png", item_from_art(shift(LEGGINGS, 3), void))
     out(i + "void_boots.png", item_from_art(shift(BOOTS, 2), void))
     out(i + "void_shard.png", item_from_art(SHARD, void))
-    out(i + "wither_sword.png", item_from_art(SWORD, wither))
     out(i + "wither_essence.png", item_from_art(ESSENCE, wither))
     wither_armor = dict(wither, L=(58, 56, 64, 255), A=(205, 200, 215, 255), G=(150, 30, 30, 255))
     out(i + "wither_helmet.png", item_from_art(shift(HELMET, 2), wither_armor))
@@ -706,7 +600,6 @@ def gen_items():
     out(i + "wither_boots.png", item_from_art(shift(BOOTS, 2), wither_armor))
     dragon = {"O": (40, 6, 10, 255), "L": (200, 30, 40, 255), "A": (255, 170, 120, 255),
               "D": (120, 14, 24, 255), "H": (70, 40, 20, 255), "G": (240, 190, 60, 255), "P": (190, 90, 255, 255)}
-    out(i + "dragon_sword.png", item_from_art(SWORD, dragon))
     out(i + "dragon_heart.png", item_from_art(HEART, dragon))
     warden = {"O": (4, 22, 28, 255), "L": (16, 72, 80, 255), "A": (60, 230, 220, 255), "D": (8, 44, 52, 255),
               "H": (20, 30, 36, 255), "G": (40, 200, 190, 255), "P": (60, 230, 220, 255)}
@@ -718,17 +611,10 @@ def gen_items():
                                                          "A": (240, 230, 200, 255), "G": (240, 190, 60, 255)}))
     out(i + "quest_book.png", item_from_art(QUEST_BOOK, {"O": (40, 20, 10, 255), "L": (150, 70, 30, 255), "D": (100, 45, 20, 255),
                                                          "A": (240, 230, 200, 255), "G": (240, 190, 60, 255)}))
-    out(i + "warden_sword.png", item_from_art(SWORD, warden))
     out(i + "warden_helmet.png", item_from_art(shift(HELMET, 2), warden))
     out(i + "warden_chestplate.png", item_from_art(shift(CHESTPLATE, 3), warden))
     out(i + "warden_leggings.png", item_from_art(shift(LEGGINGS, 3), warden))
     out(i + "warden_boots.png", item_from_art(shift(BOOTS, 2), warden))
-    for name, pal in HAMMER_PALETTES.items():
-        out(i + name + "_hammer.png", hammer_sprite(pal))
-    out(i + "void_hammer.png", hammer_sprite(void))
-    out(i + "wither_hammer.png", hammer_sprite(wither))
-    out(i + "dragon_hammer.png", hammer_sprite(dict(dragon, P=dragon["G"])))
-    gen_big_hammers()
     gen_artifacts()
 
 
@@ -751,40 +637,6 @@ def gen_storage_cable():
             for x in range(8 - half - 1, 8 + half + 1):
                 front.putpixel((x, y), color)
         out("block/" + name + "_front.png", front)
-
-
-BIG_HAMMER_ACCENTS = {"reinforced": (90, 60, 130, 255), "impact": (220, 50, 40, 255),
-                      "reinforced_impact": (240, 140, 30, 255), "destructor": (230, 60, 220, 255)}
-
-
-def gen_big_hammers():
-    """Mazos grandes (marcador): el mazo del material con un núcleo de color en la cabeza, y los núcleos sueltos."""
-    i = "item/"
-    palettes = dict(HAMMER_PALETTES)
-    for name in ("umbrite", "draconite", "resonite", "leviathan", "jade", "opal", "garnet"):
-        o, l, a = (c + (255,) for c in WEAPON_COLORS[name])
-        palettes[name] = {"O": o, "L": l, "A": a, "D": mix(o, l, 0.5)}
-        out(i + name + "_hammer.png", hammer_sprite(palettes[name]))
-    for kind, accent in BIG_HAMMER_ACCENTS.items():
-        for name, pal in palettes.items():
-            if name == "wooden":
-                continue
-            img = hammer_sprite(pal)
-            for x, y in ((9, 5), (10, 5), (9, 6), (10, 6), (8, 4), (11, 7)):
-                img.putpixel((x, y), accent if (x, y) in ((9, 5), (10, 6)) else shade(accent, 0.7))
-            if kind in ("reinforced", "reinforced_impact", "destructor"):
-                for x, y in ((6, 4), (13, 7), (7, 2), (12, 9)):
-                    if img.getpixel((x, y))[3]:
-                        img.putpixel((x, y), (40, 30, 50, 255))
-            out(i + kind + "_" + name + "_hammer.png", img)
-        core = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-        for y in range(16):
-            for x in range(16):
-                d = math.hypot(x - 7.5, y - 7.5)
-                if d <= 6.5:
-                    c = (60, 60, 70, 255) if d > 5.2 else shade(accent, 1.25 - d / 6)
-                    core.putpixel((x, y), c)
-        out(i + kind + "_core.png", core)
 
 
 # ------------------------------------------------------------------------------------------- cajas UV
@@ -1340,24 +1192,8 @@ def gen_dusk_bosses():
         out(f"block/{name}_trophy.png", face)
     out("item/naga_scale.png", item_from_art(SHARD, {"O": (20, 50, 25, 255), "L": (60, 140, 70, 255), "A": (150, 220, 130, 255), "D": (35, 90, 45, 255)}))
     out("item/labyrinth_key.png", item_from_art(KEY_ART, {"O": rgba((30, 40, 30)), "L": rgba((110, 130, 100)), "A": rgba((200, 220, 170)), "D": rgba((70, 90, 60))}))
-    staff = lambda wood, gem: item_from_art(STAFF_ART, {"O": (30, 22, 16, 255), "H": rgba(wood), "G": rgba(shade(rgba(gem), 0.6)[:3]),
-                                                        "P": rgba(gem), "A": (255, 255, 255, 255)})
-    out("item/lich_scepter.png", staff((200, 160, 60), (250, 160, 90)))
-    out("item/frost_scepter.png", staff((150, 200, 240), (150, 230, 255)))
     out("item/death_tome.png", item_from_art(BOOK_ART, {"O": (20, 10, 10, 255), "L": (90, 20, 30, 255), "A": (60, 12, 20, 255), "G": (200, 190, 170, 255),
                                                         "P": (30, 30, 30, 255), "D": (40, 8, 12, 255), "W": (230, 220, 200, 255)}))
-    ball = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for k in range(7):
-        ball.putpixel((1 + k, 14 - k), (120, 120, 130, 255) if k % 2 else (80, 80, 90, 255))
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot(x - 10.5, y - 5.5)
-            if d <= 4.2:
-                ball.putpixel((x, y), shade((150, 150, 160, 255), 1.2 - d / 8))
-    for x, y in ((10, 0), (15, 5), (10, 11), (5, 5), (14, 2), (14, 9), (7, 2)):
-        if 0 <= x < 16 and 0 <= y < 16:
-            ball.putpixel((x, y), (60, 60, 70, 255))
-    out("item/chain_ball.png", ball)
     out("item/dusk_crown_ring.png", item_from_art(RING, {"O": (30, 14, 40, 255), "L": (200, 160, 60, 255), "A": (255, 230, 140, 255),
                                                           "D": (120, 90, 30, 255), "P": (250, 160, 90, 255)}))
 
@@ -1889,111 +1725,6 @@ def gen_ore_apples():
         out(f"block/{name}_block.png", img)
 
 
-DAGGER = [
-    "................",
-    "................",
-    "................",
-    "................",
-    "..........OOO...",
-    ".........OLAO...",
-    "........OLAO....",
-    ".......OLAO.....",
-    "......OLAO......",
-    "...GG.LAO.......",
-    "....GGAO........",
-    "....HGG.........",
-    "...H..GG........",
-    "..P.............",
-    "................",
-    "................",
-]
-
-SPEAR = [
-    "............OO..",
-    "...........OAAO.",
-    "..........OLAO..",
-    "..........LLO...",
-    ".........HOO....",
-    "........H.......",
-    ".......H........",
-    "......H.........",
-    ".....H..........",
-    "....H...........",
-    "...H............",
-    "..H.............",
-    ".H..............",
-    "P...............",
-    "................",
-    "................",
-]
-
-SCYTHE = [
-    "................",
-    "..OOOOOO........",
-    ".OLLLLAAOH......",
-    "OLO.....OH......",
-    "OO.......H......",
-    "O.........H.....",
-    "..........H.....",
-    "...........H....",
-    "...........H....",
-    "............H...",
-    "............H...",
-    ".............H..",
-    ".............H..",
-    "..............P.",
-    "................",
-    "................",
-]
-
-SHOVEL = [
-    "................",
-    "..........OOO...",
-    ".........OLAAO..",
-    "........OLLLAO..",
-    "........OLLLO...",
-    ".........OOH....",
-    "..........H.....",
-    ".........H......",
-    "........H.......",
-    ".......H........",
-    "......H.........",
-    ".....H..........",
-    "....H...........",
-    "................",
-    "................",
-    "................",
-]
-
-MAGNET = [
-    "................",
-    "................",
-    "....OOOOOOOO....",
-    "...OLLLLLLLLO...",
-    "..OLLAAAAAALLO..",
-    "..OLAO....OALO..",
-    "..OLLO....OLLO..",
-    "..OLLO....OLLO..",
-    "..OLLO....OLLO..",
-    "..ODDO....ODDO..",
-    "..OSSO....OSSO..",
-    "..OSSO....OSSO..",
-    "..OOOO....OOOO..",
-    "................",
-    "................",
-    "................",
-]
-
-# Paletas de armas y herramientas nuevas: (borde, claro, brillo).
-WEAPON_COLORS = {"iron": ((60, 60, 64), (200, 200, 205), (250, 250, 255)), "golden": ((90, 60, 10), (240, 200, 60), (255, 245, 160)),
-                 "diamond": ((14, 70, 70), (80, 220, 210), (210, 255, 250)), "netherite": ((24, 18, 20), (80, 70, 74), (140, 125, 128)),
-                 "umbrite": ((34, 12, 54), (140, 80, 210), (220, 180, 255)), "draconite": ((60, 10, 6), (200, 50, 30), (255, 200, 70)),
-                 "resonite": ((4, 30, 36), (30, 140, 150), (90, 250, 235)),
-                 "leviathan": ((6, 34, 44), (30, 130, 150), (140, 240, 225)),
-                 "jade": ((8, 50, 30), (50, 170, 100), (170, 245, 200)), "opal": ((60, 70, 90), (200, 215, 235), (255, 220, 250)),
-                 "garnet": ((50, 8, 10), (150, 25, 30), (240, 120, 90))}
-
-
 def gen_boss_fragments():
     """Fragmentos de los 24 jefes (un color por jefe) y la armadura definitiva (item/BossFragments)."""
     import colorsys, re
@@ -2023,10 +1754,6 @@ def gen_leviathan_gear():
     out("item/leviathan_chestplate.png", item_from_art(shift(CHESTPLATE, 3), armor))
     out("item/leviathan_leggings.png", item_from_art(shift(LEGGINGS, 3), armor))
     out("item/leviathan_boots.png", item_from_art(shift(BOOTS, 2), armor))
-    o, l, a = WEAPON_COLORS["leviathan"]
-    tools = {"H": rgba((110, 75, 40)), "G": rgba((70, 60, 70)), "P": rgba((90, 80, 90)), "O": rgba(o), "L": rgba(l), "A": rgba(a)}
-    for kind, art in (("sword", SWORD), ("pickaxe", PICKAXE), ("axe", AXE), ("shovel", SHOVEL), ("hoe", HOE)):
-        out(f"item/leviathan_{kind}.png", item_from_art(art, tools))
     out("item/leviathan_egg.png", item_from_art(SOCKET_GEM, {"O": rgba((6, 30, 40)), "L": rgba((30, 120, 140)), "A": rgba((140, 250, 230)),
                                                              "D": rgba((14, 60, 76))}))
     gen_armor("leviathan", 1050, metal=(24, 100, 120), trim=(150, 240, 225), gem=(200, 255, 245, 255), slit=(4, 26, 34, 255))
@@ -2061,24 +1788,6 @@ FISH_ART = [
     "................",
     "................",
 ]
-ROD_ART = [
-    "................",
-    "............HH..",
-    "...........HHS..",
-    "..........HH.S..",
-    ".........HH..S..",
-    "........HH...S..",
-    ".......HH....S..",
-    "......HH.....S..",
-    ".....HH......S..",
-    "....GG.......S..",
-    "...GG........K..",
-    "..GG..........K.",
-    ".GG.............",
-    "GG..............",
-    "................",
-    "................",
-]
 # pez: (contorno, cuerpo, aleta/vientre, brillo)  — de Fishing.java
 FISHES = {
     "trout": ((40, 50, 40), (110, 140, 90), (220, 150, 140), (230, 220, 200)),
@@ -2101,7 +1810,6 @@ FISHES = {
     "star_fish": ((40, 30, 80), (110, 90, 220), (255, 240, 150), (255, 255, 255)),
     "flame_salmon": ((80, 10, 4), (240, 80, 20), (255, 200, 60), (255, 250, 200)),
 }
-RODS = {"iron": ((90, 90, 96), (200, 200, 210)), "diamond": ((30, 110, 110), (110, 235, 225)), "netherite": ((40, 34, 38), (110, 96, 100))}
 
 
 def gen_fishing():
@@ -2110,10 +1818,6 @@ def gen_fishing():
     for name, (o, l, a, d) in FISHES.items():
         out(f"item/{name}.png", item_from_art(FISH_ART, {"O": rgba(o), "L": rgba(l), "A": rgba(a), "D": rgba(shade(rgba(l), 0.75)[:3]),
                                                          "P": rgba(a), "E": (10, 10, 10, 255)}))
-    for name, (dark, light) in RODS.items():
-        pal = {"H": rgba(light), "G": rgba(dark), "S": (230, 230, 230, 255), "K": (150, 150, 160, 255)}
-        out(f"item/{name}_fishing_rod.png", item_from_art(ROD_ART, pal))
-        out(f"item/{name}_fishing_rod_cast.png", item_from_art(ROD_ART, {k: v for k, v in pal.items() if k not in "SK"}))
 
 
 def gen_lich_gear():
@@ -2129,24 +1833,6 @@ def gen_lich_gear():
     gen_armor("lich_bone", 1300, metal=(200, 194, 172), trim=(240, 236, 220), gem=(120, 240, 255, 255), slit=(20, 30, 36, 255))
 
 
-STAFF_ART = [
-    "...........GGG..",
-    "..........GPPG..",
-    "..........GPAG..",
-    "...........GGOO.",
-    "..........OHO...",
-    ".........OHO....",
-    "........OHO.....",
-    ".......OHO......",
-    "......OHO.......",
-    ".....OHO........",
-    "....OHO.........",
-    "...OHO..........",
-    "..OHO...........",
-    ".OHO............",
-    ".OO.............",
-    "................",
-]
 BOOK_ART = [
     "................",
     "...OOOOOOOOOO...",
@@ -2165,9 +1851,6 @@ BOOK_ART = [
     "................",
     "................",
 ]
-# báculo: (madera, gema)
-STAFFS = {"wooden_staff": ((120, 84, 48), (180, 120, 230)), "crystal_staff": ((90, 170, 200), (200, 250, 255)),
-          "abyss_staff": ((30, 60, 90), (40, 210, 200)), "dragon_staff": ((60, 20, 30), (250, 120, 40))}
 # escuela: (tapa, símbolo)
 SCHOOLS = {"fire": ((150, 40, 20), (255, 170, 40)), "ice": ((50, 90, 150), (200, 240, 255)), "lightning": ((90, 80, 30), (255, 240, 90)),
            "life": ((40, 120, 50), (240, 110, 130)), "shadow": ((40, 20, 60), (170, 80, 220)), "earth": ((90, 70, 40), (150, 200, 90))}
@@ -2178,9 +1861,6 @@ TIER_COLORS = [(120, 100, 70), (190, 190, 200), (240, 200, 60), (170, 80, 230), 
 def gen_magic():
     """Báculos y libros de hechizo (magic/Magic)."""
     rgba = lambda c: tuple(c) + (255,)
-    for name, (wood, gem) in STAFFS.items():
-        out(f"item/{name}.png", item_from_art(STAFF_ART, {"O": (30, 22, 16, 255), "H": rgba(wood), "G": rgba(shade(rgba(gem), 0.6)[:3]),
-                                                          "P": rgba(gem), "A": (255, 255, 255, 255)}))
     for school, (cover, symbol) in SCHOOLS.items():         # una tapa por escuela y rango (Magic.Spell.look)
         for tier in range(5):
             out(f"item/spell_book/{school}_{tier}.png", item_from_art(BOOK_ART, {"O": (24, 16, 12, 255), "L": rgba(cover), "A": rgba(shade(rgba(cover), 0.7)[:3]),
@@ -2242,42 +1922,6 @@ def gen_elemental_dragon_gear():
         out(f"block/{element}_dragon_egg.png", noise_tex(1200 + i, egg, 14, spots, 0.12))
 
 
-def gen_weapons_tools():
-    """Dagas, lanzas, guadañas, herramientas de gema e imanes."""
-    rgba = lambda c: tuple(c) + (255,)
-    wood = {"H": rgba((110, 75, 40)), "G": rgba((70, 60, 70)), "P": rgba((90, 80, 90))}
-    for name, (o, l, a) in WEAPON_COLORS.items():
-        pal = dict(wood, O=rgba(o), L=rgba(l), A=rgba(a))
-        for kind, art in (("dagger", DAGGER), ("spear", SPEAR), ("scythe", SCYTHE)):
-            out(f"item/{name}_{kind}.png", item_from_art(art, pal))
-        if name in ("umbrite", "draconite", "resonite"):
-            for kind, art in (("pickaxe", PICKAXE), ("axe", AXE), ("shovel", SHOVEL)):
-                out(f"item/{name}_{kind}.png", item_from_art(art, pal))
-    for name, body, tips in (("magnet", (200, 30, 30), (210, 210, 215)), ("resonite_magnet", (30, 140, 150), (90, 250, 235))):
-        pal = {"O": rgba(tuple(c // 3 for c in body)), "L": rgba(body), "A": rgba(tuple(min(255, c + 70) for c in body)),
-               "D": rgba(tuple(c // 2 for c in body)), "S": rgba(tips)}
-        out(f"item/{name}.png", item_from_art(MAGNET, pal))
-
-
-HOE = [
-    "................",
-    "....OOOO........",
-    "...OLLAAO.......",
-    "...OO..OH.......",
-    "........H.......",
-    ".......H........",
-    "......H.........",
-    ".....H..........",
-    "....H...........",
-    "...H............",
-    "..H.............",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-]
-
 # Menas del mundo normal: (paleta de la gema, metal, brillo, semilla).
 OVERWORLD_GEMS = {
     "jade": ({"O": (10, 50, 30, 255), "L": (60, 180, 110, 255), "A": (190, 250, 210, 255), "D": (25, 110, 65, 255)}, (40, 120, 70), (170, 240, 200), 31),
@@ -2289,7 +1933,6 @@ OVERWORLD_GEMS = {
 def gen_overworld_gems():
     """Jade, ópalo y granate: mena (piedra y pizarra), bloque, gema, armadura, espada y herramientas."""
     rgba = lambda c: tuple(c) + (255,)
-    wood = {"H": rgba((110, 75, 40)), "G": rgba((70, 60, 70)), "P": rgba((90, 80, 90))}
     for name, (pal, metal, shine, seed) in OVERWORLD_GEMS.items():
         out(f"block/{name}_ore.png", ore_tex(seed, (125, 125, 125), (100, 100, 100), pal))
         out(f"block/deepslate_{name}_ore.png", ore_tex(seed + 50, (78, 78, 84), (58, 58, 64), pal))
@@ -2302,9 +1945,6 @@ def gen_overworld_gems():
         armor = dict(pal, H=shade(pal["O"], 1.4), G=pal["A"], P=pal["A"])
         for part, art, dy in (("helmet", HELMET, 2), ("chestplate", CHESTPLATE, 3), ("leggings", LEGGINGS, 3), ("boots", BOOTS, 2)):
             out(f"item/{name}_{part}.png", item_from_art(shift(art, dy), armor))
-        tools = dict(wood, O=pal["O"], L=pal["L"], A=pal["A"])
-        for kind, art in (("sword", SWORD), ("pickaxe", PICKAXE), ("axe", AXE), ("shovel", SHOVEL), ("hoe", HOE)):
-            out(f"item/{name}_{kind}.png", item_from_art(art, tools))
         gen_armor(name, 1100 + seed, metal=metal, trim=shine, gem=pal["A"], slit=pal["O"])
 
 
@@ -2606,7 +2246,8 @@ if __name__ == "__main__":
     gen_waystone()
     gen_gems_enchanter()
     gen_ore_apples()
-    gen_weapons_tools()
+    import weapons
+    weapons.generate()
     gen_armor("umbrite", 960, metal=(110, 30, 100), trim=(240, 150, 230), gem=(255, 190, 250, 255), slit=(30, 6, 28, 255))
     gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
     gen_leviathan_gear()
