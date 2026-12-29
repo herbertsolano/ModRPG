@@ -102,6 +102,10 @@ public class RigModel<T extends LivingEntity> extends SinglePartEntityModel<T> i
                 case "spin" -> p.yaw += age * 0.08F + ph;
                 case "jaw" -> p.pitch += (MathHelper.sin(age * 0.15F) + 1.0F) * 0.08F + (raised ? 0.35F : 0.0F)
                         + MathHelper.sin(handSwingProgress * MathHelper.PI) * 0.6F;
+                case "lid" -> {     // tapa que se abre hacia arriba; con fase, la lengua que asoma
+                    float open = (raised ? 0.75F + 0.25F * MathHelper.sin(age * 0.5F) : 0.0F) + MathHelper.sin(handSwingProgress * MathHelper.PI) * 0.4F;
+                    p.pitch += open * (ph == 0 ? -0.75F : 1.9F);
+                }
                 case "crawl" -> {
                     p.yaw += MathHelper.sin(walk * 2.0F + ph) * 0.45F * limbDistance;
                     p.roll += Math.abs(MathHelper.cos(walk * 2.0F + ph)) * 0.35F * limbDistance * side;

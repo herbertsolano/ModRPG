@@ -1066,11 +1066,10 @@ despierta). **Cueva del tesoro** bajo tierra (de fuego, hielo o rayo): un dragó
 
 
 ### Modelos de las criaturas
-Todas las criaturas del mod tienen modelo propio (no de vanilla): cuernos, capas, hombreras, alas articuladas, colas,
-tentáculos, orbes que giran, etc., con animaciones por pieza. Se definen en `tools/gen_rigs.py`, que genera
-`assets/mimod/rigs/*.json` (los lee `RigModel` en el cliente) y las texturas con las mismas UV.
-Las criaturas más nuevas (jabalí, avestruz, alce, capibara, bandidos, escorpión, acechador, espectro helado y jefes del
-cielo) usan `lighting=True`: luz desde arriba, costados en sombra, vientre claro, tela con pliegues y escamas.
+Las 151 criaturas y vehículos tienen modelo y textura propios, no de vanilla, con textura a doble resolución, materiales con relieve
+(pelaje, plumas, escamas, metal remachado, roca con vetas, cristal, corteza, tela raída) y brillo de varios tonos. Los genera
+`tools/gen_rigs.py` en `assets/mimod/rigs/*.json` (los lee `RigModel` en el cliente) junto a sus texturas con las mismas UV. El mímico
+cerrado parece un cofre de verdad: solo abre la tapa y enseña dientes, ojos y lengua cuando ataca.
 
 Texturas y modelos: `python3 tools/gen_textures.py` los regenera (requiere Pillow; con `pyoxipng` además los comprime sin pérdida).
 Los generadores comparten `tools/res.py` y solo escriben lo que cambia.

@@ -1956,27 +1956,31 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
-    public void bossTexturesAreHighResolution(TestContext ctx) {
+    public void creatureTexturesAreHighResolution(TestContext ctx) {
         List<String> low = new ArrayList<>();
-        List<String> bosses = new ArrayList<>(BossFragments.BOSSES);
-        bosses.addAll(List.of("realm_devourer", "great_worm", "highland_troll", "sculk_horror", "crystal_golem",
-                "sloop", "galleon", "airship", "gyrocopter", "lodestone_brute", "toxic_crawler", "primal_stalker", "raptor"));
-        for (String boss : bosses) {
-            Path rig = res("assets/mimod/rigs/" + boss + ".json");
-            Path png = res("assets/mimod/textures/entity/" + boss + ".png");
+        List<String> creatures = new ArrayList<>(List.of("abyssal_dragon"));
+        try (var rigs = Files.list(res("assets/mimod/rigs"))) {
+            rigs.map(p -> p.getFileName().toString().replace(".json", "")).forEach(creatures::add);
+        } catch (IOException e) {
+            low.add(e.getMessage());
+        }
+        ctx.assertTrue(creatures.size() > 140, "Faltan modelos: " + creatures.size());
+        for (String creature : creatures) {
+            Path rig = res("assets/mimod/rigs/" + creature + ".json");
+            Path png = res("assets/mimod/textures/entity/" + creature + ".png");
             if (png == null) {
-                low.add(boss + " (sin textura)");
+                low.add(creature + " (sin textura)");
                 continue;
             }
             try {
                 int width = ByteBuffer.wrap(Files.readAllBytes(png), 16, 4).getInt();
                 int model = rig == null ? 128 : json(rig).getAsJsonArray("texture").get(0).getAsInt();   // dragón abisal: modelo propio de 128
-                if (width != 2 * model) low.add(boss + " " + width + "/" + model);
+                if (width != 2 * model) low.add(creature + " " + width + "/" + model);
             } catch (IOException e) {
-                low.add(boss + " " + e.getMessage());
+                low.add(creature + " " + e.getMessage());
             }
         }
-        ctx.assertTrue(low.isEmpty(), "Jefes sin textura doble: " + low);
+        ctx.assertTrue(low.isEmpty(), "Criaturas sin textura doble: " + low);
         ctx.complete();
     }
 
