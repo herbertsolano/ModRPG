@@ -1164,6 +1164,10 @@ Con el **sello de la torre infinita** (obsidiana, ojos de ender, llave de mazmor
 Casi todos los bloques tienen dibujo propio (`tools/gen_blocks.py`). Cada **trono y altar de jefe** lleva su emblema, pináculos en las esquinas y la gema en relieve; cada **máquina** se reconoce por el frente y se ve
 encendida o apagada; cada **mena** crece con la forma de su gema; los once **cultivos** y las **hierbas** tienen silueta propia; cada **madera** tiene su corteza, su copa y su puerta; y los seis **portales** se mueven de forma distinta.
 
+## Objetos
+Los 304 objetos pequeños tienen dibujo propio (`tools/gen_items.py`). Cada **fragmento de jefe** es un cuarto de medallón con el emblema de su jefe; cada **libro de hechizo** lleva el símbolo de su escuela y, según el rango, cantoneras de plata,
+oro, amatista o diamante; **anillos, colgantes, cinturones y tótems** se distinguen por su forma y no solo por el color; cada **gema** tiene su talla, cada **pez** su silueta y cada **plato** sus ingredientes a la vista.
+
 ## Texturas de los jefes
 Los 29 jefes (los 24 de los fragmentos, el Devorador, el gusano colosal, el gólem de cristal y los mini-jefes) llevan textura al **doble de resolución**: luz desde arriba con sombras frías y brillos cálidos, relieve en juntas y escamas, arañazos en el metal, mechones en el pelaje, trama en la tela, suciedad en las partes bajas y el resplandor de sus partes brillantes derramado alrededor.
 

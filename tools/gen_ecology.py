@@ -2,19 +2,6 @@
 from res import *
 
 
-def textures():
-    texture("item/coconut", blob(7.5, 8, 6, (110, 70, 40), (70, 45, 25)))
-    texture("item/seashell", lambda x, y, r: shade((240, 200, 180) if x % 3 else (210, 150, 140), r, 8) if abs(x - 7.5) + (14 - y) * 0.6 < 7 and y > 3 else None)
-    texture("item/coconut_slice", lambda x, y, r: (shade((245, 245, 235), r, 6) if y < 12 else shade((110, 70, 40), r)) if abs(x - 7.5) < 6 and 6 < y < 14 else None)
-    texture("item/maple_syrup", lambda x, y, r: (shade((170, 90, 30), r) if y > 6 else (200, 230, 240, 180)) if abs(x - 7.5) < (2 if y < 6 else 4.5) and 2 < y < 15 else None)
-    texture("item/pancakes", lambda x, y, r: shade((210, 160, 90) if y % 3 else (240, 200, 120), r) if abs(x - 7.5) < 6.5 and 5 < y < 14 else None)
-    texture("item/crab_meat", blob(8, 8, 5, (230, 140, 130)))
-    texture("item/cooked_crab", blob(8, 8, 5, (230, 100, 60), (180, 60, 40)))
-    texture("item/crab_claw", lambda x, y, r: shade((200, 60, 40), r) if (abs(x - 8) < 3 and y > 7) or (abs(x - 5) < 2 and 2 < y < 9) or (abs(x - 11) < 2 and 4 < y < 9) else None)
-    texture("item/prickly_pear", blob(8, 8, 5, (200, 50, 90), (120, 160, 60)))
-    texture("item/cooked_prickly_pear", blob(8, 8, 5, (160, 40, 70), (110, 80, 40)))
-
-
 def main():
     # bloques
     simple("thin_ice", {"parent": "minecraft:block/cube_all", "textures": {"all": "mimod:block/thin_ice"}})
@@ -76,7 +63,6 @@ def main():
               "item.mimod.crab_meat": "Carne de cangrejo", "item.mimod.cooked_crab": "Cangrejo cocinado", "item.mimod.crab_claw": "Pinza de cangrejo",
               "item.mimod.prickly_pear": "Higo chumbo", "item.mimod.cooked_prickly_pear": "Higo chumbo asado",
               "entity.mimod.coconut_crab": "Cangrejo cocotero", "item.mimod.coconut_crab_spawn_egg": "Huevo de cangrejo cocotero"})
-    textures()
 
 
 if __name__ == "__main__":

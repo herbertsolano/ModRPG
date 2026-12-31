@@ -1,4 +1,4 @@
-"""Cocina (ideas de Farmer's Delight): JSON, recetas, textos y texturas de marcador. Idempotente."""
+"""Cocina (ideas de Farmer's Delight): JSON, recetas, y textos (los dibujos, en gen_items.py). Idempotente."""
 from res import *
 
 FACES = ("north", "south", "east", "west", "up", "down")
@@ -21,19 +21,6 @@ def main():
         loot(name)
     tag_add("minecraft/tags/block/mineable/axe.json", "mimod:cutting_board")
     tag_add("minecraft/tags/block/mineable/pickaxe.json", "mimod:cooking_pot")
-    colors = {"beef_patty": (200, 70, 70), "bacon": (230, 130, 130), "chicken_cuts": (240, 190, 170), "fish_fillet": (240, 160, 120),
-              "cooked_beef_patty": (110, 60, 35), "cooked_bacon": (170, 70, 50), "cooked_chicken_cuts": (210, 150, 80), "cooked_fish_fillet": (220, 180, 120),
-              "burger": (210, 150, 70), "beef_stew": (130, 70, 40), "chicken_soup": (230, 200, 120), "fish_stew": (210, 120, 70), "bacon_and_eggs": (250, 230, 150)}
-    bowls = ("beef_stew", "chicken_soup", "fish_stew", "bacon_and_eggs")
-    for name, c in colors.items():
-        if name in bowls:
-            texture("item/" + name, lambda x, y, r, c=c: (shade(c, r, 20) if y < 10 else shade((120, 80, 45), r, 10))
-                        if abs(x - 7.5) < (6.5 if y < 10 else 6.5 - (y - 9)) and 6 < y < 15 else None)
-        elif name == "burger":
-            texture("item/burger", lambda x, y, r: shade((210, 150, 70) if y < 7 or y > 11 else ((110, 60, 35) if y < 10 else (80, 170, 60)), r, 12)
-                        if abs(x - 7.5) < 6.5 and 3 < y < 14 else None)
-        else:
-            texture("item/" + name, lambda x, y, r, c=c: shade(c, r, 18) if abs(x - 7.5) < 5.5 and abs(y - 8) < 3.5 + (x % 3 == 0) else None)
     for raw in ("beef_patty", "bacon", "chicken_cuts", "fish_fillet"):
         cook(raw, "cooked_" + raw)
     shapeless("burger", ["minecraft:bread", "mimod:cooked_beef_patty", "minecraft:carrot"])

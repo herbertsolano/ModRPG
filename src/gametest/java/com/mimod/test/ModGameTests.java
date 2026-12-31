@@ -1980,6 +1980,27 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void itemTexturesAreDistinct(TestContext ctx) {
+        List<String> errors = new ArrayList<>();
+        Map<Integer, String> seen = new HashMap<>();
+        Path folder = res("assets/mimod/textures/item");
+        try (var files = Files.walk(folder)) {
+            for (Path png : files.filter(p -> p.toString().endsWith(".png")).toList()) {
+                String name = folder.relativize(png).toString();
+                byte[] data = Files.readAllBytes(png);
+                int width = ByteBuffer.wrap(data, 16, 4).getInt(), height = ByteBuffer.wrap(data, 20, 4).getInt();
+                if (width != height || width != 16 && width != 32 && width != 64) errors.add(name + " mide " + width + "×" + height);
+                String twin = seen.put(Arrays.hashCode(data), name);
+                if (twin != null) errors.add(name + " es igual que " + twin);
+            }
+        } catch (IOException e) {
+            errors.add(e.getMessage());
+        }
+        ctx.assertTrue(errors.isEmpty() && seen.size() > 500, "Texturas de objeto: " + seen.size() + " " + errors);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void creatureTexturesAreHighResolution(TestContext ctx) {
         List<String> low = new ArrayList<>();
         List<String> creatures = new ArrayList<>(List.of("abyssal_dragon"));

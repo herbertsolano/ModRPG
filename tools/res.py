@@ -113,18 +113,6 @@ def squeeze(data):
         return data
 
 
-def texture(name, fn):
-    """Textura de 16×16 pintada por `fn(x, y, azar)`."""
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    rng = random.Random(hash(name) & 0xFFFF)
-    for y in range(16):
-        for x in range(16):
-            c = fn(x, y, rng)
-            if c:
-                img.putpixel((x, y), c)
-    save(name, img)
-
-
 def ramp(c, steps=(0.4, 0.62, 0.84, 1.08, 1.36)):
     """Cinco tonos del mismo color, de sombra fría a luz cálida (para dibujar con `draw` y `orb`)."""
     return [tuple(max(0, min(255, int(v * k * (1 + t * (k - 1))))) for v, t in zip(c, (0.18, 0.04, -0.28))) + (255,) for k in steps]
@@ -187,18 +175,6 @@ def rock(shades, seed, sx=4, sy=4, grain=0.35):
 
 def save(name, img):
     png(os.path.join(A, "textures", name + ".png"), img)
-
-
-def shade(c, rng, a=18):
-    return tuple(max(0, min(255, v + rng.randint(-a, a))) for v in c) + (255,)
-
-
-def blob(cx, cy, r, color, rim=None):
-    def fn(x, y, rng):
-        d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-        if d <= r:
-            return shade(rim if rim and d > r - 1.2 else color, rng, 12)
-    return fn
 
 
 if __name__ == "__main__":
