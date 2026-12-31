@@ -3,9 +3,6 @@ from res import *
 
 
 def textures():
-    texture("block/thin_ice", lambda x, y, r: (200, 230, 255, 150) if (x * 3 + y * 5) % 11 else (255, 255, 255, 200))
-    texture("block/coconut", lambda x, y, r: shade((110, 70, 40), r, 25))
-    texture("block/seashell", lambda x, y, r: shade((240, 210, 190) if (x + y) % 3 else (220, 160, 150), r, 10))
     texture("item/coconut", blob(7.5, 8, 6, (110, 70, 40), (70, 45, 25)))
     texture("item/seashell", lambda x, y, r: shade((240, 200, 180) if x % 3 else (210, 150, 140), r, 8) if abs(x - 7.5) + (14 - y) * 0.6 < 7 and y > 3 else None)
     texture("item/coconut_slice", lambda x, y, r: (shade((245, 245, 235), r, 6) if y < 12 else shade((110, 70, 40), r)) if abs(x - 7.5) < 6 and 6 < y < 14 else None)

@@ -1,18 +1,9 @@
 """JSON, texturas, etiquetas, recetas, botines y árboles de las maderas nuevas (world/Woods)."""
 from res import *
-import gen_textures as g
+import gen_blocks as blocks
 
-# id: (nombre, corteza, línea corteza, anillo claro, anillo oscuro, tablón, hojas, flor de hoja o None)
-WOODS = {
-    "redwood":   ("secuoya", (98, 46, 34), (66, 28, 20), (190, 96, 70), (160, 74, 52), (168, 78, 56), (52, 96, 52), None),
-    "willow":    ("sauce", (96, 92, 70), (68, 64, 48), (196, 190, 150), (170, 160, 120), (184, 176, 128), (110, 160, 70), None),
-    "baobab":    ("baobab", (150, 128, 108), (112, 94, 78), (212, 170, 120), (186, 140, 96), (200, 150, 100), (120, 150, 50), (240, 240, 220)),
-    "jacaranda": ("jacarandá", (82, 70, 72), (56, 46, 48), (204, 160, 150), (178, 132, 124), (190, 140, 132), (150, 100, 210), (200, 160, 245)),
-    # árboles de otras dimensiones
-    "dragonwood": ("draconia", (70, 22, 20), (40, 10, 10), (200, 90, 50), (150, 50, 30), (150, 50, 40), (220, 80, 30), (255, 200, 60)),
-    "sculkwood": ("susurro", (20, 44, 52), (10, 26, 32), (60, 150, 160), (30, 100, 110), (40, 90, 100), (20, 170, 180), (150, 255, 250)),
-    "coralwood": ("coralina", (150, 80, 90), (110, 50, 60), (240, 170, 160), (210, 130, 120), (230, 140, 130), (60, 180, 170), (255, 120, 150)),
-}
+# id: nombre (los colores y el dibujo de cada una están en gen_blocks.WOODS)
+WOODS = {"redwood": "secuoya", "willow": "sauce", "baobab": "baobab", "jacaranda": "jacarandá", "dragonwood": "draconia", "sculkwood": "susurro", "coralwood": "coralina"}
 # suelo del brote en otras dimensiones (para el filtro de colocación) y colocación propia
 GROUNDS = {"dragonwood": ["minecraft:end_stone"], "sculkwood": ["minecraft:sculk", "minecraft:deepslate", "minecraft:tuff"],
            "coralwood": ["minecraft:sand", "minecraft:gravel", "minecraft:stone", "minecraft:calcite", "minecraft:mud", "minecraft:dirt"]}
@@ -33,59 +24,12 @@ def var(model_name, x=0, y=0, uvlock=False):
 
 
 # ------------------------------------------------------------------ texturas
-def door_textures(wid, plank, bark):
-    rng = random.Random(wid + "door")
-    for half in ("top", "bottom"):
-        img = Image.new("RGBA", (16, 16))
-        for y in range(16):
-            for x in range(16):
-                frame = x in (0, 15) or (half == "top" and y == 0) or (half == "bottom" and y == 15)
-                c = shade(g_dark(plank, 0.7) if frame else plank, rng, 8)
-                if half == "top" and 3 <= x <= 12 and 3 <= y <= 11 and not (x in (7, 8) or y == 7):
-                    c = (0, 0, 0, 0)                       # ventanita
-                elif not frame and x % 5 == 0:
-                    c = shade(g_dark(plank, 0.85), rng, 4)   # tablas verticales
-                img.putpixel((x, y), c)
-        if half == "bottom":
-            for (x, y) in ((12, 2), (12, 3)):
-                img.putpixel((x, y), (60, 60, 64, 255))      # pomo
-        g.out(f"block/{wid}_door_{half}.png", img)
+def door_icon(wid):
+    """Icono de la puerta: las dos mitades a la mitad de tamaño (las texturas de bloque son de gen_blocks.py)."""
     icon = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    top = Image.open(os.path.join(g.ROOT, f"block/{wid}_door_top.png")).resize((8, 8), Image.NEAREST)
-    bottom = Image.open(os.path.join(g.ROOT, f"block/{wid}_door_bottom.png")).resize((8, 8), Image.NEAREST)
-    icon.paste(top, (4, 0)); icon.paste(bottom, (4, 8))
-    g.out(f"item/{wid}_door.png", icon)
-
-
-def trapdoor_texture(wid, plank):
-    rng = random.Random(wid + "trap")
-    img = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            edge = x in (0, 15) or y in (0, 15)
-            hole = (3 <= x <= 6 or 9 <= x <= 12) and (3 <= y <= 6 or 9 <= y <= 12)
-            img.putpixel((x, y), (0, 0, 0, 0) if hole else shade(g_dark(plank, 0.7) if edge else plank, rng, 8))
-    g.out(f"block/{wid}_trapdoor.png", img)
-
-
-def g_dark(c, f):
-    return tuple(int(v * f) for v in c[:3])
-
-
-def leaves_with_flowers(seed, base, flower):
-    img = g.leaves_tex(seed, base)
-    if flower:
-        rng = random.Random(seed)
-        for _ in range(14):
-            x, y = rng.randrange(16), rng.randrange(16)
-            if img.getpixel((x, y))[3]:
-                img.putpixel((x, y), flower + (255,))
-    return img
-
-
-def sapling_sprite(leaf, bark, flower):
-    return g.cross_sprite(g.SAPLING, {"L": tuple(leaf) + (255,), "D": g_dark(leaf, 0.7) + (255,), "S": tuple(bark) + (255,)} if not flower else
-                          {"L": tuple(flower) + (255,), "D": tuple(leaf) + (255,), "S": tuple(bark) + (255,)})
+    for y, half in enumerate(("top", "bottom")):
+        icon.paste(blocks.ART[f"{wid}_door_{half}"]().resize((8, 8), Image.NEAREST), (4, y * 8))
+    save(f"item/{wid}_door", icon)
 
 
 # ------------------------------------------------------------------ bloques
@@ -141,20 +85,10 @@ def fence_gate_states(name):
     variants(name, table)
 
 
-def wood(wid, spec):
-    es, bark, line, ring_a, ring_b, plank, leaf, flower = spec
-    seed = sum(map(ord, wid)) * 7
+def wood(wid, es):
     p = f"mimod:block/{wid}_planks"
     # texturas
-    g.out(f"block/{wid}_log.png", g.log_side_tex(seed, bark, line))
-    g.out(f"block/{wid}_log_top.png", g.log_top_tex(seed + 1, bark, ring_a, ring_b))
-    g.out(f"block/stripped_{wid}_log.png", g.log_side_tex(seed + 2, ring_a, ring_b))
-    g.out(f"block/stripped_{wid}_log_top.png", g.log_top_tex(seed + 3, ring_b, ring_a, ring_b))
-    g.out(f"block/{wid}_planks.png", g.planks_tex(seed + 4, plank))
-    g.out(f"block/{wid}_leaves.png", leaves_with_flowers(seed + 5, leaf, flower))
-    g.out(f"block/{wid}_sapling.png", sapling_sprite(leaf, bark, flower))
-    door_textures(wid, plank, bark)
-    trapdoor_texture(wid, plank)
+    door_icon(wid)
     # estados (los modelos son los del abeto: DefaultModels)
     s, sl, fe, fg, do, td = (f"{wid}_{kind}" for kind in ("stairs", "slab", "fence", "fence_gate", "door", "trapdoor"))
     stairs_states(s)
@@ -266,7 +200,7 @@ def trees():
 
 if __name__ == "__main__":
     texts = {}
-    for wid, spec in WOODS.items():
-        texts.update(wood(wid, spec))
+    for wid, es in WOODS.items():
+        texts.update(wood(wid, es))
     trees()
     lang(texts)

@@ -44,200 +44,6 @@ def mix(a, b, t):
 
 # ------------------------------------------------------------------------------------------- bloques
 
-def noise_tex(seed, base, amount, speckle=None, speckle_chance=0.0):
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            c = jitter(rng, base, amount)
-            if speckle and rng.random() < speckle_chance:
-                c = jitter(rng, speckle, amount / 2)
-            img.putpixel((x, y), c)
-    return img
-
-
-def bricks_tex(seed, base, mortar):
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        row = y // 4
-        for x in range(16):
-            offset = 4 if row % 2 else 0
-            if y % 4 == 3 or (x + offset) % 8 == 7:
-                c = jitter(rng, mortar, 6)
-            else:
-                edge = 1.12 if y % 4 == 0 else (0.9 if y % 4 == 2 else 1.0)
-                c = jitter(rng, shade(base, edge), 10)
-            img.putpixel((x, y), c)
-    return img
-
-
-def grass_side_tex(seed, soil, moss):
-    rng = random.Random(seed)
-    img = noise_tex(seed, soil, 12, (90, 70, 85), 0.08)
-    for x in range(16):
-        depth = 3 + rng.randint(0, 2)
-        for y in range(depth):
-            img.putpixel((x, y), jitter(rng, moss, 14))
-    return img
-
-
-def log_side_tex(seed, bark, line):
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (16, 16))
-    cols = [rng.random() < 0.3 for _ in range(16)]
-    for y in range(16):
-        for x in range(16):
-            c = jitter(rng, line if cols[x] else bark, 8)
-            img.putpixel((x, y), c)
-    return img
-
-
-def log_top_tex(seed, bark, ring_a, ring_b):
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            if x in (0, 15) or y in (0, 15):
-                c = jitter(rng, bark, 8)
-            else:
-                r = math.hypot(x - 7.5, y - 7.5)
-                c = jitter(rng, ring_a if int(r) % 2 == 0 else ring_b, 6)
-            img.putpixel((x, y), c)
-    return img
-
-
-def planks_tex(seed, base):
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            if y % 4 == 3:
-                c = jitter(rng, shade(base, 0.6), 4)
-            elif (x == 7 and (y // 4) % 2 == 0) or (x == 15 and (y // 4) % 2 == 1):
-                c = jitter(rng, shade(base, 0.7), 4)
-            else:
-                c = jitter(rng, shade(base, 1.0 + 0.08 * math.sin(x * 1.3 + y)), 6)
-            img.putpixel((x, y), c)
-    return img
-
-
-def leaves_tex(seed, base):
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            if rng.random() < 0.22:
-                img.putpixel((x, y), (0, 0, 0, 0))
-            else:
-                img.putpixel((x, y), jitter(rng, shade(base, rng.choice([0.8, 1.0, 1.15])), 10))
-    return img
-
-
-def crystal_tex(seed, a, b, alpha):
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            t = (math.sin((x + y) * 0.7) + math.sin((x - y) * 0.5) + 2) / 4
-            c = jitter(rng, mix(a, b, t), 8)
-            if x in (0, 15) or y in (0, 15):
-                c = shade(c, 1.25)
-            img.putpixel((x, y), c[:3] + (alpha,))
-    return img
-
-
-def cross_sprite(art, palette):
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for y, row in enumerate(art):
-        for x, ch in enumerate(row):
-            if ch in palette:
-                img.putpixel((x, y), palette[ch])
-    return img
-
-
-SAPLING = [
-    "................",
-    "................",
-    "......LL........",
-    ".....LLLL..L....",
-    "....LLLLLLLLL...",
-    "....LDLLLLDLL...",
-    ".....LLLDLLL....",
-    "......LLSLL.....",
-    "....LL..S.......",
-    "...LLLL.S.......",
-    "....LL..S.LL....",
-    "........SLLLL...",
-    "........S.LL....",
-    "........S.......",
-    "........S.......",
-    "................",
-]
-
-BLOOM = [
-    "................",
-    "................",
-    "......P.P.......",
-    ".....PCPCP......",
-    "....PCCWCCP.....",
-    ".....PCCCP......",
-    "......PSP.......",
-    ".......S........",
-    ".......S..LL....",
-    "...LL..S.LL.....",
-    "....LL.SLL......",
-    ".....LLS........",
-    ".......S........",
-    ".......S........",
-    ".......S........",
-    "................",
-]
-
-CLUSTER = [
-    "................",
-    "................",
-    ".......W........",
-    "......WCL.......",
-    "......CCL...W...",
-    "..W...CCL..WCL..",
-    "..CL..CCL..CCL..",
-    "..CL..CCL..CCL..",
-    ".WCCL.CCL..CCL..",
-    ".CCCL.CCCL.CCL..",
-    ".CCCLCCCCLCCCL..",
-    ".DCCLDCCCLDCCL..",
-    "..DDDDDDDDDDD...",
-    "................",
-    "................",
-    "................",
-]
-
-
-def gen_blocks():
-    b = "block/"
-    out(b + "void_stone.png", noise_tex(1, (54, 42, 72), 10, (36, 28, 50), 0.12))
-    out(b + "void_stone_bricks.png", bricks_tex(2, (66, 52, 88), (30, 22, 40)))
-    out(b + "void_soil.png", noise_tex(3, (66, 46, 60), 12, (90, 70, 85), 0.08))
-    out(b + "void_grass_top.png", noise_tex(4, (96, 52, 150), 16, (140, 90, 200), 0.1))
-    out(b + "void_grass_side.png", grass_side_tex(5, (66, 46, 60), (96, 52, 150)))
-    out(b + "dragon_ash.png", noise_tex(6, (112, 104, 104), 14, (235, 120, 45), 0.04))
-    out(b + "void_log.png", log_side_tex(7, (46, 32, 60), (30, 20, 40)))
-    out(b + "void_log_top.png", log_top_tex(8, (46, 32, 60), (130, 80, 170), (100, 55, 140)))
-    out(b + "void_planks.png", planks_tex(9, (108, 66, 140)))
-    out(b + "void_leaves.png", leaves_tex(10, (120, 44, 170)))
-    out(b + "draconic_obsidian.png", noise_tex(12, (22, 14, 34), 8, (150, 60, 220), 0.07))
-    out(b + "sculk_obsidian.png", noise_tex(13, (10, 22, 28), 6, (40, 230, 215), 0.08))
-    out(b + "dragon_crystal_block.png", crystal_tex(11, (90, 220, 240), (170, 110, 255), 215))
-    out(b + "void_sapling.png", cross_sprite(SAPLING, {
-        "L": (130, 60, 190, 255), "D": (90, 35, 140, 255), "S": (60, 40, 70, 255)}))
-    out(b + "void_bloom.png", cross_sprite(BLOOM, {
-        "P": (120, 230, 255, 255), "C": (70, 180, 240, 255), "W": (240, 255, 255, 255),
-        "S": (40, 90, 90, 255), "L": (50, 120, 110, 255)}))
-    out(b + "dragon_crystal_cluster.png", cross_sprite(CLUSTER, {
-        "W": (235, 255, 255, 255), "C": (110, 210, 245, 255), "L": (170, 120, 255, 255), "D": (70, 60, 120, 255)}))
-
-
 # ------------------------------------------------------------------------------------------- objetos
 
 def item_from_art(art, palette):
@@ -504,18 +310,8 @@ ORE_GEMS = {
 }
 
 
-def ore_tex(seed, base, speckle, pal):
-    """Piedra de la dimensión con cuatro incrustaciones de la gema."""
-    img = noise_tex(seed, base, 10, speckle, 0.15)
-    for cx, cy in ((3, 3), (11, 2), (6, 9), (12, 11)):
-        for dx, dy, key in ((0, 0, "L"), (1, 0, "A"), (0, 1, "D"), (1, 1, "L"), (-1, 1, "O"), (2, 1, "O")):
-            img.putpixel((cx + dx, cy + dy), pal[key])
-    return img
-
-
 def gen_ores():
     for name, (pal, base, speckle, seed) in ORE_GEMS.items():
-        out(f"block/{name}_ore.png", ore_tex(seed, base, speckle, pal))
         out(f"item/{name}.png", item_from_art(GEM, pal))
 
 
@@ -541,27 +337,6 @@ def gen_items():
     out(i + "quest_book.png", item_from_art(QUEST_BOOK, {"O": (40, 20, 10, 255), "L": (150, 70, 30, 255), "D": (100, 45, 20, 255),
                                                          "A": (240, 230, 200, 255), "G": (240, 190, 60, 255)}))
     gen_artifacts()
-
-
-def gen_storage_cable():
-    """Tubo de almacenamiento (marcador): metal oscuro con una veta morada como el terminal."""
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
-    for y in range(16):
-        for x in range(16):
-            edge = min(x, y, 15 - x, 15 - y)
-            c = (150, 92, 232, 255) if 7 <= x <= 8 or 7 <= y <= 8 else (88, 90, 98, 255)
-            if (x + y) % 5 == 0 and c[0] == 88:
-                c = (100, 102, 110, 255)
-            img.putpixel((x, y), shade(c, 0.7) if edge == 0 else c)
-    out("block/storage_cable.png", img)
-    for name, arrow_in in (("storage_importer", True), ("storage_exporter", False)):
-        front = factory_casing(1210 + arrow_in, (150, 92, 232))
-        color = (90, 220, 120, 255) if arrow_in else (240, 150, 60, 255)
-        for y in range(4, 12):  # flecha: hacia dentro (importa) o hacia fuera (exporta)
-            half = (y - 4) // 2 if arrow_in else (11 - y) // 2
-            for x in range(8 - half - 1, 8 + half + 1):
-                front.putpixel((x, y), color)
-        out("block/" + name + "_front.png", front)
 
 
 # ------------------------------------------------------------------------------------------- cajas UV
@@ -842,89 +617,6 @@ def gen_abyssal_dragon():
 
 
 # ---------------------------------------------------------------- portales
-def portal_tex(c1, c2):
-    """Textura animada (32 fotogramas) para los bloques de portal."""
-    frames = 32
-    img = Image.new("RGBA", (16, 16 * frames))
-    for f in range(frames):
-        t = f / frames * 2 * math.pi
-        for y in range(16):
-            for x in range(16):
-                dx, dy = x - 7.5, y - 7.5
-                v = 0.5 + 0.5 * math.sin(math.atan2(dy, dx) * 3 + math.hypot(dx, dy) * 0.9 - t * 2)
-                w = 0.5 + 0.5 * math.sin(x * 0.8 + t) * math.cos(y * 0.7 - t)
-                k = 0.55 * v + 0.45 * w
-                c = mix(c1, c2, k)
-                img.putpixel((x, f * 16 + y), c[:3] + (int(170 + 60 * k),))
-    return img
-
-
-def gen_portals():
-    out("block/dragon_portal.png", portal_tex((60, 10, 110), (180, 50, 255)))
-    out("block/void_portal.png", portal_tex((10, 60, 80), (90, 240, 230)))
-    out("block/sculk_portal.png", portal_tex((2, 20, 26), (40, 230, 215)))
-    out("block/sky_portal.png", portal_tex((120, 170, 230), (250, 250, 255)))
-    out("block/sea_portal.png", portal_tex((20, 90, 120), (90, 240, 220)))
-
-
-# ------------------------------------------------------------------------------------------- horno factoría
-
-FACTORY_TIERS = {"basic": (150, 150, 158), "advanced": (220, 170, 60), "elite": (80, 210, 220), "draconic": (220, 50, 60)}
-
-
-def factory_casing(seed, accent):
-    """Chapa metálica gris con borde del color del nivel."""
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            c = jitter(rng, (92, 92, 100), 6)
-            if x in (0, 15) or y in (0, 15):
-                c = jitter(rng, accent, 8)
-            elif x in (1, 14) or y in (1, 14):
-                c = shade(c, 0.7)
-            img.putpixel((x, y), c)
-    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
-        img.putpixel((x, y), shade(accent, 1.15) + (255,))
-    return img
-
-
-def factory_front(seed, accent, lit):
-    img = factory_casing(seed, accent)
-    for x in range(3, 13):
-        for y in range(7, 13):
-            if lit:
-                t = (y - 7) / 5
-                img.putpixel((x, y), mix((255, 230, 120), (220, 70, 10), t) if (x + y) % 3 else (255, 250, 200, 255))
-            else:
-                img.putpixel((x, y), (24, 22, 26, 255) if (x % 2) else (40, 38, 44, 255))
-    for x in range(3, 13):
-        img.putpixel((x, 6), (50, 50, 56, 255))
-    for i, x in enumerate((4, 7, 10)):
-        img.putpixel((x, 3), shade(accent, 1.2) + (255,))
-        img.putpixel((x + 1, 3), (40, 40, 44, 255))
-    return img
-
-
-def factory_top(seed, accent):
-    img = factory_casing(seed, accent)
-    for y in range(4, 12, 2):
-        for x in range(4, 12):
-            img.putpixel((x, y), (40, 40, 46, 255))
-    return img
-
-
-def gen_factories():
-    for i, (tier, accent) in enumerate(FACTORY_TIERS.items()):
-        seed = 1100 + i * 10
-        out(f"block/{tier}_factory_side.png", factory_casing(seed, accent))
-        out(f"block/{tier}_factory_top.png", factory_top(seed + 1, accent))
-        out(f"block/{tier}_factory_front.png", factory_front(seed + 2, accent, False))
-        out(f"block/{tier}_factory_front_on.png", factory_front(seed + 2, accent, True))
-
-
-# ------------------------------------------------------------------------------------------- procesado de minerales (machine/Processing)
-
 DUST_ART = [
     "................", "................", "................", "................", "................", "................",
     "................", ".......OO.......", "......OLAO......", ".....OLLAAO.....", "....OLLLLAAO....", "...OLDLLLLLAO...",
@@ -939,47 +631,9 @@ CHIP_ART = [
     "..OGGGGGGGGGGO..", "..OOOOOOOOOOOO..", "...O..O..O..O...", "................"]
 METAL_COLORS = {"iron": ((216, 216, 214), (160, 160, 158)), "gold": ((252, 222, 90), (205, 150, 30)), "copper": ((226, 132, 92), (160, 82, 52))}
 # máquina: color del panel frontal
-PROCESS_MACHINES = {"enrichment_chamber": (90, 200, 90), "crusher": (200, 200, 200), "purification_chamber": (90, 170, 250),
-                    "chemical_injection_chamber": (170, 240, 70)}
-
-
-def berry_bush(seed, leaf, berry, stage):
-    """Arbusto (cruz): mata de hojas; stage 0 pequeño, 1 grande, 2 con bayas de mena."""
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    radius = 4.5 if stage == 0 else 7.2
-    cy = 16 - radius
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot(x - 7.5, (y - cy) * 1.15)
-            if d <= radius and rng.random() < 0.85:
-                img.putpixel((x, y), jitter(rng, shade(leaf + (255,), 0.75 + 0.35 * (1 - d / radius)), 14))
-    if stage == 2:
-        for _ in range(9):
-            x, y = rng.randint(3, 12), rng.randint(int(cy - radius) + 2, 14)
-            if img.getpixel((x, y))[3]:
-                img.putpixel((x, y), berry + (255,))
-                img.putpixel((min(15, x + 1), y), shade(berry + (255,), 0.7))
-    return img
-
-
 def gen_dusk():
     """Bosque del Ocaso (marcadores): portal, arbustos de bayas, frasco de luciérnagas, pepita de cobre y cecina."""
-    out("block/dusk_portal.png", portal_tex((60, 30, 90), (250, 160, 90)))
-    for metal, berry in (("copper", (225, 120, 70)), ("iron", (220, 215, 205))):
-        seed = 3100 + len(metal)
-        out(f"block/{metal}_berry_bush_young.png", berry_bush(seed, (50, 90, 50), berry, 0))
-        out(f"block/{metal}_berry_bush.png", berry_bush(seed, (50, 90, 50), berry, 1))
-        out(f"block/{metal}_berry_bush_ripe.png", berry_bush(seed, (50, 90, 50), berry, 2))
     rng = random.Random(3120)
-    jar = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for y in range(16):
-        for x in range(16):
-            edge = x in (0, 15) or y in (0, 15)
-            jar.putpixel((x, y), (200, 230, 230, 220) if edge else (150, 190, 190, 90))
-    for _ in range(7):
-        jar.putpixel((rng.randint(2, 13), rng.randint(2, 13)), (250, 250, 120, 255))
-    out("block/firefly_jar.png", jar)
     nugget = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(5, 12):
         for x in range(4, 12):
@@ -995,41 +649,9 @@ def gen_dusk():
     gen_dusk_bosses()
 
 
-DUSK_BOSS_COLORS = {"naga": ((50, 120, 60), (255, 220, 40)), "dusk_lich": ((60, 30, 90), (250, 160, 90)),
-                    "minotaur_king": ((110, 70, 40), (255, 60, 40)), "hydra": ((60, 90, 70), (255, 120, 30)),
-                    "snow_queen": ((150, 200, 240), (150, 230, 255))}
-
-
 def gen_dusk_bosses():
     """Altares, trofeos y objetos de jefe del Bosque del Ocaso (marcadores)."""
     rgba = lambda c: tuple(c) + (255,)
-    rng = random.Random(3200)
-    side = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            c = (70, 90, 70) if (y % 8 in (0, 7) or x % 8 == 0) else (110, 120, 105)
-            side.putpixel((x, y), jitter(rng, rgba(c), 10))
-    for x in range(4, 12):
-        side.putpixel((x, 4), (250, 160, 90, 255))
-    out("block/dusk_altar_side.png", side)
-    for name, (body, glow_c) in DUSK_BOSS_COLORS.items():
-        for used in (False, True):
-            top = Image.new("RGBA", (16, 16))
-            for y in range(16):
-                for x in range(16):
-                    d = math.hypot(x - 7.5, y - 7.5)
-                    c = rgba(glow_c) if 4.5 <= d <= 6 or d < 1.6 else rgba(body)
-                    top.putpixel((x, y), shade(c, 0.35) if used and c[:3] == tuple(glow_c) else jitter(rng, c, 8))
-            if name != "minotaur_king":
-                out(f"block/{name}_altar_top{'_used' if used else ''}.png", top)
-        face = Image.new("RGBA", (16, 16))
-        for y in range(16):
-            for x in range(16):
-                face.putpixel((x, y), jitter(rng, rgba(body), 12))
-        for x in (4, 5, 10, 11):
-            face.putpixel((x, 6), rgba(glow_c))
-            face.putpixel((x, 7), rgba(glow_c))
-        out(f"block/{name}_trophy.png", face)
     out("item/naga_scale.png", item_from_art(SHARD, {"O": (20, 50, 25, 255), "L": (60, 140, 70, 255), "A": (150, 220, 130, 255), "D": (35, 90, 45, 255)}))
     out("item/labyrinth_key.png", item_from_art(KEY_ART, {"O": rgba((30, 40, 30)), "L": rgba((110, 130, 100)), "A": rgba((200, 220, 170)), "D": rgba((70, 90, 60))}))
     out("item/death_tome.png", item_from_art(BOOK_ART, {"O": (20, 10, 10, 255), "L": (90, 20, 30, 255), "A": (60, 12, 20, 255), "G": (200, 190, 170, 255),
@@ -1052,29 +674,6 @@ def gen_seasons_home():
         for x in range(4):
             for y in range(3 if y0 == 7 else 2): img.putpixel((x0 + x, y0 + y), (c if x < 3 else shade(c + (255,), 0.75)[:3]) + (255,))
     out("item/calendar.png", img)
-    # Piedra del hogar: ladrillo de piedra con una casita de ventanas encendidas
-    rng = random.Random(77)
-    def stone():
-        img = Image.new("RGBA", (16, 16))
-        for y in range(16):
-            for x in range(16):
-                joint = y % 8 == 7 or (x + (4 if y // 8 else 0)) % 8 == 7
-                img.putpixel((x, y), jitter(rng, ((92, 92, 96) if joint else (134, 134, 138)) + (255,), 7))
-        return img
-    side, top = stone(), stone()
-    for y in range(2, 14):
-        half = min(y - 1, 6) if y < 8 else 5
-        for x in range(8 - half, 8 + half):
-            c = (150, 62, 44) if y < 8 else (178, 134, 84)
-            if y >= 9 and y <= 10 and x in (4, 5, 10, 11): c = (255, 214, 110)
-            if y >= 10 and x in (7, 8): c = (92, 58, 32)
-            side.putpixel((x, y), jitter(rng, c + (255,), 6))
-    for y in range(3, 13):
-        for x in range(3, 13):
-            d = abs(x - 7.5) + abs(y - 7.5)
-            if d <= 5: top.putpixel((x, y), jitter(rng, ((255, 214, 110) if d <= 2 else (214, 150, 60) if d <= 3.5 else (120, 84, 44)) + (255,), 6))
-    out("block/home_stone_side.png", side)
-    out("block/home_stone_top.png", top)
 
 
 def gen_drawers():
@@ -1083,40 +682,6 @@ def gen_drawers():
     rng = random.Random(3300)
     wood, dark = (150, 110, 65), (90, 62, 34)
 
-    def plank(frame=True):
-        img = Image.new("RGBA", (16, 16))
-        for y in range(16):
-            for x in range(16):
-                edge = frame and (x in (0, 15) or y in (0, 15))
-                c = dark if edge else shade(rgba(wood), 0.92 if y % 4 == 0 else 1.0)[:3]
-                img.putpixel((x, y), jitter(rng, rgba(c), 8))
-        return img
-    out("block/drawer_side.png", plank())
-    out("block/drawer_top.png", plank())
-    for name, tiers in (("oak_drawer", 1), ("compacting_drawer_2", 2), ("compacting_drawer_3", 3)):
-        img = plank()
-        h = 14 // tiers
-        for t in range(tiers):
-            y0 = 1 + t * h
-            for x in range(1, 15):
-                img.putpixel((x, y0), rgba(dark))
-            for x in range(6, 10):  # tirador
-                img.putpixel((x, y0 + h - 2), (60, 60, 64, 255))
-        if tiers > 1:
-            for y in range(1, 15):
-                img.putpixel((1, y), (120, 120, 130, 255))
-                img.putpixel((14, y), (120, 120, 130, 255))
-        out(f"block/{name}_front.png", img)
-    ctrl = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            edge = x in (0, 15) or y in (0, 15)
-            c = (70, 70, 76) if edge else (120, 120, 128)
-            ctrl.putpixel((x, y), jitter(rng, rgba(c), 6))
-    for x in range(4, 12):
-        for y in range(4, 12):
-            ctrl.putpixel((x, y), (150, 92, 232, 255) if (x + y) % 3 else (230, 200, 255, 255))
-    out("block/drawer_controller.png", ctrl)
     colors = {"capacity_1": (200, 200, 205), "capacity_2": (240, 200, 60), "capacity_3": (80, 220, 210), "void": (40, 20, 60),
               "magnet": (220, 60, 60), "hopper": (90, 90, 96), "fill": (90, 220, 90)}
     for key, c in colors.items():
@@ -1147,20 +712,7 @@ def gen_processing():
     out("item/acid_vial.png", item_from_art(FLASK, {"C": (150, 150, 160, 255), "G": (210, 230, 240, 255), **{k: v for k, v in zip("OLAD", [(40, 70, 30, 255), (170, 240, 70, 255), (230, 255, 190, 255), (110, 180, 40, 255)])}}))
     out("item/speed_upgrade.png", item_from_art(CHIP_ART, {"O": (40, 40, 44, 255), "G": (60, 140, 60, 255), "L": (90, 200, 90, 255),
                                                            "A": (240, 200, 60, 255), "P": (255, 70, 60, 255)}))
-    for i, (name, panel) in enumerate(PROCESS_MACHINES.items()):
-        seed = 1500 + i * 10
-        out(f"block/{name}_side.png", factory_casing(seed, panel))
-        out(f"block/{name}_top.png", factory_top(seed + 1, panel))
-        for lit in (False, True):
-            img = factory_casing(seed + 2, panel)
-            for x in range(3, 13):
-                for y in range(4, 12):
-                    edge = x in (3, 12) or y in (4, 11)
-                    img.putpixel((x, y), (40, 40, 46, 255) if edge else (shade(rgba(panel), 1.2 if lit else 0.5) if (x + y) % 4 else (255, 255, 255, 255) if lit else (30, 30, 34, 255)))
-            out(f"block/{name}_front{'_on' if lit else ''}.png", img)
 
-
-# ------------------------------------------------------------------------------------------- utilidades (frasco, mochilas, almacenamiento)
 
 FLASK = [
     "................",
@@ -1218,17 +770,6 @@ REMOTE = [
     ".....OOOOOO.....",
     "................",
 ]
-
-
-def terminal_front(seed):
-    img = factory_casing(seed, (150, 92, 232))
-    for y in range(3, 12):
-        for x in range(3, 13):
-            on = (x % 3 != 0) and (y % 3 != 0)
-            img.putpixel((x, y), (40, 230, 160, 255) if on and (x * 7 + y * 3) % 5 else (10, 30, 24, 255))
-    for x in range(5, 11):
-        img.putpixel((x, 13), (40, 40, 46, 255))
-    return img
 
 
 def gen_utilities():
@@ -1292,10 +833,7 @@ def gen_utilities():
                                                                "B": (80, 230, 220, 255), "E": (60, 220, 90, 255)}))
     out(i + "wireless_terminal.png", item_from_art(REMOTE, {"O": (20, 20, 26, 255), "L": (90, 90, 100, 255), "G": (20, 60, 46, 255),
                                                             "P": (40, 230, 160, 255), "A": (150, 92, 232, 255), "D": (60, 60, 68, 255)}))
-    out("block/storage_terminal_front.png", terminal_front(1200))
-    out("block/storage_terminal_side.png", factory_casing(1201, (150, 92, 232)))
-    out("block/storage_terminal_top.png", factory_top(1202, (150, 92, 232)))
-    gen_storage_cable()
+
 
 
 TOTEM = [
@@ -1379,27 +917,6 @@ def gen_totems():
                                                           "E": (30, 150, 70, 255), "A": (90, 230, 130, 255)}))
 
 
-def gen_waystone():
-    """Piedra de viaje: piedra gris con runas brillantes."""
-    rune = (110, 235, 250, 255)
-    side = noise_tex(1300, (118, 118, 128), 12, (90, 90, 100), 0.15)
-    for y in range(1, 15):                                   # canto superior e inferior más oscuros
-        for x in (0, 15):
-            side.putpixel((x, y), (80, 80, 90, 255))
-    for y, row in enumerate(["..R..", ".R.R.", "..R..", ".....", ".RRR.", "..R..", ".....", "R...R", ".R.R.", "..R..", "....."]):
-        for x, ch in enumerate(row):
-            if ch == "R":
-                side.putpixel((5 + x + 1, 2 + y), rune)
-    top = noise_tex(1301, (110, 110, 120), 10, (85, 85, 95), 0.12)
-    for x in range(4, 12):
-        for y in range(4, 12):
-            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
-            if 2.5 < d < 3.6 or d < 1.2:
-                top.putpixel((x, y), rune)
-    out("block/waystone_side.png", side)
-    out("block/waystone_top.png", top)
-
-
 SOCKET_GEM = [
     "................",
     "................",
@@ -1433,76 +950,12 @@ def gen_gems_enchanter():
     rgba = lambda c: tuple(c) + (255,)
     for name, (o, l, a, d) in SOCKET_GEMS.items():
         out(f"item/{name}.png", item_from_art(SOCKET_GEM, {"O": rgba(o), "L": rgba(l), "A": rgba(a), "D": rgba(d)}))
-    rune = (180, 110, 255, 255)
-    side = noise_tex(1400, (40, 26, 60), 10, (24, 14, 38), 0.18)
-    for x in range(16):
-        side.putpixel((x, 4), (110, 70, 160, 255))
-    for x in (3, 7, 11):
-        side.putpixel((x, 8), rune)
-        side.putpixel((x + 1, 9), rune)
-    top = noise_tex(1401, (50, 30, 75), 10, (30, 18, 46), 0.15)
-    for x in range(16):
-        for y in range(16):
-            dd = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
-            if 5 < dd < 6.2 or 1.5 < dd < 2.4:
-                top.putpixel((x, y), rune)
-    out("block/runic_enchanter_top.png", top)
-    bottom = noise_tex(1402, (20, 14, 30), 8, (12, 8, 18), 0.12)
     gold = {"O": (70, 45, 10, 255), "G": (210, 160, 40, 255), "Y": (255, 225, 100, 255), "E": (110, 30, 140, 255), "A": (200, 120, 240, 255)}
     out("item/cyclops_crown.png", item_from_art(TOTEM_CORE, gold))
     out("item/sculk_heart.png", item_from_art(SOCKET_GEM, {"O": rgba((2, 20, 26)), "L": rgba((20, 90, 100)), "A": rgba((60, 240, 225)), "D": rgba((8, 45, 55))}))
     out("item/void_sigil.png", item_from_art(GEM, {"O": rgba((20, 6, 34)), "L": rgba((90, 40, 150)), "A": rgba((110, 235, 250)), "D": rgba((50, 20, 90))}))
     out("item/abyssal_egg.png", item_from_art(SOCKET_GEM, {"O": rgba((14, 6, 22)), "L": rgba((60, 30, 90)), "A": rgba((210, 60, 255)), "D": rgba((30, 14, 46))}))
-    # Altar de tótems y ropa de los aldeanos nuevos (capa sobre el aldeano: túnica con ribete).
-    wood = noise_tex(1410, (120, 82, 46), 12, (90, 60, 32), 0.2)
-    for y in range(16):
-        wood.putpixel((7, y), (60, 160, 80, 255))
-        wood.putpixel((8, y), (240, 200, 70, 255))
-    out("block/totem_altar_side.png", wood)
-    out("block/totem_altar_top.png", noise_tex(1411, (200, 160, 60), 10, (150, 110, 40), 0.2))
-    out("block/totem_altar_bottom.png", noise_tex(1412, (90, 60, 34), 10, (70, 46, 26), 0.2))
-    # Núcleo de mazmorra: piedra negra con runas rojas que brillan.
-    core = noise_tex(1420, (34, 30, 38), 10, (20, 18, 24), 0.25)
-    for i in range(2, 14):
-        for x, y in ((i, 2), (i, 13), (2, i), (13, i)):
-            core.putpixel((x, y), (200, 30, 40, 255))
-    for x, y in ((7, 7), (8, 7), (7, 8), (8, 8), (5, 5), (10, 10), (5, 10), (10, 5)):
-        core.putpixel((x, y), (255, 90, 60, 255))
-    out("block/dungeon_core_side.png", core)
-    top = core.copy()
-    for i in range(4, 12):
-        top.putpixel((i, i), (255, 60, 50, 255))
-        top.putpixel((15 - i, i), (255, 60, 50, 255))
-    out("block/dungeon_core_top.png", top)
-    # Altar del mago: piedra azul con runas doradas.
-    altar = noise_tex(1430, (30, 44, 100), 10, (20, 28, 70), 0.25)
-    for i in range(2, 14):
-        for x, y in ((i, 2), (i, 13), (2, i), (13, i)):
-            altar.putpixel((x, y), (240, 200, 80, 255))
-    for x, y in ((7, 5), (8, 5), (5, 7), (5, 8), (10, 7), (10, 8), (7, 10), (8, 10), (7, 7), (8, 8)):
-        altar.putpixel((x, y), (255, 240, 150, 255))
-    out("block/mage_altar_side.png", altar)
-    altar_top = altar.copy()
-    for i in range(4, 12):
-        altar_top.putpixel((i, 7), (120, 200, 255, 255))
-        altar_top.putpixel((7, i), (120, 200, 255, 255))
-    out("block/mage_altar_top.png", altar_top)
-    # Forja de mejora: hierro oscuro con remaches y un cristal de refinamiento encastrado arriba.
-    forge = noise_tex(1440, (70, 72, 80), 10, (48, 50, 56), 0.25)
-    for i in range(16):
-        forge.putpixel((i, 0), (120, 122, 130, 255))
-        forge.putpixel((i, 15), (30, 30, 36, 255))
-        forge.putpixel((i, 4), (40, 40, 46, 255))
-    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
-        forge.putpixel((x, y), (190, 190, 200, 255))
-    out("block/upgrade_forge_side.png", forge)
-    forge_top = noise_tex(1441, (90, 92, 100), 10, (60, 62, 70), 0.2)
-    for x in range(5, 11):
-        for y in range(5, 11):
-            d = abs(x - 7.5) + abs(y - 7.5)
-            if d < 3.5:
-                forge_top.putpixel((x, y), (120, 230, 255, 255) if d < 2 else (60, 150, 220, 255))
-    out("block/upgrade_forge_top.png", forge_top)
+    # Ropa de los aldeanos nuevos (capa sobre el aldeano: túnica con ribete).
     for prof, robe, trim in (("jeweler", (110, 40, 150), (240, 200, 70)), ("totem_carver", (40, 110, 60), (230, 170, 60)),
                              ("shopkeeper", (40, 80, 140), (240, 230, 200)), ("cobbler", (100, 64, 36), (60, 36, 20)),
                              ("tailor", (150, 40, 90), (240, 220, 120)), ("tavern_keeper", (220, 210, 190), (120, 80, 40))):
@@ -1518,8 +971,7 @@ def gen_gems_enchanter():
                 cloth.putpixel((x, y), rgba(trim if y in (26, 27) else robe))
         for d in ("villager", "zombie_villager"):
             out(f"entity/{d}/profession/{prof}.png", cloth)
-    out("block/runic_enchanter_side.png", side)
-    out("block/runic_enchanter_bottom.png", bottom)
+
 
 
 APPLE = [
@@ -1556,13 +1008,7 @@ def gen_ore_apples():
         for prefix, outline in (("", tuple(int(c * 0.35) for c in color)), ("enchanted_", (230, 180, 40))):
             palette = {"O": rgba(outline), "L": rgba(color), "A": rgba(shine), "D": rgba(dark), "S": rgba((90, 60, 30)), "G": rgba((60, 160, 60))}
             out(f"item/{prefix}{ore}_apple.png", item_from_art(APPLE, palette))
-    for name, base, spot in (("umbrite", (90, 40, 140), (200, 140, 255)), ("draconite", (150, 34, 24), (255, 200, 70)),
-                             ("resonite", (16, 70, 80), (60, 240, 225))):
-        img = noise_tex(1500 + len(name), base, 10, spot, 0.08)
-        for i in range(16):
-            for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
-                img.putpixel((x, y), rgba(tuple(int(c * 0.6) for c in base)))
-        out(f"block/{name}_block.png", img)
+
 
 
 def gen_boss_fragments():
@@ -1715,16 +1161,6 @@ def gen_dungeon_gear():
     rgba = lambda c: tuple(c) + (255,)
     out("item/dungeon_key.png", item_from_art(KEY_ART, {"O": rgba((70, 50, 10)), "L": rgba((220, 170, 60)), "A": rgba((255, 240, 160)), "D": rgba((150, 110, 30))}))
     out("item/boss_key.png", item_from_art(KEY_ART, {"O": rgba((40, 10, 10)), "L": rgba((200, 40, 40)), "A": rgba((255, 160, 140)), "D": rgba((120, 20, 20))}))
-    lock = noise_tex(1401, (60, 60, 66), 10)
-    for x in range(16):
-        for y in range(16):
-            if x % 4 == 1:
-                lock.putpixel((x, y), (40, 40, 44, 255))
-    for x, y in ((7, 6), (8, 6), (7, 7), (8, 7), (7, 8), (7, 9), (8, 9)):
-        lock.putpixel((x, y), (230, 180, 60, 255))
-    out("block/dungeon_lock.png", lock)
-    exit_tex = noise_tex(1402, (90, 40, 150), 30, (220, 180, 255), 0.15)
-    out("block/dungeon_exit.png", exit_tex)
 
 
 def gen_elemental_dragon_gear():
@@ -1734,7 +1170,7 @@ def gen_elemental_dragon_gear():
         name = f"{element}_dragon_scale"
         pal = {"O": rgba(o), "L": rgba(l), "A": rgba(a), "D": rgba(d)}
         out(f"item/{name}.png", item_from_art(SHARD, dict(pal, G=pal["A"], P=pal["A"], H=pal["D"])))
-        out(f"block/{element}_dragon_egg.png", noise_tex(1200 + i, egg, 14, spots, 0.12))
+
 
 
 # Menas del mundo normal: (paleta de la gema, metal, brillo, semilla).
@@ -1749,64 +1185,10 @@ def gen_overworld_gems():
     """Jade, ópalo y granate: mena (piedra y pizarra), bloque y gema."""
     rgba = lambda c: tuple(c) + (255,)
     for name, (pal, metal, shine, seed) in OVERWORLD_GEMS.items():
-        out(f"block/{name}_ore.png", ore_tex(seed, (125, 125, 125), (100, 100, 100), pal))
-        out(f"block/deepslate_{name}_ore.png", ore_tex(seed + 50, (78, 78, 84), (58, 58, 64), pal))
-        block = noise_tex(1700 + seed, metal, 10, shine, 0.08)
-        for i in range(16):
-            for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
-                block.putpixel((x, y), rgba(shade(metal, 0.6)))
-        out(f"block/{name}_block.png", block)
         out(f"item/{name}.png", item_from_art(GEM, pal))
 
 
 def gen_adventures():
-    # Nube sólida, cristal luminoso, pozo de los deseos y núcleos del Rey Piglin y del gólem de cristal.
-    out("block/cloud.png", noise_tex(1600, (236, 240, 248), 6, (255, 255, 255), 0.3))
-    out("block/glow_crystal.png", crystal_tex(1601, (150, 90, 230), (250, 200, 255), 255))
-    well = bricks_tex(1602, (130, 130, 136), (70, 70, 76))
-    out("block/wishing_well_side.png", well)
-    top = well.copy()
-    for x in range(3, 13):
-        for y in range(3, 13):
-            top.putpixel((x, y), (40, 90, 200, 255) if (x + y) % 5 else (120, 200, 255, 255))
-    for x, y in ((6, 6), (9, 8), (7, 10)):
-        top.putpixel((x, y), (60, 220, 90, 255))
-    out("block/wishing_well_top.png", top)
-    for name, seed, base, rune, gem in (("boss_altar", 1630, (70, 64, 58), (200, 40, 40), (255, 210, 80)),
-                                        ("piglin_throne", 1610, (60, 34, 30), (230, 180, 40), (255, 240, 120)),
-                                        ("crystal_heart", 1620, (60, 40, 90), (200, 120, 255), (255, 220, 255)),
-                                        ("castle_throne", 1640, (40, 30, 20), (240, 190, 50), (220, 30, 40)),
-                                        ("arena_core", 1650, (150, 120, 80), (200, 60, 30), (250, 220, 120)),
-                                        ("abyss_throne", 1651, (30, 70, 80), (20, 140, 150), (120, 255, 220)),
-                                        ("dragon_matriarch_throne", 1652, (70, 30, 20), (230, 120, 30), (255, 220, 90)),
-                                        ("scale_herald_throne", 1653, (90, 70, 40), (200, 40, 30), (255, 200, 60)),
-                                        ("echo_guardian_throne", 1654, (20, 30, 40), (30, 180, 200), (160, 255, 255)),
-                                        ("sculk_weaver_throne", 1655, (15, 25, 35), (60, 120, 200), (200, 240, 255)),
-                                        ("abyssal_kraken_throne", 1656, (40, 20, 50), (140, 60, 180), (100, 255, 210))):
-        side = noise_tex(seed, base, 10, tuple(c // 2 for c in base), 0.25)
-        for i in range(2, 14):
-            for x, y in ((i, 2), (i, 13), (2, i), (13, i)):
-                side.putpixel((x, y), rune + (255,))
-        for x, y in ((7, 7), (8, 7), (7, 8), (8, 8)):
-            side.putpixel((x, y), gem + (255,))
-        out(f"block/{name}_side.png", side)
-        t = side.copy()
-        for i in range(4, 12):
-            t.putpixel((i, i), gem + (255,))
-            t.putpixel((15 - i, i), gem + (255,))
-        out(f"block/{name}_top.png", t)
-    # muebles de las tiendas medievales: madera con un detalle del oficio
-    for name, seed, top_color, mark in (("shop_counter", 1640, (150, 110, 60), (60, 200, 90)), ("cobbler_bench", 1641, (120, 80, 45), (90, 55, 30)),
-                                        ("tailor_table", 1642, (150, 115, 70), (200, 40, 60)), ("tavern_counter", 1643, (110, 75, 40), (230, 180, 60))):
-        side = planks_tex(seed, (130, 95, 55))
-        for x in range(16):
-            side.putpixel((x, 0), (70, 50, 30, 255))
-            side.putpixel((x, 15), (70, 50, 30, 255))
-        top = noise_tex(seed + 10, top_color, 8, tuple(c // 2 for c in top_color), 0.15)
-        for x, y in ((6, 6), (7, 6), (8, 6), (9, 6), (6, 9), (7, 9), (8, 9), (9, 9), (6, 7), (6, 8), (9, 7), (9, 8)):
-            top.putpixel((x, y), mark + (255,))
-        out(f"block/{name}_side.png", side)
-        out(f"block/{name}_top.png", top)
     feather = [
         "................",
         "............OO..",
@@ -1887,22 +1269,6 @@ def blob(img, cx, cy, r, color, rng, spec=True):
         img.putpixel((int(cx - r / 2), int(cy - r / 2)), (255, 255, 255, 200))
 
 
-def crop_stage(seed, fruit, leaf, stage):
-    """Tallos que crecen con la etapa; en la última, con el fruto."""
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    height = 4 + stage * 3
-    for sx in (3, 8, 12):
-        for y in range(16 - height, 16):
-            img.putpixel((sx, y), jitter(rng, leaf, 14))
-            if y % 3 == 0 and y < 15:
-                img.putpixel((sx - 1, y), jitter(rng, shade(leaf, 1.2), 14))
-                img.putpixel((min(15, sx + 1), y - 1), jitter(rng, shade(leaf, 0.85), 14))
-        if stage == 3:
-            blob(img, sx, 16 - height + 2, 1.6, fruit, rng, spec=False)
-    return img
-
-
 def produce_sprite(seed, key, fruit, leaf):
     rng = random.Random(seed)
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -1949,35 +1315,11 @@ def bowl_sprite(seed, colors):
     return img
 
 
-def herb_sprite(seed, leaf, flower):
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for stem in (5, 8, 11):
-        top = rng.randint(4, 7)
-        for y in range(top, 16):
-            img.putpixel((stem, y), jitter(rng, leaf, 12))
-            if (y + stem) % 3 == 0:
-                img.putpixel((stem + rng.choice((-1, 1)), y), jitter(rng, shade(leaf, 1.15), 12))
-        if flower:
-            for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 0)):
-                img.putpixel((stem + dx, top + dy), flower + (255,))
-    return img
-
-
 def gen_farming():
-    b, i = "block/", "item/"
+    i = "item/"
     for n, (key, (fruit, leaf)) in enumerate(CROP_COLORS.items()):
-        for stage in range(4):
-            out(f"{b}{key}_stage{stage}.png", crop_stage(1700 + n * 4 + stage, fruit, leaf, stage))
         out(f"{i}{key}.png", produce_sprite(1730 + n, key, fruit, leaf))
         out(f"{i}{key}_seeds.png", seeds_sprite(1740 + n, shade(fruit, 0.7) if key != "lettuce" else (90, 70, 40)))
-    out(b + "healing_herb.png", herb_sprite(1750, (60, 160, 70), (240, 80, 120)))
-    out(b + "chamomile.png", herb_sprite(1751, (100, 170, 80), (250, 250, 240)))
-    out(b + "aloe.png", herb_sprite(1752, (110, 170, 120), None))
-    for n, (name, leaf, flower) in enumerate((("ginseng", (70, 130, 60), (220, 40, 40)), ("lavender", (110, 150, 100), (160, 110, 220)),
-                                             ("mint", (70, 200, 110), None), ("echinacea", (80, 150, 70), (230, 110, 190)),
-                                             ("mandrake", (50, 100, 50), (120, 60, 150)))):
-        out(b + name + ".png", herb_sprite(1753 + n, leaf, flower))
     remedy = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(5, 15):
         for x in range(4, 12):
@@ -2036,22 +1378,16 @@ def gen_farming():
         roast.putpixel((x, 13), (210, 210, 220, 255))
         roast.putpixel((x, 14), (170, 170, 180, 255))
     out(i + "moose_roast.png", roast)
-    out(b + "maple_log.png", log_side_tex(1770, (92, 60, 40), (60, 38, 24)))
-    out(b + "maple_log_top.png", log_top_tex(1771, (92, 60, 40), (200, 140, 90), (170, 110, 70)))
-    out(b + "maple_planks.png", planks_tex(1772, (190, 120, 70)))
-    out(b + "maple_leaves.png", leaves_tex(1773, (200, 60, 30)))
-    out(b + "maple_sapling.png", cross_sprite(SAPLING, {"L": (220, 70, 30, 255), "D": (160, 40, 20, 255), "S": (92, 60, 40, 255)}))
+
 
 
 if __name__ == "__main__":
-    gen_portals()
-    gen_blocks()
+    import gen_blocks
+    gen_blocks.generate()
     gen_items()
     gen_ores()
-    gen_factories()
     gen_utilities()
     gen_totems()
-    gen_waystone()
     gen_gems_enchanter()
     gen_ore_apples()
     import weapons

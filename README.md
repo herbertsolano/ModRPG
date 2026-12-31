@@ -1160,6 +1160,10 @@ El **tablón de recompensas** ofrece cada día, además de las cacerías y entre
 ## Torre infinita
 Con el **sello de la torre infinita** (obsidiana, ojos de ender, llave de mazmorra y diamante) entras en una sala de la dimensión de mazmorras. Cada piso es una oleada: empieza con 3 monstruos y sale uno más cada 2 pisos (hasta 12), con más nivel según subes; **cada 5 pisos aparece uno de los jefes** del mod. Al limpiar un piso recibes esmeraldas y experiencia (en pisos de jefe, también diamantes; cada 20, chatarra de netherita) y subes al siguiente. Al morir o abandonar (agachado + sello) se guarda tu **récord**; `/torre` muestra los récords de los jugadores conectados.
 
+## Bloques
+Casi todos los bloques tienen dibujo propio (`tools/gen_blocks.py`). Cada **trono y altar de jefe** lleva su emblema, pináculos en las esquinas y la gema en relieve; cada **máquina** se reconoce por el frente y se ve
+encendida o apagada; cada **mena** crece con la forma de su gema; los once **cultivos** y las **hierbas** tienen silueta propia; cada **madera** tiene su corteza, su copa y su puerta; y los seis **portales** se mueven de forma distinta.
+
 ## Texturas de los jefes
 Los 29 jefes (los 24 de los fragmentos, el Devorador, el gusano colosal, el gólem de cristal y los mini-jefes) llevan textura al **doble de resolución**: luz desde arriba con sombras frías y brillos cálidos, relieve en juntas y escamas, arañazos en el metal, mechones en el pelaje, trama en la tela, suciedad en las partes bajas y el resplandor de sus partes brillantes derramado alrededor.
 

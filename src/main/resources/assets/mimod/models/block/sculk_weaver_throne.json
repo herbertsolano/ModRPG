@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
+  "parent": "mimod:block/boss_core",
   "textures": {
     "top": "mimod:block/sculk_weaver_throne_top",
     "side": "mimod:block/sculk_weaver_throne_side",

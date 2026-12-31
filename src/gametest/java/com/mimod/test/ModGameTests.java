@@ -1957,6 +1957,28 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+    /** Bloques: texturas de 16×16 (las más altas son animaciones y necesitan su .mcmeta) y ninguna repetida con otro nombre. */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void blockTexturesAreDistinctAndAnimated(TestContext ctx) {
+        List<String> errors = new ArrayList<>();
+        Map<Integer, String> seen = new HashMap<>();
+        try (var files = Files.list(res("assets/mimod/textures/block"))) {
+            for (Path png : files.filter(p -> p.toString().endsWith(".png")).toList()) {
+                String name = png.getFileName().toString();
+                byte[] data = Files.readAllBytes(png);
+                int width = ByteBuffer.wrap(data, 16, 4).getInt(), height = ByteBuffer.wrap(data, 20, 4).getInt();
+                if (width != 16 || height % 16 != 0) errors.add(name + " mide " + width + "×" + height);
+                if (height > width && !exists("assets/mimod/textures/block/" + name + ".mcmeta")) errors.add(name + " no se anima");
+                String twin = seen.put(Arrays.hashCode(data), name);
+                if (twin != null) errors.add(name + " es igual que " + twin);
+            }
+        } catch (IOException e) {
+            errors.add(e.getMessage());
+        }
+        ctx.assertTrue(errors.isEmpty() && seen.size() > 300, "Texturas de bloque: " + seen.size() + " " + errors);
+        ctx.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void creatureTexturesAreHighResolution(TestContext ctx) {
         List<String> low = new ArrayList<>();
