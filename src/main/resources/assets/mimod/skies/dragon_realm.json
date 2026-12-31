@@ -1,0 +1,89 @@
+{
+  "zenith": [
+    656400,
+    656400
+  ],
+  "middle": [
+    3805222,
+    3805222
+  ],
+  "stars": {
+    "count": 900,
+    "colors": [
+      16765088,
+      16751216,
+      16777215
+    ],
+    "size": 0.5,
+    "alpha": [
+      1,
+      1
+    ]
+  },
+  "meteors": 9,
+  "layers": [
+    {
+      "texture": "nebula",
+      "band": true,
+      "low": 8,
+      "high": 74,
+      "repeat": 2,
+      "drift": 0.02,
+      "alpha": [
+        0.55,
+        0.55
+      ],
+      "color": 12593192,
+      "add": true
+    },
+    {
+      "texture": "nebula",
+      "band": true,
+      "low": 30,
+      "high": 88,
+      "repeat": 3,
+      "drift": -0.03,
+      "alpha": [
+        0.35,
+        0.35
+      ],
+      "color": 8006336,
+      "add": true
+    },
+    {
+      "texture": "broken_moon",
+      "yaw": 118,
+      "pitch": 40,
+      "size": 30,
+      "alpha": [
+        1,
+        1
+      ],
+      "color": 16777215,
+      "roll": -14,
+      "spin": 0,
+      "orbit": false,
+      "add": false
+    },
+    {
+      "texture": "dragon_eye",
+      "yaw": 0,
+      "pitch": 34,
+      "size": 58,
+      "alpha": [
+        1,
+        1
+      ],
+      "color": 16777215,
+      "roll": 0,
+      "spin": 0,
+      "orbit": false,
+      "add": false
+    }
+  ],
+  "glow": {
+    "yaw": 0,
+    "color": 16734750,
+    "strength": 0.8
+  }
+}

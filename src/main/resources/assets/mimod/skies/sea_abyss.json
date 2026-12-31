@@ -1,0 +1,113 @@
+{
+  "zenith": [
+    1727110,
+    133660
+  ],
+  "middle": [
+    6076612,
+    670292
+  ],
+  "stars": {
+    "count": 1000,
+    "colors": [
+      16777215,
+      10551280,
+      8440063
+    ],
+    "size": 0.45,
+    "alpha": [
+      0,
+      1
+    ]
+  },
+  "meteors": 16,
+  "layers": [
+    {
+      "texture": "nebula",
+      "band": true,
+      "low": 6,
+      "high": 60,
+      "repeat": 2,
+      "drift": 0.02,
+      "alpha": [
+        0,
+        0.4
+      ],
+      "color": 1089696,
+      "add": true
+    },
+    {
+      "texture": "sky_sun",
+      "yaw": 0,
+      "pitch": 0,
+      "size": 30,
+      "alpha": [
+        1,
+        1
+      ],
+      "color": 14221300,
+      "roll": 0,
+      "spin": 0,
+      "orbit": true,
+      "add": false
+    },
+    {
+      "texture": "sea_moon",
+      "yaw": 200,
+      "pitch": 26,
+      "size": 44,
+      "alpha": [
+        0.55,
+        1
+      ],
+      "color": 16777215,
+      "roll": 0,
+      "spin": 0,
+      "orbit": false,
+      "add": false
+    },
+    {
+      "texture": "broken_moon",
+      "yaw": 245,
+      "pitch": 44,
+      "size": 13,
+      "alpha": [
+        0.45,
+        1
+      ],
+      "color": 11069695,
+      "roll": 40,
+      "spin": 0,
+      "orbit": false,
+      "add": false
+    },
+    {
+      "texture": "aurora",
+      "band": true,
+      "low": 6,
+      "high": 56,
+      "repeat": 3,
+      "drift": 0.16,
+      "alpha": [
+        0,
+        0.95
+      ],
+      "color": 3211224,
+      "add": true
+    },
+    {
+      "texture": "streaks",
+      "band": true,
+      "low": 6,
+      "high": 40,
+      "repeat": 2,
+      "drift": 0.12,
+      "alpha": [
+        0.45,
+        0.12
+      ],
+      "color": 14745594,
+      "add": false
+    }
+  ]
+}

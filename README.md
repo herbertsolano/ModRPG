@@ -1168,6 +1168,14 @@ encendida o apagada; cada **mena** crece con la forma de su gema; los once **cul
 Los 304 objetos pequeños tienen dibujo propio (`tools/gen_items.py`). Cada **fragmento de jefe** es un cuarto de medallón con el emblema de su jefe; cada **libro de hechizo** lleva el símbolo de su escuela y, según el rango, cantoneras de plata,
 oro, amatista o diamante; **anillos, colgantes, cinturones y tótems** se distinguen por su forma y no solo por el color; cada **gema** tiene su talla, cada **pez** su silueta y cada **plato** sus ingredientes a la vista.
 
+## Cielos
+Cada dimensión a cielo abierto tiene el suyo (`tools/gen_skies.py`), con estrellas propias, estrellas fugaces y un horizonte que se funde con la niebla:
+- **Reino del Dragón**: un sol que es un ojo de dragón ardiendo, y una luna partida.
+- **Tierras del Vacío**: un agujero negro con su disco, una galaxia y nebulosas.
+- **Reino del Cielo**: un planeta con anillos, islas lejanas con cascadas y, de noche, auroras. El sol y la luna siguen la hora.
+- **Abismo Marino**: una luna gigante, otra rota y auroras turquesa sobre el mar.
+- **Bosque del Ocaso**: un sol enorme que nunca termina de ponerse.
+
 ## Texturas de los jefes
 Los 29 jefes (los 24 de los fragmentos, el Devorador, el gusano colosal, el gólem de cristal y los mini-jefes) llevan textura al **doble de resolución**: luz desde arriba con sombras frías y brillos cálidos, relieve en juntas y escamas, arañazos en el metal, mechones en el pelaje, trama en la tela, suciedad en las partes bajas y el resplandor de sus partes brillantes derramado alrededor.
 

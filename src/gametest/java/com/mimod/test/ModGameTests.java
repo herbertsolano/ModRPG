@@ -28,6 +28,7 @@ import com.mimod.backpack.BackpackScreenHandler;
 import com.mimod.backpack.BackpackUpgrades;
 import com.mimod.backpack.Backpacks;
 import com.mimod.client.MapShading;
+import com.mimod.client.SkyDefinition;
 import com.mimod.client.Ui;
 import com.mimod.client.UiLayout;
 import com.mimod.config.ServerConfig;
@@ -1976,6 +1977,27 @@ public class ModGameTests implements FabricGameTest {
             errors.add(e.getMessage());
         }
         ctx.assertTrue(errors.isEmpty() && seen.size() > 300, "Texturas de bloque: " + seen.size() + " " + errors);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void openDimensionsHaveTheirOwnSky(TestContext ctx) {
+        for (ServerWorld world : ctx.getWorld().getServer().getWorlds()) {
+            Identifier id = world.getRegistryKey().getValue();
+            if (!id.getNamespace().equals("mimod")) continue;
+            ctx.assertTrue(world.getDimension().hasCeiling() != SkyDefinition.DIMENSIONS.contains(id.getPath()), "Cielo de " + id);
+        }
+        Set<Integer> zeniths = new HashSet<>();
+        for (String name : SkyDefinition.DIMENSIONS) {
+            SkyDefinition sky = SkyDefinition.load(name);
+            ctx.assertTrue(zeniths.add(sky.zenith()[0]) && sky.layers().size() >= 4 && sky.stars().count() > 500, "Cielo pobre o repetido: " + name);
+            for (SkyDefinition.Layer layer : sky.layers()) {
+                ctx.assertTrue(exists("assets/mimod/textures/environment/" + layer.texture() + ".png"), name + ": falta " + layer.texture());
+                ctx.assertTrue(layer.band() ? layer.high() > layer.low() && layer.repeat() == Math.round(layer.repeat()) : layer.size() > 5, name + ": " + layer);
+            }
+            ctx.assertTrue(sky.gradient(200, -40, 1, 0x123456) == 0x123456, "El horizonte de " + name + " no se funde con la niebla");
+            ctx.assertTrue(sky.gradient(200, 90, 1, 0x123456) == sky.zenith()[0], "Cénit de " + name);
+        }
         ctx.complete();
     }
 

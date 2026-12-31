@@ -1,0 +1,127 @@
+{
+  "zenith": [
+    3112934,
+    528436
+  ],
+  "middle": [
+    10147071,
+    2372718
+  ],
+  "stars": {
+    "count": 1100,
+    "colors": [
+      16777215,
+      16771520,
+      12639487
+    ],
+    "size": 0.45,
+    "alpha": [
+      0,
+      1
+    ]
+  },
+  "meteors": 12,
+  "layers": [
+    {
+      "texture": "aurora",
+      "band": true,
+      "low": 10,
+      "high": 62,
+      "repeat": 2,
+      "drift": 0.12,
+      "alpha": [
+        0,
+        0.8
+      ],
+      "color": 6356928,
+      "add": true
+    },
+    {
+      "texture": "aurora",
+      "band": true,
+      "low": 22,
+      "high": 78,
+      "repeat": 3,
+      "drift": -0.08,
+      "alpha": [
+        0,
+        0.5
+      ],
+      "color": 12615935,
+      "add": true
+    },
+    {
+      "texture": "ringed_planet",
+      "yaw": 150,
+      "pitch": 38,
+      "size": 50,
+      "alpha": [
+        0.6,
+        1
+      ],
+      "color": 16777215,
+      "roll": 8,
+      "spin": 0,
+      "orbit": false,
+      "add": false
+    },
+    {
+      "texture": "sky_sun",
+      "yaw": 0,
+      "pitch": 0,
+      "size": 40,
+      "alpha": [
+        1,
+        1
+      ],
+      "color": 16777215,
+      "roll": 0,
+      "spin": 0,
+      "orbit": true,
+      "add": false
+    },
+    {
+      "texture": "sea_moon",
+      "yaw": 180,
+      "pitch": 0,
+      "size": 16,
+      "alpha": [
+        0.2,
+        1
+      ],
+      "color": 16770776,
+      "roll": 0,
+      "spin": 0,
+      "orbit": true,
+      "add": false
+    },
+    {
+      "texture": "streaks",
+      "band": true,
+      "low": 12,
+      "high": 50,
+      "repeat": 3,
+      "drift": 0.1,
+      "alpha": [
+        0.35,
+        0.08
+      ],
+      "color": 16777215,
+      "add": false
+    },
+    {
+      "texture": "far_isles",
+      "band": true,
+      "low": -9,
+      "high": 11,
+      "repeat": 2,
+      "drift": 0.01,
+      "alpha": [
+        0.8,
+        0.35
+      ],
+      "color": 14478591,
+      "add": false
+    }
+  ]
+}
