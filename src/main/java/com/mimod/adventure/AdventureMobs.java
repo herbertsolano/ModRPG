@@ -6,6 +6,7 @@ import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.rpg.WeaponUpgrade;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -108,8 +109,6 @@ public final class AdventureMobs {
         }
 
         @Override public BossBarSupport bossBar() { return bossBar; }
-        @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.BLOCK_AMETHYST_BLOCK_HIT; }
-        @Override protected SoundEvent getDeathSound() { return SoundEvents.BLOCK_AMETHYST_CLUSTER_BREAK; }
     }
 
     /** Roc: pájaro gigante de la Isla del Cielo; vuela en círculos y cae en picado. No arde con el sol. */
@@ -131,10 +130,6 @@ public final class AdventureMobs {
             return false;
         }
 
-        @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_PARROT_AMBIENT; }
-        @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_PARROT_HURT; }
-        @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_PARROT_DEATH; }
-        @Override public float getSoundPitch() { return 0.5F; }
     }
 
     /**
@@ -178,7 +173,7 @@ public final class AdventureMobs {
                 default -> Text.translatable("dwarf.mimod.hello").formatted(Formatting.GRAY);
             };
             player.sendMessage(message, true);
-            playSound(result == WeaponUpgrade.Result.SUCCESS ? SoundEvents.BLOCK_ANVIL_USE : SoundEvents.ENTITY_VILLAGER_NO, 1F, 1F);
+            playSound(result == WeaponUpgrade.Result.SUCCESS ? ModSounds.UPGRADE_SUCCESS : SoundEvents.ENTITY_VILLAGER_NO, 1F, 1F);
             return result;
         }
 

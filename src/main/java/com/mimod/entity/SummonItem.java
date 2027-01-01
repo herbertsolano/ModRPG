@@ -1,5 +1,6 @@
 package com.mimod.entity;
 
+import com.mimod.world.ModSounds;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
@@ -42,7 +43,7 @@ public class SummonItem extends Item {
         boolean pet = summoned instanceof TameableEntity;
         if (summoned instanceof TameableEntity baby) baby.setOwner(context.getPlayer());
         context.getStack().decrementUnlessCreative(1, context.getPlayer());
-        world.playSound(null, context.getBlockPos(), pet ? SoundEvents.ENTITY_TURTLE_EGG_HATCH : SoundEvents.ENTITY_WITHER_SPAWN,
+        world.playSound(null, context.getBlockPos(), pet ? SoundEvents.ENTITY_TURTLE_EGG_HATCH : ModSounds.BOSS_APPEAR,
                 pet ? SoundCategory.NEUTRAL : SoundCategory.HOSTILE, 1.0F, 0.8F);
         return ActionResult.CONSUME;
     }

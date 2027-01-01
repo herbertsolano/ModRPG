@@ -7,6 +7,7 @@ import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.entity.RigPartHider;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -178,7 +179,7 @@ public final class DuskBosses {
             Vec3d dir = target.getPos().subtract(getPos()).normalize();
             setVelocity(dir.x * 1.3, 0.25, dir.z * 1.3);
             velocityModified = true;
-            playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 1.5F, 1.4F);
+            ModSounds.roar(this, 1.5F);
         }
 
         @Override
@@ -247,7 +248,7 @@ public final class DuskBosses {
                 copies.add(copy);
             }
             requestTeleport(getX() + random.nextInt(9) - 4, getY(), getZ() + random.nextInt(9) - 4);
-            playSound(SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE, 1.5F, 0.8F);
+            playSound(ModSounds.BLINK, 1.5F, 0.8F);
             return copies;
         }
 
@@ -309,7 +310,7 @@ public final class DuskBosses {
         Vec3d dir = target.getPos().subtract(mob.getPos()).multiply(1, 0, 1).normalize();
         mob.setVelocity(dir.x * speed, 0.1, dir.z * speed);
         mob.velocityModified = true;
-        mob.playSound(SoundEvents.ENTITY_RAVAGER_STEP, 1.5F, 0.6F);
+        mob.playSound(ModSounds.CHARGE, 1.2F, 1.3F);
     }
 
     public static class MinotaurEntity extends Brawler {
@@ -355,7 +356,7 @@ public final class DuskBosses {
             }
             world.spawnParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.2, getZ(), 3, 1.5, 0.1, 1.5, 0);
             ModParticles.shockwave(world, getPos(), 5, 0xC8B8A0);
-            playSound(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.5F, 0.7F);
+            playSound(ModSounds.SHOCKWAVE, 1.5F, 1F);
             return hit.size();
         }
 
@@ -428,7 +429,7 @@ public final class DuskBosses {
                     dataTracker.set(HEADS, heads() - 1);
                     if (isOnFire() || source.isIn(DamageTypeTags.IS_FIRE)) burned++;
                     regrowAt = age + REGROW;
-                    playSound(SoundEvents.ENTITY_ENDER_DRAGON_HURT, 2F, 0.6F);
+                    playSound(ModSounds.BITE, 2F, 0.7F);
                 }
             }
             return hurt;
@@ -439,7 +440,7 @@ public final class DuskBosses {
             if (heads() >= MAX_HEADS - burned) return false;
             dataTracker.set(HEADS, heads() + 1);
             regrowAt = heads() < MAX_HEADS - burned ? age + REGROW : -1;
-            playSound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 1.5F, 1.2F);
+            ModSounds.roar(this, 1.5F);
             return true;
         }
 
@@ -457,7 +458,7 @@ public final class DuskBosses {
                     ball.setPosition(getX() + (i - 1) * 1.2, getEyeY() + 1, getZ());
                     world.spawnEntity(ball);
                 }
-                playSound(SoundEvents.ENTITY_BLAZE_SHOOT, 2F, 0.5F);
+                playSound(ModSounds.CAST_FIRE, 2F, 0.8F);
                 spit = BossBarSupport.phaseTwo(this) ? 35 : 55;
             }
         }
@@ -505,7 +506,7 @@ public final class DuskBosses {
                 world.spawnEntity(shield);
                 shields.add(shield);
             }
-            playSound(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, 2F, 0.6F);
+            playSound(ModSounds.CAST_ICE, 2F, 0.8F);
             return shields.size();
         }
 

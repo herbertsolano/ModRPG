@@ -1,6 +1,7 @@
 package com.mimod.portal;
 
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -13,7 +14,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
@@ -100,7 +100,7 @@ public class RealmPortalBlock extends Block implements Portal {
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         if (random.nextInt(100) == 0) {
             world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                    SoundEvents.BLOCK_PORTAL_AMBIENT, SoundCategory.BLOCKS, 0.5F,
+                    ModSounds.PORTAL, SoundCategory.BLOCKS, 0.5F,
                     random.nextFloat() * 0.4F + 0.8F, false);
         }
         for (int i = 0; i < 3; i++) {

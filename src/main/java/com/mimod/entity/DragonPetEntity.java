@@ -1,5 +1,6 @@
 package com.mimod.entity;
 
+import com.mimod.world.ModSounds;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -32,7 +33,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -117,7 +117,7 @@ public class DragonPetEntity extends TameableEntity {
             setHealth(getMaxHealth());
             if (getWorld() instanceof ServerWorld world) {
                 world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getBodyY(0.8), getZ(), 20, 0.6, 0.5, 0.6, 0.1);
-                world.playSound(null, getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.NEUTRAL, 1.0F, 0.8F);
+                world.playSound(null, getBlockPos(), ModSounds.LEVEL_UP, SoundCategory.NEUTRAL, 1.0F, 0.8F);
                 if (getOwner() instanceof PlayerEntity owner) {
                     owner.sendMessage(Text.translatable(getLevel() == MAX_LEVEL ? "message.mimod.pet_adult" : "message.mimod.pet_level", getLevel())
                             .formatted(Formatting.GOLD), true);
@@ -226,7 +226,7 @@ public class DragonPetEntity extends TameableEntity {
         } else if (breathCooldown == 0 && squaredDistanceTo(target) < 8 * 8 && canSee(target)) {
             breathTicks = 20;
             breathCooldown = 120;
-            world.playSound(null, getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.NEUTRAL, 1F, 1.4F);
+            ModSounds.breath(this, breath(), 1F);
         }
     }
 
@@ -331,8 +331,5 @@ public class DragonPetEntity extends TameableEntity {
         return false;
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_PARROT_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_ENDER_DRAGON_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_PHANTOM_DEATH; }
     @Override public float getSoundPitch() { return 1.6F - 0.06F * getLevel(); }
 }

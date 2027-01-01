@@ -3,6 +3,7 @@ package com.mimod.item;
 import com.mimod.Register;
 import com.mimod.rpg.Skills;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import com.mimod.world.Waves;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -206,16 +207,16 @@ public final class SwordAbilities {
             case DASH -> {
                 player.setVelocity(look.x * 1.6, 0.3, look.z * 1.6);
                 player.velocityModified = true;
-                effects(world, player, ParticleTypes.CLOUD, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP);
+                effects(world, player, ParticleTypes.CLOUD, ModSounds.SLASH);
             }
             case WHIRL -> {
                 for (LivingEntity e : targets(world, player, 3.5)) e.damage(world.getDamageSources().playerAttack(player), damage * 0.75F);
-                effects(world, player, ModParticles.SLASH, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP);
+                effects(world, player, ModParticles.SLASH, ModSounds.SLASH);
             }
             case FRENZY -> {
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 160, 1));
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, 160, 1));
-                effects(world, player, ParticleTypes.WAX_ON, SoundEvents.ENTITY_PLAYER_LEVELUP);
+                effects(world, player, ParticleTypes.WAX_ON, ModSounds.CAST_LIFE);
             }
             case CROSS_CUT -> {
                 for (LivingEntity e : targets(world, player, 5)) {
@@ -231,24 +232,24 @@ public final class SwordAbilities {
                     e.setOnFireFor(5);
                     e.damage(world.getDamageSources().playerAttack(player), damage * 0.5F);
                 }
-                effects(world, player, ModParticles.DRAGON_FLAME, SoundEvents.ITEM_FIRECHARGE_USE);
+                effects(world, player, ModParticles.DRAGON_FLAME, ModSounds.CAST_FIRE);
             }
             case VOID_STEP -> {
                 Vec3d eye = player.getEyePos();
                 var hit = world.raycast(new RaycastContext(eye, eye.add(look.multiply(8)), RaycastContext.ShapeType.COLLIDER,
                         RaycastContext.FluidHandling.NONE, player));
                 Vec3d dest = hit.getType() == HitResult.Type.MISS ? hit.getPos() : hit.getPos().subtract(look.multiply(0.8));
-                effects(world, player, ModParticles.VOID_MOTE, SoundEvents.ENTITY_ENDERMAN_TELEPORT);
+                effects(world, player, ModParticles.VOID_MOTE, ModSounds.BLINK);
                 player.requestTeleport(dest.x, dest.y - player.getStandingEyeHeight() + 0.2, dest.z);
                 player.fallDistance = 0;
-                effects(world, player, ModParticles.VOID_MOTE, SoundEvents.ENTITY_ENDERMAN_TELEPORT);
+                effects(world, player, ModParticles.VOID_MOTE, ModSounds.BLINK);
             }
             case WITHER_WAVE -> {
                 for (LivingEntity e : targets(world, player, 6)) {
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 100, 1), player);
                     e.damage(world.getDamageSources().playerAttack(player), damage * 0.5F);
                 }
-                effects(world, player, ParticleTypes.SMOKE, SoundEvents.ENTITY_WITHER_SHOOT);
+                effects(world, player, ParticleTypes.SMOKE, ModSounds.CAST_SHADOW);
             }
             case DRAGON_BREATH -> {
                 for (int i = -2; i <= 2; i++) {
@@ -257,7 +258,7 @@ public final class SwordAbilities {
                     ball.setPosition(player.getEyePos().add(dir));
                     world.spawnEntity(ball);
                 }
-                effects(world, player, ModParticles.DRAGON_FLAME, SoundEvents.ENTITY_ENDER_DRAGON_SHOOT);
+                effects(world, player, ModParticles.DRAGON_FLAME, ModSounds.BREATH_FIRE);
             }
             case LEAP -> {
                 player.setVelocity(look.x * 0.6, 1.1, look.z * 0.6);
@@ -271,7 +272,7 @@ public final class SwordAbilities {
             }
             case MEND -> {
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 1));
-                effects(world, player, ParticleTypes.HEART, SoundEvents.ENTITY_PLAYER_LEVELUP);
+                effects(world, player, ParticleTypes.HEART, ModSounds.CAST_LIFE);
             }
             case VENOM -> {
                 for (LivingEntity e : targets(world, player, 4)) {
@@ -286,12 +287,12 @@ public final class SwordAbilities {
                     e.setFrozenTicks(e.getMinFreezeDamageTicks() + 100);
                     e.damage(world.getDamageSources().playerAttack(player), damage * 0.5F);
                 }
-                effects(world, player, ModParticles.FROST, SoundEvents.BLOCK_POWDER_SNOW_PLACE);
+                effects(world, player, ModParticles.FROST, ModSounds.CAST_ICE);
             }
             case THUNDER -> {
                 targets(world, player, 12).stream().min(Comparator.comparingDouble(e -> e.squaredDistanceTo(player)))
                         .ifPresent(e -> strike(world, player, e, damage * 1.5F));
-                world.playSound(null, player.getBlockPos(), SoundEvents.ITEM_TRIDENT_THUNDER.value(), SoundCategory.PLAYERS, 0.8F, 1.0F);
+                world.playSound(null, player.getBlockPos(), ModSounds.CAST_LIGHTNING, SoundCategory.PLAYERS, 0.8F, 1.0F);
             }
             case VAMPIRE -> {
                 float dealt = 0;
@@ -299,7 +300,7 @@ public final class SwordAbilities {
                     if (e.damage(world.getDamageSources().playerAttack(player), damage * 0.75F)) dealt += damage * 0.75F;
                 }
                 player.heal(Math.min(10, dealt * 0.5F));
-                effects(world, player, ParticleTypes.DAMAGE_INDICATOR, SoundEvents.ENTITY_PHANTOM_BITE);
+                effects(world, player, ParticleTypes.DAMAGE_INDICATOR, ModSounds.BITE);
             }
             case GRAVITY -> {
                 for (LivingEntity e : targets(world, player, 10)) {
@@ -309,7 +310,7 @@ public final class SwordAbilities {
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1), player);
                     e.damage(world.getDamageSources().playerAttack(player), damage * 0.5F);
                 }
-                effects(world, player, ModParticles.VOID_MOTE, SoundEvents.BLOCK_RESPAWN_ANCHOR_DEPLETE.value());
+                effects(world, player, ModParticles.VOID_MOTE, ModSounds.CAST_SHADOW);
             }
             case METEOR -> {
                 Vec3d eye = player.getEyePos();
@@ -324,16 +325,16 @@ public final class SwordAbilities {
                 }
                 world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
                 world.spawnParticles(ModParticles.EMBER, at.x, at.y, at.z, 20, 1.5, 0.5, 1.5, 0.1);
-                world.playSound(null, at.x, at.y, at.z, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 1.0F, 0.8F);
+                world.playSound(null, at.x, at.y, at.z, ModSounds.SHOCKWAVE, SoundCategory.PLAYERS, 1.0F, 0.8F);
             }
             case BLADE_STORM -> {
                 for (LivingEntity e : targets(world, player, 6)) e.damage(world.getDamageSources().playerAttack(player), damage * 1.25F);
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 200, 1));
-                effects(world, player, ModParticles.SLASH, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP);
+                effects(world, player, ModParticles.SLASH, ModSounds.SLASH);
             }
             case JUDGMENT -> {
                 targets(world, player, 14).stream().limit(5).forEach(e -> strike(world, player, e, damage * 2));
-                world.playSound(null, player.getBlockPos(), SoundEvents.ITEM_TRIDENT_THUNDER.value(), SoundCategory.PLAYERS, 1.0F, 0.8F);
+                world.playSound(null, player.getBlockPos(), ModSounds.CAST_LIGHTNING, SoundCategory.PLAYERS, 1.0F, 0.8F);
             }
             case TIME_STOP -> {
                 for (LivingEntity e : targets(world, player, 12)) {
@@ -356,7 +357,7 @@ public final class SwordAbilities {
                     if (to.dotProduct(look) <= 0 || to.subtract(look.multiply(to.dotProduct(look))).length() > 1.5) continue;
                     e.damage(world.getDamageSources().sonicBoom(player), damage);
                 }
-                world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 1.0F, 1.0F);
+                world.playSound(null, player.getBlockPos(), ModSounds.BEAM, SoundCategory.PLAYERS, 1.0F, 1.0F);
             }
         }
         player.getItemCooldownManager().set(stack.getItem(), Math.round(cooldownTicks(stack) * Skills.cooldownMultiplier(player)));

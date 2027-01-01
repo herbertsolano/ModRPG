@@ -19,6 +19,8 @@
     "EntityMixin",
     "ItemMixin",
     "LivingEntityMixin",
+    "CreatureVoiceMixin",
+    "AmbientVoiceMixin",
     "PlayerInventoryMixin",
     "SkillHooksMixin",
     "VillagerEntityMixin",

@@ -5,6 +5,7 @@ import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EntityType;
@@ -19,7 +20,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Formatting;
 import net.minecraft.world.World;
@@ -80,7 +80,7 @@ public final class GreatWorm {
             dust(80);
             world.spawnParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.5, getZ(), 2, 0.5, 0.2, 0.5, 0);
             ModParticles.shockwave(world, getPos(), 7, 0xD8C090);
-            playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 2F, 0.6F);
+            ModSounds.roar(this, 2F);
             return hit.size();
         }
 
@@ -136,9 +136,5 @@ public final class GreatWorm {
 
         @Override public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource source) { return false; }
         @Override public BossBarSupport bossBar() { return bossBar; }
-        @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_SILVERFISH_AMBIENT; }
-        @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_SILVERFISH_HURT; }
-        @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_RAVAGER_DEATH; }
-        @Override public float getSoundPitch() { return 0.5F; }
     }
 }

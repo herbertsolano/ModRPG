@@ -2,6 +2,7 @@ package com.mimod.entity;
 
 import com.mimod.DragonRealmMod;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import com.mimod.world.Waves;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
@@ -30,7 +31,6 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec3d;
@@ -285,7 +285,7 @@ public final class DimensionMobs {
                         world.spawnParticles(spec.particle(), getX(), getBodyY(0.5), getZ(), 30, 0.4, 0.8, 0.4, 0.2);
                         Vec3d near = target.getPos().add(random.nextGaussian() * 2, 0, random.nextGaussian() * 2);
                         teleport(near.x, target.getY(), near.z, true);
-                        playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1F, 1.2F);
+                        playSound(ModSounds.BLINK, 1F, 1.2F);
                         cooldown = 80;
                     }
                 }
@@ -321,13 +321,13 @@ public final class DimensionMobs {
                     }
                     world.spawnParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.2, getZ(), 6, 2, 0.1, 2, 0);
                     ModParticles.shockwave(world, getPos(), 4.5, 0xC8B8A0);
-                    playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 1.2F, 0.8F);
+                    playSound(ModSounds.SHOCKWAVE, 1F, 1.1F);
                     yield true;
                 }
                 case STALKER -> {
                     for (Mob ally : world.getEntitiesByClass(Mob.class, getBoundingBox().expand(10), m -> m.getType() == getType()))
                         ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 120, 1));
-                    playSound(SoundEvents.ENTITY_WOLF_HOWL, 1.2F, 1.1F);
+                    ModSounds.roar(this, 1.2F);
                     yield true;
                 }
                 case CRAWLER -> {
@@ -361,7 +361,7 @@ public final class DimensionMobs {
             }
             DamageSource source = world.getDamageSources().indirectMagic(this, this);
             if (target.damage(source, (float) spec.damage() * 0.75F)) afflict(spec, this, target);
-            playSound(SoundEvents.ENTITY_EVOKER_CAST_SPELL, 1F, 1.3F);
+            playSound(ModSounds.CAST_SHADOW, 1F, 1.3F);
         }
 
         /** Con media vida llama a dos criaturas de su dimensión que no sean como ella. */
@@ -372,32 +372,6 @@ public final class DimensionMobs {
                     if (type != getType()) Waves.call(world, this, type, random.nextGaussian(), 0, random.nextGaussian());
             }
             world.spawnParticles(spec().particle(), getX(), getBodyY(0.5), getZ(), 40, 1, 1, 1, 0.1);
-        }
-
-        @Override
-        protected SoundEvent getAmbientSound() {
-            return switch (spec().body()) {
-                case STALKER -> SoundEvents.ENTITY_WOLF_GROWL;
-                case BRUTE -> SoundEvents.ENTITY_RAVAGER_AMBIENT;
-                case FLOATER -> SoundEvents.ENTITY_VEX_AMBIENT;
-                case CRAWLER -> SoundEvents.ENTITY_SPIDER_AMBIENT;
-            };
-        }
-
-        @Override
-        protected SoundEvent getHurtSound(DamageSource source) {
-            return switch (spec().body()) {
-                case STALKER -> SoundEvents.ENTITY_WOLF_HURT;
-                case BRUTE -> SoundEvents.ENTITY_RAVAGER_HURT;
-                case FLOATER -> SoundEvents.ENTITY_VEX_HURT;
-                case CRAWLER -> SoundEvents.ENTITY_SPIDER_HURT;
-            };
-        }
-
-        @Override
-        protected SoundEvent getDeathSound() {
-            return spec().body() == Body.BRUTE ? SoundEvents.ENTITY_RAVAGER_DEATH : spec().body() == Body.FLOATER ? SoundEvents.ENTITY_VEX_DEATH
-                    : SoundEvents.ENTITY_SPIDER_DEATH;
         }
 
         @Override

@@ -8,12 +8,12 @@ import com.mimod.entity.DimensionMobs;
 import com.mimod.entity.ModEntities;
 import com.mimod.item.Gear;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import com.mimod.world.Waves;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.boss.BossBar;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
@@ -24,8 +24,6 @@ import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.Item;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.math.Vec3d;
@@ -69,7 +67,7 @@ public final class LichKing {
             WitherSkullEntity projectile = new WitherSkullEntity(world, this, dir);
             projectile.setPosition(getX() + dir.x, getEyeY() - 0.2, getZ() + dir.z);
             world.spawnEntity(projectile);
-            playSound(SoundEvents.ENTITY_WITHER_SHOOT, 1F, 1.2F);
+            playSound(ModSounds.CAST_SHADOW, 1F, 1.2F);
             return projectile;
         }
 
@@ -82,7 +80,7 @@ public final class LichKing {
                 p.setFrozenTicks(160);
             }
             world.spawnParticles(ModParticles.FROST, getX(), getBodyY(0.5), getZ(), 80, 3, 1, 3, 0.05);
-            playSound(SoundEvents.BLOCK_GLASS_BREAK, 2F, 0.5F);
+            playSound(ModSounds.CAST_ICE, 2F, 0.8F);
             return players.size();
         }
 
@@ -94,7 +92,7 @@ public final class LichKing {
                 Waves.call(world, this, type, random.nextGaussian() * 2, 0, random.nextGaussian() * 2);
             }
             world.spawnParticles(ModParticles.SHADE, getX(), getY() + 0.2, getZ(), 40, 2, 0.2, 2, 0.02);
-            playSound(SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, 1.5F, 0.7F);
+            playSound(ModSounds.SUMMON, 1.5F, 0.9F);
             return count;
         }
 
@@ -127,8 +125,5 @@ public final class LichKing {
         }
 
         @Override public BossBarSupport bossBar() { return bossBar; }
-        @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_WITHER_SKELETON_AMBIENT; }
-        @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_WITHER_SKELETON_HURT; }
-        @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_WITHER_DEATH; }
     }
 }

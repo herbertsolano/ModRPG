@@ -2,6 +2,7 @@ package com.mimod.artifact;
 
 import com.mimod.Register;
 import com.mimod.item.CraftRarity;
+import com.mimod.world.ModSounds;
 import com.mojang.serialization.Codec;
 import net.minecraft.component.ComponentType;
 import net.minecraft.entity.player.PlayerEntity;
@@ -88,7 +89,7 @@ public class ArtifactItem extends Item {
     public boolean onClicked(ItemStack stack, ItemStack otherStack, Slot slot, ClickType clickType, PlayerEntity player, StackReference cursor) {
         if (clickType != ClickType.RIGHT || !otherStack.isOf(Items.EXPERIENCE_BOTTLE) || level(stack) >= MAX_LEVEL) return false;
         otherStack.decrement(1);
-        if (addXp(stack, BOTTLE_XP) > 0) player.playSound(SoundEvents.ENTITY_PLAYER_LEVELUP, 0.6F, 1.4F);
+        if (addXp(stack, BOTTLE_XP) > 0) player.playSound(ModSounds.LEVEL_UP, 0.6F, 1.2F);
         else player.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.0F);
         return true;
     }

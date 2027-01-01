@@ -5,13 +5,11 @@ import com.mimod.entity.ModEntities;
 import com.mimod.world.ModParticles;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 
@@ -80,12 +78,6 @@ public final class SkyBosses {
         }
 
         @Override public boolean cannotDespawn() { return true; }
-        @Override protected SoundEvent getHurtSound(DamageSource source) {
-            return getType() == CHERRY_GUARDIAN ? SoundEvents.BLOCK_CHERRY_WOOD_HIT : SoundEvents.BLOCK_GLASS_HIT;
-        }
-        @Override protected SoundEvent getDeathSound() {
-            return getType() == CHERRY_GUARDIAN ? SoundEvents.BLOCK_CHERRY_WOOD_BREAK : SoundEvents.BLOCK_GLASS_BREAK;
-        }
     }
 
     public static void init() {

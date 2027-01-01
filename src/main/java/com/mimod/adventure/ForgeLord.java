@@ -8,6 +8,7 @@ import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.entity.RigPoser;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
@@ -29,8 +30,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
@@ -83,7 +82,7 @@ public final class ForgeLord {
         ForgeLordEntity boss = FORGE_LORD.spawn(world, pos, SpawnReason.MOB_SUMMONED);
         if (boss == null) return null;
         world.spawnParticles(ModParticles.EMBER, boss.getX(), boss.getY() + 1, boss.getZ(), 40, 1, 1, 1, 0.1);
-        boss.playSound(SoundEvents.BLOCK_ANVIL_LAND, 2F, 0.5F);
+        boss.playSound(ModSounds.BOSS_APPEAR, 2F, 1F);
         return boss;
     }
 
@@ -169,7 +168,7 @@ public final class ForgeLord {
             ModParticles.shockwave(world, getPos(), 6, 0xFF9040);
             world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.DEEPSLATE.getDefaultState()),
                     getX(), getY() + 0.1, getZ(), 60, 3, 0.1, 3, 0.2);
-            playSound(SoundEvents.BLOCK_ANVIL_LAND, 2F, 0.6F);
+            playSound(ModSounds.SHOCKWAVE, 2F, 0.9F);
             return hits;
         }
 
@@ -195,13 +194,13 @@ public final class ForgeLord {
                             p.velocityModified = true;
                         }
                         world.spawnParticles(ModParticles.SLASH, getX(), getY() + 1, getZ(), 6, 2, 0.3, 2, 0);
-                        playSound(SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.2F, 0.6F);
+                        playSound(ModSounds.SLASH, 1.5F, 0.7F);
                     }
                 }
                 case CHARGE -> {
                     if (t < 12) {
                         getNavigation().stop();
-                        if (t == 0) playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 1.5F, 1.2F);
+                        if (t == 0) playSound(ModSounds.CHARGE, 1.5F, 1.2F);
                         world.spawnParticles(ParticleTypes.SMOKE, getX(), getY() + 0.3, getZ(), 6, 0.5, 0.1, 0.5, 0.02);
                     } else {
                         setVelocity(dash.x * 0.9, getVelocity().y, dash.z * 0.9);
@@ -216,7 +215,7 @@ public final class ForgeLord {
                     }
                 }
                 case ROAR -> {
-                    if (t == 0) playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 2F, 0.6F);
+                    if (t == 0) ModSounds.roar(this, 2F);
                     if (t == 10) {
                         for (PlayerEntity p : playersNear(8)) {
                             Vec3d away = p.getPos().subtract(getPos()).multiply(1, 0, 1).normalize();
@@ -244,7 +243,7 @@ public final class ForgeLord {
                                     p.setOnFireFor(5);
                                 }
                         }
-                        playSound(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.5F, 0.8F);
+                        playSound(ModSounds.CAST_FIRE, 1.5F, 0.8F);
                     }
                 }
                 default -> {}
@@ -291,9 +290,6 @@ public final class ForgeLord {
         }
 
         @Override public BossBarSupport bossBar() { return bossBar; }
-        @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_IRON_GOLEM_STEP; }
-        @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_IRON_GOLEM_HURT; }
-        @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_IRON_GOLEM_DEATH; }
 
         @Override
         public void writeCustomDataToNbt(NbtCompound nbt) {

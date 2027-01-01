@@ -1,6 +1,7 @@
 package com.mimod.entity;
 
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -67,6 +68,7 @@ public class BossBarSupport {
             type.spawn(world, pos, SpawnReason.MOB_SUMMONED);
         }
         world.spawnParticles(ModParticles.SOUL_FLAME, boss.getX(), boss.getBodyY(0.5), boss.getZ(), 40, 2, 1, 2, 0.05);
+        boss.playSound(ModSounds.SUMMON, 1.5F, 1F);
     }
 
     public void visible(boolean visible) {

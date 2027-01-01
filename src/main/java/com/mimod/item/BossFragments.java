@@ -3,6 +3,7 @@ package com.mimod.item;
 import com.mimod.DragonRealmMod;
 import com.mimod.Register;
 import com.mimod.entity.BossBarSupport;
+import com.mimod.world.ModSounds;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
@@ -23,6 +24,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -100,11 +102,16 @@ public final class BossFragments {
         return nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
     }
 
+    /** Uno de los 24 jefes con fragmento. */
+    private static boolean isBoss(LivingEntity entity) {
+        var id = Registries.ENTITY_TYPE.getId(entity.getType());
+        return id.getNamespace().equals(DragonRealmMod.MOD_ID) && FRAGMENTS.containsKey(id.getPath());
+    }
+
     /** Suelta el fragmento del jefe si la tirada ({@code roll}, 0..1) sale por debajo del 20 %. Devuelve la entidad soltada o null. */
     public static ItemEntity drop(ServerWorld world, LivingEntity boss, Entity killer, float roll) {
         Item fragment = FRAGMENTS.get(Registries.ENTITY_TYPE.getId(boss.getType()).getPath());
-        if (fragment == null || !Registries.ENTITY_TYPE.getId(boss.getType()).getNamespace().equals(DragonRealmMod.MOD_ID)
-                || boss.getCommandTags().contains(BossBarSupport.WEAKENED) || !(killer instanceof ServerPlayerEntity player) || roll >= CHANCE) {
+        if (!isBoss(boss) || boss.getCommandTags().contains(BossBarSupport.WEAKENED) || !(killer instanceof ServerPlayerEntity player) || roll >= CHANCE) {
             return null;
         }
         ItemEntity item = new ItemEntity(world, boss.getX(), boss.getY() + 0.5, boss.getZ(), bound(fragment, player));
@@ -117,7 +124,9 @@ public final class BossFragments {
 
     public static void init() {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-            if (entity.getWorld() instanceof ServerWorld world) drop(world, entity, source.getAttacker(), world.random.nextFloat());
+            if (!(entity.getWorld() instanceof ServerWorld world)) return;
+            drop(world, entity, source.getAttacker(), world.random.nextFloat());
+            if (isBoss(entity)) world.playSound(null, entity.getBlockPos(), ModSounds.BOSS_DEFEATED, SoundCategory.PLAYERS, 2F, 1F);
         });
     }
 

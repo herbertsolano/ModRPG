@@ -51,7 +51,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -331,7 +330,7 @@ public final class PlayerHome {
         BlockPos to = landing(world, home.getPos());
         player.stopRiding();
         Waves.teleport(player, world, to);
-        world.playSound(null, to, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 1F, 1F);
+        world.playSound(null, to, ModSounds.WAYSTONE, SoundCategory.PLAYERS, 1F, 1F);
         READY.put(player.getUuid(), now + cooldownMinutes(home.level()) * 1200L);
         return null;
     }

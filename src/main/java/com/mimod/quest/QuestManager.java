@@ -6,6 +6,7 @@ import com.mimod.item.BossFragments;
 import com.mimod.item.ModItems;
 import com.mimod.rpg.Reputation;
 import com.mimod.rpg.Skills;
+import com.mimod.world.ModSounds;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -23,7 +24,6 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -162,7 +162,7 @@ public final class QuestManager {
                 .formatted(Formatting.GRAY), false);
         if (quest.id().startsWith("guild_")) Guilds.onComplete(player, quest);
         if (quest.id().startsWith("story_")) player.sendMessage(Text.translatable("story.mimod.return").formatted(Formatting.AQUA), false);
-        player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8F, 1.0F);
+        player.getWorld().playSound(null, player.getBlockPos(), ModSounds.QUEST_COMPLETE, SoundCategory.PLAYERS, 0.8F, 1.0F);
     }
 
     public static int showSummary(ServerPlayerEntity player) {

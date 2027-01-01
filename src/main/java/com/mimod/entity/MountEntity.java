@@ -54,38 +54,29 @@ import static com.mimod.DragonRealmMod.id;
  */
 public class MountEntity extends TameableEntity implements JumpingMount {
     public enum Kind {
-        GIANT_WOLF(stack -> stack.isIn(ItemTags.MEAT), 40, 0.32, 6, 4, 0.9, SoundEvents.ENTITY_WOLF_AMBIENT, SoundEvents.ENTITY_WOLF_HURT),
-        VOID_BEETLE(stack -> stack.isOf(ModBlocks.VOID_BLOOM.asItem()) || stack.isOf(Items.CHORUS_FRUIT), 60, 0.24, 5, 12, 0.6,
-                SoundEvents.ENTITY_SILVERFISH_AMBIENT, SoundEvents.ENTITY_SPIDER_HURT),
-        GRIFFIN(stack -> stack.isOf(Items.RABBIT) || stack.isOf(Items.CHICKEN) || stack.isOf(Items.COD), 36, 0.3, 5, 2, 0,
-                SoundEvents.ENTITY_PARROT_AMBIENT, SoundEvents.ENTITY_PHANTOM_HURT),
+        GIANT_WOLF(stack -> stack.isIn(ItemTags.MEAT), 40, 0.32, 6, 4, 0.9),
+        VOID_BEETLE(stack -> stack.isOf(ModBlocks.VOID_BLOOM.asItem()) || stack.isOf(Items.CHORUS_FRUIT), 60, 0.24, 5, 12, 0.6),
+        GRIFFIN(stack -> stack.isOf(Items.RABBIT) || stack.isOf(Items.CHICKEN) || stack.isOf(Items.COD), 36, 0.3, 5, 2, 0),
         // Mascotas que pelean (no se montan): el zorro quema lo que muerde; el búho avisa de los monstruos cercanos.
-        FIRE_FOX(stack -> stack.isOf(Items.SWEET_BERRIES) || stack.isOf(Items.GLOW_BERRIES), 24, 0.33, 5, 2, 0,
-                SoundEvents.ENTITY_FOX_AMBIENT, SoundEvents.ENTITY_FOX_HURT),
-        OWL(stack -> stack.isOf(Items.SPIDER_EYE) || stack.isOf(Items.RABBIT), 16, 0.3, 3, 0, 0,
-                SoundEvents.ENTITY_PARROT_AMBIENT, SoundEvents.ENTITY_PARROT_HURT),
+        FIRE_FOX(stack -> stack.isOf(Items.SWEET_BERRIES) || stack.isOf(Items.GLOW_BERRIES), 24, 0.33, 5, 2, 0),
+        OWL(stack -> stack.isOf(Items.SPIDER_EYE) || stack.isOf(Items.RABBIT), 16, 0.3, 3, 0, 0),
         // Montura submarina del Abismo Marino (ver AbyssalMantaEntity).
-        ABYSSAL_MANTA(stack -> stack.isOf(Items.COD) || stack.isOf(Items.SALMON) || stack.isOf(Items.TROPICAL_FISH), 40, 1.0, 4, 4, 0,
-                SoundEvents.ENTITY_DOLPHIN_AMBIENT_WATER, SoundEvents.ENTITY_DOLPHIN_HURT),
+        ABYSSAL_MANTA(stack -> stack.isOf(Items.COD) || stack.isOf(Items.SALMON) || stack.isOf(Items.TROPICAL_FISH), 40, 1.0, 4, 4, 0),
         // Cría de leviatán (sale del huevo que suelta el leviatán): pegada a su dueño le da respiración y fuerza.
-        LEVIATHAN_HATCHLING(stack -> stack.isOf(Items.COD) || stack.isOf(Items.SALMON) || stack.isOf(Items.TROPICAL_FISH), 36, 0.3, 5, 4, 0,
-                SoundEvents.ENTITY_GUARDIAN_AMBIENT, SoundEvents.ENTITY_GUARDIAN_HURT),
+        LEVIATHAN_HATCHLING(stack -> stack.isOf(Items.COD) || stack.isOf(Items.SALMON) || stack.isOf(Items.TROPICAL_FISH), 36, 0.3, 5, 4, 0),
         // Raptor de las cuevas primitivas: el corredor más rápido.
-        RAPTOR(stack -> stack.isIn(ItemTags.MEAT), 34, 0.38, 7, 3, 0.8, SoundEvents.ENTITY_PARROT_AMBIENT, SoundEvents.ENTITY_RAVAGER_HURT);
+        RAPTOR(stack -> stack.isIn(ItemTags.MEAT), 34, 0.38, 7, 3, 0.8);
 
         public final Predicate<ItemStack> food;
         final double health, speed, damage, armor, jump;
-        final SoundEvent ambient, hurt;
 
-        Kind(Predicate<ItemStack> food, double health, double speed, double damage, double armor, double jump, SoundEvent ambient, SoundEvent hurt) {
+        Kind(Predicate<ItemStack> food, double health, double speed, double damage, double armor, double jump) {
             this.food = food;
             this.health = health;
             this.speed = speed;
             this.damage = damage;
             this.armor = armor;
             this.jump = jump;
-            this.ambient = ambient;
-            this.hurt = hurt;
         }
 
         public boolean rideable() {
@@ -274,7 +265,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
         if (kind() == Kind.OWL && isTamed() && age % 40 == 0 && getOwner() instanceof ServerPlayerEntity owner
                 && owner.squaredDistanceTo(this) < 32 * 32) {
             int seen = warn(owner);
-            if (seen > 0) playSound(SoundEvents.ENTITY_PARROT_AMBIENT, 1F, 0.6F);
+            if (seen > 0) playAmbientSound();
         }
         if (age % 20 == 0) blessOwner();
     }
@@ -331,6 +322,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
         return null;
     }
 
-    @Override protected SoundEvent getAmbientSound() { return kind().ambient; }
-    @Override protected SoundEvent getHurtSound(DamageSource source) { return kind().hurt; }
+    // El lobo y el zorro suenan como los del juego; las demás tienen voz propia (ModSounds.VOICES).
+    @Override protected SoundEvent getAmbientSound() { return kind() == Kind.FIRE_FOX ? SoundEvents.ENTITY_FOX_AMBIENT : SoundEvents.ENTITY_WOLF_AMBIENT; }
+    @Override protected SoundEvent getHurtSound(DamageSource source) { return kind() == Kind.FIRE_FOX ? SoundEvents.ENTITY_FOX_HURT : SoundEvents.ENTITY_WOLF_HURT; }
 }

@@ -4,6 +4,7 @@
   "downfall": 0.4,
   "creature_spawn_probability": 0.1,
   "effects": {
+    "ambient_sound": "mimod:ambient.dusk_forest", "additions_sound": {"sound": "mimod:ambient.dusk_forest.far", "tick_chance": 0.0015},
     "sky_color": 5917306,
     "fog_color": 6969978,
     "water_color": 3816042,

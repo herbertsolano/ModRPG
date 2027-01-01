@@ -1,5 +1,6 @@
 package com.mimod.entity;
 
+import com.mimod.world.ModSounds;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -103,10 +104,11 @@ public final class PetAbilities {
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1));
                 }
                 world.spawnParticles(ParticleTypes.SONIC_BOOM, pet.getX(), pet.getBodyY(0.6), pet.getZ(), 1, 0, 0, 0, 0);
-                world.playSound(null, pet.getBlockPos(), SoundEvents.ENTITY_RAVAGER_ROAR, SoundCategory.NEUTRAL, 1.2F, 1.1F);
+                ModSounds.roar(pet, 1.2F);
             }
             case BREATH -> {
                 Vec3d mouth = pet.getEyePos();
+                ModSounds.breath(pet, BigCreatures.Breath.FIRE, 1F);
                 BigCreatures.breathe(world, pet, mouth, target.getEyePos().subtract(mouth), 7, power, BigCreatures.Breath.FIRE);
             }
         }

@@ -2,6 +2,7 @@ package com.mimod.artifact;
 
 import com.mimod.Channel;
 import com.mimod.Register;
+import com.mimod.world.ModSounds;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -16,7 +17,6 @@ import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -79,7 +79,7 @@ public final class Artifacts {
                         .formatted(Formatting.GOLD), false);
             }
         }
-        if (ups > 0) player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP,
+        if (ups > 0) player.getWorld().playSound(null, player.getBlockPos(), ModSounds.LEVEL_UP,
                 SoundCategory.PLAYERS, 0.7F, 1.4F);
         return ups;
     }

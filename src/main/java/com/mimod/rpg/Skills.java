@@ -4,6 +4,7 @@ import com.mimod.Channel;
 import com.mimod.DragonRealmMod;
 import com.mimod.quest.Quest;
 import com.mimod.world.Dungeons;
+import com.mimod.world.ModSounds;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -30,7 +31,6 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -143,7 +143,7 @@ public final class Skills {
         if (after > before) {
             player.sendMessage(Text.translatable("message.mimod.skill_up", Text.translatable(line.key()).formatted(line.color), after)
                     .formatted(Formatting.GOLD), false);
-            player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.8F, 1.4F);
+            player.getWorld().playSound(null, player.getBlockPos(), ModSounds.LEVEL_UP, SoundCategory.PLAYERS, 0.8F, 1F);
             apply(player);
         }
     }

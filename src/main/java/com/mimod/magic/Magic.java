@@ -11,6 +11,7 @@ import com.mimod.rpg.Classes;
 import com.mimod.rpg.Skills;
 import com.mimod.rpg.WeaponUpgrade;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import com.mimod.world.Waves;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -45,7 +46,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Rarity;
@@ -369,7 +369,7 @@ public final class Magic {
             if (selected(player) == null) player.setAttached(SELECTED, spell.name());
         }
         player.sendMessage(Text.translatable("spell.mimod.learned", spell.title()).formatted(Formatting.LIGHT_PURPLE), false);
-        sound(player, SoundEvents.ENTITY_PLAYER_LEVELUP);
+        sound(player, ModSounds.SKILL_LEARN);
         sync(player);
         return true;
     }
@@ -430,7 +430,7 @@ public final class Magic {
         switch (spell.name()) {
             case "FIREBALL" -> {
                 fireball(player, player.getEyePos().add(look), look.multiply(1.5));
-                sound(player, SoundEvents.ENTITY_BLAZE_SHOOT);
+                sound(player, ModSounds.CAST_FIRE);
                 return 0;
             }
             case "FIRE_RAIN" -> {
@@ -439,13 +439,13 @@ public final class Magic {
                     Vec3d from = at.add(world.random.nextGaussian() * 2.5, 12 + i, world.random.nextGaussian() * 2.5);
                     fireball(player, from, new Vec3d(0, -1.2, 0));
                 }
-                sound(player, SoundEvents.ITEM_FIRECHARGE_USE);
+                sound(player, ModSounds.CAST_FIRE);
                 return 0;
             }
             case "FROST_BOLT" -> {
                 LivingEntity t = target(player, 24);
                 line(player, t == null ? aim(player, 24) : t.getEyePos(), ModParticles.FROST);
-                sound(player, SoundEvents.BLOCK_GLASS_BREAK);
+                sound(player, ModSounds.CAST_ICE);
                 if (t == null) return 0;
                 t.damage(magic(player), 5F * power);
                 t.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 3), player);
@@ -461,7 +461,7 @@ public final class Magic {
                     hit++;
                 }
                 world.spawnParticles(ModParticles.FROST, player.getX(), player.getBodyY(0.5), player.getZ(), 80, 3, 0.5, 3, 0.05);
-                sound(player, SoundEvents.ENTITY_PLAYER_HURT_FREEZE);
+                sound(player, ModSounds.CAST_ICE);
                 return hit;
             }
             case "LIGHTNING" -> {
@@ -482,20 +482,20 @@ public final class Magic {
                     cur = world.getEntitiesByClass(LivingEntity.class, cur.getBoundingBox().expand(6), e -> foe(player, e) && !struck.contains(e))
                             .stream().min(Comparator.comparingDouble(e -> e.squaredDistanceTo(last))).orElse(null);
                 }
-                sound(player, SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT);
+                sound(player, ModSounds.CAST_LIGHTNING);
                 return struck.size();
             }
             case "HEAL" -> {
                 for (PlayerEntity p : allies(player, 8)) p.heal(6F * power);
                 world.spawnParticles(ParticleTypes.HEART, player.getX(), player.getBodyY(0.8), player.getZ(), 10, 2, 0.5, 2, 0);
-                sound(player, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME);
+                sound(player, ModSounds.CAST_LIFE);
                 return 0;
             }
             case "REGENERATION" -> {
                 for (PlayerEntity p : allies(player, 10))
                     p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, Math.round(200 * power), 1));
                 world.spawnParticles(ModParticles.LEAF, player.getX(), player.getBodyY(0.5), player.getZ(), 30, 3, 1, 3, 0);
-                sound(player, SoundEvents.BLOCK_BEACON_POWER_SELECT);
+                sound(player, ModSounds.CAST_LIFE);
                 return 0;
             }
             case "DRAIN" -> {
@@ -505,7 +505,7 @@ public final class Magic {
                 float dmg = 5F * power;
                 t.damage(magic(player), dmg);
                 player.heal(dmg / 2);
-                sound(player, SoundEvents.PARTICLE_SOUL_ESCAPE.value());
+                sound(player, ModSounds.CAST_SHADOW);
                 return 1;
             }
             case "SHADOW_WOLVES" -> {
@@ -522,7 +522,7 @@ public final class Magic {
                     SUMMONS.add(new Summon(wolf, world.getTime() + 600));
                     world.spawnParticles(ParticleTypes.SMOKE, wolf.getX(), wolf.getY() + 0.5, wolf.getZ(), 20, 0.3, 0.3, 0.3, 0.02);
                 }
-                sound(player, SoundEvents.ENTITY_WOLF_HOWL);
+                sound(player, ModSounds.SUMMON);
                 return n;
             }
             case "STONE_WALL" -> {
@@ -538,13 +538,13 @@ public final class Magic {
                             WALLS.add(new Wall(world.getRegistryKey(), pos, world.getTime() + 200));
                         }
                     }
-                sound(player, SoundEvents.BLOCK_STONE_PLACE);
+                sound(player, ModSounds.CAST_EARTH);
                 return 0;
             }
             case "SPARK" -> {
                 LivingEntity t = target(player, 20);
                 line(player, t == null ? aim(player, 20) : t.getEyePos(), ModParticles.SPARK);
-                sound(player, SoundEvents.BLOCK_COPPER_BULB_TURN_ON);
+                sound(player, ModSounds.CAST_LIGHTNING);
                 if (t == null) return 0;
                 t.damage(magic(player), 3F * power);
                 return 1;
@@ -559,7 +559,7 @@ public final class Magic {
                 }
                 for (int i = 1; i <= 8; i++)
                     world.spawnParticles(ModParticles.DRAGON_FLAME, player.getX() + look.x * i, player.getEyeY() - 0.3, player.getZ() + look.z * i, 6, 0.3 * i / 2, 0.3, 0.3 * i / 2, 0.01);
-                sound(player, SoundEvents.ITEM_FIRECHARGE_USE);
+                sound(player, ModSounds.CAST_FIRE);
                 return hit;
             }
             case "METEOR" -> {
@@ -583,7 +583,7 @@ public final class Magic {
                 }
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 300, 0));
                 world.spawnParticles(ModParticles.DRAGON_FLAME, player.getX(), player.getY() + 1, player.getZ(), 300, 7, 1, 7, 0.05);
-                sound(player, SoundEvents.ENTITY_BLAZE_AMBIENT);
+                sound(player, ModSounds.BREATH_FIRE);
                 return hit;
             }
             case "BLIZZARD" -> {
@@ -596,7 +596,7 @@ public final class Magic {
                     hit++;
                 }
                 world.spawnParticles(ModParticles.FROST, at.x, at.y + 3, at.z, 200, 4, 2, 4, 0.05);
-                sound(player, SoundEvents.ENTITY_PLAYER_HURT_FREEZE);
+                sound(player, ModSounds.CAST_ICE);
                 return hit;
             }
             case "ICE_PRISON" -> {
@@ -607,7 +607,7 @@ public final class Magic {
                 t.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 120, 2), player);
                 t.setFrozenTicks(t.getMinFreezeDamageTicks() + 200);
                 world.spawnParticles(ModParticles.FROST, t.getX(), t.getBodyY(0.5), t.getZ(), 60, 0.6, 1, 0.6, 0);
-                sound(player, SoundEvents.BLOCK_GLASS_PLACE);
+                sound(player, ModSounds.CAST_ICE);
                 return 1;
             }
             case "ABSOLUTE_ZERO" -> {
@@ -619,7 +619,7 @@ public final class Magic {
                     hit++;
                 }
                 world.spawnParticles(ModParticles.FROST, player.getX(), player.getY() + 1, player.getZ(), 300, 8, 1, 8, 0.05);
-                sound(player, SoundEvents.ENTITY_PLAYER_HURT_FREEZE);
+                sound(player, ModSounds.BREATH_ICE);
                 return hit;
             }
             case "STORM" -> {
@@ -642,7 +642,7 @@ public final class Magic {
                     p.heal(8F * power);
                 }
                 world.spawnParticles(ModParticles.GLINT, player.getX(), player.getBodyY(0.5), player.getZ(), 40, 2, 1, 2, 0.02);
-                sound(player, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE);
+                sound(player, ModSounds.CAST_LIFE);
                 return 0;
             }
             case "SANCTUARY" -> {
@@ -657,7 +657,7 @@ public final class Magic {
                     hit++;
                 }
                 world.spawnParticles(ModParticles.GLINT, player.getX(), player.getY() + 0.2, player.getZ(), 120, 5, 0.2, 5, 0);
-                sound(player, SoundEvents.BLOCK_BEACON_ACTIVATE);
+                sound(player, ModSounds.CAST_LIFE);
                 return hit;
             }
             case "REBIRTH" -> {
@@ -667,7 +667,7 @@ public final class Magic {
                     p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 400, 2));
                 }
                 world.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getBodyY(0.5), player.getZ(), 150, 2, 1.5, 2, 0.4);
-                sound(player, SoundEvents.ITEM_TOTEM_USE);
+                sound(player, ModSounds.CAST_LIFE);
                 return 0;
             }
             case "CURSE" -> {
@@ -678,7 +678,7 @@ public final class Magic {
                     hit++;
                 }
                 world.spawnParticles(ModParticles.SHADE, player.getX(), player.getBodyY(0.5), player.getZ(), 60, 4, 1, 4, 0.02);
-                sound(player, SoundEvents.ENTITY_WITHER_AMBIENT);
+                sound(player, ModSounds.CAST_SHADOW);
                 return hit;
             }
             case "SHADOW_STEP" -> {
@@ -689,7 +689,7 @@ public final class Magic {
                 player.requestTeleport(behind.x, t.getY(), behind.z);
                 t.damage(magic(player), 14F * power);
                 t.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 60, 0), player);
-                sound(player, SoundEvents.ENTITY_ENDERMAN_TELEPORT);
+                sound(player, ModSounds.BLINK);
                 return 1;
             }
             case "ECLIPSE" -> {
@@ -704,7 +704,7 @@ public final class Magic {
                 }
                 player.heal(total / 3);
                 world.spawnParticles(ParticleTypes.SQUID_INK, player.getX(), player.getY() + 1, player.getZ(), 250, 7, 1.5, 7, 0.02);
-                sound(player, SoundEvents.ENTITY_WARDEN_SONIC_BOOM);
+                sound(player, ModSounds.BEAM);
                 return hit;
             }
             case "EARTHQUAKE" -> {
@@ -718,14 +718,14 @@ public final class Magic {
                 }
                 world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.DIRT.getDefaultState()),
                         player.getX(), player.getY(), player.getZ(), 120, 4, 0.1, 4, 0.1);
-                sound(player, SoundEvents.ENTITY_RAVAGER_ROAR);
+                sound(player, ModSounds.SHOCKWAVE);
                 return hit;
             }
             case "STONE_SKIN" -> {
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 400, 2));
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 400, 2));
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 400, 0));
-                sound(player, SoundEvents.BLOCK_DEEPSLATE_PLACE);
+                sound(player, ModSounds.CAST_EARTH);
                 return 0;
             }
             case "CATACLYSM" -> {
@@ -738,7 +738,7 @@ public final class Magic {
                     hit++;
                 }
                 world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, player.getX(), player.getY(), player.getZ(), 4, 5, 0.5, 5, 0);
-                sound(player, SoundEvents.ENTITY_GENERIC_EXPLODE.value());
+                sound(player, ModSounds.SHOCKWAVE);
                 return hit;
             }
             default -> {
@@ -754,7 +754,7 @@ public final class Magic {
                     hit++;
                 }
                 world.spawnParticles(ParticleTypes.EXPLOSION, player.getX() + look.x * 2, player.getEyeY(), player.getZ() + look.z * 2, 3, 0.5, 0.5, 0.5, 0);
-                sound(player, SoundEvents.ENTITY_GENERIC_EXPLODE.value());
+                sound(player, ModSounds.SHOCKWAVE);
                 return hit;
             }
         }
@@ -918,12 +918,12 @@ public final class Magic {
 
     private static SoundEvent sound(School school) {
         return switch (school) {
-            case FIRE -> SoundEvents.ITEM_FIRECHARGE_USE;
-            case ICE -> SoundEvents.BLOCK_GLASS_BREAK;
-            case LIGHTNING -> SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT;
-            case LIFE -> SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME;
-            case SHADOW -> SoundEvents.PARTICLE_SOUL_ESCAPE.value();
-            case EARTH -> SoundEvents.BLOCK_STONE_BREAK;
+            case FIRE -> ModSounds.CAST_FIRE;
+            case ICE -> ModSounds.CAST_ICE;
+            case LIGHTNING -> ModSounds.CAST_LIGHTNING;
+            case LIFE -> ModSounds.CAST_LIFE;
+            case SHADOW -> ModSounds.CAST_SHADOW;
+            case EARTH -> ModSounds.CAST_EARTH;
         };
     }
 
@@ -999,7 +999,7 @@ public final class Magic {
     }
 
     private static void sound(PlayerEntity player, SoundEvent sound) {
-        player.getWorld().playSound(null, player.getBlockPos(), sound, SoundCategory.PLAYERS, 1F, 1F);
+        player.getWorld().playSound(null, player.getBlockPos(), sound, SoundCategory.PLAYERS, 1F, 0.92F + player.getRandom().nextFloat() * 0.16F);
     }
 
     // ---- cosas temporales: muros de piedra y lobos de sombra ----

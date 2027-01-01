@@ -140,6 +140,7 @@ import com.mimod.world.Caravans;
 import com.mimod.world.CrystalForest;
 import com.mimod.world.DimensionEvents;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import org.slf4j.LoggerFactory;
 import net.minecraft.entity.vehicle.BoatEntity;
 import com.mimod.world.Dungeons;
@@ -304,6 +305,7 @@ import net.minecraft.world.poi.PointOfInterestTypes;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -1997,6 +1999,44 @@ public class ModGameTests implements FabricGameTest {
             String type = json(res("data/mimod/worldgen/biome/" + biome + ".json")).getAsJsonObject("effects").getAsJsonObject("particle")
                     .getAsJsonObject("options").get("type").getAsString();
             ctx.assertTrue(type.startsWith("mimod:") && ModParticles.ALL.containsKey(type.substring(6)), biome + " usa " + type);
+        }
+        ctx.complete();
+    }
+
+    /** Personas y variantes de criaturas del juego: suenan como en vanilla. */
+    private static final Set<String> VANILLA_VOICES = Set.of("void_crossbowman", "lost_miner", "ore_slime", "mini_skeleton", "mini_creeper", "mini_spider",
+            "mini_enderman", "archmage", "fire_fox", "giant_wolf", "piglin_king", "dwarf_smith", "village_blacksmith", "hired_farmer", "hired_miner", "hired_guard", "hired_lumberjack",
+            "hired_merchant", "village_guard", "bandit", "bandit_chief", "goblin_trader", "nether_goblin_trader", "frost_creeper", "magma_creeper",
+            "toxic_creeper", "storm_creeper", "ender_creeper", "magma_bull", "crimson_sheep", "ember_hen", "ash_hare", "basalt_goat", "firefly");
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void everySoundExistsAndEveryCreatureHasAVoice(TestContext ctx) throws IOException {
+        JsonObject sounds = json(res("assets/mimod/sounds.json")).getAsJsonObject(), lang = json(res("assets/mimod/lang/en_us.json")).getAsJsonObject();
+        ctx.assertTrue(sounds.keySet().equals(ModSounds.ALL.keySet()), "sounds.json y ModSounds no coinciden");
+        for (String name : sounds.keySet()) {
+            JsonObject entry = sounds.getAsJsonObject(name);
+            boolean ambient = name.startsWith("ambient.");
+            ctx.assertTrue(ambient || lang.has(entry.get("subtitle").getAsString()), name + " sin subtítulo");
+            for (var take : entry.getAsJsonArray("sounds")) {
+                byte[] ogg = Files.readAllBytes(res("assets/mimod/sounds/" + take.getAsJsonObject().get("name").getAsString().substring(6) + ".ogg"));
+                ctx.assertTrue(new String(ogg, 29, 6, StandardCharsets.US_ASCII).equals("vorbis"), name + " no es OGG Vorbis");
+                ctx.assertTrue(ogg[39] == (take.getAsJsonObject().has("stream") ? 2 : 1), name + ": en estéreo no se sabría de dónde viene");
+            }
+        }
+        Set<String> silent = new HashSet<>(), unknown = new HashSet<>(ModSounds.VOICES.keySet());
+        for (EntityType<?> type : Registries.ENTITY_TYPE) {
+            Identifier id = EntityType.getId(type);
+            if (!id.getNamespace().equals("mimod") || !(type.create(ctx.getWorld()) instanceof MobEntity mob)) continue;
+            unknown.remove(id.getPath());
+            if (ModSounds.voice(mob) == null && !VANILLA_VOICES.contains(id.getPath())) silent.add(id.getPath());
+        }
+        ctx.assertTrue(silent.isEmpty() && unknown.isEmpty(), "Sin voz: " + silent + "; voz sin criatura: " + unknown);
+        float worm = ((MobEntity) Registries.ENTITY_TYPE.get(Identifier.of("mimod", "great_worm")).create(ctx.getWorld())).getSoundPitch();
+        ctx.assertTrue(worm < 0.91F, "El gusano habla con voz aguda: " + worm);
+        for (String biome : List.of("dragon_highlands", "void_forest", "sculk_caverns", "sky_gardens", "abyssal_trench", "dusk_woods")) {
+            JsonObject effects = json(res("data/mimod/worldgen/biome/" + biome + ".json")).getAsJsonObject().getAsJsonObject("effects");
+            String loop = effects.get("ambient_sound").getAsString(), far = effects.getAsJsonObject("additions_sound").get("sound").getAsString();
+            ctx.assertTrue(ModSounds.ALL.containsKey(loop.substring(6)) && far.equals(loop + ".far"), biome + " suena a " + loop);
         }
         ctx.complete();
     }

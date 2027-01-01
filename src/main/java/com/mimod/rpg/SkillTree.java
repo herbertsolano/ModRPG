@@ -2,6 +2,7 @@ package com.mimod.rpg;
 
 import com.mimod.Channel;
 import com.mimod.DragonRealmMod;
+import com.mimod.world.ModSounds;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -18,7 +19,6 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -130,7 +130,7 @@ public final class SkillTree {
         player.setAttached(RANKS, Map.copyOf(ranks));
         player.sendMessage(Text.translatable("skill_tree.mimod.learned", Text.translatable(node.key()), ranks.get(id))
                 .formatted(Formatting.GOLD), true);
-        player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE, SoundCategory.PLAYERS, 0.8F, 1.2F);
+        player.getWorld().playSound(null, player.getBlockPos(), ModSounds.SKILL_LEARN, SoundCategory.PLAYERS, 0.8F, 1F);
         apply(player);
         return true;
     }

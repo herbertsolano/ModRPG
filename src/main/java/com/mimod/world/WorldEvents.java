@@ -270,7 +270,7 @@ public final class WorldEvents {
             boss.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 600, 0));
             bosses.add(boss);
         }
-        world.playSound(null, center, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1F, 0.6F);
+        world.playSound(null, center, ModSounds.BOSS_APPEAR, SoundCategory.HOSTILE, 2F, 0.9F);
         return bosses;
     }
 

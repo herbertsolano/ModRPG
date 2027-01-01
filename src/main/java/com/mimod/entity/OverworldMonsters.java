@@ -1,6 +1,7 @@
 package com.mimod.entity;
 
 import com.mimod.rpg.BanditDeals;
+import com.mimod.world.ModSounds;
 import com.mimod.world.Waves;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -22,7 +23,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.random.Random;
@@ -124,7 +124,7 @@ public final class OverworldMonsters {
         public List<Monster> callBandits(ServerWorld world) {
             List<Monster> called = new ArrayList<>();
             for (int i = 0; i < 2; i++) called.add(Waves.call(world, this, BANDIT, random.nextBetween(-2, 2), 0, random.nextBetween(-2, 2)));
-            playSound(SoundEvents.EVENT_RAID_HORN.value(), 2F, 1.4F);
+            playSound(ModSounds.WAR_HORN, 2F, 1.4F);
             return called;
         }
 

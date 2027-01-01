@@ -7,6 +7,7 @@ import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -20,7 +21,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -101,7 +101,10 @@ public final class RealmBosses {
         public int ability(ServerWorld world, int index, LivingEntity target) {
             EntityType<?> type = getType();
             if (type == DRAGON_MATRIARCH) return switch (index) {
-                case 0 -> BigCreatures.breathe(world, this, getEyePos(), target.getEyePos().subtract(getEyePos()), 12, 8F, BigCreatures.Breath.FIRE);
+                case 0 -> {
+                    ModSounds.breath(this, BigCreatures.Breath.FIRE, 2F);
+                    yield BigCreatures.breathe(world, this, getEyePos(), target.getEyePos().subtract(getEyePos()), 12, 8F, BigCreatures.Breath.FIRE);
+                }
                 case 1 -> summon(world, "wyrmling", 2);
                 default -> {
                     for (int i = 0; i < 3; i++) {
@@ -199,7 +202,7 @@ public final class RealmBosses {
                 Vec3d p = from.add(dir.normalize().multiply(i));
                 world.spawnParticles(ParticleTypes.SONIC_BOOM, p.x, p.y, p.z, 1, 0, 0, 0, 0);
             }
-            playSound(SoundEvents.ENTITY_WARDEN_SONIC_BOOM, 3F, 1F);
+            playSound(ModSounds.BEAM, 3F, 1F);
             target.damage(world.getDamageSources().sonicBoom(this), 10F);
             return 1;
         }

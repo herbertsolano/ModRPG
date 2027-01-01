@@ -1,18 +1,16 @@
 package com.mimod.entity;
 
+import com.mimod.world.ModSounds;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 
 /**
@@ -63,26 +61,6 @@ public class CyclopsEntity extends DimensionalMonster {
         }
         world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, getSteppingBlockState()), getX(), getY() + 0.1, getZ(),
                 60, STOMP_RADIUS / 2, 0.1, STOMP_RADIUS / 2, 0.15);
-        world.playSound(null, getBlockPos(), SoundEvents.ENTITY_RAVAGER_STUNNED, SoundCategory.HOSTILE, 1.5F, 0.6F);
-    }
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENTITY_RAVAGER_AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENTITY_RAVAGER_HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_RAVAGER_DEATH;
-    }
-
-    @Override
-    public float getSoundPitch() {
-        return 0.7F;
+        world.playSound(null, getBlockPos(), ModSounds.SHOCKWAVE, SoundCategory.HOSTILE, 1.5F, 0.9F);
     }
 }

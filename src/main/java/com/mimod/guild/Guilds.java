@@ -5,6 +5,7 @@ import com.mimod.block.FacingBlock;
 import com.mimod.quest.Quest;
 import com.mimod.quest.QuestManager;
 import com.mimod.quest.QuestProgress;
+import com.mimod.world.ModSounds;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -160,7 +161,7 @@ public final class Guilds {
                 applyPerks(player);
                 player.sendMessage(Text.translatable("guild.mimod.rank_up", Text.translatable("guild.mimod." + guild.key()),
                         Text.translatable("guild.mimod.rank." + after)).formatted(Formatting.GOLD), false);
-                player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 1F, 1.2F);
+                player.getWorld().playSound(null, player.getBlockPos(), ModSounds.LEVEL_UP, SoundCategory.PLAYERS, 1F, 1F);
             }
             player.sendMessage(Text.translatable("guild.mimod.next", current(player, guild).description()).formatted(Formatting.YELLOW), false);
         }

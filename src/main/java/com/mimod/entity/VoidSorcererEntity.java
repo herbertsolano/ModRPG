@@ -1,6 +1,7 @@
 package com.mimod.entity;
 
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -12,7 +13,6 @@ import net.minecraft.entity.mob.EvokerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 
 /**
@@ -73,7 +73,7 @@ public class VoidSorcererEntity extends EvokerEntity implements Boss {
     }
 
     private void levitate(ServerWorld world) {
-        world.playSound(null, getBlockPos(), SoundEvents.ENTITY_SHULKER_SHOOT, SoundCategory.HOSTILE, 1.5F, 0.6F);
+        world.playSound(null, getBlockPos(), ModSounds.CAST_SHADOW, SoundCategory.HOSTILE, 1.5F, 0.6F);
         world.spawnParticles(ModParticles.GLINT, getX(), getY() + 1, getZ(), 40, 4.0, 1.0, 4.0, 0.05);
         for (PlayerEntity player : BossAbilities.playersAround(this, world, 10.0)) {
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 50, 2), this);
@@ -87,9 +87,9 @@ public class VoidSorcererEntity extends EvokerEntity implements Boss {
             double y = getY() + random.nextInt(9) - 4;
             double z = getZ() + (random.nextDouble() - 0.5) * 24.0;
             if (teleport(x, y, z, true)) {
-                getWorld().playSound(null, prevX, prevY, prevZ, SoundEvents.ENTITY_ENDERMAN_TELEPORT,
+                getWorld().playSound(null, prevX, prevY, prevZ, ModSounds.BLINK,
                         SoundCategory.HOSTILE, 1.0F, 0.8F);
-                playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.0F, 0.8F);
+                playSound(ModSounds.BLINK, 1.0F, 0.8F);
                 return true;
             }
         }

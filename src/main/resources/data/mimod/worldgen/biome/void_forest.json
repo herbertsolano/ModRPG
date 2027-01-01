@@ -4,6 +4,7 @@
   "downfall": 0.0,
   "creature_spawn_probability": 0.12,
   "effects": {
+    "ambient_sound": "mimod:ambient.void_lands", "additions_sound": {"sound": "mimod:ambient.void_lands.far", "tick_chance": 0.0015},
     "sky_color": 5974662,
     "fog_color": 3807829,
     "water_color": 6963104,

@@ -1,5 +1,6 @@
 package com.mimod.entity;
 
+import com.mimod.world.ModSounds;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -15,8 +16,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec3d;
@@ -97,7 +96,7 @@ public class DragonKnightEntity extends WitherSkeletonEntity implements Boss {
             velocityDirty = true;
             chargeTicks = 20;
             chargeCooldown = enraged ? CHARGE_COOLDOWN / 2 : CHARGE_COOLDOWN;
-            world.playSound(null, getBlockPos(), SoundEvents.ENTITY_RAVAGER_ROAR, SoundCategory.HOSTILE, 1.5F, 1.2F);
+            ModSounds.roar(this, 1.5F);
         }
     }
 

@@ -2,6 +2,7 @@ package com.mimod.waystone;
 
 import com.mimod.Channel;
 import com.mimod.Register;
+import com.mimod.world.ModSounds;
 import com.mimod.world.Waves;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -18,7 +19,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Rarity;
@@ -81,7 +81,7 @@ public final class Waystones {
             updated.add(global);
             player.setAttached(DISCOVERED, List.copyOf(updated));
             player.sendMessage(Text.translatable("message.mimod.waystone_discovered", name).formatted(Formatting.AQUA), true);
-            world.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.BLOCKS, 1.0F, 1.2F);
+            world.playSound(null, pos, ModSounds.WAYSTONE, SoundCategory.BLOCKS, 1.0F, 1.2F);
         }
         sync(player);
     }
@@ -127,7 +127,7 @@ public final class Waystones {
         player.addExperienceLevels(-cost);
         BlockPos pos = target.pos();
         Waves.teleport(player, world, pos.up());
-        world.playSound(null, pos, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        world.playSound(null, pos, ModSounds.WAYSTONE, SoundCategory.PLAYERS, 1.0F, 1.0F);
         return true;
     }
 

@@ -88,7 +88,7 @@ public final class Caravans {
         List<MobEntity> raiders = Waves.spawn(world, List.of(OverworldMonsters.BANDIT, OverworldMonsters.BANDIT, OverworldMonsters.BANDIT,
                 OverworldMonsters.BANDIT, OverworldMonsters.BANDIT_CHIEF), i -> WorldEvents.around(world, center, 24, 32), RAID_TAG);
         tell(world, center, Text.translatable("event.mimod.bandidos.start").formatted(Formatting.DARK_RED, Formatting.BOLD));
-        world.playSound(null, center, SoundEvents.EVENT_RAID_HORN.value(), SoundCategory.HOSTILE, 3F, 1.3F);
+        world.playSound(null, center, ModSounds.WAR_HORN, SoundCategory.HOSTILE, 3F, 1.3F);
         return raiders;
     }
 

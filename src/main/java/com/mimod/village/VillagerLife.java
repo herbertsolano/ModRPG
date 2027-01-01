@@ -5,6 +5,7 @@ import com.mimod.Register;
 import com.mimod.quest.Story;
 import com.mimod.rpg.Reputation;
 import com.mimod.rpg.Skills;
+import com.mimod.world.ModSounds;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -292,7 +293,7 @@ public final class VillagerLife {
                 var advancement = player.getServer().getAdvancementLoader().get(id("married"));
                 if (advancement != null) player.getAdvancementTracker().grantCriterion(advancement, "married");
                 change(villager, player, 10);
-                villager.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1F, 1F);
+                villager.playSound(ModSounds.QUEST_COMPLETE, 1F, 1F);
                 return line("propose.yes", player.getName());
             }
             case STORY -> {

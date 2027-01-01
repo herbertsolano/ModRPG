@@ -1,5 +1,6 @@
 package com.mimod.entity;
 
+import com.mimod.world.ModSounds;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.Flutterer;
@@ -20,8 +21,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -109,7 +108,7 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
         if (breathCooldown > 0 || dist < 9.0 || dist > 24 * 24 || !canSee(target)) return;
         if (dist < 10 * 10) {
             breathTicks = 40;
-            world.playSound(null, getBlockPos(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, SoundCategory.HOSTILE, 1.5F, 1.2F);
+            ModSounds.breath(this, BigCreatures.Breath.FIRE, 2F);
         } else {
             Vec3d aim = target.getEyePos().subtract(mouth).normalize();
             for (int i = 0; i < 5; i++) {
@@ -118,7 +117,7 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
                 flame.setPosition(mouth);
                 world.spawnEntity(flame);
             }
-            world.playSound(null, getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.HOSTILE, 1.5F, 0.6F);
+            world.playSound(null, getBlockPos(), ModSounds.CAST_FIRE, SoundCategory.HOSTILE, 2F, 0.8F);
         }
         breathCooldown = BREATH_COOLDOWN + random.nextInt(40);
     }
@@ -298,9 +297,4 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
         }
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_ENDER_DRAGON_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_ENDER_DRAGON_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_PHANTOM_DEATH; }
-    @Override protected float getSoundVolume() { return 1.5F; }
-    @Override public float getSoundPitch() { return 1.3F; }
 }

@@ -1,6 +1,7 @@
 package com.mimod.entity;
 
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import com.mimod.world.Waves;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -12,7 +13,6 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.List;
@@ -29,7 +29,7 @@ public final class BossAbilities {
 
     /** Golpe en área: daño, empuje (y un poco hacia arriba) y lentitud. */
     public static void shockwave(MobEntity mob, ServerWorld world, double radius, float damage, double knockback, double lift) {
-        world.playSound(null, mob.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 1.5F, 0.6F);
+        world.playSound(null, mob.getBlockPos(), ModSounds.SHOCKWAVE, SoundCategory.HOSTILE, 2F, 0.9F);
         world.spawnParticles(ParticleTypes.EXPLOSION, mob.getX(), mob.getY() + 0.5, mob.getZ(), 4, radius / 2, 0.5, radius / 2, 0.0);
         ModParticles.shockwave(world, mob.getPos(), radius, 0xE8D8C0);
         for (PlayerEntity player : playersAround(mob, world, radius)) {
@@ -47,7 +47,7 @@ public final class BossAbilities {
             double angle = Math.PI * 2 * i / count;
             Waves.call(world, mob, ModEntities.VOID_WYVERN, Math.cos(angle) * 4, 8, Math.sin(angle) * 4);
         }
-        world.playSound(null, mob.getBlockPos(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, SoundCategory.HOSTILE, 2.0F, 1.0F);
+        world.playSound(null, mob.getBlockPos(), ModSounds.SUMMON, SoundCategory.HOSTILE, 2.0F, 1.0F);
     }
 
     /** Dispara una bola de fuego de dragón desde {@code from} hacia el centro de {@code target}. */
@@ -56,7 +56,7 @@ public final class BossAbilities {
         DragonFireballEntity fireball = new DragonFireballEntity(world, shooter, dir);
         fireball.setPosition(from.add(dir.multiply(1.5)));
         world.spawnEntity(fireball);
-        world.playSound(null, shooter.getBlockPos(), SoundEvents.ENTITY_ENDER_DRAGON_SHOOT, SoundCategory.HOSTILE, 1.2F, 1.2F);
+        world.playSound(null, shooter.getBlockPos(), ModSounds.CAST_FIRE, SoundCategory.HOSTILE, 1.2F, 1.2F);
     }
 
     /** Desaparece y golpea a {@code target} por la espalda, con Marchitamiento II durante {@code wither} ticks. */

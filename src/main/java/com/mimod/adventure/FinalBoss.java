@@ -10,6 +10,7 @@ import com.mimod.entity.ModEntities;
 import com.mimod.item.BossFragments;
 import com.mimod.item.UseItem;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import com.mimod.world.Waves;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;
@@ -40,7 +41,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Rarity;
@@ -168,7 +168,7 @@ public final class FinalBoss {
                 }
             }
             world.spawnParticles(ModParticles.VOID_MOTE, getX(), getBodyY(0.5), getZ(), 200, 6, 2, 6, 0.1);
-            playSound(SoundEvents.ENTITY_WITHER_SPAWN, 3F, 0.6F);
+            playSound(ModSounds.BOSS_APPEAR, 3F, 0.9F);
             Text message = Text.translatable("final.mimod.phase", phase + 1, count).formatted(Formatting.LIGHT_PURPLE);
             Text speech = Text.translatable("final.mimod.speech." + (phase + 1)).formatted(Formatting.DARK_PURPLE, Formatting.ITALIC);
             Text title = Text.translatable("final.mimod.phase_title." + (phase + 1)).formatted(Formatting.GOLD, Formatting.BOLD);
@@ -217,7 +217,7 @@ public final class FinalBoss {
             pending = attack;
             last = attack;
             windup = WINDUP;
-            playSound(SoundEvents.ENTITY_WARDEN_ROAR, 2.5F, 0.5F + attack.phase * 0.1F);
+            ModSounds.roar(this, 4F);
             Text name = Text.translatable("final.mimod.cast", Text.translatable(attack.key())).formatted(Formatting.LIGHT_PURPLE);
             for (PlayerEntity p : world.getEntitiesByClass(PlayerEntity.class, getBoundingBox().expand(48), p -> true)) p.sendMessage(name, true);
         }
@@ -267,6 +267,7 @@ public final class FinalBoss {
                 });
                 case DRAGON_BREATH -> {
                     Vec3d mouth = getEyePos();
+                    ModSounds.breath(this, BigCreatures.Breath.FIRE, 3F);
                     return BigCreatures.breathe(world, this, mouth, target.getEyePos().subtract(mouth), 16, 10F, BigCreatures.Breath.FIRE);
                 }
                 case INFERNO_RING -> {
@@ -283,7 +284,7 @@ public final class FinalBoss {
                 case SONIC_ROAR -> {
                     near.forEach(p -> p.damage(world.getDamageSources().sonicBoom(this), 12F));
                     world.spawnParticles(ParticleTypes.SONIC_BOOM, getX(), getBodyY(0.6), getZ(), 12, 4, 1, 4, 0);
-                    playSound(SoundEvents.ENTITY_WARDEN_SONIC_BOOM, 3F, 0.6F);
+                    playSound(ModSounds.BEAM, 3F, 0.8F);
                 }
                 case DARK_ECHO -> near.forEach(p -> {
                     p.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 160, 0), this);

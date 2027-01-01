@@ -22,6 +22,7 @@ import com.mimod.storage.BigChests;
 import com.mimod.village.Townsfolk;
 import com.mimod.village.VillagerLife;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import com.mimod.world.Seasons;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -34,6 +35,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.sound.OggAudioStream;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.screen.world.BackupPromptScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -224,10 +226,26 @@ public class ClientSmokeTest implements ClientModInitializer {
             for (int i = 0; i < 20; i++)
                 if (client.particleManager.addParticle(type, i % 5 - 2, -58.5, 3, i % 3, i % 2 * 0xFF8040, 0) == null) unseen.add(name);
         }, () -> unseen.contains(name) ? "no se crea" : null));
+        step("sonidos", 2, () -> {}, this::sounds);
         blocks();
         items();
         entities();
         dimensions();
+    }
+
+    /** El juego conoce cada sonido y su descodificador abre todos los archivos. Devuelve el fallo o null. */
+    private String sounds() {
+        for (String name : ModSounds.ALL.keySet()) if (client.getSoundManager().get(DragonRealmMod.id(name)) == null) return "el juego no conoce " + name;
+        for (var file : client.getResourceManager().findResources("sounds", id -> id.getNamespace().equals("mimod")).entrySet()) {
+            int[] samples = {0};
+            try (OggAudioStream ogg = new OggAudioStream(file.getValue().getInputStream())) {
+                while (ogg.read(sample -> samples[0]++)) {}
+            } catch (IOException e) {
+                return file.getKey() + ": " + e.getMessage();
+            }
+            if (samples[0] < 4000) return file.getKey() + " está vacío";
+        }
+        return null;
     }
 
     /** Un jugador que lo ha visto todo: las listas largas y los nombres largos son los que descolocan una pantalla. */

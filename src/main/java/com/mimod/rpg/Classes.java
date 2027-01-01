@@ -3,6 +3,7 @@ package com.mimod.rpg;
 import com.mimod.Channel;
 import com.mimod.magic.Magic;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -199,7 +200,7 @@ public final class Classes {
             p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 200, 0));
             p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 200, 0));
         }
-        sound(player, SoundEvents.EVENT_RAID_HORN.value());
+        sound(player, ModSounds.WAR_HORN);
         return true;
     }
 
@@ -212,7 +213,7 @@ public final class Classes {
             hit++;
         }
         player.getServerWorld().spawnParticles(ModParticles.SLASH, player.getX(), player.getBodyY(0.5), player.getZ(), 12, 2, 0.3, 2, 0);
-        sound(player, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP);
+        sound(player, ModSounds.SLASH);
         return hit;
     }
 
@@ -222,7 +223,7 @@ public final class Classes {
         SmallFireballEntity ball = new SmallFireballEntity(player.getWorld(), player, look.multiply(1.5));
         ball.setPosition(player.getX() + look.x, player.getEyeY() - 0.1, player.getZ() + look.z);
         player.getWorld().spawnEntity(ball);
-        sound(player, SoundEvents.ENTITY_BLAZE_SHOOT);
+        sound(player, ModSounds.CAST_FIRE);
         return true;
     }
 
@@ -231,7 +232,7 @@ public final class Classes {
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 200, 1));
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 100, 0));
         player.getServerWorld().spawnParticles(ModParticles.RUNE, player.getX(), player.getBodyY(0.5), player.getZ(), 40, 0.6, 1, 0.6, 0.5);
-        sound(player, SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE);
+        sound(player, ModSounds.CAST_LIFE);
         return true;
     }
 
@@ -242,7 +243,7 @@ public final class Classes {
         player.getServerWorld().spawnParticles(ModParticles.VOID_MOTE, player.getX(), player.getBodyY(0.5), player.getZ(), 30, 0.3, 0.8, 0.3, 0.3);
         player.requestTeleport(to.x, to.y, to.z);
         player.fallDistance = 0;
-        sound(player, SoundEvents.ENTITY_ENDERMAN_TELEPORT);
+        sound(player, ModSounds.BLINK);
         return true;
     }
 
@@ -290,7 +291,7 @@ public final class Classes {
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 120, 0));
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 120, 1));
         loseTrack(player, 16);
-        sound(player, SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE);
+        sound(player, ModSounds.CAST_SHADOW);
         return true;
     }
 

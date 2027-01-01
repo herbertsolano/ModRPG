@@ -1,6 +1,7 @@
 package com.mimod.entity;
 
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import com.mimod.world.Waves;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -328,7 +329,7 @@ public class LeviathanEntity extends HostileEntity implements Boss, RigPoser, Ri
         }
         circle(player, 34, -9, 0.45);
         if (stalk % 80 == 0) {
-            world.playSound(null, player.getBlockPos(), stalk > 160 ? SoundEvents.ENTITY_WARDEN_NEARBY_CLOSE : SoundEvents.ENTITY_WARDEN_NEARBY_CLOSER, SoundCategory.HOSTILE, 3F, 0.4F);
+            world.playSound(null, player.getBlockPos(), ModSounds.voice(this).family().ambient(), SoundCategory.HOSTILE, stalk > 160 ? 0.5F : 1F, 0.7F);
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 60, 0), this);
             player.sendMessage(Text.translatable("leviathan.mimod.watch").formatted(Formatting.DARK_AQUA, Formatting.ITALIC), true);
         }
@@ -406,7 +407,7 @@ public class LeviathanEntity extends HostileEntity implements Boss, RigPoser, Ri
                 if (t == 20 && phase > 1) BossBarSupport.summon(world, this, EntityType.DROWNED, phase);
             }
             case LUNGE -> {
-                if (t == 1) sound(SoundEvents.ENTITY_WARDEN_ROAR, 5F, 0.6F);
+                if (t == 1) ModSounds.roar(this, 5F);
                 if (t < pose.strike) {
                     swim(aim, 0.05, 14F);
                     if (t % 3 == 0) spray(world, ParticleTypes.BUBBLE, mouth(), 25, 2);
@@ -422,7 +423,7 @@ public class LeviathanEntity extends HostileEntity implements Boss, RigPoser, Ri
             case GRIP -> grip(world, t);
             case JET -> {
                 swim(aim, 0.05, t < pose.strike ? 10F : 2.4F);
-                if (t == 1) sound(SoundEvents.ENTITY_WARDEN_SONIC_CHARGE, 5F, 0.6F);
+                if (t == 1) sound(ModSounds.CHARGE, 5F, 0.7F);
                 if (t < pose.strike) spray(world, ParticleTypes.GLOW, mouth(), 6, 1.2);
                 else if (t % 3 == 0) jet(world);
             }
@@ -478,7 +479,7 @@ public class LeviathanEntity extends HostileEntity implements Boss, RigPoser, Ri
             push(e, pose() == Pose.BREACH ? new Vec3d(0, 1.1, 0) : getRotationVector().multiply(0.8).add(0, 0.2, 0));
             if (pose() == Pose.LUNGE && e instanceof PlayerEntity p && p.isAlive() && gripped == null && random.nextInt(4) < phase) grab(p);
         }
-        if (!bitten.isEmpty()) sound(SoundEvents.ENTITY_EVOKER_FANGS_ATTACK, 4F, 0.4F);
+        if (!bitten.isEmpty()) sound(ModSounds.BITE, 4F, 0.8F);
         return bitten.size();
     }
 
@@ -505,7 +506,7 @@ public class LeviathanEntity extends HostileEntity implements Boss, RigPoser, Ri
         swim(waters(center().add(ahead).add(0, -8, 0)), 0.7, 5F);
         if (t % 15 == 0) {
             gripped.damage(getDamageSources().mobAttack(this), power(0.25));
-            sound(SoundEvents.ENTITY_PHANTOM_BITE, 3F, 0.4F);
+            sound(ModSounds.BITE, 3F, 0.9F);
         }
         if (t % 20 == 2) gripped.sendMessage(Text.translatable("leviathan.mimod.grip").formatted(Formatting.RED, Formatting.BOLD), true);
     }
@@ -528,7 +529,7 @@ public class LeviathanEntity extends HostileEntity implements Boss, RigPoser, Ri
             world.spawnParticles(ParticleTypes.BUBBLE, at.x, at.y, at.z, 5, 0.5, 0.5, 0.5, 0.2);
             world.spawnParticles(ParticleTypes.GLOW, at.x, at.y, at.z, 1, 0.3, 0.3, 0.3, 0);
         }
-        sound(SoundEvents.ENTITY_WARDEN_SONIC_BOOM, 2F, 1.4F);
+        sound(ModSounds.BEAM, 2F, 1.2F);
         struck.clear();
         var hit = victims(new Box(from, to).expand(2), e -> e.getBoundingBox().expand(1.6).raycast(from, to).isPresent());
         for (LivingEntity e : hit) if (e.damage(getDamageSources().mobAttack(this), power(0.4))) push(e, look.multiply(0.9));
@@ -546,13 +547,13 @@ public class LeviathanEntity extends HostileEntity implements Boss, RigPoser, Ri
             Vec3d under = waters(prey.getPos().add(0, -20, 0));
             swim(under, 1.1, 12F);
             if (t % 4 == 0) world.spawnParticles(ParticleTypes.BUBBLE_COLUMN_UP, prey.getX(), prey.getY() - 3, prey.getZ(), 30, 2.5, 1, 2.5, 0.3);
-            if (t % 14 == 0) world.playSound(null, prey.getBlockPos(), SoundEvents.ENTITY_WARDEN_HEARTBEAT, SoundCategory.HOSTILE, 3F, 0.6F + t * 0.01F);
+            if (t % 14 == 0) world.playSound(null, prey.getBlockPos(), ModSounds.HEARTBEAT, SoundCategory.HOSTILE, 1.5F, 0.8F + t * 0.01F);
             if (t > 25 && under.squaredDistanceTo(center()) < 36) poseTick = rise - 1;
             return;
         }
         if (t == rise) {
             dash = (prey == null ? new Vec3d(0, 1, 0) : prey.getPos().subtract(center()).normalize().add(0, 0.6, 0)).normalize();
-            sound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 6F, 0.4F);
+            ModSounds.roar(this, 6F);
         }
         if (!isTouchingWater()) airborne = true;
         else if (airborne) {
@@ -618,7 +619,7 @@ public class LeviathanEntity extends HostileEntity implements Boss, RigPoser, Ri
             double a = t * 0.25 + arm * MathHelper.TAU / 3 + i * 0.35, r = i * 1.8;
             world.spawnParticles(ParticleTypes.BUBBLE, vortex.x + Math.cos(a) * r, vortex.y + i * 0.7, vortex.z + Math.sin(a) * r, 2, 0.2, 0.2, 0.2, 0);
         }
-        if (t % 30 == 10) sound(SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, 4F, 0.5F);
+        if (t % 30 == 10) sound(ModSounds.SPLASH, 4F, 0.6F);
         if (t % 10 != 0) return;
         struck.clear();
         for (LivingEntity e : victims(new Box(vortex, vortex).expand(4), e -> true)) e.damage(getDamageSources().mobAttack(this), power(0.25));
@@ -627,8 +628,7 @@ public class LeviathanEntity extends HostileEntity implements Boss, RigPoser, Ri
 
     /** Rugido: oscuridad y lentitud a quien lo oiga de cerca. */
     public int roar(ServerWorld world) {
-        sound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 8F, 0.35F);
-        sound(SoundEvents.ENTITY_WARDEN_ROAR, 8F, 0.5F);
+        ModSounds.roar(this, 8F);
         spray(world, ParticleTypes.BUBBLE, mouth(), 200, 4);
         var heard = world.getEntitiesByClass(PlayerEntity.class, getBoundingBox().expand(48), this::huntable);
         for (PlayerEntity p : heard) {
@@ -682,7 +682,6 @@ public class LeviathanEntity extends HostileEntity implements Boss, RigPoser, Ri
         Vec3d at = nodes[Math.min(nodes.length - 1, deathTime * nodes.length / 60)];
         spray(world, ParticleTypes.GLOW, at, 30, 2);
         spray(world, ModParticles.SHADE, at, 10, 2);
-        if (deathTime % 20 == 1) sound(SoundEvents.ENTITY_ELDER_GUARDIAN_DEATH, 5F, 0.4F);
         if (deathTime >= 60 && !isRemoved()) remove(RemovalReason.KILLED);
     }
 
@@ -702,9 +701,4 @@ public class LeviathanEntity extends HostileEntity implements Boss, RigPoser, Ri
     @Override public boolean isPushedByFluids() { return false; }
     @Override public boolean isPushable() { return false; }
     @Override public boolean canUsePortals(boolean allowVehicles) { return false; }
-    @Override protected float getSoundVolume() { return 4F; }
-    @Override public float getSoundPitch() { return 0.4F + random.nextFloat() * 0.1F; }
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_ELDER_GUARDIAN_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_ELDER_GUARDIAN_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_ENDER_DRAGON_GROWL; }
 }

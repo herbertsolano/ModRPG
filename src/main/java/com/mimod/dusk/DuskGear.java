@@ -4,6 +4,7 @@ import com.mimod.Register;
 import com.mimod.block.FacingBlock;
 import com.mimod.item.UseItem;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import com.mimod.world.Waves;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -25,7 +26,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.text.Text;
@@ -107,7 +107,7 @@ public final class DuskGear {
             if (mob == null) return null;
             world.setBlockState(pos, state.with(USED, true));
             world.spawnParticles(ModParticles.SOUL_FLAME, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 40, 0.5, 0.5, 0.5, 0.05);
-            world.playSound(null, pos, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1F, 1.2F);
+            world.playSound(null, pos, ModSounds.BOSS_APPEAR, SoundCategory.HOSTILE, 1F, 1.2F);
             return mob;
         }
 
@@ -166,7 +166,7 @@ public final class DuskGear {
             }
             if (!user.isCreative()) stack.setDamage(stack.getDamage() + 1);
             user.getItemCooldownManager().set(this, 12);
-            user.playSound(kind == Kind.FROST ? SoundEvents.BLOCK_GLASS_BREAK : SoundEvents.ENTITY_EVOKER_CAST_SPELL, 1F, 1.2F);
+            user.playSound(kind == Kind.FROST ? ModSounds.CAST_ICE : ModSounds.CAST_SHADOW, 1F, 1.2F);
             return hit;
         }
 
@@ -202,7 +202,7 @@ public final class DuskGear {
                 e.takeKnockback(1.5, -look.x, -look.z);
             }
             world.spawnParticles(ModParticles.SLASH, center.x, user.getY() + 1, center.z, 3, 0.8, 0.2, 0.8, 0);
-            user.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1F, 0.6F);
+            user.playSound(ModSounds.SLASH, 1F, 0.8F);
             stack.damage(1, user, EquipmentSlot.MAINHAND);
             user.getItemCooldownManager().set(this, 50);
             return hit.size();

@@ -4,6 +4,7 @@
   "downfall": 0.0,
   "creature_spawn_probability": 0.0,
   "effects": {
+    "ambient_sound": "mimod:ambient.sculk_abyss", "additions_sound": {"sound": "mimod:ambient.sculk_abyss.far", "tick_chance": 0.0015},
     "fog_color": 664624,
     "sky_color": 0,
     "water_color": 670276,
@@ -20,7 +21,6 @@
       "replace_current_music": false,
       "sound": "minecraft:music.overworld.deep_dark"
     },
-    "ambient_sound": "minecraft:ambient.soul_sand_valley.loop",
     "particle": {
       "options": {
         "type": "mimod:echo"

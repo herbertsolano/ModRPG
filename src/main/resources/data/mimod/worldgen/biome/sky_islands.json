@@ -4,6 +4,7 @@
   "downfall": 0.4,
   "creature_spawn_probability": 0.1,
   "effects": {
+    "ambient_sound": "mimod:ambient.sky_realm", "additions_sound": {"sound": "mimod:ambient.sky_realm.far", "tick_chance": 0.0015},
     "sky_color": 8103167,
     "fog_color": 14544639,
     "water_color": 4159204,

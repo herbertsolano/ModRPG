@@ -46,7 +46,8 @@ def spawn(t, weight, lo, hi):
 
 
 def biome(name, es, temp, downfall, sky, fog, water, grass, feats, creatures, monsters, ambient=(), particle=None, chance=0.006):
-    effects = {"sky_color": sky, "fog_color": fog, "water_color": water, "water_fog_color": water, "grass_color": grass,
+    effects = {"ambient_sound": "mimod:ambient.dusk_forest", "additions_sound": {"sound": "mimod:ambient.dusk_forest.far", "tick_chance": 0.0015},
+               "sky_color": sky, "fog_color": fog, "water_color": water, "water_fog_color": water, "grass_color": grass,
                "foliage_color": grass, "mood_sound": {"sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}}
     if particle:
         effects["particle"] = {"options": {"type": particle}, "probability": chance}

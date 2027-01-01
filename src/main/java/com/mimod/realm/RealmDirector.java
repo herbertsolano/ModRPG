@@ -5,6 +5,7 @@ import com.mimod.entity.ModEntities;
 import com.mimod.entity.VoidWyvernEntity;
 import com.mimod.portal.ModPortals;
 import com.mimod.portal.RealmTeleporter;
+import com.mimod.world.ModSounds;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
@@ -16,7 +17,6 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
@@ -120,7 +120,7 @@ public final class RealmDirector {
             world.spawnEntity(dragon);
             state.setActiveBoss(dragon.getUuid(), now);
             announce(world, Text.translatable("message.mimod.dragon_spawned").formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD));
-            world.playSound(null, hub, SoundEvents.ENTITY_ENDER_DRAGON_GROWL, SoundCategory.HOSTILE, 5.0F, 0.8F);
+            world.playSound(null, hub, ModSounds.BOSS_APPEAR, SoundCategory.HOSTILE, 5.0F, 0.9F);
             return;
         }
 
@@ -135,7 +135,7 @@ public final class RealmDirector {
         state.setActiveBoss(boss.getUuid(), now);
 
         announce(world, Text.translatable("message.mimod.boss_spawned", boss.getDisplayName()).formatted(Formatting.GOLD));
-        world.playSound(null, pos, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 2.0F, 1.0F);
+        world.playSound(null, pos, ModSounds.BOSS_APPEAR, SoundCategory.HOSTILE, 2.0F, 1.0F);
     }
 
     /** Busca suelo firme a ~16 bloques del jugador; si todo es vacío, usa la plataforma central. */

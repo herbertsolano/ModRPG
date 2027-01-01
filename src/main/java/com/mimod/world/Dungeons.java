@@ -40,7 +40,6 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
@@ -291,7 +290,7 @@ public final class Dungeons {
                 block.prepareBoss(world, pos, mob);
                 fit(world, pos, mob);
             });
-            world.playSound(null, pos, SoundEvents.EVENT_RAID_HORN.value(), SoundCategory.HOSTILE, 1.5F, 1F);
+            world.playSound(null, pos, boss ? ModSounds.BOSS_APPEAR : ModSounds.WAR_HORN, SoundCategory.HOSTILE, 1.5F, 1F);
             tell(world, boss ? Text.translatable("dungeon.mimod.boss", spawned.isEmpty() ? types.get(0).getName() : spawned.get(0).getDisplayName()).formatted(Formatting.DARK_RED, Formatting.BOLD)
                     : Text.translatable("dungeon.mimod.wave", number, block.totalWaves()).formatted(Formatting.RED));
         }
@@ -319,7 +318,7 @@ public final class Dungeons {
             ExperienceOrbEntity.spawn(world, at.up().toCenterPos(), 60 + 30 * tier);
             if (tier >= 2) ItemScatterer.spawn(world, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5,
                     new ItemStack(ModItems.REFINING_CRYSTAL, tier / 2));
-            world.playSound(null, at, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1F, 1F);
+            world.playSound(null, at, ModSounds.QUEST_COMPLETE, SoundCategory.PLAYERS, 1F, 1F);
         }
 
         private void tell(ServerWorld world, Text text) {

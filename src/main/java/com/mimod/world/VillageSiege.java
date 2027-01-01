@@ -14,7 +14,6 @@ import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
@@ -78,7 +77,7 @@ public final class VillageSiege {
         waveSize = Waves.spawn(world, WAVES.get(wave - 1), i -> WorldEvents.around(world, center, 24, 32), TAG).size();
         bar.setName(Text.translatable("siege.mimod.bar", wave, WAVES.size()));
         bar.setPercent(1F);
-        world.playSound(null, center, SoundEvents.EVENT_RAID_HORN.value(), SoundCategory.HOSTILE, 4F, 1F);
+        world.playSound(null, center, ModSounds.WAR_HORN, SoundCategory.HOSTILE, 4F, 1F);
     }
 
     private static void tick() {
@@ -105,7 +104,7 @@ public final class VillageSiege {
             player.giveItemStack(new ItemStack(Items.EMERALD, 16));
             Reputation.add(player, 100);
         }
-        world.playSound(null, center, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1F, 1F);
+        world.playSound(null, center, ModSounds.BOSS_DEFEATED, SoundCategory.PLAYERS, 1F, 1F);
         tell(Text.translatable("siege.mimod.won").formatted(Formatting.GOLD));
         end();
     }

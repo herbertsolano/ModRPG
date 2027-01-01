@@ -1409,3 +1409,10 @@ Tres biomas de cueva nuevos en el mundo normal (solo en zonas sin generar):
   o lava de su bodega; sin combustible o sin piloto bajan despacio.
 - **Bodega**: agachado + clic derecho, o la tecla de inventario a bordo. Al romper la nave cae la carga.
 - **Animales**: llévalos atados con riendas y haz clic en la nave para subirlos; con una rienda en la mano, bajan.
+
+## Sonidos
+Todos propios, creados desde cero con un sintetizador (`tools/gen_sounds.py`), sin muestras de nadie:
+- **21 familias de voces** para más de 100 criaturas (suelta, herida, muerte y rugido): dragón, leviatán, serpiente, gólem, liche, sculk, gusano, el Devorador… Cada una a su tono: las grandes suenan más graves y se oyen desde más lejos.
+- **28 efectos**: un sonido por escuela de magia, alientos, ondas de choque, tajos, aparición y derrota de jefes, cuerno de guerra, misión cumplida, subida de nivel, mejoras, portales y piedras de viaje.
+- **Ambiente de las 6 dimensiones**: un fondo continuo y sonidos lejanos sueltos (un dragón, susurros, campanas, ballenas, un búho…). Su volumen es el de «Ambiente/Entorno» del juego.
+- Todos tienen subtítulo en español.

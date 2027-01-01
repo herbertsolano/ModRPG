@@ -3,6 +3,7 @@ package com.mimod.rpg;
 import com.mimod.Register;
 import com.mimod.item.ModItems;
 import com.mimod.magic.Magic;
+import com.mimod.world.ModSounds;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.block.AbstractBlock;
@@ -30,7 +31,6 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
@@ -153,8 +153,8 @@ public final class WeaponUpgrade {
             Result result = upgrade(player, stack, world.random.nextFloat());
             int after = level(stack);
             switch (result) {
-                case SUCCESS -> world.playSound(null, pos, SoundEvents.BLOCK_ANVIL_USE, SoundCategory.BLOCKS, 1F, 1.2F);
-                case FAIL, DOWNGRADE -> world.playSound(null, pos, SoundEvents.BLOCK_ANVIL_DESTROY, SoundCategory.BLOCKS, 0.8F, 1F);
+                case SUCCESS -> world.playSound(null, pos, ModSounds.UPGRADE_SUCCESS, SoundCategory.BLOCKS, 1F, 1F);
+                case FAIL, DOWNGRADE -> world.playSound(null, pos, ModSounds.UPGRADE_FAIL, SoundCategory.BLOCKS, 0.8F, 1F);
                 default -> {}
             }
             Text message = switch (result) {

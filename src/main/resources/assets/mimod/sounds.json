@@ -1,0 +1,1509 @@
+{
+  "voice.dragon.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/dragon/ambient_0"
+      },
+      {
+        "name": "mimod:voice/dragon/ambient_1"
+      },
+      {
+        "name": "mimod:voice/dragon/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.dragon.ambient"
+  },
+  "voice.dragon.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/dragon/hurt_0"
+      },
+      {
+        "name": "mimod:voice/dragon/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.dragon.hurt"
+  },
+  "voice.dragon.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/dragon/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.dragon.death"
+  },
+  "voice.dragon.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/dragon/roar_0"
+      },
+      {
+        "name": "mimod:voice/dragon/roar_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.dragon.roar"
+  },
+  "voice.leviathan.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/leviathan/ambient_0"
+      },
+      {
+        "name": "mimod:voice/leviathan/ambient_1"
+      },
+      {
+        "name": "mimod:voice/leviathan/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.leviathan.ambient"
+  },
+  "voice.leviathan.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/leviathan/hurt_0"
+      },
+      {
+        "name": "mimod:voice/leviathan/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.leviathan.hurt"
+  },
+  "voice.leviathan.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/leviathan/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.leviathan.death"
+  },
+  "voice.leviathan.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/leviathan/roar_0"
+      },
+      {
+        "name": "mimod:voice/leviathan/roar_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.leviathan.roar"
+  },
+  "voice.serpent.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/serpent/ambient_0"
+      },
+      {
+        "name": "mimod:voice/serpent/ambient_1"
+      },
+      {
+        "name": "mimod:voice/serpent/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.serpent.ambient"
+  },
+  "voice.serpent.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/serpent/hurt_0"
+      },
+      {
+        "name": "mimod:voice/serpent/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.serpent.hurt"
+  },
+  "voice.serpent.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/serpent/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.serpent.death"
+  },
+  "voice.serpent.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/serpent/roar_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.serpent.roar"
+  },
+  "voice.brute.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/brute/ambient_0"
+      },
+      {
+        "name": "mimod:voice/brute/ambient_1"
+      },
+      {
+        "name": "mimod:voice/brute/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.brute.ambient"
+  },
+  "voice.brute.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/brute/hurt_0"
+      },
+      {
+        "name": "mimod:voice/brute/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.brute.hurt"
+  },
+  "voice.brute.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/brute/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.brute.death"
+  },
+  "voice.brute.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/brute/roar_0"
+      },
+      {
+        "name": "mimod:voice/brute/roar_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.brute.roar"
+  },
+  "voice.spirit.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/spirit/ambient_0"
+      },
+      {
+        "name": "mimod:voice/spirit/ambient_1"
+      },
+      {
+        "name": "mimod:voice/spirit/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.spirit.ambient"
+  },
+  "voice.spirit.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/spirit/hurt_0"
+      },
+      {
+        "name": "mimod:voice/spirit/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.spirit.hurt"
+  },
+  "voice.spirit.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/spirit/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.spirit.death"
+  },
+  "voice.spirit.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/spirit/ambient_0",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/spirit/ambient_1",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/spirit/ambient_2",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.spirit.roar"
+  },
+  "voice.stalker.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/stalker/ambient_0"
+      },
+      {
+        "name": "mimod:voice/stalker/ambient_1"
+      },
+      {
+        "name": "mimod:voice/stalker/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.stalker.ambient"
+  },
+  "voice.stalker.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/stalker/hurt_0"
+      },
+      {
+        "name": "mimod:voice/stalker/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.stalker.hurt"
+  },
+  "voice.stalker.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/stalker/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.stalker.death"
+  },
+  "voice.stalker.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/stalker/roar_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.stalker.roar"
+  },
+  "voice.crawler.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/crawler/ambient_0"
+      },
+      {
+        "name": "mimod:voice/crawler/ambient_1"
+      },
+      {
+        "name": "mimod:voice/crawler/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.crawler.ambient"
+  },
+  "voice.crawler.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/crawler/hurt_0"
+      },
+      {
+        "name": "mimod:voice/crawler/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.crawler.hurt"
+  },
+  "voice.crawler.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/crawler/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.crawler.death"
+  },
+  "voice.crawler.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/crawler/ambient_0",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/crawler/ambient_1",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/crawler/ambient_2",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.crawler.roar"
+  },
+  "voice.worm.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/worm/ambient_0"
+      },
+      {
+        "name": "mimod:voice/worm/ambient_1"
+      },
+      {
+        "name": "mimod:voice/worm/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.worm.ambient"
+  },
+  "voice.worm.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/worm/hurt_0"
+      },
+      {
+        "name": "mimod:voice/worm/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.worm.hurt"
+  },
+  "voice.worm.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/worm/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.worm.death"
+  },
+  "voice.worm.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/worm/roar_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.worm.roar"
+  },
+  "voice.golem.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/golem/ambient_0"
+      },
+      {
+        "name": "mimod:voice/golem/ambient_1"
+      },
+      {
+        "name": "mimod:voice/golem/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.golem.ambient"
+  },
+  "voice.golem.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/golem/hurt_0"
+      },
+      {
+        "name": "mimod:voice/golem/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.golem.hurt"
+  },
+  "voice.golem.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/golem/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.golem.death"
+  },
+  "voice.golem.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/golem/roar_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.golem.roar"
+  },
+  "voice.crystal.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/crystal/ambient_0"
+      },
+      {
+        "name": "mimod:voice/crystal/ambient_1"
+      },
+      {
+        "name": "mimod:voice/crystal/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.crystal.ambient"
+  },
+  "voice.crystal.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/crystal/hurt_0"
+      },
+      {
+        "name": "mimod:voice/crystal/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.crystal.hurt"
+  },
+  "voice.crystal.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/crystal/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.crystal.death"
+  },
+  "voice.crystal.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/crystal/ambient_0",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/crystal/ambient_1",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/crystal/ambient_2",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.crystal.roar"
+  },
+  "voice.lich.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/lich/ambient_0"
+      },
+      {
+        "name": "mimod:voice/lich/ambient_1"
+      },
+      {
+        "name": "mimod:voice/lich/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.lich.ambient"
+  },
+  "voice.lich.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/lich/hurt_0"
+      },
+      {
+        "name": "mimod:voice/lich/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.lich.hurt"
+  },
+  "voice.lich.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/lich/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.lich.death"
+  },
+  "voice.lich.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/lich/roar_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.lich.roar"
+  },
+  "voice.sculk.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/sculk/ambient_0"
+      },
+      {
+        "name": "mimod:voice/sculk/ambient_1"
+      },
+      {
+        "name": "mimod:voice/sculk/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.sculk.ambient"
+  },
+  "voice.sculk.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/sculk/hurt_0"
+      },
+      {
+        "name": "mimod:voice/sculk/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.sculk.hurt"
+  },
+  "voice.sculk.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/sculk/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.sculk.death"
+  },
+  "voice.sculk.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/sculk/roar_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.sculk.roar"
+  },
+  "voice.devourer.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/devourer/ambient_0"
+      },
+      {
+        "name": "mimod:voice/devourer/ambient_1"
+      },
+      {
+        "name": "mimod:voice/devourer/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.devourer.ambient"
+  },
+  "voice.devourer.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/devourer/hurt_0"
+      },
+      {
+        "name": "mimod:voice/devourer/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.devourer.hurt"
+  },
+  "voice.devourer.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/devourer/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.devourer.death"
+  },
+  "voice.devourer.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/devourer/roar_0"
+      },
+      {
+        "name": "mimod:voice/devourer/roar_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.devourer.roar"
+  },
+  "voice.imp.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/imp/ambient_0"
+      },
+      {
+        "name": "mimod:voice/imp/ambient_1"
+      },
+      {
+        "name": "mimod:voice/imp/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.imp.ambient"
+  },
+  "voice.imp.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/imp/hurt_0"
+      },
+      {
+        "name": "mimod:voice/imp/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.imp.hurt"
+  },
+  "voice.imp.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/imp/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.imp.death"
+  },
+  "voice.imp.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/imp/ambient_0",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/imp/ambient_1",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/imp/ambient_2",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.imp.roar"
+  },
+  "voice.screech.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/screech/ambient_0"
+      },
+      {
+        "name": "mimod:voice/screech/ambient_1"
+      },
+      {
+        "name": "mimod:voice/screech/ambient_2"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.screech.ambient"
+  },
+  "voice.screech.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/screech/hurt_0"
+      },
+      {
+        "name": "mimod:voice/screech/hurt_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.screech.hurt"
+  },
+  "voice.screech.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/screech/death_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.screech.death"
+  },
+  "voice.screech.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/screech/roar_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.screech.roar"
+  },
+  "voice.grunter.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/grunter/ambient_0"
+      },
+      {
+        "name": "mimod:voice/grunter/ambient_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.grunter.ambient"
+  },
+  "voice.grunter.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/grunter/hurt_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.grunter.hurt"
+  },
+  "voice.grunter.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/grunter/hurt_0",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.grunter.death"
+  },
+  "voice.grunter.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/grunter/ambient_0",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/grunter/ambient_1",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.grunter.roar"
+  },
+  "voice.bleater.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/bleater/ambient_0"
+      },
+      {
+        "name": "mimod:voice/bleater/ambient_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.bleater.ambient"
+  },
+  "voice.bleater.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/bleater/hurt_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.bleater.hurt"
+  },
+  "voice.bleater.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/bleater/hurt_0",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.bleater.death"
+  },
+  "voice.bleater.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/bleater/ambient_0",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/bleater/ambient_1",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.bleater.roar"
+  },
+  "voice.barker.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/barker/ambient_0"
+      },
+      {
+        "name": "mimod:voice/barker/ambient_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.barker.ambient"
+  },
+  "voice.barker.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/barker/hurt_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.barker.hurt"
+  },
+  "voice.barker.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/barker/hurt_0",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.barker.death"
+  },
+  "voice.barker.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/barker/ambient_0",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/barker/ambient_1",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.barker.roar"
+  },
+  "voice.cawer.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/cawer/ambient_0"
+      },
+      {
+        "name": "mimod:voice/cawer/ambient_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.cawer.ambient"
+  },
+  "voice.cawer.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/cawer/hurt_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.cawer.hurt"
+  },
+  "voice.cawer.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/cawer/hurt_0",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.cawer.death"
+  },
+  "voice.cawer.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/cawer/ambient_0",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/cawer/ambient_1",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.cawer.roar"
+  },
+  "voice.owl.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/owl/ambient_0"
+      },
+      {
+        "name": "mimod:voice/owl/ambient_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.owl.ambient"
+  },
+  "voice.owl.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/owl/hurt_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.owl.hurt"
+  },
+  "voice.owl.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/owl/hurt_0",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.owl.death"
+  },
+  "voice.owl.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/owl/ambient_0",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/owl/ambient_1",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.owl.roar"
+  },
+  "voice.squeaker.ambient": {
+    "sounds": [
+      {
+        "name": "mimod:voice/squeaker/ambient_0"
+      },
+      {
+        "name": "mimod:voice/squeaker/ambient_1"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.squeaker.ambient"
+  },
+  "voice.squeaker.hurt": {
+    "sounds": [
+      {
+        "name": "mimod:voice/squeaker/hurt_0"
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.squeaker.hurt"
+  },
+  "voice.squeaker.death": {
+    "sounds": [
+      {
+        "name": "mimod:voice/squeaker/hurt_0",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.squeaker.death"
+  },
+  "voice.squeaker.roar": {
+    "sounds": [
+      {
+        "name": "mimod:voice/squeaker/ambient_0",
+        "pitch": 0.72
+      },
+      {
+        "name": "mimod:voice/squeaker/ambient_1",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.mimod.voice.squeaker.roar"
+  },
+  "effect.cast_fire": {
+    "sounds": [
+      {
+        "name": "mimod:effect/cast_fire"
+      },
+      {
+        "name": "mimod:effect/cast_fire",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/cast_fire",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.cast_fire"
+  },
+  "effect.cast_ice": {
+    "sounds": [
+      {
+        "name": "mimod:effect/cast_ice"
+      },
+      {
+        "name": "mimod:effect/cast_ice",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/cast_ice",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.cast_ice"
+  },
+  "effect.cast_lightning": {
+    "sounds": [
+      {
+        "name": "mimod:effect/cast_lightning"
+      },
+      {
+        "name": "mimod:effect/cast_lightning",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/cast_lightning",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.cast_lightning"
+  },
+  "effect.cast_life": {
+    "sounds": [
+      {
+        "name": "mimod:effect/cast_life"
+      },
+      {
+        "name": "mimod:effect/cast_life",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/cast_life",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.cast_life"
+  },
+  "effect.cast_shadow": {
+    "sounds": [
+      {
+        "name": "mimod:effect/cast_shadow"
+      },
+      {
+        "name": "mimod:effect/cast_shadow",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/cast_shadow",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.cast_shadow"
+  },
+  "effect.cast_earth": {
+    "sounds": [
+      {
+        "name": "mimod:effect/cast_earth"
+      },
+      {
+        "name": "mimod:effect/cast_earth",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/cast_earth",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.cast_earth"
+  },
+  "effect.breath_fire": {
+    "sounds": [
+      {
+        "name": "mimod:effect/breath_fire"
+      },
+      {
+        "name": "mimod:effect/breath_fire",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/breath_fire",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.breath_fire"
+  },
+  "effect.breath_ice": {
+    "sounds": [
+      {
+        "name": "mimod:effect/breath_ice"
+      },
+      {
+        "name": "mimod:effect/breath_ice",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/breath_ice",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.breath_ice"
+  },
+  "effect.breath_lightning": {
+    "sounds": [
+      {
+        "name": "mimod:effect/breath_lightning"
+      },
+      {
+        "name": "mimod:effect/breath_lightning",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/breath_lightning",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.breath_lightning"
+  },
+  "effect.shockwave": {
+    "sounds": [
+      {
+        "name": "mimod:effect/shockwave"
+      },
+      {
+        "name": "mimod:effect/shockwave",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/shockwave",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.shockwave"
+  },
+  "effect.slash": {
+    "sounds": [
+      {
+        "name": "mimod:effect/slash"
+      },
+      {
+        "name": "mimod:effect/slash",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/slash",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.slash"
+  },
+  "effect.beam": {
+    "sounds": [
+      {
+        "name": "mimod:effect/beam"
+      },
+      {
+        "name": "mimod:effect/beam",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/beam",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.beam"
+  },
+  "effect.blink": {
+    "sounds": [
+      {
+        "name": "mimod:effect/blink"
+      },
+      {
+        "name": "mimod:effect/blink",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/blink",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.blink"
+  },
+  "effect.summon": {
+    "sounds": [
+      {
+        "name": "mimod:effect/summon"
+      },
+      {
+        "name": "mimod:effect/summon",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/summon",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.summon"
+  },
+  "effect.charge": {
+    "sounds": [
+      {
+        "name": "mimod:effect/charge"
+      },
+      {
+        "name": "mimod:effect/charge",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/charge",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.charge"
+  },
+  "effect.boss_appear": {
+    "sounds": [
+      {
+        "name": "mimod:effect/boss_appear"
+      },
+      {
+        "name": "mimod:effect/boss_appear",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/boss_appear",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.boss_appear"
+  },
+  "effect.boss_defeated": {
+    "sounds": [
+      {
+        "name": "mimod:effect/boss_defeated"
+      },
+      {
+        "name": "mimod:effect/boss_defeated",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/boss_defeated",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.boss_defeated"
+  },
+  "effect.war_horn": {
+    "sounds": [
+      {
+        "name": "mimod:effect/war_horn"
+      },
+      {
+        "name": "mimod:effect/war_horn",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/war_horn",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.war_horn"
+  },
+  "effect.quest_complete": {
+    "sounds": [
+      {
+        "name": "mimod:effect/quest_complete"
+      },
+      {
+        "name": "mimod:effect/quest_complete",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/quest_complete",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.quest_complete"
+  },
+  "effect.level_up": {
+    "sounds": [
+      {
+        "name": "mimod:effect/level_up"
+      },
+      {
+        "name": "mimod:effect/level_up",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/level_up",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.level_up"
+  },
+  "effect.skill_learn": {
+    "sounds": [
+      {
+        "name": "mimod:effect/skill_learn"
+      },
+      {
+        "name": "mimod:effect/skill_learn",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/skill_learn",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.skill_learn"
+  },
+  "effect.upgrade_success": {
+    "sounds": [
+      {
+        "name": "mimod:effect/upgrade_success"
+      },
+      {
+        "name": "mimod:effect/upgrade_success",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/upgrade_success",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.upgrade_success"
+  },
+  "effect.upgrade_fail": {
+    "sounds": [
+      {
+        "name": "mimod:effect/upgrade_fail"
+      },
+      {
+        "name": "mimod:effect/upgrade_fail",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/upgrade_fail",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.upgrade_fail"
+  },
+  "effect.portal": {
+    "sounds": [
+      {
+        "name": "mimod:effect/portal"
+      },
+      {
+        "name": "mimod:effect/portal",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/portal",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.portal"
+  },
+  "effect.waystone": {
+    "sounds": [
+      {
+        "name": "mimod:effect/waystone"
+      },
+      {
+        "name": "mimod:effect/waystone",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/waystone",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.waystone"
+  },
+  "effect.bite": {
+    "sounds": [
+      {
+        "name": "mimod:effect/bite"
+      },
+      {
+        "name": "mimod:effect/bite",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/bite",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.bite"
+  },
+  "effect.splash": {
+    "sounds": [
+      {
+        "name": "mimod:effect/splash"
+      },
+      {
+        "name": "mimod:effect/splash",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/splash",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.splash"
+  },
+  "effect.heartbeat": {
+    "sounds": [
+      {
+        "name": "mimod:effect/heartbeat"
+      },
+      {
+        "name": "mimod:effect/heartbeat",
+        "pitch": 0.94
+      },
+      {
+        "name": "mimod:effect/heartbeat",
+        "pitch": 1.06
+      }
+    ],
+    "subtitle": "subtitles.mimod.effect.heartbeat"
+  },
+  "ambient.dragon_realm": {
+    "sounds": [
+      {
+        "name": "mimod:ambient/dragon_realm",
+        "stream": true,
+        "volume": 0.12
+      }
+    ]
+  },
+  "ambient.dragon_realm.far": {
+    "sounds": [
+      {
+        "name": "mimod:ambient/dragon_realm_far_0",
+        "volume": 0.25
+      },
+      {
+        "name": "mimod:ambient/dragon_realm_far_1",
+        "volume": 0.25
+      },
+      {
+        "name": "mimod:ambient/dragon_realm_far_2",
+        "volume": 0.25
+      }
+    ]
+  },
+  "ambient.void_lands": {
+    "sounds": [
+      {
+        "name": "mimod:ambient/void_lands",
+        "stream": true,
+        "volume": 0.12
+      }
+    ]
+  },
+  "ambient.void_lands.far": {
+    "sounds": [
+      {
+        "name": "mimod:ambient/void_lands_far_0",
+        "volume": 0.25
+      },
+      {
+        "name": "mimod:ambient/void_lands_far_1",
+        "volume": 0.25
+      },
+      {
+        "name": "mimod:ambient/void_lands_far_2",
+        "volume": 0.25
+      }
+    ]
+  },
+  "ambient.sculk_abyss": {
+    "sounds": [
+      {
+        "name": "mimod:ambient/sculk_abyss",
+        "stream": true,
+        "volume": 0.12
+      }
+    ]
+  },
+  "ambient.sculk_abyss.far": {
+    "sounds": [
+      {
+        "name": "mimod:ambient/sculk_abyss_far_0",
+        "volume": 0.25
+      },
+      {
+        "name": "mimod:ambient/sculk_abyss_far_1",
+        "volume": 0.25
+      },
+      {
+        "name": "mimod:ambient/sculk_abyss_far_2",
+        "volume": 0.25
+      }
+    ]
+  },
+  "ambient.sky_realm": {
+    "sounds": [
+      {
+        "name": "mimod:ambient/sky_realm",
+        "stream": true,
+        "volume": 0.12
+      }
+    ]
+  },
+  "ambient.sky_realm.far": {
+    "sounds": [
+      {
+        "name": "mimod:ambient/sky_realm_far_0",
+        "volume": 0.25
+      },
+      {
+        "name": "mimod:ambient/sky_realm_far_1",
+        "volume": 0.25
+      },
+      {
+        "name": "mimod:ambient/sky_realm_far_2",
+        "volume": 0.25
+      }
+    ]
+  },
+  "ambient.sea_abyss": {
+    "sounds": [
+      {
+        "name": "mimod:ambient/sea_abyss",
+        "stream": true,
+        "volume": 0.12
+      }
+    ]
+  },
+  "ambient.sea_abyss.far": {
+    "sounds": [
+      {
+        "name": "mimod:ambient/sea_abyss_far_0",
+        "volume": 0.25
+      },
+      {
+        "name": "mimod:ambient/sea_abyss_far_1",
+        "volume": 0.25
+      },
+      {
+        "name": "mimod:ambient/sea_abyss_far_2",
+        "volume": 0.25
+      }
+    ]
+  },
+  "ambient.dusk_forest": {
+    "sounds": [
+      {
+        "name": "mimod:ambient/dusk_forest",
+        "stream": true,
+        "volume": 0.12
+      }
+    ]
+  },
+  "ambient.dusk_forest.far": {
+    "sounds": [
+      {
+        "name": "mimod:ambient/dusk_forest_far_0",
+        "volume": 0.25
+      },
+      {
+        "name": "mimod:ambient/dusk_forest_far_1",
+        "volume": 0.25
+      },
+      {
+        "name": "mimod:ambient/dusk_forest_far_2",
+        "volume": 0.25
+      }
+    ]
+  }
+}

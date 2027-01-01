@@ -5,6 +5,7 @@ import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.world.ModParticles;
+import com.mimod.world.ModSounds;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.minecraft.entity.Entity;
@@ -91,9 +92,6 @@ public final class NetherMobs {
             }
         }
 
-        @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_WOLF_GROWL; }
-        @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_WOLF_HURT; }
-        @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_WOLF_DEATH; }
     }
 
     /** Fuego fatuo de almas: vuela y dispara como un blaze; quien lo toca se marchita. */
@@ -178,7 +176,7 @@ public final class NetherMobs {
                 ball.setPosition(getX() + dir.x, getEyeY() - 0.3, getZ() + dir.z);
                 world.spawnEntity(ball);
             }
-            playSound(SoundEvents.ENTITY_BLAZE_SHOOT, 2F, 0.7F);
+            playSound(ModSounds.CAST_FIRE, 2F, 0.7F);
             return 3;
         }
 
