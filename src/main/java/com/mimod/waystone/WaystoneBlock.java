@@ -1,12 +1,12 @@
 package com.mimod.waystone;
 
 import com.mimod.block.ShapedBlock;
+import com.mimod.world.ModParticles;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
@@ -50,7 +50,7 @@ public class WaystoneBlock extends ShapedBlock {
     @Override
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         if (random.nextInt(3) == 0) {
-            world.addParticle(ParticleTypes.ENCHANT, pos.getX() + 0.5 + random.nextGaussian() * 0.3, pos.getY() + 1.2,
+            world.addParticle(ModParticles.RUNE, pos.getX() + 0.5 + random.nextGaussian() * 0.3, pos.getY() + 1.2,
                     pos.getZ() + 0.5 + random.nextGaussian() * 0.3, 0, -0.5, 0);
         }
     }

@@ -7,6 +7,7 @@ import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.entity.RigPoser;
+import com.mimod.world.ModParticles;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
@@ -81,7 +82,7 @@ public final class ForgeLord {
     public static ForgeLordEntity summon(ServerWorld world, BlockPos pos) {
         ForgeLordEntity boss = FORGE_LORD.spawn(world, pos, SpawnReason.MOB_SUMMONED);
         if (boss == null) return null;
-        world.spawnParticles(ParticleTypes.LAVA, boss.getX(), boss.getY() + 1, boss.getZ(), 40, 1, 1, 1, 0.1);
+        world.spawnParticles(ModParticles.EMBER, boss.getX(), boss.getY() + 1, boss.getZ(), 40, 1, 1, 1, 0.1);
         boss.playSound(SoundEvents.BLOCK_ANVIL_LAND, 2F, 0.5F);
         return boss;
     }
@@ -165,6 +166,7 @@ public final class ForgeLord {
                 hits++;
             }
             world.spawnParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.2, getZ(), 8, 2.5, 0.1, 2.5, 0);
+            ModParticles.shockwave(world, getPos(), 6, 0xFF9040);
             world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.DEEPSLATE.getDefaultState()),
                     getX(), getY() + 0.1, getZ(), 60, 3, 0.1, 3, 0.2);
             playSound(SoundEvents.BLOCK_ANVIL_LAND, 2F, 0.6F);
@@ -181,7 +183,7 @@ public final class ForgeLord {
             if (target != null) getLookControl().lookAt(target, 30, 30);
             switch (pose) {
                 case SLAM -> {
-                    if (t < 18 && t % 3 == 0) world.spawnParticles(ParticleTypes.FLAME, getX(), getY() + 0.1, getZ(), 20, 2.5, 0, 2.5, 0.01);
+                    if (t < 18 && t % 3 == 0) world.spawnParticles(ModParticles.DRAGON_FLAME, getX(), getY() + 0.1, getZ(), 20, 2.5, 0, 2.5, 0.01);
                     if (t == 18) slam(world);
                 }
                 case SPIN -> {
@@ -192,7 +194,7 @@ public final class ForgeLord {
                             p.addVelocity(away.x, 0.2, away.z);
                             p.velocityModified = true;
                         }
-                        world.spawnParticles(ParticleTypes.SWEEP_ATTACK, getX(), getY() + 1, getZ(), 6, 2, 0.3, 2, 0);
+                        world.spawnParticles(ModParticles.SLASH, getX(), getY() + 1, getZ(), 6, 2, 0.3, 2, 0);
                         playSound(SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.2F, 0.6F);
                     }
                 }
@@ -223,7 +225,7 @@ public final class ForgeLord {
                             p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1), this);
                         }
                         if (phase == 3) addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 20 * 600, 0));
-                        world.spawnParticles(ParticleTypes.LAVA, getX(), getBodyY(0.6), getZ(), 30, 1, 1, 1, 0.1);
+                        world.spawnParticles(ModParticles.EMBER, getX(), getBodyY(0.6), getZ(), 30, 1, 1, 1, 0.1);
                     }
                 }
                 case ERUPT -> {
@@ -232,10 +234,10 @@ public final class ForgeLord {
                         for (int i = 0; i < 3; i++) eruptions.add(getPos().add(random.nextInt(13) - 6, 0, random.nextInt(13) - 6));
                     }
                     if (t < 25 && t % 2 == 0)
-                        for (Vec3d e : eruptions) world.spawnParticles(ParticleTypes.FLAME, e.x, e.y + 0.1, e.z, 4, 0.5, 0, 0.5, 0.01);
+                        for (Vec3d e : eruptions) world.spawnParticles(ModParticles.DRAGON_FLAME, e.x, e.y + 0.1, e.z, 4, 0.5, 0, 0.5, 0.01);
                     if (t == 25) {
                         for (Vec3d e : eruptions) {
-                            world.spawnParticles(ParticleTypes.LAVA, e.x, e.y + 0.5, e.z, 20, 0.4, 1.5, 0.4, 0.1);
+                            world.spawnParticles(ModParticles.EMBER, e.x, e.y + 0.5, e.z, 20, 0.4, 1.5, 0.4, 0.1);
                             for (PlayerEntity p : playersNear(24))
                                 if (p.getPos().squaredDistanceTo(e) < 2.25) {
                                     p.damage(world.getDamageSources().onFire(), 10 * scale());

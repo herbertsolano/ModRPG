@@ -64,6 +64,7 @@ public class DragonRealmClient implements ClientModInitializer {
         InferredModels.init();
         Renderers.init();
         DimensionSky.init();
+        ParticleStyles.init();
         screens();
         receivers();
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> ItemTips.add(stack, lines));

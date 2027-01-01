@@ -57,6 +57,7 @@ import com.mimod.world.Graves;
 import com.mimod.world.GuardianTorch;
 import com.mimod.world.HandLights;
 import com.mimod.world.MobProgression;
+import com.mimod.world.ModParticles;
 import com.mimod.world.PersonalLoot;
 import com.mimod.world.PlayerHome;
 import com.mimod.world.QualityOfLife;
@@ -131,6 +132,7 @@ public class DragonRealmMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModParticles.init();
         ModBlocks.init();
         ModItems.init();
         Totems.init();

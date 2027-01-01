@@ -2,6 +2,7 @@ package com.mimod.rpg;
 
 import com.mimod.Channel;
 import com.mimod.magic.Magic;
+import com.mimod.world.ModParticles;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -210,7 +211,7 @@ public final class Classes {
             ((LivingEntity) e).takeKnockback(0.8, player.getX() - e.getX(), player.getZ() - e.getZ());
             hit++;
         }
-        player.getServerWorld().spawnParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getBodyY(0.5), player.getZ(), 12, 2, 0.3, 2, 0);
+        player.getServerWorld().spawnParticles(ModParticles.SLASH, player.getX(), player.getBodyY(0.5), player.getZ(), 12, 2, 0.3, 2, 0);
         sound(player, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP);
         return hit;
     }
@@ -229,7 +230,7 @@ public final class Classes {
     public static boolean arcaneShield(ServerPlayerEntity player) {
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 200, 1));
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 100, 0));
-        player.getServerWorld().spawnParticles(ParticleTypes.ENCHANT, player.getX(), player.getBodyY(0.5), player.getZ(), 40, 0.6, 1, 0.6, 0.5);
+        player.getServerWorld().spawnParticles(ModParticles.RUNE, player.getX(), player.getBodyY(0.5), player.getZ(), 40, 0.6, 1, 0.6, 0.5);
         sound(player, SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE);
         return true;
     }
@@ -238,7 +239,7 @@ public final class Classes {
     public static boolean blink(ServerPlayerEntity player) {
         HitResult hit = player.raycast(10, 0, false);
         Vec3d to = hit.getType() == HitResult.Type.MISS ? hit.getPos() : hit.getPos().subtract(player.getRotationVector().multiply(1.0));
-        player.getServerWorld().spawnParticles(ParticleTypes.PORTAL, player.getX(), player.getBodyY(0.5), player.getZ(), 30, 0.3, 0.8, 0.3, 0.3);
+        player.getServerWorld().spawnParticles(ModParticles.VOID_MOTE, player.getX(), player.getBodyY(0.5), player.getZ(), 30, 0.3, 0.8, 0.3, 0.3);
         player.requestTeleport(to.x, to.y, to.z);
         player.fallDistance = 0;
         sound(player, SoundEvents.ENTITY_ENDERMAN_TELEPORT);

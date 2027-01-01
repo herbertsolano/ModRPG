@@ -3,6 +3,7 @@ package com.mimod.dusk;
 import com.mimod.Register;
 import com.mimod.block.FacingBlock;
 import com.mimod.item.UseItem;
+import com.mimod.world.ModParticles;
 import com.mimod.world.Waves;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -105,7 +106,7 @@ public final class DuskGear {
             });
             if (mob == null) return null;
             world.setBlockState(pos, state.with(USED, true));
-            world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 40, 0.5, 0.5, 0.5, 0.05);
+            world.spawnParticles(ModParticles.SOUL_FLAME, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 40, 0.5, 0.5, 0.5, 0.05);
             world.playSound(null, pos, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1F, 1.2F);
             return mob;
         }
@@ -154,9 +155,9 @@ public final class DuskGear {
                 return null;
             }
             LivingEntity hit = switch (kind) {
-                case LICH -> DuskBosses.beam(user, user.getRotationVector(), 24, 9F, ParticleTypes.WITCH);
+                case LICH -> DuskBosses.beam(user, user.getRotationVector(), 24, 9F, ModParticles.RUNE);
                 case DEATH -> DuskBosses.beam(user, user.getRotationVector(), 16, 6F, ParticleTypes.DAMAGE_INDICATOR);
-                case FROST -> DuskBosses.beam(user, user.getRotationVector(), 20, 6F, ParticleTypes.SNOWFLAKE);
+                case FROST -> DuskBosses.beam(user, user.getRotationVector(), 20, 6F, ModParticles.FROST);
             };
             if (hit != null && kind == Kind.DEATH) user.heal(3F);
             if (hit != null && kind == Kind.FROST) {
@@ -200,7 +201,7 @@ public final class DuskGear {
                 e.damage(world.getDamageSources().playerAttack(user), 9F);
                 e.takeKnockback(1.5, -look.x, -look.z);
             }
-            world.spawnParticles(ParticleTypes.SWEEP_ATTACK, center.x, user.getY() + 1, center.z, 3, 0.8, 0.2, 0.8, 0);
+            world.spawnParticles(ModParticles.SLASH, center.x, user.getY() + 1, center.z, 3, 0.8, 0.2, 0.8, 0);
             user.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1F, 0.6F);
             stack.damage(1, user, EquipmentSlot.MAINHAND);
             user.getItemCooldownManager().set(this, 50);

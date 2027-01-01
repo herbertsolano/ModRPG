@@ -18,9 +18,9 @@
     },
     "particle": {
       "options": {
-        "type": "minecraft:snowflake"
+        "type": "mimod:frost"
       },
-      "probability": 0.006
+      "probability": 0.004
     }
   },
   "spawners": {

@@ -21,6 +21,7 @@ import com.mimod.rpg.Skills;
 import com.mimod.storage.BigChests;
 import com.mimod.village.Townsfolk;
 import com.mimod.village.VillagerLife;
+import com.mimod.world.ModParticles;
 import com.mimod.world.Seasons;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -218,6 +219,11 @@ public class ClientSmokeTest implements ClientModInitializer {
         server("datos del jugador", 10, (world, player) -> fill(player));
         screens();
         server("volver al sitio", 5, (world, player) -> player.teleport(world.getServer().getOverworld(), 0.5, -60, 0.5, 0, 10));
+        List<String> unseen = new ArrayList<>();
+        ModParticles.ALL.forEach((name, type) -> step("partícula " + name, 4, () -> {
+            for (int i = 0; i < 20; i++)
+                if (client.particleManager.addParticle(type, i % 5 - 2, -58.5, 3, i % 3, i % 2 * 0xFF8040, 0) == null) unseen.add(name);
+        }, () -> unseen.contains(name) ? "no se crea" : null));
         blocks();
         items();
         entities();

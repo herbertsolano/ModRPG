@@ -2,6 +2,7 @@ package com.mimod.adventure;
 
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
+import com.mimod.world.ModParticles;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.damage.DamageSource;
@@ -9,7 +10,6 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -68,7 +68,7 @@ public final class SkyBosses {
                 }
             }
             if (cherry) heal(4F * players.size());
-            world.spawnParticles(cherry ? ParticleTypes.CHERRY_LEAVES : ParticleTypes.SNOWFLAKE, getX(), getBodyY(0.5), getZ(), 80, 3.5, 1.5, 3.5, 0.05);
+            world.spawnParticles(cherry ? ModParticles.PETAL : ModParticles.FROST, getX(), getBodyY(0.5), getZ(), 80, 3.5, 1.5, 3.5, 0.05);
             playSound(cherry ? SoundEvents.BLOCK_CHERRY_LEAVES_BREAK : SoundEvents.BLOCK_GLASS_BREAK, 2F, 0.7F);
             return players.size();
         }

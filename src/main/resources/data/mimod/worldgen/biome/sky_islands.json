@@ -13,6 +13,12 @@
       "tick_delay": 6000,
       "block_search_extent": 8,
       "offset": 2.0
+    },
+    "particle": {
+      "options": {
+        "type": "mimod:glint"
+      },
+      "probability": 0.001
     }
   },
   "spawners": {

@@ -1,5 +1,6 @@
 package com.mimod.entity;
 
+import com.mimod.world.ModParticles;
 import com.mimod.world.Waves;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -29,7 +30,8 @@ public final class BossAbilities {
     /** Golpe en área: daño, empuje (y un poco hacia arriba) y lentitud. */
     public static void shockwave(MobEntity mob, ServerWorld world, double radius, float damage, double knockback, double lift) {
         world.playSound(null, mob.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 1.5F, 0.6F);
-        world.spawnParticles(ParticleTypes.EXPLOSION, mob.getX(), mob.getY() + 0.5, mob.getZ(), 12, radius / 2, 0.5, radius / 2, 0.0);
+        world.spawnParticles(ParticleTypes.EXPLOSION, mob.getX(), mob.getY() + 0.5, mob.getZ(), 4, radius / 2, 0.5, radius / 2, 0.0);
+        ModParticles.shockwave(world, mob.getPos(), radius, 0xE8D8C0);
         for (PlayerEntity player : playersAround(mob, world, radius)) {
             player.damage(mob.getDamageSources().mobAttack(mob), damage);
             player.takeKnockback(knockback, mob.getX() - player.getX(), mob.getZ() - player.getZ());

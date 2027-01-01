@@ -15,7 +15,13 @@
       "offset": 2.0
     },
     "foliage_color": 15040175,
-    "grass_color": 11983713
+    "grass_color": 11983713,
+    "particle": {
+      "options": {
+        "type": "mimod:petal"
+      },
+      "probability": 0.004
+    }
   },
   "spawners": {
     "monster": [

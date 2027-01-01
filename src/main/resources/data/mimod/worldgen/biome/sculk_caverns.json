@@ -23,9 +23,9 @@
     "ambient_sound": "minecraft:ambient.soul_sand_valley.loop",
     "particle": {
       "options": {
-        "type": "minecraft:sculk_soul"
+        "type": "mimod:echo"
       },
-      "probability": 0.006
+      "probability": 0.002
     }
   },
   "spawners": {

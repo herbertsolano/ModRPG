@@ -2,6 +2,7 @@ package com.mimod;
 
 import com.mimod.portal.ModPortals;
 import com.mimod.portal.RealmPortalBlock;
+import com.mimod.world.ModParticles;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.AmethystClusterBlock;
 import net.minecraft.block.Block;
@@ -30,17 +31,17 @@ public final class ModBlocks {
 
     /** Bloques de portal: se crean dentro de un marco válido al usar su objeto de encendido (ver ModPortals). */
     public static final RealmPortalBlock DRAGON_PORTAL = Register.bare("dragon_portal",
-            new RealmPortalBlock(() -> ModPortals.DRAGON_REALM, portalSettings()));
+            new RealmPortalBlock(() -> ModPortals.DRAGON_REALM, () -> ModParticles.EMBER, portalSettings()));
     public static final RealmPortalBlock VOID_PORTAL = Register.bare("void_portal",
-            new RealmPortalBlock(() -> ModPortals.VOID_LANDS, portalSettings()));
+            new RealmPortalBlock(() -> ModPortals.VOID_LANDS, () -> ModParticles.VOID_MOTE, portalSettings()));
     public static final RealmPortalBlock SCULK_PORTAL = Register.bare("sculk_portal",
-            new RealmPortalBlock(() -> ModPortals.SCULK_ABYSS, portalSettings()));
+            new RealmPortalBlock(() -> ModPortals.SCULK_ABYSS, () -> ModParticles.ECHO, portalSettings()));
     public static final RealmPortalBlock SKY_PORTAL = Register.bare("sky_portal",
-            new RealmPortalBlock(() -> ModPortals.SKY_REALM, portalSettings()));
+            new RealmPortalBlock(() -> ModPortals.SKY_REALM, () -> ModParticles.GLINT, portalSettings()));
     public static final RealmPortalBlock SEA_PORTAL = Register.bare("sea_portal",
-            new RealmPortalBlock(() -> ModPortals.SEA_ABYSS, portalSettings()));
+            new RealmPortalBlock(() -> ModPortals.SEA_ABYSS, () -> ModParticles.JELLYFISH, portalSettings()));
     public static final RealmPortalBlock DUSK_PORTAL = Register.bare("dusk_portal",
-            new RealmPortalBlock(() -> ModPortals.DUSK_FOREST, portalSettings()));
+            new RealmPortalBlock(() -> ModPortals.DUSK_FOREST, () -> ModParticles.FIREFLY, portalSettings()));
 
     private static AbstractBlock.Settings portalSettings() {
         return AbstractBlock.Settings.create().noCollision().strength(-1.0F).sounds(BlockSoundGroup.GLASS)

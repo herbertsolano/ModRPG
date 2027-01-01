@@ -5,6 +5,7 @@ import com.mimod.block.EntityBlock;
 import com.mimod.block.FacingEntityBlock;
 import com.mimod.block.ShapedBlock;
 import com.mimod.block.SyncedEntity;
+import com.mimod.world.ModParticles;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -234,7 +235,7 @@ public final class DuskFarm {
 
         @Override
         public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-            world.addParticle(ParticleTypes.GLOW, pos.getX() + 0.3 + random.nextDouble() * 0.4, pos.getY() + 0.2 + random.nextDouble() * 0.4,
+            world.addParticle(ModParticles.FIREFLY, pos.getX() + 0.3 + random.nextDouble() * 0.4, pos.getY() + 0.2 + random.nextDouble() * 0.4,
                     pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0, 0);
         }
     }

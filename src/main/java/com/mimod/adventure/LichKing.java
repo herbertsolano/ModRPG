@@ -7,6 +7,7 @@ import com.mimod.entity.Brawler;
 import com.mimod.entity.DimensionMobs;
 import com.mimod.entity.ModEntities;
 import com.mimod.item.Gear;
+import com.mimod.world.ModParticles;
 import com.mimod.world.Waves;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -21,7 +22,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.Item;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -81,7 +81,7 @@ public final class LichKing {
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 2), this);
                 p.setFrozenTicks(160);
             }
-            world.spawnParticles(ParticleTypes.SNOWFLAKE, getX(), getBodyY(0.5), getZ(), 80, 3, 1, 3, 0.05);
+            world.spawnParticles(ModParticles.FROST, getX(), getBodyY(0.5), getZ(), 80, 3, 1, 3, 0.05);
             playSound(SoundEvents.BLOCK_GLASS_BREAK, 2F, 0.5F);
             return players.size();
         }
@@ -93,7 +93,7 @@ public final class LichKing {
                 EntityType<? extends MobEntity> type = i % 2 == 1 && BossBarSupport.phaseTwo(this) ? DimensionMobs.GHOST : EntityType.SKELETON;
                 Waves.call(world, this, type, random.nextGaussian() * 2, 0, random.nextGaussian() * 2);
             }
-            world.spawnParticles(ParticleTypes.SOUL, getX(), getY() + 0.2, getZ(), 40, 2, 0.2, 2, 0.02);
+            world.spawnParticles(ModParticles.SHADE, getX(), getY() + 0.2, getZ(), 40, 2, 0.2, 2, 0.02);
             playSound(SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, 1.5F, 0.7F);
             return count;
         }
@@ -119,7 +119,7 @@ public final class LichKing {
                 raise = angry ? 240 : 360;
             }
             if (angry && --blink <= 0) {
-                world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getBodyY(0.5), getZ(), 30, 0.4, 1, 0.4, 0.05);
+                world.spawnParticles(ModParticles.SOUL_FLAME, getX(), getBodyY(0.5), getZ(), 30, 0.4, 1, 0.4, 0.05);
                 Vec3d behind = target.getPos().subtract(target.getRotationVector().multiply(3));
                 teleport(behind.x, target.getY(), behind.z, true);
                 blink = 160;

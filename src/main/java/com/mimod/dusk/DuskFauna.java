@@ -4,6 +4,7 @@ import com.mimod.entity.ModEntities;
 import com.mimod.entity.Wildlife;
 import com.mimod.entity.Wildlife.Traits;
 import com.mimod.entity.Wildlife.WildAnimal;
+import com.mimod.world.ModParticles;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -19,7 +20,6 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
@@ -71,7 +71,7 @@ public final class DuskFauna {
         public void tick() {
             super.tick();
             if (getWorld().isClient) {
-                if (random.nextInt(6) == 0) getWorld().addParticle(ParticleTypes.GLOW, getX(), getY() + 0.15, getZ(), 0, 0, 0);
+                if (random.nextInt(6) == 0) getWorld().addParticle(ModParticles.FIREFLY, getX(), getY() + 0.15, getZ(), 0, 0, 0);
                 return;
             }
             if (home == null) home = getPos();

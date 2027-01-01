@@ -9,6 +9,7 @@ import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.item.BossFragments;
 import com.mimod.item.UseItem;
+import com.mimod.world.ModParticles;
 import com.mimod.world.Waves;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;
@@ -88,11 +89,11 @@ public final class FinalBoss {
 
     /** 15 ataques, 3 por fase, cada fase con el poder de un reino que devoró: el hambre, el dragón, el sculk, el mar y la escarcha, el vacío. */
     public enum Attack {
-        DEVOURING_QUAKE(0, ParticleTypes.LARGE_SMOKE), VOID_CHAINS(0, ParticleTypes.REVERSE_PORTAL), SOUL_CLEAVE(0, ParticleTypes.SOUL_FIRE_FLAME),
-        METEOR_RAIN(1, ParticleTypes.LAVA), DRAGON_BREATH(1, ParticleTypes.FLAME), INFERNO_RING(1, ParticleTypes.SMALL_FLAME),
-        SONIC_ROAR(2, ParticleTypes.SCULK_SOUL), DARK_ECHO(2, ParticleTypes.SCULK_CHARGE_POP), SCULK_SPIKES(2, ParticleTypes.SCULK_SOUL),
-        ABYSSAL_TIDE(3, ParticleTypes.BUBBLE), STORM_JUDGMENT(3, ParticleTypes.ELECTRIC_SPARK), FROST_LANCES(3, ParticleTypes.SNOWFLAKE),
-        VOID_STEP(4, ParticleTypes.PORTAL), SINGULARITY(4, ParticleTypes.REVERSE_PORTAL), DEVOUR(4, ParticleTypes.SOUL);
+        DEVOURING_QUAKE(0, ParticleTypes.LARGE_SMOKE), VOID_CHAINS(0, ModParticles.VOID_MOTE), SOUL_CLEAVE(0, ModParticles.SOUL_FLAME),
+        METEOR_RAIN(1, ModParticles.EMBER), DRAGON_BREATH(1, ModParticles.DRAGON_FLAME), INFERNO_RING(1, ModParticles.EMBER),
+        SONIC_ROAR(2, ModParticles.ECHO), DARK_ECHO(2, ModParticles.ECHO), SCULK_SPIKES(2, ModParticles.ECHO),
+        ABYSSAL_TIDE(3, ParticleTypes.BUBBLE), STORM_JUDGMENT(3, ModParticles.SPARK), FROST_LANCES(3, ModParticles.FROST),
+        VOID_STEP(4, ModParticles.VOID_MOTE), SINGULARITY(4, ModParticles.VOID_MOTE), DEVOUR(4, ModParticles.SHADE);
 
         public final int phase;
         final ParticleEffect particle;
@@ -166,7 +167,7 @@ public final class FinalBoss {
                     spawned++;
                 }
             }
-            world.spawnParticles(ParticleTypes.REVERSE_PORTAL, getX(), getBodyY(0.5), getZ(), 200, 6, 2, 6, 0.1);
+            world.spawnParticles(ModParticles.VOID_MOTE, getX(), getBodyY(0.5), getZ(), 200, 6, 2, 6, 0.1);
             playSound(SoundEvents.ENTITY_WITHER_SPAWN, 3F, 0.6F);
             Text message = Text.translatable("final.mimod.phase", phase + 1, count).formatted(Formatting.LIGHT_PURPLE);
             Text speech = Text.translatable("final.mimod.speech." + (phase + 1)).formatted(Formatting.DARK_PURPLE, Formatting.ITALIC);
@@ -191,7 +192,7 @@ public final class FinalBoss {
             int phase = phase();
             if (phase > startedPhase) startPhase(world, phase);
             if (age % 20 == 0 && shielded()) {
-                world.spawnParticles(ParticleTypes.END_ROD, getX(), getBodyY(0.5), getZ(), 20, 1.2, 2, 1.2, 0.02);
+                world.spawnParticles(ModParticles.GLINT, getX(), getBodyY(0.5), getZ(), 20, 1.2, 2, 1.2, 0.02);
             }
             LivingEntity target = getTarget();
             if (pending != null) {
@@ -246,7 +247,7 @@ public final class FinalBoss {
                     push(p, getPos().subtract(p.getPos()).normalize().multiply(1.4).add(0, 0.3, 0));
                     p.damage(getDamageSources().mobAttack(this), 6F);
                     p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 2), this);
-                    world.spawnParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getBodyY(0.5), p.getZ(), 30, 0.4, 0.8, 0.4, 0.05);
+                    world.spawnParticles(ModParticles.VOID_MOTE, p.getX(), p.getBodyY(0.5), p.getZ(), 30, 0.4, 0.8, 0.4, 0.05);
                 });
                 case SOUL_CLEAVE -> {
                     Vec3d dir = target.getPos().subtract(getPos()).normalize();
@@ -257,7 +258,7 @@ public final class FinalBoss {
                         p.damage(getDamageSources().mobAttack(this), 16F);
                         p.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 80, 1), this);
                     });
-                    world.spawnParticles(ParticleTypes.SWEEP_ATTACK, getX() + dir.x * 3, getBodyY(0.5), getZ() + dir.z * 3, 6, 1.5, 0.5, 1.5, 0);
+                    world.spawnParticles(ModParticles.SLASH, getX() + dir.x * 3, getBodyY(0.5), getZ() + dir.z * 3, 6, 1.5, 0.5, 1.5, 0);
                 }
                 case METEOR_RAIN -> near.forEach(p -> {
                     for (int i = 0; i < 3; i++) {
@@ -276,7 +277,7 @@ public final class FinalBoss {
                     });
                     for (int i = 0; i < 48; i++) {
                         double a = i * Math.PI * 2 / 48;
-                        world.spawnParticles(ParticleTypes.FLAME, getX() + Math.cos(a) * 8, getY() + 0.3, getZ() + Math.sin(a) * 8, 4, 0.2, 0.6, 0.2, 0.02);
+                        world.spawnParticles(ModParticles.DRAGON_FLAME, getX() + Math.cos(a) * 8, getY() + 0.3, getZ() + Math.sin(a) * 8, 4, 0.2, 0.6, 0.2, 0.02);
                     }
                 }
                 case SONIC_ROAR -> {
@@ -293,7 +294,7 @@ public final class FinalBoss {
                 case SCULK_SPIKES -> near.forEach(p -> {
                     p.damage(getDamageSources().mobAttack(this), 10F);
                     push(p, new Vec3d(0, 1.2, 0));
-                    world.spawnParticles(ParticleTypes.SCULK_CHARGE_POP, p.getX(), p.getY(), p.getZ(), 40, 0.5, 1.5, 0.5, 0.1);
+                    world.spawnParticles(ModParticles.ECHO, p.getX(), p.getY(), p.getZ(), 40, 0.5, 1.5, 0.5, 0.1);
                 });
                 case ABYSSAL_TIDE -> near.forEach(p -> {
                     push(p, p.getPos().subtract(getPos()).normalize().multiply(2.2).add(0, 0.4, 0));
@@ -311,10 +312,10 @@ public final class FinalBoss {
                     p.setFrozenTicks(p.getMinFreezeDamageTicks() + 200);
                     p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 3), this);
                     p.damage(world.getDamageSources().freeze(), 8F);
-                    world.spawnParticles(ParticleTypes.SNOWFLAKE, p.getX(), p.getBodyY(0.5), p.getZ(), 40, 0.5, 1, 0.5, 0.05);
+                    world.spawnParticles(ModParticles.FROST, p.getX(), p.getBodyY(0.5), p.getZ(), 40, 0.5, 1, 0.5, 0.05);
                 });
                 case VOID_STEP -> {
-                    BossAbilities.stepBehind(this, world, target, ParticleTypes.PORTAL, 2.5, 18, 100);
+                    BossAbilities.stepBehind(this, world, target, ModParticles.VOID_MOTE, 2.5, 18, 100);
                     return 1;
                 }
                 case SINGULARITY -> {
@@ -324,7 +325,7 @@ public final class FinalBoss {
                         p.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 30, 0), this);
                         p.damage(getDamageSources().mobAttack(this), 10F);
                     });
-                    world.spawnParticles(ParticleTypes.REVERSE_PORTAL, getX(), getBodyY(0.5), getZ(), 300, 6, 3, 6, 0.6);
+                    world.spawnParticles(ModParticles.VOID_MOTE, getX(), getBodyY(0.5), getZ(), 300, 6, 3, 6, 0.6);
                     world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getBodyY(0.5), getZ(), 1, 0, 0, 0, 0);
                 }
                 case DEVOUR -> near.forEach(p -> {
@@ -334,7 +335,7 @@ public final class FinalBoss {
                     if (!stolen.isEmpty()) addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 100 * stolen.size(), 0));
                     p.damage(getDamageSources().mobAttack(this), 6F);
                     heal(8F);
-                    world.spawnParticles(ParticleTypes.SOUL, p.getX(), p.getBodyY(0.5), p.getZ(), 20, 0.4, 0.8, 0.4, 0.05);
+                    world.spawnParticles(ModParticles.SHADE, p.getX(), p.getBodyY(0.5), p.getZ(), 20, 0.4, 0.8, 0.4, 0.05);
                 });
             }
             return near.size();

@@ -28,9 +28,9 @@
     "foliage_color": 8029332,
     "particle": {
       "options": {
-        "type": "minecraft:electric_spark"
+        "type": "mimod:spark"
       },
-      "probability": 0.004
+      "probability": 0.003
     }
   },
   "features": [

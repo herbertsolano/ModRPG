@@ -1,6 +1,7 @@
 package com.mimod.item;
 
 import com.mimod.Register;
+import com.mimod.world.ModParticles;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -123,7 +124,7 @@ public final class OreWeapons {
             List<LivingEntity> hit = world.getEntitiesByClass(LivingEntity.class, target.getBoundingBox().expand(2.5), e -> e != target && e != attacker
                     && e.isAlive() && !(e instanceof PlayerEntity) && !(e instanceof ArmorStandEntity) && !(e instanceof TameableEntity t && t.isTamed()));
             hit.forEach(e -> e.damage(source, damage));
-            world.spawnParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getBodyY(0.5), target.getZ(), 3, 1.0, 0.2, 1.0, 0);
+            world.spawnParticles(ModParticles.SLASH, target.getX(), target.getBodyY(0.5), target.getZ(), 3, 1.0, 0.2, 1.0, 0);
             world.playSound(null, target.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, attacker.getSoundCategory(), 1F, 0.8F);
             return hit.size();
         }

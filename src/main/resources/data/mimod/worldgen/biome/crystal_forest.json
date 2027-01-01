@@ -28,7 +28,7 @@
     "foliage_color": 11832560,
     "particle": {
       "options": {
-        "type": "minecraft:end_rod"
+        "type": "mimod:glint"
       },
       "probability": 0.002
     }

@@ -1,5 +1,6 @@
 package com.mimod.entity;
 
+import com.mimod.world.ModParticles;
 import com.mimod.world.Waves;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -680,7 +681,7 @@ public class LeviathanEntity extends HostileEntity implements Boss, RigPoser, Ri
         Vec3d[] nodes = body.nodes(this, 1F);
         Vec3d at = nodes[Math.min(nodes.length - 1, deathTime * nodes.length / 60)];
         spray(world, ParticleTypes.GLOW, at, 30, 2);
-        spray(world, ParticleTypes.SOUL, at, 10, 2);
+        spray(world, ModParticles.SHADE, at, 10, 2);
         if (deathTime % 20 == 1) sound(SoundEvents.ENTITY_ELDER_GUARDIAN_DEATH, 5F, 0.4F);
         if (deathTime >= 60 && !isRemoved()) remove(RemovalReason.KILLED);
     }

@@ -1,5 +1,6 @@
 package com.mimod.entity;
 
+import com.mimod.world.ModParticles;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -9,7 +10,6 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.EvokerEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -74,7 +74,7 @@ public class VoidSorcererEntity extends EvokerEntity implements Boss {
 
     private void levitate(ServerWorld world) {
         world.playSound(null, getBlockPos(), SoundEvents.ENTITY_SHULKER_SHOOT, SoundCategory.HOSTILE, 1.5F, 0.6F);
-        world.spawnParticles(ParticleTypes.END_ROD, getX(), getY() + 1, getZ(), 40, 4.0, 1.0, 4.0, 0.05);
+        world.spawnParticles(ModParticles.GLINT, getX(), getY() + 1, getZ(), 40, 4.0, 1.0, 4.0, 0.05);
         for (PlayerEntity player : BossAbilities.playersAround(this, world, 10.0)) {
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 50, 2), this);
         }

@@ -45,11 +45,11 @@ def spawn(t, weight, lo, hi):
     return {"type": t, "weight": weight, "minCount": lo, "maxCount": hi}
 
 
-def biome(name, es, temp, downfall, sky, fog, water, grass, feats, creatures, monsters, ambient=(), particle=None):
+def biome(name, es, temp, downfall, sky, fog, water, grass, feats, creatures, monsters, ambient=(), particle=None, chance=0.006):
     effects = {"sky_color": sky, "fog_color": fog, "water_color": water, "water_fog_color": water, "grass_color": grass,
                "foliage_color": grass, "mood_sound": {"sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}}
     if particle:
-        effects["particle"] = {"options": {"type": particle}, "probability": 0.006}
+        effects["particle"] = {"options": {"type": particle}, "probability": chance}
     w(f"worldgen/biome/{name}.json", {
         "has_precipitation": True, "temperature": temp, "downfall": downfall, "creature_spawn_probability": 0.1, "effects": effects,
         "spawners": {"monster": list(monsters), "creature": list(creatures), "ambient": list(ambient), "axolotls": [],
@@ -66,18 +66,18 @@ def dimension():
           features("minecraft:dark_forest_vegetation", "minecraft:patch_grass_forest", "minecraft:brown_mushroom_normal",
                    "minecraft:red_mushroom_normal", "mimod:copper_berry_bush_patch", "mimod:iron_berry_bush_patch", "mimod:naga_altar"),
           [spawn("mimod:deer", 10, 2, 4), spawn("mimod:squirrel", 10, 1, 3), spawn("mimod:raven", 6, 2, 4), spawn("mimod:boar", 5, 2, 3)],
-          undead, fireflies)
+          undead, fireflies, "mimod:firefly", 0.003)
     biome("dusk_ruins", "Ruinas del Ocaso", 0.5, 0.4, 0x5A4A7A, 0x6A5A7A, 0x3A3A6A, 0x5A6A3A,
           features("minecraft:forest_rock", "minecraft:trees_old_growth_spruce_taiga", "minecraft:patch_grass_forest", "mimod:dusk_lich_altar"),
           [spawn("mimod:raven", 10, 2, 5)], undead + [spawn("minecraft:witch", 10, 1, 1)], fireflies, "minecraft:ash")
     biome("dusk_swamp", "Pantano del Ocaso", 0.8, 0.9, 0x6A6A5A, 0x5A6A4A, 0x3A5A3A, 0x4A5A2A,
           features("minecraft:trees_swamp", "minecraft:patch_waterlily", "minecraft:patch_grass_forest", "minecraft:brown_mushroom_normal",
                    "mimod:iron_berry_bush_patch", "mimod:hydra_altar"),
-          [spawn("minecraft:frog", 10, 2, 4), spawn("mimod:raven", 4, 1, 2)], undead + [spawn("minecraft:slime", 40, 1, 3)], fireflies)
+          [spawn("minecraft:frog", 10, 2, 4), spawn("mimod:raven", 4, 1, 2)], undead + [spawn("minecraft:slime", 40, 1, 3)], fireflies, "mimod:firefly")
     biome("dusk_glacier", "Glaciar del Ocaso", -0.6, 0.5, 0x8A9ACA, 0xB0B8D8, 0x3A5ACA, 0x6A8A7A,
           features("minecraft:trees_snowy", "mimod:snow_queen_altar"),
           [spawn("mimod:penguin", 12, 3, 6), spawn("minecraft:polar_bear", 2, 1, 2)], [spawn("minecraft:stray", 80, 2, 4), spawn("minecraft:spider", 40, 1, 2)],
-          particle="minecraft:snowflake")
+          particle="mimod:frost", chance=0.004)
 
     def point(name, temp, humid, weird):
         return {"biome": f"mimod:{name}", "parameters": {"temperature": temp, "humidity": humid, "continentalness": [-1.0, 1.0],
@@ -191,7 +191,7 @@ def bosses():
             continue
         altar = f"{name}_altar"
         for used in (False, True):
-            w(f"models/block/{altar}{'_used' if used else ''}.json", {"parent": "minecraft:block/cube_bottom_top", "textures": {
+            w(f"models/block/{altar}{'_used' if used else ''}.json", {"parent": "mimod:block/boss_core", "textures": {
                 "top": f"mimod:block/{altar}_top{'_used' if used else ''}", "side": "mimod:block/dusk_altar_side", "bottom": "minecraft:block/mossy_stone_bricks"}}, A)
         w(f"blockstates/{altar}.json", {"variants": {"used=false": {"model": f"mimod:block/{altar}"}, "used=true": {"model": f"mimod:block/{altar}_used"}}}, A)
         w(f"loot_table/blocks/{altar}.json", {"type": "minecraft:block", "pools": []})

@@ -17,7 +17,13 @@
     },
     "sky_color": 8103167,
     "water_color": 2868408,
-    "water_fog_color": 741212
+    "water_fog_color": 741212,
+    "particle": {
+      "options": {
+        "type": "mimod:jellyfish"
+      },
+      "probability": 0.002
+    }
   },
   "features": [
     [],

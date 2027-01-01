@@ -28,7 +28,7 @@
     "foliage_color": 9089072,
     "particle": {
       "options": {
-        "type": "minecraft:spore_blossom_air"
+        "type": "mimod:spore"
       },
       "probability": 0.01
     }

@@ -1,6 +1,7 @@
 package com.mimod.entity;
 
 import com.mimod.DragonRealmMod;
+import com.mimod.world.ModParticles;
 import com.mimod.world.Waves;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
@@ -80,43 +81,43 @@ public final class DimensionMobs {
 
     static {
         var ow = List.of(BiomeKeys.DARK_FOREST, BiomeKeys.PLAINS, BiomeKeys.FOREST, BiomeKeys.BIRCH_FOREST);
-        add("overworld", new Spec("grave_wraith", F, Power.BOLT, StatusEffects.WITHER, 0, false, ParticleTypes.SOUL, 26, 4, 0.26, 2, 0x2A3A3A, 0x8AF0E0, keys(ow), false, false, true));
+        add("overworld", new Spec("grave_wraith", F, Power.BOLT, StatusEffects.WITHER, 0, false, ModParticles.SHADE, 26, 4, 0.26, 2, 0x2A3A3A, 0x8AF0E0, keys(ow), false, false, true));
         add("overworld", new Spec("highland_troll", B, Power.MELEE, StatusEffects.SLOWNESS, 1, false, ParticleTypes.CLOUD, 60, 9, 0.24, 6, 0x6A7058, 0x3A3A2A,
                 keys(List.of(BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.STONY_PEAKS, BiomeKeys.GROVE, BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA)), false, false, true));
-        add("overworld", new Spec("thorn_stalker", S, Power.LEAP, StatusEffects.POISON, 0, false, ParticleTypes.SPORE_BLOSSOM_AIR, 24, 5, 0.32, 2, 0x2E5A1E, 0x9AD040,
+        add("overworld", new Spec("thorn_stalker", S, Power.LEAP, StatusEffects.POISON, 0, false, ModParticles.SPORE, 24, 5, 0.32, 2, 0x2E5A1E, 0x9AD040,
                 keys(List.of(BiomeKeys.JUNGLE, BiomeKeys.BAMBOO_JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.DARK_FOREST)), false, false, true));
-        add("the_nether", new Spec("ember_imp", F, Power.BOLT, null, 0, true, ParticleTypes.FLAME, 22, 4, 0.3, 2, 0x8A2A10, 0xFFB030,
+        add("the_nether", new Spec("ember_imp", F, Power.BOLT, null, 0, true, ModParticles.DRAGON_FLAME, 22, 4, 0.3, 2, 0x8A2A10, 0xFFB030,
                 keys(List.of(BiomeKeys.NETHER_WASTES, BiomeKeys.CRIMSON_FOREST)), false, true, false));
-        add("the_nether", new Spec("basalt_brute", B, Power.MELEE, StatusEffects.SLOWNESS, 1, true, ParticleTypes.LAVA, 70, 10, 0.23, 8, 0x3A3638, 0xFF7020,
+        add("the_nether", new Spec("basalt_brute", B, Power.MELEE, StatusEffects.SLOWNESS, 1, true, ModParticles.EMBER, 70, 10, 0.23, 8, 0x3A3638, 0xFF7020,
                 keys(List.of(BiomeKeys.BASALT_DELTAS, BiomeKeys.NETHER_WASTES)), false, true, false));
-        add("the_nether", new Spec("soul_crawler", C, Power.LEAP, StatusEffects.WEAKNESS, 0, false, ParticleTypes.SOUL_FIRE_FLAME, 28, 6, 0.3, 4, 0x3A2A20, 0x50E0F0,
+        add("the_nether", new Spec("soul_crawler", C, Power.LEAP, StatusEffects.WEAKNESS, 0, false, ModParticles.SOUL_FLAME, 28, 6, 0.3, 4, 0x3A2A20, 0x50E0F0,
                 keys(List.of(BiomeKeys.SOUL_SAND_VALLEY, BiomeKeys.WARPED_FOREST)), false, true, false));
         var end = List.of(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS, BiomeKeys.END_BARRENS, BiomeKeys.SMALL_END_ISLANDS);
-        add("the_end", new Spec("ender_crawler", C, Power.BLINK, StatusEffects.LEVITATION, 0, false, ParticleTypes.PORTAL, 32, 6, 0.3, 4, 0x1A1028, 0xD080FF, keys(end), false, false, false));
-        add("the_end", new Spec("end_sentinel", B, Power.BOLT, StatusEffects.LEVITATION, 0, false, ParticleTypes.END_ROD, 60, 8, 0.22, 10, 0xE8E4B0, 0x8A50C0, keys(end), false, false, false));
-        add("the_end", new Spec("chorus_wisp", F, Power.AURA, StatusEffects.SLOWNESS, 1, false, ParticleTypes.REVERSE_PORTAL, 24, 4, 0.28, 2, 0x8A5A8A, 0xF0C8F0, keys(end), false, false, false));
-        add("void_lands", new Spec("void_prowler", S, Power.LEAP, StatusEffects.WEAKNESS, 0, false, ParticleTypes.WITCH, 34, 7, 0.33, 4, 0x24103A, 0xC070FF, keys(List.of(mod("void_forest"))), false, false, false));
+        add("the_end", new Spec("ender_crawler", C, Power.BLINK, StatusEffects.LEVITATION, 0, false, ModParticles.VOID_MOTE, 32, 6, 0.3, 4, 0x1A1028, 0xD080FF, keys(end), false, false, false));
+        add("the_end", new Spec("end_sentinel", B, Power.BOLT, StatusEffects.LEVITATION, 0, false, ModParticles.GLINT, 60, 8, 0.22, 10, 0xE8E4B0, 0x8A50C0, keys(end), false, false, false));
+        add("the_end", new Spec("chorus_wisp", F, Power.AURA, StatusEffects.SLOWNESS, 1, false, ModParticles.VOID_MOTE, 24, 4, 0.28, 2, 0x8A5A8A, 0xF0C8F0, keys(end), false, false, false));
+        add("void_lands", new Spec("void_prowler", S, Power.LEAP, StatusEffects.WEAKNESS, 0, false, ModParticles.RUNE, 34, 7, 0.33, 4, 0x24103A, 0xC070FF, keys(List.of(mod("void_forest"))), false, false, false));
         add("void_lands", new Spec("ashen_brute", B, Power.MELEE, StatusEffects.BLINDNESS, 0, false, ParticleTypes.ASH, 70, 10, 0.23, 8, 0x4A4448, 0xA8A0A0, keys(List.of(mod("ashen_wastes"))), false, false, false));
-        add("void_lands", new Spec("prism_wisp", F, Power.BOLT, StatusEffects.MINING_FATIGUE, 1, false, ParticleTypes.END_ROD, 26, 5, 0.28, 3, 0x70D8F0, 0xFFFFFF, keys(List.of(mod("crystal_fields"))), false, false, false));
+        add("void_lands", new Spec("prism_wisp", F, Power.BOLT, StatusEffects.MINING_FATIGUE, 1, false, ModParticles.GLINT, 26, 5, 0.28, 3, 0x70D8F0, 0xFFFFFF, keys(List.of(mod("crystal_fields"))), false, false, false));
         var dragon = List.of(mod("dragon_highlands"));
-        add("dragon_realm", new Spec("drake_warrior", B, Power.MELEE, null, 0, true, ParticleTypes.FLAME, 80, 11, 0.25, 10, 0x7A2A18, 0xE0A030, keys(dragon), false, true, false));
-        add("dragon_realm", new Spec("wyrmling", S, Power.LEAP, null, 0, true, ParticleTypes.SMALL_FLAME, 30, 6, 0.34, 4, 0xA03018, 0xF0C040, keys(dragon), false, true, false));
-        add("dragon_realm", new Spec("scale_shaman", F, Power.SUMMON, StatusEffects.WEAKNESS, 0, true, ParticleTypes.FLAME, 40, 6, 0.26, 4, 0x5A1A40, 0xFF8040, keys(dragon), false, true, false));
-        add("sculk_abyss", new Spec("echo_crawler", C, Power.LEAP, StatusEffects.DARKNESS, 0, false, ParticleTypes.SCULK_SOUL, 34, 7, 0.3, 4, 0x0A1E26, 0x30D0E0, keys(List.of(mod("sculk_caverns"), mod("echo_hollows"))), false, false, false));
-        add("sculk_abyss", new Spec("sculk_horror", B, Power.AURA, StatusEffects.DARKNESS, 0, false, ParticleTypes.SCULK_CHARGE_POP, 90, 12, 0.22, 10, 0x0C2030, 0x40F0E0, keys(List.of(mod("silent_depths"), mod("sculk_caverns"))), false, false, false));
+        add("dragon_realm", new Spec("drake_warrior", B, Power.MELEE, null, 0, true, ModParticles.DRAGON_FLAME, 80, 11, 0.25, 10, 0x7A2A18, 0xE0A030, keys(dragon), false, true, false));
+        add("dragon_realm", new Spec("wyrmling", S, Power.LEAP, null, 0, true, ModParticles.EMBER, 30, 6, 0.34, 4, 0xA03018, 0xF0C040, keys(dragon), false, true, false));
+        add("dragon_realm", new Spec("scale_shaman", F, Power.SUMMON, StatusEffects.WEAKNESS, 0, true, ModParticles.DRAGON_FLAME, 40, 6, 0.26, 4, 0x5A1A40, 0xFF8040, keys(dragon), false, true, false));
+        add("sculk_abyss", new Spec("echo_crawler", C, Power.LEAP, StatusEffects.DARKNESS, 0, false, ModParticles.ECHO, 34, 7, 0.3, 4, 0x0A1E26, 0x30D0E0, keys(List.of(mod("sculk_caverns"), mod("echo_hollows"))), false, false, false));
+        add("sculk_abyss", new Spec("sculk_horror", B, Power.AURA, StatusEffects.DARKNESS, 0, false, ModParticles.ECHO, 90, 12, 0.22, 10, 0x0C2030, 0x40F0E0, keys(List.of(mod("silent_depths"), mod("sculk_caverns"))), false, false, false));
         add("sculk_abyss", new Spec("resonant_wisp", F, Power.BOLT, StatusEffects.SLOWNESS, 1, false, ParticleTypes.SONIC_BOOM, 26, 6, 0.28, 3, 0x1A3A4A, 0x9AF8FF, keys(List.of(mod("echo_hollows"), mod("silent_depths"))), false, false, false));
-        add("sky_realm", new Spec("storm_harpy", F, Power.BOLT, StatusEffects.WEAKNESS, 0, false, ParticleTypes.ELECTRIC_SPARK, 28, 6, 0.32, 3, 0x6A6A8A, 0xF0E060, keys(List.of(mod("sky_islands"))), false, false, false));
+        add("sky_realm", new Spec("storm_harpy", F, Power.BOLT, StatusEffects.WEAKNESS, 0, false, ModParticles.SPARK, 28, 6, 0.32, 3, 0x6A6A8A, 0xF0E060, keys(List.of(mod("sky_islands"))), false, false, false));
         add("sky_realm", new Spec("cloud_ram", S, Power.LEAP, StatusEffects.LEVITATION, 0, false, ParticleTypes.CLOUD, 40, 7, 0.3, 5, 0xF0F0F8, 0xA0B0D0, keys(List.of(mod("sky_gardens"), mod("sky_islands"))), false, false, false));
-        add("sky_realm", new Spec("frost_sprite", F, Power.AURA, StatusEffects.SLOWNESS, 2, false, ParticleTypes.SNOWFLAKE, 24, 5, 0.3, 2, 0xD0F0FF, 0x5090D0, keys(List.of(mod("frost_spires"))), false, false, false));
+        add("sky_realm", new Spec("frost_sprite", F, Power.AURA, StatusEffects.SLOWNESS, 2, false, ModParticles.FROST, 24, 5, 0.3, 2, 0xD0F0FF, 0x5090D0, keys(List.of(mod("frost_spires"))), false, false, false));
         add("sea_abyss", new Spec("abyss_angler", S, Power.BOLT, StatusEffects.BLINDNESS, 0, false, ParticleTypes.GLOW, 34, 7, 0.3, 4, 0x10202A, 0x60FFD0, keys(List.of(mod("abyssal_trench"))), true, false, false));
         add("sea_abyss", new Spec("coral_brute", B, Power.MELEE, StatusEffects.POISON, 1, false, ParticleTypes.BUBBLE, 70, 10, 0.25, 8, 0xC04060, 0xF0A040, keys(List.of(mod("coral_depths"))), true, false, false));
         // Fantasma: solo en los cementerios malditos (sin aparición por bioma).
-        add(null, new Spec("cemetery_ghost", F, Power.AURA, StatusEffects.WEAKNESS, 0, false, ParticleTypes.SOUL, 20, 4, 0.25, 0, 0xD8E8F0, 0x80C0D0,
+        add(null, new Spec("cemetery_ghost", F, Power.AURA, StatusEffects.WEAKNESS, 0, false, ModParticles.SHADE, 20, 4, 0.25, 0, 0xD8E8F0, 0x80C0D0,
                 ctx -> false, false, false, true));
         // Cuevas raras del mundo normal (ver world/StrangeCaves).
-        add(null, new Spec("lodestone_brute", B, Power.MELEE, StatusEffects.SLOWNESS, 1, false, ParticleTypes.ELECTRIC_SPARK, 50, 8, 0.23, 10, 0x4A5468, 0x96BEF0,
+        add(null, new Spec("lodestone_brute", B, Power.MELEE, StatusEffects.SLOWNESS, 1, false, ModParticles.SPARK, 50, 8, 0.23, 10, 0x4A5468, 0x96BEF0,
                 keys(List.of(mod("magnetic_caves"))), false, false, true));
-        add(null, new Spec("toxic_crawler", C, Power.BOLT, StatusEffects.POISON, 0, false, ParticleTypes.ITEM_SLIME, 28, 5, 0.3, 3, 0x42542C, 0xBEFF46,
+        add(null, new Spec("toxic_crawler", C, Power.BOLT, StatusEffects.POISON, 0, false, ModParticles.SPORE, 28, 5, 0.3, 3, 0x42542C, 0xBEFF46,
                 keys(List.of(mod("toxic_caves"))), false, false, true));
         add(null, new Spec("primal_stalker", S, Power.LEAP, StatusEffects.WEAKNESS, 0, false, ParticleTypes.CRIT, 34, 7, 0.33, 3, 0xA07840, 0xF0E8D0,
                 keys(List.of(mod("primal_caves"))), false, false, true));
@@ -295,14 +296,14 @@ public final class DimensionMobs {
         /** Fantasma: flota hacia su presa atravesando el aire, sube y baja despacio y se desvanece al sol. true = desapareció. */
         public boolean haunt(ServerWorld world, LivingEntity target) {
             if (world.isDay() && world.isSkyVisible(getBlockPos())) {
-                world.spawnParticles(ParticleTypes.SOUL, getX(), getBodyY(0.5), getZ(), 25, 0.3, 0.6, 0.3, 0.03);
+                world.spawnParticles(ModParticles.SHADE, getX(), getBodyY(0.5), getZ(), 25, 0.3, 0.6, 0.3, 0.03);
                 discard();
                 return true;
             }
             Vec3d drift = new Vec3d(0, Math.sin(age * 0.08) * 0.01, 0);
             if (target != null) drift = drift.add(target.getEyePos().subtract(getPos()).normalize().multiply(0.035));
             setVelocity(getVelocity().multiply(0.9).add(drift));
-            if (age % 10 == 0) world.spawnParticles(ParticleTypes.SOUL, getX(), getBodyY(0.3), getZ(), 1, 0.2, 0.3, 0.2, 0.01);
+            if (age % 10 == 0) world.spawnParticles(ModParticles.SHADE, getX(), getBodyY(0.3), getZ(), 1, 0.2, 0.3, 0.2, 0.01);
             return false;
         }
 
@@ -319,6 +320,7 @@ public final class DimensionMobs {
                         e.velocityModified = true;
                     }
                     world.spawnParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.2, getZ(), 6, 2, 0.1, 2, 0);
+                    ModParticles.shockwave(world, getPos(), 4.5, 0xC8B8A0);
                     playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 1.2F, 0.8F);
                     yield true;
                 }

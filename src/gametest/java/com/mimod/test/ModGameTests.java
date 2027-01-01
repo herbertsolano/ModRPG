@@ -139,6 +139,7 @@ import com.mimod.world.BiomeTowers;
 import com.mimod.world.Caravans;
 import com.mimod.world.CrystalForest;
 import com.mimod.world.DimensionEvents;
+import com.mimod.world.ModParticles;
 import org.slf4j.LoggerFactory;
 import net.minecraft.entity.vehicle.BoatEntity;
 import com.mimod.world.Dungeons;
@@ -1977,6 +1978,26 @@ public class ModGameTests implements FabricGameTest {
             errors.add(e.getMessage());
         }
         ctx.assertTrue(errors.isEmpty() && seen.size() > 300, "Texturas de bloque: " + seen.size() + " " + errors);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void particlesAreDrawnAndUsed(TestContext ctx) {
+        Set<String> drawings = new HashSet<>();
+        ModParticles.ALL.forEach((name, type) -> {
+            ctx.assertTrue(type == Registries.PARTICLE_TYPE.get(Identifier.of("mimod", name)), name + " sin registrar");
+            var frames = json(res("assets/mimod/particles/" + name + ".json")).getAsJsonArray("textures");
+            ctx.assertTrue(frames.size() >= 3, name + " tiene pocos dibujos");
+            for (var frame : frames) {
+                String texture = frame.getAsString().substring("mimod:".length());
+                ctx.assertTrue(texture.startsWith(name) && exists("assets/mimod/textures/particle/" + texture + ".png") && drawings.add(texture), "Falta " + texture);
+            }
+        });
+        for (String biome : List.of("dragon_highlands", "void_forest", "sculk_caverns", "sky_gardens", "abyssal_trench", "dusk_woods")) {
+            String type = json(res("data/mimod/worldgen/biome/" + biome + ".json")).getAsJsonObject("effects").getAsJsonObject("particle")
+                    .getAsJsonObject("options").get("type").getAsString();
+            ctx.assertTrue(type.startsWith("mimod:") && ModParticles.ALL.containsKey(type.substring(6)), biome + " usa " + type);
+        }
         ctx.complete();
     }
 

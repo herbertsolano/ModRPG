@@ -3,8 +3,8 @@ from res import *
 
 # bioma: (niebla, agua, hierba, partícula, probabilidad, roca, mena, cristal, plantas)
 CAVES = {
-    "magnetic_caves": (0x3A4458, 0x4A5A78, 0x7A8494, "minecraft:electric_spark", 0.004, "magnetite", "magnetite_ore", "magnetite_shard", []),
-    "toxic_caves": (0x3E5A1A, 0x7ACC20, 0x8AB030, "minecraft:spore_blossom_air", 0.01, "toxic_rock", "toxic_ore", "toxic_crystal", []),
+    "magnetic_caves": (0x3A4458, 0x4A5A78, 0x7A8494, "mimod:spark", 0.003, "magnetite", "magnetite_ore", "magnetite_shard", []),
+    "toxic_caves": (0x3E5A1A, 0x7ACC20, 0x8AB030, "mimod:spore", 0.01, "toxic_rock", "toxic_ore", "toxic_crystal", []),
     "primal_caves": (0x6A5A38, 0x3A9A8A, 0x5AA030, "minecraft:mycelium", 0.006, None, "amber_ore", "amber",
                      ["minecraft:fern", "minecraft:short_grass", "minecraft:moss_carpet", "minecraft:azalea", "minecraft:brown_mushroom"]),
 }

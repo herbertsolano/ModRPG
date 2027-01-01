@@ -56,20 +56,20 @@ public final class DimensionEvents {
     public enum Event {
         TREMORS("overworld", Kind.BOSS, Formatting.GOLD, ParticleTypes.ASH),
         ASH_STORM("the_nether", Kind.HAZARD, Formatting.DARK_GRAY, ParticleTypes.ASH),
-        SOUL_HUNT("the_nether", Kind.HORDE, Formatting.AQUA, ParticleTypes.SOUL_FIRE_FLAME),
-        VOID_WINDS("the_end", Kind.HAZARD, Formatting.DARK_PURPLE, ParticleTypes.PORTAL),
-        STARFALL("the_end", Kind.BLESSING, Formatting.LIGHT_PURPLE, ParticleTypes.END_ROD),
-        VOID_RIFT("void_lands", Kind.HORDE, Formatting.DARK_PURPLE, ParticleTypes.WITCH),
-        CRYSTAL_RAIN("void_lands", Kind.BLESSING, Formatting.AQUA, ParticleTypes.END_ROD),
-        DRAGON_FLIGHT("dragon_realm", Kind.HORDE, Formatting.RED, ParticleTypes.FLAME),
-        FIRE_RAIN("dragon_realm", Kind.HAZARD, Formatting.GOLD, ParticleTypes.LAVA),
-        SILENCE("sculk_abyss", Kind.HAZARD, Formatting.DARK_AQUA, ParticleTypes.SCULK_SOUL),
-        ECHO_SWARM("sculk_abyss", Kind.HORDE, Formatting.DARK_AQUA, ParticleTypes.SCULK_CHARGE_POP),
-        THUNDERSTORM("sky_realm", Kind.HAZARD, Formatting.YELLOW, ParticleTypes.ELECTRIC_SPARK),
+        SOUL_HUNT("the_nether", Kind.HORDE, Formatting.AQUA, ModParticles.SOUL_FLAME),
+        VOID_WINDS("the_end", Kind.HAZARD, Formatting.DARK_PURPLE, ModParticles.VOID_MOTE),
+        STARFALL("the_end", Kind.BLESSING, Formatting.LIGHT_PURPLE, ModParticles.GLINT),
+        VOID_RIFT("void_lands", Kind.HORDE, Formatting.DARK_PURPLE, ModParticles.RUNE),
+        CRYSTAL_RAIN("void_lands", Kind.BLESSING, Formatting.AQUA, ModParticles.GLINT),
+        DRAGON_FLIGHT("dragon_realm", Kind.HORDE, Formatting.RED, ModParticles.DRAGON_FLAME),
+        FIRE_RAIN("dragon_realm", Kind.HAZARD, Formatting.GOLD, ModParticles.EMBER),
+        SILENCE("sculk_abyss", Kind.HAZARD, Formatting.DARK_AQUA, ModParticles.ECHO),
+        ECHO_SWARM("sculk_abyss", Kind.HORDE, Formatting.DARK_AQUA, ModParticles.ECHO),
+        THUNDERSTORM("sky_realm", Kind.HAZARD, Formatting.YELLOW, ModParticles.SPARK),
         GOLDEN_WINDS("sky_realm", Kind.BLESSING, Formatting.GOLD, ParticleTypes.CLOUD),
         TIDE_SURGE("sea_abyss", Kind.HORDE, Formatting.BLUE, ParticleTypes.BUBBLE),
         LEVIATHAN_HUNT("sea_abyss", Kind.BOSS, Formatting.DARK_AQUA, ParticleTypes.BUBBLE),
-        BIOLUMINESCENCE("sea_abyss", Kind.BLESSING, Formatting.GREEN, ParticleTypes.GLOW);
+        BIOLUMINESCENCE("sea_abyss", Kind.BLESSING, Formatting.GREEN, ModParticles.JELLYFISH);
 
         public final String dimension;
         public final Kind kind;

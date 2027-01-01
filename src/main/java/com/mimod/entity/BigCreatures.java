@@ -1,5 +1,6 @@
 package com.mimod.entity;
 
+import com.mimod.world.ModParticles;
 import com.mimod.world.PlayerHome;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -52,8 +53,8 @@ public final class BigCreatures {
     /** Chorro en cono desde {@code mouth}: daña y quema (o congela) lo que haya delante hasta {@code range} bloques. */
     public static int breathe(ServerWorld world, LivingEntity source, Vec3d mouth, Vec3d dir, double range, float damage, Breath kind) {
         dir = dir.normalize();
-        ParticleEffect particle = kind == Breath.FIRE ? ParticleTypes.FLAME : kind == Breath.WATER ? ParticleTypes.BUBBLE
-                : kind == Breath.LIGHTNING ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.SNOWFLAKE;
+        ParticleEffect particle = kind == Breath.FIRE ? ModParticles.DRAGON_FLAME : kind == Breath.WATER ? ParticleTypes.BUBBLE
+                : kind == Breath.LIGHTNING ? ModParticles.SPARK : ModParticles.FROST;
         for (double d = 0.5; d < range; d += 0.7) {
             Vec3d p = mouth.add(dir.multiply(d));
             double spread = d * 0.12;

@@ -3,6 +3,7 @@ package com.mimod.entity;
 import com.mimod.Register;
 import com.mimod.block.EntityBlock;
 import com.mimod.item.Gear;
+import com.mimod.world.ModParticles;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.minecraft.block.AbstractBlock;
@@ -29,7 +30,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
@@ -61,9 +61,9 @@ public final class ElementalDragons {
     private ElementalDragons() {}
 
     public enum Element {
-        FIRE("fire", BigCreatures.Breath.FIRE, 0x8A1A0A, 0xF0A020, ParticleTypes.FLAME),
-        ICE("ice", BigCreatures.Breath.ICE, 0xBFE8F8, 0x3A80C0, ParticleTypes.SNOWFLAKE),
-        LIGHTNING("lightning", BigCreatures.Breath.LIGHTNING, 0x2A2A5A, 0x9A70FF, ParticleTypes.ELECTRIC_SPARK);
+        FIRE("fire", BigCreatures.Breath.FIRE, 0x8A1A0A, 0xF0A020, ModParticles.DRAGON_FLAME),
+        ICE("ice", BigCreatures.Breath.ICE, 0xBFE8F8, 0x3A80C0, ModParticles.FROST),
+        LIGHTNING("lightning", BigCreatures.Breath.LIGHTNING, 0x2A2A5A, 0x9A70FF, ModParticles.SPARK);
 
         public final String id;
         public final BigCreatures.Breath breath;

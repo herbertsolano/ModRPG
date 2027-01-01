@@ -10,6 +10,7 @@ import com.mimod.item.UseItem;
 import com.mimod.rpg.Classes;
 import com.mimod.rpg.Skills;
 import com.mimod.rpg.WeaponUpgrade;
+import com.mimod.world.ModParticles;
 import com.mimod.world.Waves;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -443,7 +444,7 @@ public final class Magic {
             }
             case "FROST_BOLT" -> {
                 LivingEntity t = target(player, 24);
-                line(player, t == null ? aim(player, 24) : t.getEyePos(), ParticleTypes.SNOWFLAKE);
+                line(player, t == null ? aim(player, 24) : t.getEyePos(), ModParticles.FROST);
                 sound(player, SoundEvents.BLOCK_GLASS_BREAK);
                 if (t == null) return 0;
                 t.damage(magic(player), 5F * power);
@@ -459,7 +460,7 @@ public final class Magic {
                     e.setFrozenTicks(e.getMinFreezeDamageTicks() + 120);
                     hit++;
                 }
-                world.spawnParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getBodyY(0.5), player.getZ(), 80, 3, 0.5, 3, 0.05);
+                world.spawnParticles(ModParticles.FROST, player.getX(), player.getBodyY(0.5), player.getZ(), 80, 3, 0.5, 3, 0.05);
                 sound(player, SoundEvents.ENTITY_PLAYER_HURT_FREEZE);
                 return hit;
             }
@@ -473,7 +474,7 @@ public final class Magic {
                 List<LivingEntity> struck = new ArrayList<>();
                 Vec3d from = player.getEyePos();
                 for (LivingEntity cur = t; cur != null && struck.size() < 4; ) {
-                    line(player, from, cur.getEyePos(), ParticleTypes.ELECTRIC_SPARK);
+                    line(player, from, cur.getEyePos(), ModParticles.SPARK);
                     cur.damage(magic(player), 6F * power);
                     struck.add(cur);
                     from = cur.getEyePos();
@@ -493,14 +494,14 @@ public final class Magic {
             case "REGENERATION" -> {
                 for (PlayerEntity p : allies(player, 10))
                     p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, Math.round(200 * power), 1));
-                world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getBodyY(0.5), player.getZ(), 30, 3, 1, 3, 0);
+                world.spawnParticles(ModParticles.LEAF, player.getX(), player.getBodyY(0.5), player.getZ(), 30, 3, 1, 3, 0);
                 sound(player, SoundEvents.BLOCK_BEACON_POWER_SELECT);
                 return 0;
             }
             case "DRAIN" -> {
                 LivingEntity t = target(player, 16);
                 if (t == null) return 0;
-                line(player, t.getEyePos(), ParticleTypes.SOUL);
+                line(player, t.getEyePos(), ModParticles.SHADE);
                 float dmg = 5F * power;
                 t.damage(magic(player), dmg);
                 player.heal(dmg / 2);
@@ -542,7 +543,7 @@ public final class Magic {
             }
             case "SPARK" -> {
                 LivingEntity t = target(player, 20);
-                line(player, t == null ? aim(player, 20) : t.getEyePos(), ParticleTypes.ELECTRIC_SPARK);
+                line(player, t == null ? aim(player, 20) : t.getEyePos(), ModParticles.SPARK);
                 sound(player, SoundEvents.BLOCK_COPPER_BULB_TURN_ON);
                 if (t == null) return 0;
                 t.damage(magic(player), 3F * power);
@@ -557,7 +558,7 @@ public final class Magic {
                     hit++;
                 }
                 for (int i = 1; i <= 8; i++)
-                    world.spawnParticles(ParticleTypes.FLAME, player.getX() + look.x * i, player.getEyeY() - 0.3, player.getZ() + look.z * i, 6, 0.3 * i / 2, 0.3, 0.3 * i / 2, 0.01);
+                    world.spawnParticles(ModParticles.DRAGON_FLAME, player.getX() + look.x * i, player.getEyeY() - 0.3, player.getZ() + look.z * i, 6, 0.3 * i / 2, 0.3, 0.3 * i / 2, 0.01);
                 sound(player, SoundEvents.ITEM_FIRECHARGE_USE);
                 return hit;
             }
@@ -570,7 +571,7 @@ public final class Magic {
                     hit++;
                 }
                 world.createExplosion(player, at.x, at.y, at.z, 3F, false, World.ExplosionSourceType.NONE);
-                world.spawnParticles(ParticleTypes.LAVA, at.x, at.y + 1, at.z, 30, 2, 1, 2, 0.1);
+                world.spawnParticles(ModParticles.EMBER, at.x, at.y + 1, at.z, 30, 2, 1, 2, 0.1);
                 return hit;
             }
             case "INFERNO" -> {
@@ -581,7 +582,7 @@ public final class Magic {
                     hit++;
                 }
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 300, 0));
-                world.spawnParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 1, player.getZ(), 300, 7, 1, 7, 0.05);
+                world.spawnParticles(ModParticles.DRAGON_FLAME, player.getX(), player.getY() + 1, player.getZ(), 300, 7, 1, 7, 0.05);
                 sound(player, SoundEvents.ENTITY_BLAZE_AMBIENT);
                 return hit;
             }
@@ -594,7 +595,7 @@ public final class Magic {
                     e.setFrozenTicks(e.getMinFreezeDamageTicks() + 160);
                     hit++;
                 }
-                world.spawnParticles(ParticleTypes.SNOWFLAKE, at.x, at.y + 3, at.z, 200, 4, 2, 4, 0.05);
+                world.spawnParticles(ModParticles.FROST, at.x, at.y + 3, at.z, 200, 4, 2, 4, 0.05);
                 sound(player, SoundEvents.ENTITY_PLAYER_HURT_FREEZE);
                 return hit;
             }
@@ -605,7 +606,7 @@ public final class Magic {
                 t.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 120, 9), player);
                 t.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 120, 2), player);
                 t.setFrozenTicks(t.getMinFreezeDamageTicks() + 200);
-                world.spawnParticles(ParticleTypes.SNOWFLAKE, t.getX(), t.getBodyY(0.5), t.getZ(), 60, 0.6, 1, 0.6, 0);
+                world.spawnParticles(ModParticles.FROST, t.getX(), t.getBodyY(0.5), t.getZ(), 60, 0.6, 1, 0.6, 0);
                 sound(player, SoundEvents.BLOCK_GLASS_PLACE);
                 return 1;
             }
@@ -617,7 +618,7 @@ public final class Magic {
                     e.setFrozenTicks(e.getMinFreezeDamageTicks() + 300);
                     hit++;
                 }
-                world.spawnParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 1, player.getZ(), 300, 8, 1, 8, 0.05);
+                world.spawnParticles(ModParticles.FROST, player.getX(), player.getY() + 1, player.getZ(), 300, 8, 1, 8, 0.05);
                 sound(player, SoundEvents.ENTITY_PLAYER_HURT_FREEZE);
                 return hit;
             }
@@ -640,7 +641,7 @@ public final class Magic {
                     p.extinguish();
                     p.heal(8F * power);
                 }
-                world.spawnParticles(ParticleTypes.END_ROD, player.getX(), player.getBodyY(0.5), player.getZ(), 40, 2, 1, 2, 0.02);
+                world.spawnParticles(ModParticles.GLINT, player.getX(), player.getBodyY(0.5), player.getZ(), 40, 2, 1, 2, 0.02);
                 sound(player, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE);
                 return 0;
             }
@@ -655,7 +656,7 @@ public final class Magic {
                     e.damage(magic(player), 10F * power);
                     hit++;
                 }
-                world.spawnParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 0.2, player.getZ(), 120, 5, 0.2, 5, 0);
+                world.spawnParticles(ModParticles.GLINT, player.getX(), player.getY() + 0.2, player.getZ(), 120, 5, 0.2, 5, 0);
                 sound(player, SoundEvents.BLOCK_BEACON_ACTIVATE);
                 return hit;
             }
@@ -676,7 +677,7 @@ public final class Magic {
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 160, 1), player);
                     hit++;
                 }
-                world.spawnParticles(ParticleTypes.SOUL, player.getX(), player.getBodyY(0.5), player.getZ(), 60, 4, 1, 4, 0.02);
+                world.spawnParticles(ModParticles.SHADE, player.getX(), player.getBodyY(0.5), player.getZ(), 60, 4, 1, 4, 0.02);
                 sound(player, SoundEvents.ENTITY_WITHER_AMBIENT);
                 return hit;
             }
@@ -781,12 +782,14 @@ public final class Magic {
             case NOVA -> {
                 for (LivingEntity e : foes(player, t.radius())) { hit(player, e, dmg, spell); hit++; }
                 world.spawnParticles(particle, player.getX(), player.getBodyY(0.5), player.getZ(), (int) (20 * t.radius()), t.radius() / 2, 0.5, t.radius() / 2, 0.05);
+                ModParticles.shockwave(world, player.getPos(), t.radius(), color(spell.school));
             }
             case BLAST -> {
                 Vec3d at = aim(player, t.range());
                 for (LivingEntity e : around(player, at, t.radius())) { hit(player, e, dmg, spell); hit++; }
                 world.spawnParticles(particle, at.x, at.y + 0.5, at.z, (int) (20 * t.radius()), t.radius() / 2, 0.5, t.radius() / 2, 0.05);
                 world.spawnParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5, at.z, 1, 0, 0, 0, 0);
+                ModParticles.shockwave(world, at, t.radius(), color(spell.school));
             }
             case CONE -> {
                 for (LivingEntity e : foes(player, t.range())) {
@@ -893,12 +896,23 @@ public final class Magic {
 
     private static ParticleEffect particle(School school) {
         return switch (school) {
-            case FIRE -> ParticleTypes.FLAME;
-            case ICE -> ParticleTypes.SNOWFLAKE;
-            case LIGHTNING -> ParticleTypes.ELECTRIC_SPARK;
-            case LIFE -> ParticleTypes.HAPPY_VILLAGER;
-            case SHADOW -> ParticleTypes.SOUL;
-            case EARTH -> ParticleTypes.POOF;
+            case FIRE -> ModParticles.DRAGON_FLAME;
+            case ICE -> ModParticles.FROST;
+            case LIGHTNING -> ModParticles.SPARK;
+            case LIFE -> ModParticles.LEAF;
+            case SHADOW -> ModParticles.SHADE;
+            case EARTH -> ModParticles.RUBBLE;
+        };
+    }
+
+    private static int color(School school) {
+        return switch (school) {
+            case FIRE -> 0xFF8A30;
+            case ICE -> 0xA8E4FF;
+            case LIGHTNING -> 0xA0A0FF;
+            case LIFE -> 0x90E870;
+            case SHADOW -> 0x8060C0;
+            case EARTH -> 0xC0A070;
         };
     }
 

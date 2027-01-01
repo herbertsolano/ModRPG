@@ -20,7 +20,6 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
@@ -120,7 +119,7 @@ public final class StrangeCaves {
             e.velocityModified = true;
             moved++;
         }
-        world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getBodyY(0.5), player.getZ(), 40, 1.5, 0.8, 1.5, 0.3);
+        world.spawnParticles(ModParticles.SPARK, player.getX(), player.getBodyY(0.5), player.getZ(), 40, 1.5, 0.8, 1.5, 0.3);
         world.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.8F, push ? 0.7F : 1.5F);
         return moved;
     }

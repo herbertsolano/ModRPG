@@ -6,6 +6,7 @@ import com.mimod.entity.BossAbilities;
 import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
+import com.mimod.world.ModParticles;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -122,7 +123,7 @@ public final class RealmBosses {
                     yield n;
                 }
                 default -> {
-                    world.spawnParticles(ParticleTypes.FLAME, getX(), getY() + 0.3, getZ(), 120, 4, 0.2, 4, 0.02);
+                    world.spawnParticles(ModParticles.DRAGON_FLAME, getX(), getY() + 0.3, getZ(), 120, 4, 0.2, 4, 0.02);
                     yield hit(world, 8, 6F, p -> p.setOnFireFor(8));
                 }
             };
@@ -146,13 +147,13 @@ public final class RealmBosses {
                     yield 1;
                 }
                 case 1 -> {
-                    BossAbilities.stepBehind(this, world, target, ParticleTypes.SCULK_SOUL, 2, 8, 80);
+                    BossAbilities.stepBehind(this, world, target, ModParticles.ECHO, 2, 8, 80);
                     yield 1;
                 }
                 default -> {
                     int n = hit(world, 9, 4F, p -> {});
                     heal(5F * n);
-                    world.spawnParticles(ParticleTypes.SCULK_CHARGE_POP, getX(), getBodyY(0.5), getZ(), 60, 4, 1, 4, 0.02);
+                    world.spawnParticles(ModParticles.ECHO, getX(), getBodyY(0.5), getZ(), 60, 4, 1, 4, 0.02);
                     yield n;
                 }
             };

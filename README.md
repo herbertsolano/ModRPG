@@ -1168,6 +1168,10 @@ encendida o apagada; cada **mena** crece con la forma de su gema; los once **cul
 Los 304 objetos pequeños tienen dibujo propio (`tools/gen_items.py`). Cada **fragmento de jefe** es un cuarto de medallón con el emblema de su jefe; cada **libro de hechizo** lleva el símbolo de su escuela y, según el rango, cantoneras de plata,
 oro, amatista o diamante; **anillos, colgantes, cinturones y tótems** se distinguen por su forma y no solo por el color; cada **gema** tiene su talla, cada **pez** su silueta y cada **plato** sus ingredientes a la vista.
 
+## Partículas
+18 propias (`tools/gen_particles.py`): llamarada de dragón, fuego de alma, ascuas, copos, rayos, espectros, hojas, pétalos, esquirlas, fragmentos de vacío, ecos de sculk, medusas, esporas, luciérnagas, runas, destellos, ondas de choque y tajos.
+Las usan los hechizos, los dragones, los jefes, las espadas, las criaturas de cada dimensión y los portales; los golpes de área dejan una onda en el suelo del tamaño exacto del golpe, y cada bioma propio tiene su ambiente.
+
 ## Cielos
 Cada dimensión a cielo abierto tiene el suyo (`tools/gen_skies.py`), con estrellas propias, estrellas fugaces y un horizonte que se funde con la niebla:
 - **Reino del Dragón**: un sol que es un ojo de dragón ardiendo, y una luna partida.

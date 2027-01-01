@@ -10,7 +10,7 @@
     "water_fog_color": 2756672,
     "particle": {
       "options": {
-        "type": "minecraft:reverse_portal"
+        "type": "mimod:void_mote"
       },
       "probability": 0.004
     },

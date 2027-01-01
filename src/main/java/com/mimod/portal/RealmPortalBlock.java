@@ -1,5 +1,6 @@
 package com.mimod.portal;
 
+import com.mimod.world.ModParticles;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -9,7 +10,7 @@ import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -40,9 +41,13 @@ public class RealmPortalBlock extends Block implements Portal {
 
     private final Supplier<PortalLink> link;
 
-    public RealmPortalBlock(Supplier<PortalLink> link, AbstractBlock.Settings settings) {
+    /** La de la dimensión a la que lleva. */
+    private final Supplier<SimpleParticleType> particle;
+
+    public RealmPortalBlock(Supplier<PortalLink> link, Supplier<SimpleParticleType> particle, AbstractBlock.Settings settings) {
         super(settings);
         this.link = link;
+        this.particle = particle;
         setDefaultState(getStateManager().getDefaultState().with(AXIS, Direction.Axis.X));
     }
 
@@ -102,7 +107,7 @@ public class RealmPortalBlock extends Block implements Portal {
             double x = pos.getX() + random.nextDouble();
             double y = pos.getY() + random.nextDouble();
             double z = pos.getZ() + random.nextDouble();
-            world.addParticle(random.nextBoolean() ? ParticleTypes.REVERSE_PORTAL : ParticleTypes.DRAGON_BREATH,
+            world.addParticle(random.nextInt(3) == 0 ? ModParticles.RUNE : particle.get(),
                     x, y, z, 0.0, 0.02, 0.0);
         }
     }

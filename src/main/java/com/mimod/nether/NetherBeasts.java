@@ -2,6 +2,7 @@ package com.mimod.nether;
 
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
+import com.mimod.world.ModParticles;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.minecraft.entity.Entity;
@@ -15,7 +16,6 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Vec3d;
@@ -86,7 +86,7 @@ public final class NetherBeasts {
         public void tickMovement() {
             super.tickMovement();
             if (getWorld().isClient && random.nextInt(6) == 0)
-                getWorld().addParticle(ParticleTypes.FLAME, getParticleX(0.6), getRandomBodyY(), getParticleZ(0.6), 0, 0.02, 0);
+                getWorld().addParticle(ModParticles.DRAGON_FLAME, getParticleX(0.6), getRandomBodyY(), getParticleZ(0.6), 0, 0.02, 0);
         }
 
         @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_COW_AMBIENT; }

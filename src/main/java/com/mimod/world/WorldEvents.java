@@ -242,9 +242,9 @@ public final class WorldEvents {
                 continue;
             }
             // Estela de fuego y humo.
-            world.spawnParticles(ParticleTypes.FLAME, rock.getX(), rock.getY() + 0.5, rock.getZ(), 12, 0.4, 0.4, 0.4, 0.02);
+            world.spawnParticles(ModParticles.DRAGON_FLAME, rock.getX(), rock.getY() + 0.5, rock.getZ(), 12, 0.4, 0.4, 0.4, 0.02);
             world.spawnParticles(ParticleTypes.LARGE_SMOKE, rock.getX(), rock.getY() + 1.2, rock.getZ(), 6, 0.3, 0.6, 0.3, 0.01);
-            world.spawnParticles(ParticleTypes.LAVA, rock.getX(), rock.getY() + 0.5, rock.getZ(), 2, 0.2, 0.2, 0.2, 0);
+            world.spawnParticles(ModParticles.EMBER, rock.getX(), rock.getY() + 0.5, rock.getZ(), 2, 0.2, 0.2, 0.2, 0);
         }
     }
 

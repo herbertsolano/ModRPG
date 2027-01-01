@@ -6,6 +6,7 @@ import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.entity.RigPartHider;
+import com.mimod.world.ModParticles;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -233,7 +234,7 @@ public final class DuskBosses {
         /** Se teletransporta cerca y crea {@code count} copias falsas a su alrededor. Devuelve las copias. */
         public List<DuskLichEntity> split(ServerWorld world, int count) {
             List<DuskLichEntity> copies = new ArrayList<>();
-            world.spawnParticles(ParticleTypes.PORTAL, getX(), getBodyY(0.5), getZ(), 40, 0.5, 1, 0.5, 0.2);
+            world.spawnParticles(ModParticles.VOID_MOTE, getX(), getBodyY(0.5), getZ(), 40, 0.5, 1, 0.5, 0.2);
             for (int i = 0; i < count; i++) {
                 DuskLichEntity copy = DUSK_LICH.create(world);
                 if (copy == null) continue;
@@ -277,7 +278,7 @@ public final class DuskBosses {
             if (target == null || !target.isAlive()) return;
             getLookControl().lookAt(target);
             if (--bolt <= 0 && canSee(target)) {
-                beam(this, target.getEyePos().subtract(getEyePos()), 24, decoy ? 1F : 7F, ParticleTypes.WITCH);
+                beam(this, target.getEyePos().subtract(getEyePos()), 24, decoy ? 1F : 7F, ModParticles.RUNE);
                 bolt = decoy ? 50 : 35;
             }
             if (!decoy && --split <= 0) {
@@ -353,6 +354,7 @@ public final class DuskBosses {
                 p.velocityModified = true;
             }
             world.spawnParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.2, getZ(), 3, 1.5, 0.1, 1.5, 0);
+            ModParticles.shockwave(world, getPos(), 5, 0xC8B8A0);
             playSound(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.5F, 0.7F);
             return hit.size();
         }
@@ -527,7 +529,7 @@ public final class DuskBosses {
                 p.addVelocity(0, 0.5, 0);
                 p.velocityModified = true;
             }
-            world.spawnParticles(ParticleTypes.SNOWFLAKE, getX(), getBodyY(0.5), getZ(), 80, 3, 1, 3, 0.05);
+            world.spawnParticles(ModParticles.FROST, getX(), getBodyY(0.5), getZ(), 80, 3, 1, 3, 0.05);
             return hit.size();
         }
 
@@ -546,7 +548,7 @@ public final class DuskBosses {
             LivingEntity target = getTarget();
             if (target == null || !target.isAlive()) return;
             if (--bolt <= 0 && canSee(target)) {
-                LivingEntity hit = beam(this, target.getEyePos().subtract(getEyePos()), 24, 6F, ParticleTypes.SNOWFLAKE);
+                LivingEntity hit = beam(this, target.getEyePos().subtract(getEyePos()), 24, 6F, ModParticles.FROST);
                 if (hit != null) hit.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 2));
                 bolt = 40;
             }

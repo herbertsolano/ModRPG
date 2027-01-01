@@ -4,6 +4,7 @@ import com.mimod.entity.Boss;
 import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
+import com.mimod.world.ModParticles;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EntityType;
@@ -78,6 +79,7 @@ public final class GreatWorm {
             }
             dust(80);
             world.spawnParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.5, getZ(), 2, 0.5, 0.2, 0.5, 0);
+            ModParticles.shockwave(world, getPos(), 7, 0xD8C090);
             playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 2F, 0.6F);
             return hit.size();
         }

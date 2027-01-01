@@ -5,6 +5,7 @@ import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
 import com.mimod.rpg.WeaponUpgrade;
+import com.mimod.world.ModParticles;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -29,7 +30,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -91,7 +91,7 @@ public final class AdventureMobs {
                 p.damage(getDamageSources().mobAttack(this), 6F);
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 2), this);
             }
-            world.spawnParticles(ParticleTypes.END_ROD, getX(), getBodyY(0.5), getZ(), 60, 3, 1, 3, 0.1);
+            world.spawnParticles(ModParticles.GLINT, getX(), getBodyY(0.5), getZ(), 60, 3, 1, 3, 0.1);
             playSound(SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, 2F, 0.6F);
             return players.size();
         }

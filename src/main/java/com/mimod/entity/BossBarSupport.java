@@ -1,5 +1,6 @@
 package com.mimod.entity;
 
+import com.mimod.world.ModParticles;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -9,7 +10,6 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -66,7 +66,7 @@ public class BossBarSupport {
             var pos = BlockPos.ofFloored(boss.getX() + Math.cos(angle) * 3, boss.getY(), boss.getZ() + Math.sin(angle) * 3);
             type.spawn(world, pos, SpawnReason.MOB_SUMMONED);
         }
-        world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, boss.getX(), boss.getBodyY(0.5), boss.getZ(), 40, 2, 1, 2, 0.05);
+        world.spawnParticles(ModParticles.SOUL_FLAME, boss.getX(), boss.getBodyY(0.5), boss.getZ(), 40, 2, 1, 2, 0.05);
     }
 
     public void visible(boolean visible) {

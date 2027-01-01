@@ -4,6 +4,7 @@ import com.mimod.entity.Boss;
 import com.mimod.entity.BossBarSupport;
 import com.mimod.entity.Brawler;
 import com.mimod.entity.ModEntities;
+import com.mimod.world.ModParticles;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.minecraft.entity.Entity;
@@ -26,7 +27,6 @@ import net.minecraft.entity.mob.SpiderEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -87,7 +87,7 @@ public final class NetherMobs {
         public void tickMovement() {
             super.tickMovement();
             if (getWorld().isClient && random.nextInt(4) == 0) {
-                getWorld().addParticle(ParticleTypes.LAVA, getParticleX(0.5), getRandomBodyY(), getParticleZ(0.5), 0, 0, 0);
+                getWorld().addParticle(ModParticles.EMBER, getParticleX(0.5), getRandomBodyY(), getParticleZ(0.5), 0, 0, 0);
             }
         }
 
@@ -112,7 +112,7 @@ public final class NetherMobs {
         public void tickMovement() {
             super.tickMovement();
             if (getWorld().isClient && random.nextInt(2) == 0) {
-                getWorld().addParticle(ParticleTypes.SOUL_FIRE_FLAME, getParticleX(0.4), getRandomBodyY(), getParticleZ(0.4), 0, 0.02, 0);
+                getWorld().addParticle(ModParticles.SOUL_FLAME, getParticleX(0.4), getRandomBodyY(), getParticleZ(0.4), 0, 0.02, 0);
             }
         }
     }
