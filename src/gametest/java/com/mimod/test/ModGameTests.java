@@ -27,6 +27,7 @@ import com.mimod.backpack.BackpackItem;
 import com.mimod.backpack.BackpackScreenHandler;
 import com.mimod.backpack.BackpackUpgrades;
 import com.mimod.backpack.Backpacks;
+import com.mimod.client.MapPoints;
 import com.mimod.client.MapShading;
 import com.mimod.client.SkyDefinition;
 import com.mimod.client.Ui;
@@ -3969,6 +3970,31 @@ public class ModGameTests implements FabricGameTest {
             if (key.equals(attribute) && !CraftRarity.isAffix(modifier)) total[0] += modifier.value();
         });
         return total[0];
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void mapPointsAreSavedPerWorld(TestContext ctx) {
+        try {
+            Path one = Files.createTempDirectory("mapa"), two = Files.createTempDirectory("mapa");
+            MapPoints.load(one);
+            MapPoints.add("Casa", "minecraft:overworld", 10, 64, -20).color = 4;
+            MapPoints.add("Mina ñ", "minecraft:the_nether", -5, null, 7);
+            MapPoints.save();
+            MapPoints.load(two);
+            ctx.assertTrue(MapPoints.ALL.isEmpty(), "Los puntos de un mundo salen en otro");
+            MapPoints.load(one);
+            var home = MapPoints.ALL.getFirst();
+            ctx.assertTrue(MapPoints.ALL.size() == 2 && home.name.equals("Casa") && home.x == 10 && home.y == 64 && home.z == -20 && home.color == 4
+                    && MapPoints.ALL.get(1).y == null && MapPoints.ALL.get(1).name.equals("Mina ñ"), "Los puntos no se guardan bien");
+            Files.writeString(one.resolve("puntos.json"), "[{");
+            MapPoints.load(one);
+            ctx.assertTrue(MapPoints.ALL.isEmpty(), "Un archivo estropeado no debe cerrar el juego");
+        } catch (IOException e) {
+            throw new AssertionError(e);
+        }
+        ctx.assertTrue(Arrays.equals(UiLayout.toEdge(10, -5, 28, 28), new int[]{10, -5}) && Arrays.equals(UiLayout.toEdge(280, -140, 28, 28), new int[]{28, -14}),
+                "Una marca lejana va al borde en su misma dirección");
+        ctx.complete();
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)

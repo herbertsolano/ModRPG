@@ -31,6 +31,12 @@ public final class UiLayout {
         return new int[]{screenW - MAP - MARGIN, MARGIN + effectRows * 26};
     }
 
+    /** Lleva un punto a (dx, dy) del centro hasta el borde, sin cambiar su dirección, si queda a más de hx o hy: {x, y}. */
+    public static int[] toEdge(double dx, double dy, double hx, double hy) {
+        double over = Math.max(1, Math.max(Math.abs(dx) / hx, Math.abs(dy) / hy));
+        return new int[]{(int) Math.round(dx / over), (int) Math.round(dy / over)};
+    }
+
     /** Buscador y lista de objetos junto a un inventario que acaba en {@code panelRight}: {x, y, columnas, filas}; columnas 0 si no cabe. */
     public static int[] itemPanel(int screenW, int screenH, int panelRight) {
         int cols = Math.min(PANEL_COLS, (screenW - panelRight - 12) / CELL), rows = (screenH - SEARCH - 2 * MARGIN) / CELL;

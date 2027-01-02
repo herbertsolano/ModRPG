@@ -17,7 +17,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Language;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationAxis;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -117,15 +119,56 @@ public final class Ui {
         ctx.fill(x + (on ? 10 : 2), y + 2, x + (on ? 16 : 8), y + 8, on ? GOOD : OFF);
     }
 
-    /** Punto con una línea hacia donde mira el jugador (mapa y minimapa). */
-    public static void marker(DrawContext ctx, int x, int y, float yaw, int length) {
-        float angle = yaw * MathHelper.RADIANS_PER_DEGREE;
-        for (int i = 2; i <= length; i++) {
-            int px = x - Math.round(MathHelper.sin(angle) * i), py = y + Math.round(MathHelper.cos(angle) * i);
-            ctx.fill(px, py, px + 1, py + 1, SHINE);
+    /** Colores de los puntos guardados en el mapa. */
+    public static final int[] PINS = {BRASS, GOOD, BAD, MANA, 0xFFC99BF2, TEXT};
+
+    /** Flecha de {@code size} px que apunta hacia donde mira el jugador (mapa y minimapa), con contorno para verse sobre cualquier terreno. */
+    public static void marker(DrawContext ctx, double x, double y, float yaw, int size) {
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(x, y, 200);
+        ctx.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(yaw + 180));
+        ctx.getMatrices().scale(size / 20F, size / 20F, 1);
+        arrowHead(ctx, 2, WELL, WELL);
+        arrowHead(ctx, 0, TEXT, BRASS);
+        ctx.getMatrices().pop();
+    }
+
+    /** Punta hacia arriba de 20 filas con una muesca abajo; {@code grow} la engorda para el contorno. */
+    private static void arrowHead(DrawContext ctx, int grow, int left, int right) {
+        for (int row = -grow; row < 20 + grow; row++) {
+            int half = Math.max(1, row * 8 / 20 + 1) + grow, notch = Math.max(0, row - 14 - grow);
+            if (notch >= half) continue;
+            ctx.fill(-half, row - 11, -notch, row - 10, left);
+            ctx.fill(notch, row - 11, half, row - 10, right);
         }
-        ctx.fill(x - 2, y - 2, x + 3, y + 3, TEXT);
-        ctx.fill(x - 1, y - 1, x + 2, y + 2, BAD);
+    }
+
+    /** Onda que sale de (x, y) una vez por segundo y medio, para encontrar un sitio de un vistazo. */
+    public static void pulse(DrawContext ctx, int x, int y, int radius, int color) {
+        float part = Util.getMeasuringTimeMs() % 1500 / 1500F, r = 4 + (radius - 4) * part;
+        int faded = color & 0xFFFFFF | (int) (230 * (1 - part)) + 16 << 24;
+        for (int i = 0; i < 40; i++) {
+            float angle = i * MathHelper.TAU / 40;
+            int px = x + Math.round(MathHelper.cos(angle) * r), py = y + Math.round(MathHelper.sin(angle) * r);
+            ctx.fill(px, py, px + 1, py + 1, faded);
+        }
+    }
+
+    /** Rombo de un punto guardado, de {@code 2·half + 1} px más el contorno. */
+    public static void pin(DrawContext ctx, int x, int y, int half, int color) {
+        for (int grow = 1; grow >= 0; grow--) for (int row = -half - grow; row <= half + grow; row++) {
+            int side = half + grow - Math.abs(row);
+            ctx.fill(x - side, y + row, x + side + 1, y + row + 1, grow == 1 ? WELL : color);
+        }
+    }
+
+    /** Objeto de {@code size} px con el centro en (x, y). */
+    public static void icon(DrawContext ctx, ItemStack stack, int x, int y, int size) {
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(x - size / 2F, y - size / 2F, 0);
+        ctx.getMatrices().scale(size / 16F, size / 16F, 1);
+        ctx.drawItem(stack, 0, 0);
+        ctx.getMatrices().pop();
     }
 
     /** La criatura en 3D, a la escala que quepa en el hueco y mirando al ratón. */

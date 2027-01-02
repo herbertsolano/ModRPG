@@ -195,6 +195,7 @@ public final class MapData {
         SAMPLED_AT.clear();
         worldId = currentWorldId(client);
         Path dir = folder(client);
+        MapPoints.load(dir);
         if (!Files.isDirectory(dir)) return;
         try (var files = Files.list(dir)) {
             for (Path file : files.filter(f -> f.toString().endsWith(".bin")).toList()) {

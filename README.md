@@ -982,6 +982,9 @@ más honda**, la hierba y las hojas con el **color de su bioma**, y **modo cueva
 las cuevas a tu altura. Arrastra para moverte, rueda para el zoom, espacio para centrarte.
 **Clic en una piedra** (en el mapa o en la lista de la izquierda, que incluye las de otras dimensiones) para viajar:
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
+**Puntos guardados:** clic derecho en el mapa guarda ese sitio y «Guardar aquí», el sitio donde estás. Clic en un punto para cambiarle el nombre o el
+color, o borrarlo. Se guardan por mundo en `puntos.json`, junto al terreno explorado. **Tú** sales como una flecha con una onda alrededor (en el borde si estás fuera de la vista)
+y una **calavera** marca tu **última muerte**. Los puntos y la calavera salen también en el minimapa; si quedan lejos, en el borde, hacia donde están.
 
 ### Misiones
 181 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,

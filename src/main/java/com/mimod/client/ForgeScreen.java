@@ -143,11 +143,7 @@ public class ForgeScreen extends StationScreen<ForgeScreenHandler> {
 
     /** Cristal pequeño y cuántos hacen falta, pegados a la derecha. */
     private void cost(DrawContext ctx, int amount, int crystals, int right, int y) {
-        ctx.getMatrices().push();
-        ctx.getMatrices().translate(right - 17, y, 0);
-        ctx.getMatrices().scale(0.5F, 0.5F, 1);
-        ctx.drawItem(crystal, 0, 0);
-        ctx.getMatrices().pop();
+        Ui.icon(ctx, crystal, right - 13, y + 4, 8);
         Ui.right(ctx, Text.literal(String.valueOf(amount)), right, y, crystals >= amount || client.player.isCreative() ? Ui.TEXT : Ui.BAD);
     }
 
