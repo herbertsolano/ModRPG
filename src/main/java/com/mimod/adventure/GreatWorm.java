@@ -71,6 +71,7 @@ public final class GreatWorm {
             setInvulnerable(false);
             if (target != null) refreshPositionAndAngles(target.getX(), target.getY(), target.getZ(), getYaw(), getPitch());
             float damage = BossBarSupport.phaseTwo(this) ? 14F : 10F;
+            if (getCommandTags().contains(BossBarSupport.WEAKENED)) damage *= 0.6F;
             var hit = world.getEntitiesByClass(PlayerEntity.class, getBoundingBox().expand(3), p -> !p.isSpectator() && !p.isCreative());
             for (PlayerEntity p : hit) {
                 p.damage(world.getDamageSources().mobAttack(this), damage);

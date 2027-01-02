@@ -333,8 +333,10 @@ matar saqueadores (+3). **Baja**: herir aldeanos (−5), matar aldeanos (−50) 
 Cada día la reputación negativa sube **+10** (te van perdonando). La pantalla de progresión muestra cuántos puntos faltan para subir.
 
 ### Mejora de armas (+1 a +10)
-**Forja de mejora** (cristal de refinamiento, yunque y 5 lingotes de hierro): clic derecho con un arma (espadas, hachas,
-dagas, lanzas, guadañas, tridente, maza, arco o ballesta). Cuesta 1-4 **cristales de refinamiento** (más cuanto más alta)
+**Forja de mejora** (cristal de refinamiento, yunque y 5 lingotes de hierro): clic derecho abre su ventana con la pieza de tu mano ya colocada
+(al cerrar vuelve a su hueco). Tiene tres mejoras: **nivel**, **rareza** (1 cristal, cambia los atributos extra) y **gemas**. Muestra lo que ganas,
+la probabilidad, el coste y qué pasa si falla; los cristales se toman del inventario. Suben de nivel espadas, hachas, dagas, lanzas, guadañas,
+tridente, maza, arco, ballesta, herramientas y báculos. Cuesta 1-4 **cristales de refinamiento** (más cuanto más alta)
 y cada nivel da **+0,6 de daño** (o **+6 % de daño de flecha** en arcos y ballestas); la descripción muestra «Mejora +N».
 
 | Hacia | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 |
@@ -918,6 +920,7 @@ No admiten mochilas ni cajas de shulker dentro.
 
 
 ### Gusano de mina
+Los cinco primeros días salen tres veces menos.
 Aparece en cuevas y minas oscuras de **todas las dimensiones**, en grupos de 1–3, con una textura distinta en cada una
 (mundo normal, Nether, End, Tierras del Vacío, Reino del Dragón, Abismo de Sculk) y botín propio de la dimensión.
 
@@ -1227,7 +1230,7 @@ Cada minuto, en una dimensión con jugadores, puede empezar un evento propio (3 
 - **Abismo Marino**: Marea creciente (horda) · Bioluminiscencia (visión, gracia del delfín y tesoros).
 
 ## Gusano colosal (sub-jefe)
-260 de vida, barra de jefe. Se entierra (invisible e invulnerable) y sale bajo ti lanzándote por los aires, escupe nubes de ácido y en la segunda fase llama a gusanos de mina. Suelta cristales, diamantes, esmeraldas y a veces un libro de hechizo de tierra alto.
+No sale hasta el **día 5**; hasta el día 30 viene debilitado (130 de vida, 40 % menos de daño y un solo acompañante). 260 de vida, barra de jefe. Se entierra (invisible e invulnerable) y sale bajo ti lanzándote por los aires, escupe nubes de ácido y en la segunda fase llama a gusanos de mina. Suelta cristales, diamantes, esmeraldas y a veces un libro de hechizo de tierra alto.
 
 ## Procesado de minerales (idea de Mekanism)
 Máquinas con combustible (como el horno). Los polvos se funden en lingotes.

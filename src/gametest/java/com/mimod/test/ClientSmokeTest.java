@@ -5,7 +5,10 @@ import com.mimod.artifact.Artifacts;
 import com.mimod.backpack.BackpackItem;
 import com.mimod.client.*;
 import com.mimod.client.GuideScreen;
+import com.mimod.gem.Gems;
 import com.mimod.gem.RunicEnchanterBlock;
+import com.mimod.item.CraftRarity;
+import com.mimod.item.ModItems;
 import com.mimod.machine.FactoryFurnaceBlock;
 import com.mimod.machine.Processing;
 import com.mimod.magic.Magic;
@@ -18,6 +21,7 @@ import com.mimod.rpg.Bestiary;
 import com.mimod.rpg.Reputation;
 import com.mimod.rpg.SkillTree;
 import com.mimod.rpg.Skills;
+import com.mimod.rpg.WeaponUpgrade;
 import com.mimod.storage.BigChests;
 import com.mimod.village.Townsfolk;
 import com.mimod.village.VillagerLife;
@@ -316,6 +320,23 @@ public class ClientSmokeTest implements ClientModInitializer {
                     Townsfolk.openMenu(player, (Townsfolk.HirelingEntity) e);
                 }), this::screenOpen);
         closeScreen();
+        for (Item item : List.of(Items.AIR, Items.DIAMOND_SWORD, Items.NETHERITE_PICKAXE, Items.BOW, Magic.DRAGON_STAFF, Items.DIAMOND_CHESTPLATE, Items.SHIELD))
+            for (int level = 0; level <= (item == Items.AIR ? 0 : 10); level += 5) {
+                int n = level;
+                server("forja: " + item + " +" + n, 6, (world, player) -> {
+                    ItemStack piece = new ItemStack(item);
+                    if (!piece.isEmpty()) CraftRarity.set(piece, CraftRarity.values()[n * 2 / 5], player.getRandom());
+                    if (WeaponUpgrade.upgradable(piece)) WeaponUpgrade.setLevel(piece, n);
+                    Gems.socket(piece, item == Items.DIAMOND_CHESTPLATE ? Gems.Type.TOPAZ : Gems.Type.RUBY);
+                    player.setStackInHand(Hand.MAIN_HAND, piece);
+                    player.getInventory().setStack(20, new ItemStack(ModItems.REFINING_CRYSTAL, 64));
+                    world.setBlockState(SPOT, WeaponUpgrade.FORGE.getDefaultState());
+                    world.getBlockState(SPOT).onUse(world, player, new BlockHitResult(Vec3d.ofCenter(SPOT), Direction.NORTH, SPOT, false));
+                    player.currentScreenHandler.getSlot(1).setStack(new ItemStack(Gems.ITEMS.get(Gems.Type.BLOODSTONE), 3));
+                    for (int i = 0; i < 3; i++) player.currentScreenHandler.onButtonClick(player, i);
+                }, this::screenOpen);
+                closeScreen();
+            }
         step("artefactos", 6, () -> Artifacts.OPEN.send(), this::screenOpen);
         closeScreen();
         for (Item item : ours(Registries.ITEM)) {

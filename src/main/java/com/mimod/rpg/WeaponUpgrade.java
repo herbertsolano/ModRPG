@@ -4,7 +4,6 @@ import com.mimod.Register;
 import com.mimod.item.Gear;
 import com.mimod.item.ModItems;
 import com.mimod.magic.Magic;
-import com.mimod.world.ModSounds;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.block.AbstractBlock;
@@ -29,14 +28,14 @@ import net.minecraft.item.ShearsItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.TridentItem;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.screen.ScreenHandlerContext;
+import net.minecraft.screen.ScreenHandlerType;
+import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -54,6 +53,8 @@ public final class WeaponUpgrade {
     public static final int MAX = 10;
     /** Probabilidad de pasar de +n a +n+1. */
     public static final float[] CHANCE = {1.0F, 1.0F, 0.9F, 0.8F, 0.7F, 0.6F, 0.5F, 0.4F, 0.3F, 0.2F};
+    /** Desde este nivel, fallar baja uno. */
+    public static final int SAFE = 3;
     public static final double DAMAGE_PER_LEVEL = 0.6;
     /** Velocidad de picado por nivel en picos, hachas, palas, azadas y tijeras (como Eficiencia: se suma a la herramienta). */
     public static final double MINING_PER_LEVEL = 1.5;
@@ -66,6 +67,8 @@ public final class WeaponUpgrade {
 
     public static final Block FORGE = Register.block("upgrade_forge",
             new ForgeBlock(AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(5F, 1200F).requiresTool().sounds(BlockSoundGroup.ANVIL)));
+
+    public static final ScreenHandlerType<ForgeScreenHandler> SCREEN_HANDLER = Register.window("upgrade_forge", ForgeScreenHandler::new);
 
     public static int level(ItemStack stack) {
         return stack.getOrDefault(LEVEL, 0);
@@ -81,6 +84,21 @@ public final class WeaponUpgrade {
     /** Cristales que cuesta pasar de +n al siguiente. */
     public static int cost(int level) {
         return 1 + level / 3;
+    }
+
+    /** Lo que da el nivel {@code from} y, si es distinto, lo que dará {@code to}. */
+    public static Text bonus(ItemStack stack, int from, int to) {
+        Item item = stack.getItem();
+        String key = item instanceof RangedWeaponItem ? "arrows" : item instanceof Magic.StaffItem ? "spells"
+                : (item instanceof MiningToolItem && !(item instanceof AxeItem)) || item instanceof ShearsItem ? "mining" : "damage";
+        double step = switch (key) {
+            case "arrows" -> 6;
+            case "spells" -> 5;
+            case "mining" -> MINING_PER_LEVEL;
+            default -> DAMAGE_PER_LEVEL;
+        };
+        var number = AttributeModifiersComponent.DECIMAL_FORMAT;
+        return Text.translatable("upgrade.mimod.bonus." + key, "+" + number.format(step * from) + (to > from ? " → +" + number.format(step * to) : ""));
     }
 
     /** Pone el nivel y su bonus de daño (cuerpo a cuerpo). */
@@ -122,7 +140,7 @@ public final class WeaponUpgrade {
             if (level + 1 == MAX && player instanceof ServerPlayerEntity sp) Titles.unlock(sp, Titles.Title.MASTER_SMITH);
             return Result.SUCCESS;
         }
-        if (downgrade && level >= 3) {
+        if (downgrade && level >= SAFE) {
             setLevel(stack, level - 1);
             return Result.DOWNGRADE;
         }
@@ -146,29 +164,10 @@ public final class WeaponUpgrade {
         }
 
         @Override
-        protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-                                                 BlockHitResult hit) {
-            if (!upgradable(stack)) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-            if (world.isClient) return ItemActionResult.SUCCESS;
-            int before = level(stack);
-            Result result = upgrade(player, stack, world.random.nextFloat());
-            int after = level(stack);
-            switch (result) {
-                case SUCCESS -> world.playSound(null, pos, ModSounds.UPGRADE_SUCCESS, SoundCategory.BLOCKS, 1F, 1F);
-                case FAIL, DOWNGRADE -> world.playSound(null, pos, ModSounds.UPGRADE_FAIL, SoundCategory.BLOCKS, 0.8F, 1F);
-                default -> {}
-            }
-            Text message = switch (result) {
-                case SUCCESS -> Text.translatable("upgrade.mimod.success", after).formatted(Formatting.GREEN);
-                case FAIL -> Text.translatable("upgrade.mimod.fail").formatted(Formatting.RED);
-                case DOWNGRADE -> Text.translatable("upgrade.mimod.downgrade", after).formatted(Formatting.RED);
-                case MAXED -> Text.translatable("upgrade.mimod.maxed").formatted(Formatting.GOLD);
-                case NO_CRYSTALS -> Text.translatable("upgrade.mimod.no_crystals", cost(before), Math.round(CHANCE[Math.min(before, MAX - 1)] * 100))
-                        .formatted(Formatting.GRAY);
-                default -> Text.empty();
-            };
-            player.sendMessage(message, true);
-            return ItemActionResult.SUCCESS;
+        protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+            if (!world.isClient) player.openHandledScreen(new SimpleNamedScreenHandlerFactory((syncId, inventory, p) ->
+                    new ForgeScreenHandler(syncId, inventory, ScreenHandlerContext.create(world, pos)).take(inventory), getName()));
+            return ActionResult.success(world.isClient);
         }
     }
 

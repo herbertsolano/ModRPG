@@ -116,6 +116,7 @@ import com.mimod.rpg.BanditDeals;
 import com.mimod.rpg.Bestiary;
 import com.mimod.rpg.Champions;
 import com.mimod.rpg.Classes;
+import com.mimod.rpg.ForgeScreenHandler;
 import com.mimod.rpg.HealthBars;
 import com.mimod.rpg.Reputation;
 import com.mimod.rpg.SkillTree;
@@ -3971,6 +3972,46 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void forgeWindowUpgradesLevelRarityAndGems(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var inv = player.getInventory();
+        BlockPos pos = new BlockPos(2, 2, 2);
+        ctx.setBlockState(pos, WeaponUpgrade.FORGE);
+        Supplier<ForgeScreenHandler> open = () -> {
+            ctx.getBlockState(pos).onUse(ctx.getWorld(), player, new BlockHitResult(Vec3d.ofCenter(ctx.getAbsolutePos(pos)), Direction.UP, ctx.getAbsolutePos(pos), false));
+            return (ForgeScreenHandler) player.currentScreenHandler;
+        };
+        inv.selectedSlot = 4;
+        inv.setStack(4, new ItemStack(Items.DIAMOND_SWORD));
+        ForgeScreenHandler forge = open.get();
+        int level = ForgeScreenHandler.Action.LEVEL.ordinal(), rarity = ForgeScreenHandler.Action.RARITY.ordinal(), gem = ForgeScreenHandler.Action.GEM.ordinal();
+        ctx.assertTrue(forge.target().isOf(Items.DIAMOND_SWORD) && inv.getStack(4).isEmpty(), "La espada de la mano debía pasar a la ranura");
+        ctx.assertTrue(!forge.onButtonClick(player, level) && !forge.onButtonClick(player, rarity) && !forge.onButtonClick(player, gem), "Sin pagar no se mejora");
+        inv.setStack(20, new ItemStack(ModItems.REFINING_CRYSTAL, 3));
+        ctx.assertTrue(forge.onButtonClick(player, level) && WeaponUpgrade.level(forge.target()) == 1
+                && ForgeScreenHandler.outcome(forge.news()) == ForgeScreenHandler.Outcome.FORGED, "De +0 a +1 no puede fallar");
+        ctx.assertTrue(forge.onButtonClick(player, rarity) && CraftRarity.of(forge.target()) == CraftRarity.UNCOMMON
+                && inv.count(ModItems.REFINING_CRYSTAL) == 1, "Nivel y rareza cuestan un cristal cada uno");
+        forge.getSlot(1).setStack(new ItemStack(Gems.ITEMS.get(Gems.Type.SAPPHIRE)));
+        ctx.assertTrue(!forge.onButtonClick(player, gem), "El zafiro es de armadura");
+        forge.getSlot(1).setStack(new ItemStack(Gems.ITEMS.get(Gems.Type.RUBY), 2));
+        ctx.assertTrue(forge.onButtonClick(player, gem) && !forge.onButtonClick(player, gem) && forge.gem().getCount() == 1
+                && Gems.gems(forge.target()).equals(List.of(Gems.Type.RUBY)), "Un hueco, una gema");
+        player.closeHandledScreen();
+        ctx.assertTrue(WeaponUpgrade.level(inv.getStack(4)) == 1 && inv.count(Gems.ITEMS.get(Gems.Type.RUBY)) == 1, "Al cerrar todo vuelve a su sitio");
+        inv.setStack(4, new ItemStack(Items.IRON_CHESTPLATE));
+        forge = open.get();
+        ctx.assertTrue(!forge.onButtonClick(player, level) && forge.onButtonClick(player, rarity) && worn(forge.target(), EntityAttributes.GENERIC_ARMOR) == 6,
+                "La armadura sube de rareza, no de nivel, y conserva su protección");
+        player.closeHandledScreen();
+        inv.setStack(4, new ItemStack(Items.WATER_BUCKET));
+        ctx.assertTrue(open.get().target().isEmpty() && inv.getStack(4).isOf(Items.WATER_BUCKET), "Un cubo no se forja");
+        player.closeHandledScreen();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void upgradesKeepTheArmorOfEachPiece(TestContext ctx) {
         var random = ctx.getWorld().getRandom();
         for (Item item : Registries.ITEM) {
@@ -5963,7 +6004,12 @@ public class ModGameTests implements FabricGameTest {
         DimensionEvents.stop(world);
         ctx.assertTrue(DimensionEvents.active(world) == null && !player.getInventory().isEmpty(), "al acabar da botín a quien luchó");
         // gusano colosal
-        var worm = DimensionEvents.spawnWorm(world, player);
+        ctx.assertTrue(DimensionEvents.choices("overworld", 0).isEmpty() && DimensionEvents.choices("overworld", 1).contains(DimensionEvents.Event.TREMORS),
+                "el gusano colosal no sale al empezar la partida");
+        var young = DimensionEvents.spawnWorm(world, player, 1);
+        ctx.assertTrue(young != null && young.getMaxHealth() == 130F, "los primeros días el gusano colosal sale debilitado");
+        young.discard();
+        var worm = DimensionEvents.spawnWorm(world, player, 3);
         ctx.assertTrue(worm != null && worm.getMaxHealth() == 260F, "gusano colosal con 260 de vida");
         worm.burrow();
         ctx.assertTrue(worm.isBurrowed() && worm.isInvisible() && worm.isInvulnerable(), "se entierra");

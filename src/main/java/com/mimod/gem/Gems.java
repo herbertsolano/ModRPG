@@ -107,12 +107,15 @@ public final class Gems {
         return true;
     }
 
+    public static boolean fits(ItemStack stack, Type type) {
+        return type != null && gems(stack).size() < sockets(stack) && type.weapon != stack.getItem() instanceof ArmorItem;
+    }
+
     /** Encaja la gema si cabe y es del tipo correcto (arma o armadura). */
     public static boolean socket(ItemStack stack, Type type) {
-        boolean armor = stack.getItem() instanceof ArmorItem;
+        if (!fits(stack, type)) return false;
         List<Type> current = gems(stack);
-        if (current.size() >= sockets(stack) || type.weapon == armor) return false;
-        AttributeModifierSlot slot = armor ? AttributeModifierSlot.forEquipmentSlot(((ArmorItem) stack.getItem()).getSlotType())
+        AttributeModifierSlot slot = stack.getItem() instanceof ArmorItem armor ? AttributeModifierSlot.forEquipmentSlot(armor.getSlotType())
                 : AttributeModifierSlot.MAINHAND;
         Identifier id = id("gem_" + current.size());
         switch (type) {

@@ -116,6 +116,11 @@ public final class DimensionEvents {
         return Math.max(4, Math.round((dimension.equals("overworld") ? 40 : 15) / WorldEvents.mobEventFactor(tier)));
     }
 
+    /** Eventos que pueden empezar solos: el gusano colosal espera a la primera etapa de dificultad (día 5). */
+    public static List<Event> choices(String dimension, int tier) {
+        return Event.of(dimension).stream().filter(e -> e != Event.TREMORS || tier > 0).toList();
+    }
+
     public static void start(ServerWorld world, Event event) {
         if (event == Event.LEVIATHAN_HUNT && !hunt(world)) event = Event.TIDE_SURGE;    // sin agua honda cerca, solo sube la marea
         ACTIVE.put(world.getRegistryKey(), new Active(event, world.getTime() + DURATION));
@@ -200,11 +205,19 @@ public final class DimensionEvents {
     }
 
     public static GreatWorm.GreatWormEntity spawnWorm(ServerWorld world, PlayerEntity player) {
+        return spawnWorm(world, player, MobProgression.tier(world));
+    }
+
+    /** Antes de la etapa 3 (día 30) sale debilitado y con un solo gusano de mina. */
+    public static GreatWorm.GreatWormEntity spawnWorm(ServerWorld world, PlayerEntity player, int tier) {
+        boolean early = tier < 3;
         GreatWorm.GreatWormEntity worm = Waves.place(world, GreatWorm.GREAT_WORM, groundNear(world, player.getBlockPos(), 10, 16), w -> {
             w.addCommandTag(TAG);
             w.setTarget(player);
         });
-        if (worm != null) BossBarSupport.summon(world, worm, ModEntities.MINE_WORM, 3);
+        if (worm == null) return null;
+        if (early) BossBarSupport.weaken(worm);
+        BossBarSupport.summon(world, worm, ModEntities.MINE_WORM, early ? 1 : 3);
         return worm;
     }
 
@@ -316,9 +329,10 @@ public final class DimensionEvents {
             Active a = ACTIVE.get(world.getRegistryKey());
             if (a == null) {
                 if (world.getTime() % 1200 != 0 || world.getTime() < NEXT.getOrDefault(world.getRegistryKey(), 0L)) return;
-                var events = Event.of(dimension(world));
+                int tier = MobProgression.tier(world);
+                var events = choices(dimension(world), tier);
                 if (events.isEmpty() || world.getPlayers(p -> !p.isSpectator()).isEmpty()) return;
-                int odds = odds(dimension(world), MobProgression.tier(world));
+                int odds = odds(dimension(world), tier);
                 if (world.random.nextInt(odds) == 0) start(world, events.get(world.random.nextInt(events.size())));
                 return;
             }

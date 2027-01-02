@@ -20,6 +20,7 @@ import com.mimod.quest.QuestProgress;
 import com.mimod.quest.Quests;
 import com.mimod.rpg.Classes;
 import com.mimod.rpg.SkillTree;
+import com.mimod.rpg.WeaponUpgrade;
 import com.mimod.storage.BigChests;
 import com.mimod.storage.Storage;
 import com.mimod.village.Townsfolk;
@@ -85,6 +86,7 @@ public class DragonRealmClient implements ClientModInitializer {
         HandledScreens.register(Processing.SCREEN_HANDLER, ProcessingScreen::new);
         HandledScreens.register(Storage.SCREEN_HANDLER, StorageScreen::new);
         HandledScreens.register(Gems.SCREEN_HANDLER, EnchanterScreen::new);
+        HandledScreens.register(WeaponUpgrade.SCREEN_HANDLER, ForgeScreen::new);
         HandledScreens.<BigChests.BigChestHandler, ChestScreen<BigChests.BigChestHandler>>register(BigChests.HANDLER,
                 (handler, inventory, title) -> new ChestScreen<>(handler, inventory, title, handler.cols, handler.rows));
         HandledScreens.<BackpackScreenHandler, ChestScreen<BackpackScreenHandler>>register(Backpacks.SCREEN_HANDLER,

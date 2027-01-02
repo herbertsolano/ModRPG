@@ -11,6 +11,7 @@ import com.mimod.nether.NetherBeasts;
 import com.mimod.nether.NetherMobs;
 import com.mimod.ore.OreGolems;
 import com.mimod.village.Townsfolk;
+import com.mimod.world.MobProgression;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -319,9 +320,10 @@ public final class ModEntities {
         for (EntityType<? extends HostileEntity> type : List.<EntityType<? extends HostileEntity>>of(SCULK_STALKER, SCULK_BRUTE, SCULK_MITE, DEEP_CRAWLER, ECHO_WRAITH, ECHO_ARCHER)) {
             monsterSpawn(type);
         }
-        // Gusano de mina: bajo techo y a oscuras, en cualquier dimensión.
+        // Gusano de mina: bajo techo y a oscuras, en cualquier dimensión; los cinco primeros días, uno de cada tres.
         SpawnRestriction.register(MINE_WORM, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
                 (t, world, reason, pos, random) -> world.getDifficulty() != Difficulty.PEACEFUL && !world.isSkyVisible(pos)
+                        && (random.nextInt(3) == 0 || MobProgression.tier(world.toServerWorld()) > 0)
                         && HostileEntity.isSpawnDark(world, pos, random) && MobEntity.canMobSpawn(t, world, reason, pos, random));
         var everyDimension = BiomeSelectors.foundInOverworld().or(BiomeSelectors.foundInTheNether()).or(BiomeSelectors.foundInTheEnd())
                 .or(BiomeSelectors.includeByKey(List.of("void_forest", "crystal_fields", "ashen_wastes", "dragon_highlands", "sculk_caverns", "echo_hollows", "silent_depths")
