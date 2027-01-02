@@ -2,6 +2,7 @@ package com.mimod.gem;
 
 import com.mimod.Register;
 import com.mimod.item.CraftRarity;
+import com.mimod.item.Gear;
 import com.mimod.item.SwordAbilities;
 import com.mimod.item.UseItem;
 import com.mojang.serialization.Codec;
@@ -12,7 +13,6 @@ import net.minecraft.block.MapColor;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -128,8 +128,7 @@ public final class Gems {
     }
 
     private static void addModifier(ItemStack stack, RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier, AttributeModifierSlot slot) {
-        AttributeModifiersComponent base = stack.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT);
-        stack.set(DataComponentTypes.ATTRIBUTE_MODIFIERS, base.with(attribute, modifier, slot));
+        stack.set(DataComponentTypes.ATTRIBUTE_MODIFIERS, Gear.attributes(stack).with(attribute, modifier, slot));
     }
 
     public static void init() {

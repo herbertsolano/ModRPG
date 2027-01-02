@@ -81,6 +81,7 @@ import com.mimod.item.CraftRarity;
 import com.mimod.item.CreativeTab;
 import com.mimod.item.Durability;
 import com.mimod.item.ExperienceFlaskItem;
+import com.mimod.item.Gear;
 import com.mimod.item.GemTools;
 import com.mimod.item.MagnetItem;
 import com.mimod.item.ModItems;
@@ -207,6 +208,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.SpawnRestriction;
+import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -3956,6 +3958,45 @@ public class ModGameTests implements FabricGameTest {
             removePlayer(ctx, player);
             ctx.complete();
         });
+    }
+
+    /** Suma de un atributo del objeto puesto en su sitio, como la cuenta el juego. */
+    private static double worn(ItemStack stack, RegistryEntry<EntityAttribute> attribute) {
+        double[] total = {0};
+        EquipmentSlot slot = stack.getItem() instanceof ArmorItem armor ? armor.getSlotType() : EquipmentSlot.MAINHAND;
+        stack.applyAttributeModifiers(slot, (key, modifier) -> {
+            if (key.equals(attribute) && !CraftRarity.isAffix(modifier)) total[0] += modifier.value();
+        });
+        return total[0];
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void upgradesKeepTheArmorOfEachPiece(TestContext ctx) {
+        var random = ctx.getWorld().getRandom();
+        for (Item item : Registries.ITEM) {
+            if (!(item instanceof ArmorItem) || !CraftRarity.canHave(new ItemStack(item))) continue;
+            ItemStack piece = new ItemStack(item);
+            double armor = worn(piece, EntityAttributes.GENERIC_ARMOR), tough = worn(piece, EntityAttributes.GENERIC_ARMOR_TOUGHNESS);
+            CraftRarity.set(piece, CraftRarity.RARE, random);
+            CraftRarity.upgrade(piece, random);
+            Gems.socket(piece, Gems.Type.SAPPHIRE);
+            ctx.assertTrue(armor > 0 && worn(piece, EntityAttributes.GENERIC_ARMOR) == armor && worn(piece, EntityAttributes.GENERIC_ARMOR_TOUGHNESS) == tough,
+                    item + " perdió su armadura al mejorarla");
+            ctx.assertTrue(CraftRarity.affixCount(piece) == 3, item + " perdió sus atributos extra");
+        }
+        ItemStack broken = new ItemStack(Items.IRON_CHESTPLATE);                       // como quedaban las de versiones anteriores
+        broken.set(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT.with(EntityAttributes.GENERIC_MAX_HEALTH,
+                new EntityAttributeModifier(id("affix_0_chest"), 2.9, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.CHEST));
+        ctx.assertTrue(worn(broken, EntityAttributes.GENERIC_ARMOR) == 0, "El caso roto ya no se reproduce");
+        Gear.repairAttributes(broken);
+        ctx.assertTrue(worn(broken, EntityAttributes.GENERIC_ARMOR) == 6 && CraftRarity.affixCount(broken) == 1, "La pieza estropeada no se arregla");
+        ItemStack diamond = new ItemStack(Items.DIAMOND_SWORD);
+        CraftRarity.set(diamond, CraftRarity.EPIC, random);
+        ItemStack netherite = diamond.copyComponentsToNewStack(Items.NETHERITE_SWORD, 1);
+        Gear.repairAttributes(netherite);
+        ctx.assertTrue(worn(netherite, EntityAttributes.GENERIC_ATTACK_DAMAGE) == worn(new ItemStack(Items.NETHERITE_SWORD), EntityAttributes.GENERIC_ATTACK_DAMAGE)
+                && CraftRarity.affixCount(netherite) == 3, "La espada de netherita conserva el daño de la de diamante");
+        ctx.complete();
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)

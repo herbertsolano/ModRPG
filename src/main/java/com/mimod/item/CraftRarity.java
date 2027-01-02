@@ -171,7 +171,7 @@ public enum CraftRarity {
     /** Quita los atributos al azar anteriores y tira tantos como el nivel de rareza (común 0 … mítico 4). */
     public static void rollAffixes(ItemStack stack, Random random) {
         if (!isGear(stack)) return;
-        AttributeModifiersComponent old = stack.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT);
+        AttributeModifiersComponent old = Gear.attributes(stack);
         AttributeModifiersComponent.Builder builder = AttributeModifiersComponent.builder();
         for (var entry : old.modifiers()) if (!isAffix(entry.modifier())) builder.add(entry.attribute(), entry.modifier(), entry.slot());
         CraftRarity rarity = of(stack);
@@ -222,7 +222,10 @@ public enum CraftRarity {
     static void init() {
         LootTableEvents.MODIFY.register((key, builder, source, registries) -> builder.apply(() -> LOOT_RARITY));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTicks() % 20 == 0) for (var player : server.getPlayerManager().getPlayerList()) applyCarriedHealth(player);
+            if (server.getTicks() % 20 == 0) for (var player : server.getPlayerManager().getPlayerList()) {
+                for (int i = 0; i < player.getInventory().size(); i++) Gear.repairAttributes(player.getInventory().getStack(i));
+                applyCarriedHealth(player);
+            }
         });
     }
 

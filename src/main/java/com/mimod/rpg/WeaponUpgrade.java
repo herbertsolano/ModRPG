@@ -1,6 +1,7 @@
 package com.mimod.rpg;
 
 import com.mimod.Register;
+import com.mimod.item.Gear;
 import com.mimod.item.ModItems;
 import com.mimod.magic.Magic;
 import com.mimod.world.ModSounds;
@@ -87,7 +88,7 @@ public final class WeaponUpgrade {
         if (level <= 0) stack.remove(LEVEL);
         else stack.set(LEVEL, level);
         if (stack.getItem() instanceof RangedWeaponItem) return;
-        AttributeModifiersComponent current = stack.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT);
+        AttributeModifiersComponent current = Gear.attributes(stack);
         AttributeModifiersComponent.Builder builder = AttributeModifiersComponent.builder();
         for (var entry : current.modifiers()) {
             if (!entry.modifier().id().equals(MODIFIER) && !entry.modifier().id().equals(MINING_MODIFIER)) builder.add(entry.attribute(), entry.modifier(), entry.slot());

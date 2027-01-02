@@ -1,11 +1,15 @@
 package com.mimod.item;
 
+import com.mimod.DragonRealmMod;
 import com.mimod.Register;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.PickaxeItem;
 import net.minecraft.item.ShovelItem;
 import net.minecraft.item.SwordItem;
@@ -15,11 +19,15 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.mimod.DragonRealmMod.id;
 
@@ -31,6 +39,28 @@ public final class Gear {
     private static final Map<ArmorItem.Type, Integer> DEFENSE = Map.of(ArmorItem.Type.HELMET, 3, ArmorItem.Type.CHESTPLATE, 8,
             ArmorItem.Type.LEGGINGS, 6, ArmorItem.Type.BOOTS, 3, ArmorItem.Type.BODY, 11);
     private static final List<ArmorItem.Type> PIECES = List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS);
+
+    /**
+     * Atributos del objeto: los propios (daño, armadura…) y detrás los añadidos (rareza, gemas, forja). Úsalo siempre antes de añadir otro:
+     * las armaduras no guardan los suyos en el componente, así que escribir en él sin esto las deja sin protección.
+     */
+    public static AttributeModifiersComponent attributes(ItemStack stack) {
+        var own = stack.getItem().getComponents().getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT);
+        if (own.modifiers().isEmpty()) own = stack.getItem().getAttributeModifiers();
+        var current = stack.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT);
+        List<AttributeModifiersComponent.Entry> all = new ArrayList<>(own.modifiers());
+        Set<Identifier> ids = all.stream().map(e -> e.modifier().id()).collect(Collectors.toSet());
+        for (var entry : current.modifiers()) if (!ids.contains(entry.modifier().id())) all.add(entry);
+        return new AttributeModifiersComponent(all, current.showInTooltip());
+    }
+
+    /** Arregla el equipo mejorado que perdió sus atributos propios, o que conserva los de antes de pasar por la herrería. */
+    public static void repairAttributes(ItemStack stack) {
+        var current = stack.get(DataComponentTypes.ATTRIBUTE_MODIFIERS);
+        if (current == null || current.modifiers().stream().noneMatch(e -> e.modifier().id().getNamespace().equals(DragonRealmMod.MOD_ID))) return;
+        var right = attributes(stack);
+        if (!right.equals(current)) stack.set(DataComponentTypes.ATTRIBUTE_MODIFIERS, right);
+    }
 
     public static RegistryEntry<ArmorMaterial> material(String name, Item repair, int enchantability, float toughness, float knockback) {
         return Registry.registerReference(Registries.ARMOR_MATERIAL, id(name), new ArmorMaterial(DEFENSE, enchantability,
